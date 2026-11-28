@@ -66,6 +66,11 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchable = false;
   /** Keeps the search inside this catalog place (for example the governorate already chosen). */
   @Input() searchParentId: number | null = null;
+  /**
+   * Frames an area (for example the chosen governorate) without placing a pin: an area is never the property's
+   * location. Ignored while a pin exists, so a position the user already set is never moved from under them.
+   */
+  @Input() viewTarget?: { lat: number; lng: number; zoom: number } | null;
 
   @Output() locationChange = new EventEmitter<{ lat: number; lng: number }>();
   /** A search result the user picked; the pin has already moved to it. */
@@ -96,6 +101,13 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     } else {
       this.applyCenter();
     }
+    this.applyViewTarget();
+  }
+
+  private applyViewTarget(): void {
+    const target = this.viewTarget;
+    if (!this.map || !target || this.pin || !isValidCoordinates(target.lat, target.lng)) return;
+    this.map.setView([target.lat, target.lng], target.zoom, { animate: false });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -107,6 +119,7 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     } else if (changes['center'] && this.marker === undefined) {
       this.applyCenter();
     }
+    if (changes['viewTarget']) this.applyViewTarget();
   }
 
   private initMap(): void {
@@ -249,8 +262,8 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.injector.get(LocationsApiService).mapSearch(query, { parentId: this.searchParentId, language: this.lang }).subscribe({
       next: result => {
         if (token !== this.searchToken) return;
-        // Only results that can be placed on the map are useful here.
-        this.searchResults.set(result.suggestions.filter(s => s.latitude !== null && s.longitude !== null));
+        // A result is useful when it can be placed on the map or is a catalog place (it still fills the place fields).
+        this.searchResults.set(result.suggestions.filter(s => (s.latitude !== null && s.longitude !== null) || s.locationId !== null));
         this.searchStatus.set(result.providerStatus);
         this.searchAttribution.set(result.attribution);
         this.searching.set(false);
@@ -265,10 +278,14 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   chooseSearchResult(result: GeoMapSuggestion): void {
-    if (result.latitude === null || result.longitude === null || !isValidCoordinates(result.latitude, result.longitude)) return;
+    const placeable = result.latitude !== null && result.longitude !== null && isValidCoordinates(result.latitude, result.longitude);
+    // A catalog place without coordinates only fills the place fields; it never invents a pin.
+    if (!placeable && result.locationId === null) return;
 
-    this.map?.setView([result.latitude, result.longitude], 16);
-    this.setMarker(result.latitude, result.longitude, true);
+    if (placeable) {
+      this.map?.setView([result.latitude!, result.longitude!], 16);
+      this.setMarker(result.latitude!, result.longitude!, true);
+    }
     this.searchResults.set([]);
     this.searched.set(false);
     this.searchText.set('');

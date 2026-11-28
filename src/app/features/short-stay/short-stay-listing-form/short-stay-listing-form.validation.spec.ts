@@ -461,6 +461,46 @@ describe('ShortStayListingFormPage — location', () => {
   });
 });
 
+const GEO = {
+  locationId: 1, governorateId: 3, governorateNameEn: 'Aleppo', governorateLocationId: 11, districtId: null, neighborhoodId: null,
+  city: 'حلب', region: null, districtText: null, neighborhoodText: null, street: '', proposals: []
+};
+
+describe('governorate choice steers the map (short stay)', () => {
+  let page: ShortStayListingFormPage;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [ShortStayListingFormPage, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]),
+        { provide: ShortStayListingApiService, useValue: jasmine.createSpyObj('ShortStayListingApiService', ['getAccommodationTypes', 'create']) },
+        { provide: LookupsApiService, useValue: lookupsStub() },
+        { provide: LocationsApiService, useValue: locationsApiStub() },
+        { provide: AuthService, useValue: {} },
+        { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error']) },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } }
+      ]
+    });
+    (TestBed.inject(ShortStayListingApiService) as jasmine.SpyObj<ShortStayListingApiService>).getAccommodationTypes.and.returnValue(of([]));
+    page = TestBed.createComponent(ShortStayListingFormPage).componentInstance;
+  });
+
+  it('frames the map on the chosen governorate and scopes the search to it', () => {
+    page.onGeoChange(GEO as never);
+    expect(page.mapView()?.lat).toBeCloseTo(36.2021, 3);
+    expect(page.mapSearchParentId()).toBe(11);
+  });
+
+  it('moves again when the governorate changes, and does not move for a deeper pick in the same one', () => {
+    page.onGeoChange(GEO as never);
+    page.onGeoChange({ ...(GEO as object), governorateId: 4, governorateNameEn: 'Homs', governorateLocationId: 12 } as never);
+    expect(page.mapView()?.lat).toBeCloseTo(34.7324, 3);
+    const homs = page.mapView();
+    page.onGeoChange({ ...(GEO as object), governorateId: 4, governorateNameEn: 'Homs', governorateLocationId: 12, districtId: 9 } as never);
+    expect(page.mapView()).toBe(homs);
+  });
+});
+
 describe('cityMapFor', () => {
   it('finds the bundled map for a governorate despite spelling differences', () => {
     expect(cityMapFor('Damascus')?.lat).toBeCloseTo(33.5138, 3);

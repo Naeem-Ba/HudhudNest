@@ -51,6 +51,60 @@ describe('MapPickerComponent', () => {
     fixture.destroy();
   });
 
+  describe('viewTarget (frames an area without a pin)', () => {
+    const markersOf = (map: L.Map): L.Marker[] => {
+      const found: L.Marker[] = [];
+      map.eachLayer(layer => { if (layer instanceof L.Marker) found.push(layer); });
+      return found;
+    };
+    const mapOf = (fixture: { componentInstance: MapPickerComponent }) => (fixture.componentInstance as unknown as { map: L.Map }).map;
+
+    it('moves and zooms the map to the area, with no pin and no coordinates reported', () => {
+      const fixture = TestBed.createComponent(MapPickerComponent);
+      const emitted: unknown[] = [];
+      fixture.componentInstance.locationChange.subscribe(v => emitted.push(v));
+      fixture.detectChanges();
+
+      fixture.componentInstance.viewTarget = { lat: 36.2021, lng: 37.1343, zoom: 9 };
+      fixture.componentInstance.ngOnChanges({ viewTarget: {} as never });
+
+      const map = mapOf(fixture);
+      expect(map.getCenter().lat).toBeCloseTo(36.2021, 3);
+      expect(map.getZoom()).toBe(9);
+      expect(markersOf(map).length).toBe(0);
+      expect(emitted).toEqual([]);
+      fixture.destroy();
+    });
+
+    it('follows a second area, so changing the governorate again moves the map again', () => {
+      const fixture = TestBed.createComponent(MapPickerComponent);
+      fixture.detectChanges();
+      const picker = fixture.componentInstance;
+      picker.viewTarget = { lat: 33.5138, lng: 36.2765, zoom: 11 };
+      picker.ngOnChanges({ viewTarget: {} as never });
+      picker.viewTarget = { lat: 36.2021, lng: 37.1343, zoom: 9 };
+      picker.ngOnChanges({ viewTarget: {} as never });
+      expect(mapOf(fixture).getCenter().lat).toBeCloseTo(36.2021, 3);
+      fixture.destroy();
+    });
+
+    it('never moves the map away from a pin the user already placed', () => {
+      const fixture = TestBed.createComponent(MapPickerComponent);
+      fixture.detectChanges();
+      const picker = fixture.componentInstance;
+      picker.marker = { lat: 33.5, lng: 36.3 };
+      picker.ngOnChanges({ marker: {} as never });
+      const before = mapOf(fixture).getCenter();
+
+      picker.viewTarget = { lat: 36.2021, lng: 37.1343, zoom: 9 };
+      picker.ngOnChanges({ viewTarget: {} as never });
+
+      expect(mapOf(fixture).getCenter().lat).toBeCloseTo(before.lat, 5);
+      expect(markersOf(mapOf(fixture)).length).toBe(1);
+      fixture.destroy();
+    });
+  });
+
   it('has Turkish texts for the search, the zoom controls and the location messages (never Arabic or a thrown error under tr)', () => {
     const fixture = TestBed.createComponent(MapPickerComponent);
     fixture.componentInstance.lang = 'tr';
@@ -126,6 +180,28 @@ describe('MapPickerComponent', () => {
       expect(chosen[0].proof).toBe('signed');
       expect(pins.length).toBe(1);
       expect(picker.searchResults()).toEqual([]);
+      fixture.destroy();
+    });
+
+    it('lists a catalog place without coordinates and choosing it fills the place fields without inventing a pin', () => {
+      const fixture = create();
+      const picker = fixture.componentInstance;
+      api.mapSearch.and.returnValue(of({
+        suggestions: [suggestion({ source: 'local', type: 'Neighborhood', name: 'المزة', latitude: null, longitude: null, locationId: 77, proof: null })],
+        providerStatus: 'disabled', attribution: null
+      }));
+      picker.searchText.set('المزة');
+      picker.runSearch();
+      expect(picker.searchResults().map(r => r.name)).toEqual(['المزة']);
+
+      const chosen: GeoMapSuggestion[] = [];
+      const pins: unknown[] = [];
+      picker.placeSelected.subscribe(p => chosen.push(p));
+      picker.locationChange.subscribe(v => pins.push(v));
+      picker.chooseSearchResult(picker.searchResults()[0]);
+
+      expect(chosen.map(p => p.locationId)).toEqual([77]);
+      expect(pins).toEqual([]);
       fixture.destroy();
     });
 

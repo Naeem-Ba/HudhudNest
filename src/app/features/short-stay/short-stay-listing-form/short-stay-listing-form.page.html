@@ -113,7 +113,7 @@
 
       <div class="ssf__map">
         <p class="ssf__map-label">{{ 'SHORTSTAY.FORM.MAP_HINT' | translate }}</p>
-        <app-map-picker [lang]="mapLang" [marker]="pin()" [searchable]="true" (locationChange)="onMapPinSelected($event)" (placeSelected)="onMapPlaceSelected($event)"></app-map-picker>
+        <app-map-picker [lang]="mapLang" [marker]="pin()" [searchable]="true" [viewTarget]="mapView()" [searchParentId]="mapSearchParentId()" (locationChange)="onMapPinSelected($event)" (placeSelected)="onMapPlaceSelected($event)"></app-map-picker>
         <div class="ssf__map-actions">
           <button type="button" class="btn btn--sm btn--outline" [disabled]="locating()" (click)="useMyLocation()">
             <span aria-hidden="true">📍</span>
