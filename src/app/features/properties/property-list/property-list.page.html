@@ -502,7 +502,7 @@
                 🛏 {{ property.rooms }} {{ 'PROPERTY.ROOMS' | translate }}
               </span>
               <span *ngIf="property.area">
-                📐 {{ property.area }} {{ 'COMMON.area_unit' | translate }}
+                📐 {{ property.area }} {{ property.areaUnit | areaUnitLabel }}
               </span>
               <app-listing-view-count class="card-views" [compact]="true" [count]="property.viewCount"></app-listing-view-count>
             </div>

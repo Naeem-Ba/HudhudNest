@@ -15,7 +15,7 @@ import { GeoPickerComponent } from '../../../shared/ui/geo/geo-picker.component'
 import { GeoPickerInitial, GeoPickerValue, GeoProposal } from '../../../shared/ui/geo/geo-picker.models';
 import { GeoMapSuggestion } from '../../../core/models/geo-location.model';
 import { MapPickerComponent } from '../../../map-picker/map-picker.component';
-import { CITY_MAPS } from '../../../map-picker/city-map.config';
+import { cityMapFor } from '../../../map-picker/city-map.config';
 import { LangCode } from '../../../core/services/language.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { apiErrorText } from '../../../core/api/api-error-text';
@@ -63,23 +63,7 @@ export function toApiTime(value: string | null | undefined): string | null {
   return /^\d{2}:\d{2}$/.test(v) ? `${v}:00` : v;
 }
 
-/**
- * Best-effort: finds the bundled city map (centre + zoom) for a governorate by its English name so
- * choosing "Aleppo" pans the picker there. Ignores case, punctuation and doubled letters
- * ("Lattakia" / "Latakia", "Deir ez-Zor" / "DEIR_EZZOR"); returns null when nothing matches.
- */
-export function cityMapFor(nameEn: string): { lat: number; lng: number; zoom: number } | null {
-  const collapse = (value: string): string =>
-    value.toUpperCase().replace(/[^A-Z]/g, '').replace(/(.)\1+/g, '$1');
-  const wanted = collapse(nameEn ?? '');
-  if (!wanted) return null;
-
-  const hit = CITY_MAPS.find(c => {
-    const key = collapse(c.nameKey);
-    return key === wanted || key.includes(wanted) || wanted.includes(key);
-  });
-  return hit ? { lat: hit.lat, lng: hit.lng, zoom: hit.zoom } : null;
-}
+export { cityMapFor };
 
 /** One price for several weekdays; saved as one API rule per day (DayOfWeek 0 = Sunday ... 6 = Saturday). */
 export type DayPriceRow = { days: number[]; pricePerNight: number | null };
@@ -240,7 +224,8 @@ export class ShortStayListingFormPage implements OnInit {
   /** The map's pin. Single source of truth: latitude/longitude below always mirror it. */
   readonly pin = signal<{ lat: number; lng: number } | null>(null);
   readonly locating = signal(false);
-  @ViewChild(MapPickerComponent) private mapPicker?: MapPickerComponent;
+  readonly mapView = signal<{ lat: number; lng: number; zoom: number } | null>(null);
+  readonly mapSearchParentId = signal<number | null>(null);
 
   // ── حقول الإنشاء (وضع "جديد" فقط) ──
   accommodationTypeId: number | null = null;
@@ -425,10 +410,10 @@ export class ShortStayListingFormPage implements OnInit {
     this.city = value.city;
     this.geoProposals = value.proposals;
 
-    // Only steer the map before the host has placed a pin: never move it out from under one.
-    if (governorateChanged && value.governorateId && !this.pin()) {
-      const city = value.governorateNameEn ? cityMapFor(value.governorateNameEn) : null;
-      if (city) this.mapPicker?.updateCenter(city.lat, city.lng, city.zoom);
+    // Frame the map on the governorate (the map ignores this while a pin exists) and scope its search to it.
+    if (governorateChanged) {
+      this.mapSearchParentId.set(value.governorateLocationId);
+      this.mapView.set(value.governorateNameEn ? cityMapFor(value.governorateNameEn) : null);
     }
   }
 

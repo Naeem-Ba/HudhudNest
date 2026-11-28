@@ -17,6 +17,7 @@ import { Property } from '../models/property.model';
 import { PropertyShareUrlService } from './property-share-url.service';
 import { ShareableContent, SharePreview } from './share.model';
 import { listSeparator, uiNumberLocale } from '../i18n/ui-language';
+import { areaUnitKey } from '../../shared/pipes/area-unit-label.pipe';
 
 const MAX_SUMMARY_LENGTH = 160;
 
@@ -97,9 +98,8 @@ export class PropertyShareContentService {
     const parts: string[] = [];
 
     if (property.area) {
-      const unit = property.areaUnit === 'SquareMeter' || !property.areaUnit
-        ? this.translate.instant('COMMON.area_unit')
-        : property.areaUnit;
+      const unitKey = areaUnitKey(property.areaUnit);
+      const unit = unitKey ? this.translate.instant(unitKey) : String(property.areaUnit);
       parts.push(`${this.formatNumber(property.area)} ${unit}`);
     }
 

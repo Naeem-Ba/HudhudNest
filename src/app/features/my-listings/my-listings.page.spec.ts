@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AgenciesApiService } from '../../core/api/agencies-api.service';
 import { Agency } from '../../core/models/agency.model';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ListingFeesApiService } from '../../core/api/listing-fees-api.service';
@@ -131,6 +131,19 @@ describe('MyListingsPage — featuring', () => {
     const link = el().querySelector<HTMLAnchorElement>('[data-testid="feature-link"]');
     expect(link).not.toBeNull();
     expect(link!.getAttribute('href')).toBe('/checkout/featured/p1');
+  });
+
+  it('the card shows the area unit the owner chose, not square metres', () => {
+    setup([listing('p1', { area: 150, areaUnit: 'Dunum' }), listing('p2', { area: 90, areaUnit: 'SquareMeter' })]);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { COMMON: { AREA_UNITS: { SquareMeter: 'm²', Dunum: 'dunum' } } });
+    translate.use('en');
+    fixture.detectChanges();
+
+    const text = el().textContent ?? '';
+    expect(text).toContain('150 dunum');
+    expect(text).toContain('90 m²');
+    expect(text).not.toContain('150 m²');
   });
 
   it('إعلان مسودة أو منتهٍ: لا رابط تمييز', () => {

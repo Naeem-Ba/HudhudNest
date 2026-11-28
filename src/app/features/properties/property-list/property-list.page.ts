@@ -68,6 +68,7 @@ import { InterestAreasService } from '../../../core/services/interest-areas.serv
 import { RecentAreasService } from '../../../core/services/recent-areas.service';
 import { AmenityLabelPipe } from '../../../pipes/amenity-label.pipe';
 import { AdSlotComponent } from '../../../core/ads/ad-slot.component';
+import { AreaUnitLabelPipe } from '../../../shared/pipes/area-unit-label.pipe';
 import { ListingTitlePipe } from '../../../shared/pipes/listing-title.pipe';
 import { ListingTitleTranslationBarComponent } from '../../../shared/ui/listing-title-translation-bar.component';
 import { ListingViewCountComponent } from '../../../shared/ui/listing-view-count.component';
@@ -81,7 +82,7 @@ import { ComboBoxComponent, ComboOption } from '../../../shared/ui/combo-box.com
   selector: 'app-property-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [ AreaUnitLabelPipe,
     ListingTitlePipe,
     ListingTitleTranslationBarComponent,
     AdSlotComponent,
