@@ -20,6 +20,7 @@ import { PropertyShareUrlService } from '../sharing/property-share-url.service';
 import { openExternalLink } from '../sharing/external-link';
 import { amenityLabel } from '../i18n/amenity-label';
 import { currentUiLanguage, listSeparator, uiNumberLocale } from '../i18n/ui-language';
+import { areaUnitKey } from '../../shared/pipes/area-unit-label.pipe';
 import { formatListingPrice } from '../../shared/utils/listing-price';
 
 export const PRINT_QUERY_PARAM = 'print';
@@ -90,7 +91,8 @@ export class PropertyPrintService {
     rows.push({ label: t('PRINT.LISTING_TYPE'), value: t(mode) });
 
     if (property.area) {
-      const unit = !property.areaUnit || property.areaUnit === 'SquareMeter' ? t('COMMON.area_unit') : property.areaUnit;
+      const unitKey = areaUnitKey(property.areaUnit);
+      const unit = unitKey ? t(unitKey) : String(property.areaUnit);
       rows.push({ label: t('PRINT.AREA'), value: `${num(property.area)} ${unit}` });
     }
     if (property.rooms) rows.push({ label: t('PRINT.ROOMS'), value: num(property.rooms) });

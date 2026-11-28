@@ -67,6 +67,12 @@
     "PAGE": "الصفحة",
     "PREVIOUS": "السابق",
     "area_unit": "م²",
+    "AREA_UNITS": {
+      "SquareMeter": "م²",
+      "Qasabah": "قصبة",
+      "Dunum": "دونم",
+      "Hectare": "هكتار"
+    },
     "REFRESH": "تحديث",
     "SAVE_CHANGES": "حفظ التغييرات",
     "CLICK_TO_ZOOM": "انقر للتكبير",

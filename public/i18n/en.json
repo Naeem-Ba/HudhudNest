@@ -67,6 +67,12 @@
     "PAGE": "Page",
     "PREVIOUS": "Previous",
     "area_unit": "m²",
+    "AREA_UNITS": {
+      "SquareMeter": "m²",
+      "Qasabah": "qasabah",
+      "Dunum": "dunum",
+      "Hectare": "ha"
+    },
     "REFRESH": "Refresh",
     "SAVE_CHANGES": "Save changes",
     "CLICK_TO_ZOOM": "Click to zoom",
