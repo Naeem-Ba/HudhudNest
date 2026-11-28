@@ -19,6 +19,8 @@ export interface GeoPickerValue {
   governorateId: number | null;
   /** English name of the governorate (used to centre a map on it). */
   governorateNameEn: string | null;
+  /** Catalog id of the chosen governorate: scopes the map search to it. */
+  governorateLocationId: number | null;
   districtId: number | null;
   neighborhoodId: number | null;
   /** Text for the address line (the listing keeps readable names next to the ids). */
@@ -48,6 +50,7 @@ export const EMPTY_GEO_VALUE: GeoPickerValue = {
   locationId: null,
   governorateId: null,
   governorateNameEn: null,
+  governorateLocationId: null,
   districtId: null,
   neighborhoodId: null,
   city: '',

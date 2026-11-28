@@ -25,7 +25,7 @@ describe('PropertyShareContentService', () => {
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ar', {
-      COMMON: { area_unit: 'م²' },
+      COMMON: { area_unit: 'م²', AREA_UNITS: { SquareMeter: 'م²', Dunum: 'دونم' } },
       SHARE: { MSG: {
         VIEW_ON: 'شاهد الإعلان على هدهد نيست:', ROOMS: '{{count}} غرف',
         MODE_SALE: 'للبيع', MODE_RENT: 'للإيجار', MODE_BOTH: 'للبيع أو الإيجار',
@@ -33,7 +33,7 @@ describe('PropertyShareContentService', () => {
       } }
     });
     translate.setTranslation('de', {
-      COMMON: { area_unit: 'm²' },
+      COMMON: { area_unit: 'm²', AREA_UNITS: { SquareMeter: 'm²', Dunum: 'Dunam' } },
       SHARE: { MSG: {
         VIEW_ON: 'Anzeige auf HudhudNest ansehen:', ROOMS: '{{count}} Zimmer',
         MODE_SALE: 'zu verkaufen', MODE_RENT: 'zu vermieten', MODE_BOTH: 'zu verkaufen oder zu vermieten',
@@ -88,6 +88,17 @@ describe('PropertyShareContentService', () => {
     expect(description).toContain('120');
     expect(description).toContain('3');
     expect(description).toContain('دمشق');
+  });
+
+  it('names the unit the owner chose instead of square metres', () => {
+    const dunum = service.buildMetaDescription(makeProperty({ area: 150, areaUnit: 'Dunum' }));
+    expect(dunum).toContain('150 دونم');
+    expect(dunum).not.toContain('م²');
+    expect(service.buildMetaDescription(makeProperty({ area: 150, areaUnit: 'SquareMeter' }))).toContain('150 م²');
+  });
+
+  it('treats a record without a stored unit as square metres (older listings)', () => {
+    expect(service.buildMetaDescription(makeProperty({ area: 150, areaUnit: undefined }))).toContain('150 م²');
   });
 
   it('caps the meta description length instead of producing an unbounded string', () => {

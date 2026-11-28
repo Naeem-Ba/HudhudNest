@@ -114,3 +114,29 @@ export const CITY_MAPS: CityMapConfig[] = [
   } 
   
 ];
+/**
+ * Zoom that shows a whole governorate (CITY_MAPS' own zoom frames a city). Damascus is a small city-governorate;
+ * the others are wide. One shared table, so the forms never carry their own coordinates.
+ */
+const GOVERNORATE_ZOOM: Readonly<Record<string, number>> = {
+  DAMASCUS: 11, QUNEITRA: 10, SUWAYDA: 10, TARTUS: 10, LATTAKIA: 10
+};
+const DEFAULT_GOVERNORATE_ZOOM = 9;
+
+/**
+ * Finds the bundled map position for a governorate by its English name so choosing "Aleppo" frames it.
+ * Ignores case, punctuation and doubled letters ("Lattakia" / "Latakia", "Deir ez-Zor" / "DEIR_EZZOR");
+ * returns null when nothing matches. This is a view position, never the property's location.
+ */
+export function cityMapFor(nameEn: string): { lat: number; lng: number; zoom: number } | null {
+  const collapse = (value: string): string =>
+    value.toUpperCase().replace(/[^A-Z]/g, '').replace(/(.)\1+/g, '$1');
+  const wanted = collapse(nameEn ?? '');
+  if (!wanted) return null;
+
+  const hit = CITY_MAPS.find(c => {
+    const key = collapse(c.nameKey);
+    return key === wanted || key.includes(wanted) || wanted.includes(key);
+  });
+  return hit ? { lat: hit.lat, lng: hit.lng, zoom: GOVERNORATE_ZOOM[hit.nameKey] ?? DEFAULT_GOVERNORATE_ZOOM } : null;
+}

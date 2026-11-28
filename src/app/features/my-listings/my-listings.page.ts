@@ -34,6 +34,7 @@ import {
   ownerSelectableStatusesFor
 } from '../../shared/utils/listing-status';
 import { ListingViewCountComponent } from '../../shared/ui/listing-view-count.component';
+import { AreaUnitLabelPipe } from '../../shared/pipes/area-unit-label.pipe';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { digitalPurchasesAllowed } from '../../core/native/digital-purchases';
 import { ExtraListingStatus } from '../../core/models/listing-fee.model';
@@ -42,7 +43,7 @@ import { ExtraListingStatus } from '../../core/models/listing-fee.model';
   selector: 'app-my-listings',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ LocalizedDatePipe,
+  imports: [ AreaUnitLabelPipe, LocalizedDatePipe,
     ListingViewCountComponent,
     CommonModule,
     RouterModule,

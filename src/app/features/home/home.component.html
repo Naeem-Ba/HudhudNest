@@ -181,7 +181,7 @@
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <rect x="1" y="1" width="11" height="11" rx="1" stroke="currentColor" stroke-width="1.3"/>
                 </svg>
-                {{ p.area }} {{ 'COMMON.area_unit' | translate }}
+                {{ p.area }} {{ p.areaUnit | areaUnitLabel }}
               </span>
               <app-listing-view-count class="card-views" [compact]="true" [count]="p.viewCount"></app-listing-view-count>
             </div>

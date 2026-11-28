@@ -98,7 +98,7 @@
           <dd>{{ getPrice(p) }}</dd>
 
           <dt>{{ 'PROPERTY_DETAIL.AREA' | translate }}</dt>
-          <dd>{{ p.area ? (p.area + ' ' + ('COMMON.area_unit' | translate)) : '—' }}</dd>
+          <dd>{{ p.area ? (p.area + ' ' + (p.areaUnit | areaUnitLabel)) : '—' }}</dd>
 
           <dt>{{ 'PROPERTY_DETAIL.ROOMS' | translate }}</dt>
           <dd>{{ p.rooms ?? '—' }}</dd>

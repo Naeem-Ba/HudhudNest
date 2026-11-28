@@ -554,6 +554,7 @@ export class GeoPickerComponent implements OnInit, OnChanges {
       locationId: deepest?.id ?? null,
       governorateId: this.gov()?.legacy.governorateId ?? legacyOf('Governorate')?.legacyGovernorateId ?? null,
       governorateNameEn: this.gov()?.nameEn ?? null,
+      governorateLocationId: this.gov()?.id ?? null,
       districtId: legacyOf('District')?.legacyDistrictId ?? null,
       neighborhoodId: legacyOf('Neighborhood')?.legacyNeighborhoodId ?? null,
       // The address line always has a city: the chosen/typed one, else the governorate.

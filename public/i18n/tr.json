@@ -67,6 +67,12 @@
     "PAGE": "Sayfa",
     "PREVIOUS": "Önceki",
     "area_unit": "m²",
+    "AREA_UNITS": {
+      "SquareMeter": "m²",
+      "Qasabah": "kasaba",
+      "Dunum": "dönüm",
+      "Hectare": "hektar"
+    },
     "REFRESH": "Yenile",
     "SAVE_CHANGES": "Değişiklikleri kaydet",
     "CLICK_TO_ZOOM": "Büyütmek için tıklayın",

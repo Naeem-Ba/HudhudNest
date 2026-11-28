@@ -144,6 +144,25 @@ describe('PropertyFormPage', () => {
       expect(lastPayload()['AgencyBranchId']).toBe('b2');
     });
 
+    it('choosing a governorate frames the map on it and scopes the map search; a deeper pick does not move it', () => {
+      component = createComponent();
+      const geo = {
+        locationId: 1, governorateId: 3, governorateNameEn: 'Aleppo', governorateLocationId: 11, districtId: null, neighborhoodId: null,
+        city: 'حلب', region: null, districtText: null, neighborhoodText: null, street: '', proposals: []
+      };
+      component.onGeoChange(geo as never);
+      expect(component.mapView()?.lat).toBeCloseTo(36.2021, 3);
+      expect(component.mapSearchParentId()).toBe(11);
+
+      const view = component.mapView();
+      component.onGeoChange({ ...geo, districtId: 9 } as never);
+      expect(component.mapView()).toBe(view);
+
+      component.onGeoChange({ ...geo, governorateNameEn: 'Homs', governorateLocationId: 12 } as never);
+      expect(component.mapView()?.lat).toBeCloseTo(34.7324, 3);
+      expect(component.mapSearchParentId()).toBe(12);
+    });
+
     it('without an office there is no picker and no branch in the payload', () => {
       component = createComponent();
       expect(component.showBranchPicker()).toBeFalse();

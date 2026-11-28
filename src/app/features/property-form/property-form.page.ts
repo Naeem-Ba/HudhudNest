@@ -43,6 +43,7 @@ import { ToastService } from '../../shared/services/toast.service';
 import { HttpContext } from '@angular/common/http';
 import { SKIP_ERROR_TOAST } from '../../core/interceptors/api-error.interceptor';
 import type { MapPickerComponent } from '../../map-picker/map-picker.component';
+import { cityMapFor } from '../../map-picker/city-map.config';
 import { InViewDirective } from '../../shared/directives/in-view.directive';
 import { ImageFallbackDirective } from '../../shared/directives/image-fallback.directive';
 import { GeoPickerComponent } from '../../shared/ui/geo/geo-picker.component';
@@ -310,6 +311,13 @@ export class PropertyFormPage implements OnInit {
     const center = this.mapCenter();
     this.mapRef?.setInput('lang', lang);
     this.mapRef?.setInput('center', center);
+  });
+  /** The governorate chosen in the place picker: frames the map on it and scopes the map search to it. */
+  readonly mapView = signal<{ lat: number; lng: number; zoom: number } | null>(null);
+  readonly mapSearchParentId = signal<number | null>(null);
+  private readonly mapAreaSync = effect(() => {
+    this.mapRef?.setInput('viewTarget', this.mapView());
+    this.mapRef?.setInput('searchParentId', this.mapSearchParentId());
   });
   readonly mapCenter = signal<{ lat: number; lng: number } | undefined>(undefined);
 
@@ -647,6 +655,12 @@ export class PropertyFormPage implements OnInit {
    */
   onGeoChange(value: GeoPickerValue): void {
     this.geoProposals = value.proposals;
+    // Frame the map on the governorate only when it changes (a street or district pick must not pull the view back).
+    if (value.governorateLocationId !== this.mapSearchParentId()) {
+      this.mapSearchParentId.set(value.governorateLocationId);
+      const view = value.governorateNameEn ? cityMapFor(value.governorateNameEn) : null;
+      this.mapView.set(view);
+    }
     this.form.patchValue({
       locationId: value.locationId,
       governorateId: value.governorateId,
@@ -983,6 +997,8 @@ export class PropertyFormPage implements OnInit {
       ref.setInput('lang', this.currentLang());
       ref.setInput('center', this.mapCenter());
       ref.setInput('searchable', true);
+      ref.setInput('viewTarget', this.mapView());
+      ref.setInput('searchParentId', this.mapSearchParentId());
       ref.instance.locationChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(location => this.onLocationSelected(location));
       ref.instance.placeSelected.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(place => this.onMapPlaceSelected(place));
       this.mapRef = ref;
