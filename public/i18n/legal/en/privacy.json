@@ -230,7 +230,7 @@
         },
         {
           "ul": [
-            "Hosting and infrastructure: Render (the API), Supabase (the database and the launch-page waitlist), Netlify (the web app and website pages), and a cloud storage provider for encrypted backups.",
+            "Hosting and infrastructure: Hostinger (the API), Supabase (the database and the launch-page waitlist), Upstash (caching), Netlify (the web app and website pages), and a cloud storage provider for encrypted backups.",
             "Cloudinary: storing and delivering profile and listing images.",
             "Resend: sending email (account confirmation, password reset, security alerts, newsletter subscription confirmation, and newsletter emails to people who confirmed their subscription).",
             "SMS providers (such as Twilio, D7 Networks or Unimatrix, depending on the country and configuration): delivering verification codes by SMS.",
@@ -240,7 +240,8 @@
             "Google Firebase Cloud Messaging and Apple Push Notification Service: delivering push notifications, only if you turn them on.",
             "OpenStreetMap (the OpenStreetMap Foundation's tile servers): map tiles; the tile server sees your IP address.",
             "Have I Been Pwned: checking for leaked passwords using k-anonymity, see section 8.",
-            "Only when switched on: DeepL for machine translation of public listing text, and OpenStreetMap's Nominatim service for turning addresses into coordinates on our server. Both are switched off in the default configuration."
+            "OpenStreetMap (the Nominatim service): address search on the map. When you search on the map or place a pin, our server sends the OpenStreetMap Foundation in the United Kingdom the search text and country code, or the pin's coordinates rounded to about 11 metres, together with the display language. We do not send your account data or your IP address with them. We cache the results for up to 30 days without linking them to your account.",
+            "Only when switched on: DeepL for machine translation of public listing text. It is switched off in the default configuration."
           ]
         },
         {

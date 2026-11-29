@@ -28,12 +28,15 @@ export interface LegalDocumentMeta {
   readonly changeType: 'material' | 'editorial';
 }
 
-/** Versions of 2026-11-08 / 2026-10-01 are superseded; their texts stay in git history for proof of past consent. */
+/**
+ * Superseded versions: 2026-11-08 / 2026-10-01 (both documents) and 2026-11-13 (privacy policy: Nominatim disclosure).
+ * Their texts stay in git history for proof of past consent.
+ */
 export const PRIVACY_POLICY_META: LegalDocumentMeta = {
-  version: '2026-11-13',
+  version: '2026-11-29',
   publishedDate: null,
   effectiveDate: null,
-  lastUpdated: '2026-11-13',
+  lastUpdated: '2026-11-29',
   changeType: 'material'
 };
 

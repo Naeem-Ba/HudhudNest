@@ -231,7 +231,7 @@
         },
         {
           "ul": [
-            "Barındırma ve altyapı: Render (API), Supabase (veritabanı ve açılış sayfasındaki bekleme listesi), Netlify (web uygulaması ve web sitesi sayfaları) ve şifreli yedekler için bir bulut depolama sağlayıcısı.",
+            "Barındırma ve altyapı: Hostinger (API), Supabase (veritabanı ve açılış sayfasındaki bekleme listesi), Upstash (önbellekleme), Netlify (web uygulaması ve web sitesi sayfaları) ve şifreli yedekler için bir bulut depolama sağlayıcısı.",
             "Cloudinary: profil ve ilan görsellerinin saklanması ve sunulması.",
             "Resend: e-posta gönderimi (hesap onayı, parola sıfırlama, güvenlik uyarıları, bülten aboneliği onayı ve aboneliğini onaylayanlara gönderilen bülten e-postaları).",
             "SMS sağlayıcıları (ülkeye ve yapılandırmaya göre Twilio, D7 Networks veya Unimatrix gibi): doğrulama kodlarının SMS ile iletilmesi.",
@@ -241,7 +241,8 @@
             "Google Firebase Cloud Messaging ve Apple Push Notification Service: yalnızca etkinleştirirseniz anlık bildirimlerin iletilmesi.",
             "OpenStreetMap (OpenStreetMap Foundation'ın karo sunucuları): harita karoları; karo sunucusu IP adresinizi görür.",
             "Have I Been Pwned: sızdırılmış parolaların k-anonimlik yöntemiyle kontrolü, bkz. bölüm 8.",
-            "Yalnızca etkinleştirildiğinde: herkese açık ilan metinlerinin makine çevirisi için DeepL ve adreslerin sunucumuzda koordinatlara dönüştürülmesi için OpenStreetMap'in Nominatim hizmeti. İkisi de varsayılan yapılandırmada kapalıdır."
+            "OpenStreetMap (Nominatim hizmeti): haritada adres arama. Haritada arama yaptığınızda veya bir işaret koyduğunuzda sunucumuz, Birleşik Krallık'taki OpenStreetMap Foundation'a arama metnini ve ülke kodunu ya da işaretin yaklaşık 11 metreye yuvarlanmış koordinatlarını, görüntüleme diliyle birlikte gönderir. Bunlarla birlikte hesap verilerinizi veya IP adresinizi göndermeyiz. Sonuçları hesabınızla ilişkilendirmeden en fazla 30 gün önbellekte tutarız.",
+            "Yalnızca etkinleştirildiğinde: herkese açık ilan metinlerinin makine çevirisi için DeepL. Varsayılan yapılandırmada kapalıdır."
           ]
         },
         {
