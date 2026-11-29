@@ -1,4 +1,8 @@
-# Privacy policy: structure and change log (version 2026-11-13)
+# Privacy policy: structure and change log (version 2026-11-29)
+
+Version 2026-11-29 (material, replaces 2026-11-13): section 13 only. Nominatim disclosed in its own entry, and the
+hosting entry corrected (Hostinger instead of Render for the API, Upstash added for caching). Signed-in users are asked
+to accept again. The table lists the changes of 2026-11-13 plus these edits.
 
 Source texts: `public/i18n/legal/{ar,en,de,tr}/privacy.json` (25 sections, same structure in every language, checked by
 `scripts/check-legal-parity.mjs` and `tools/lib/legal-content.test.mjs`). Rendered at `/privacy-policy` (`?lang=de|en|tr|ar`
@@ -16,7 +20,7 @@ shows that language for the visit only). Identity values come from `controller-i
 | 9 | Cookies/storage by category: strictly necessary, preferences, first-party measurement (consent in EU/EEA/UK/CH/TR/unknown), no third-party analytics; ads module off. |
 | 10 | Newsletter purpose added. |
 | 11 | Legal bases per activity (contract, legal obligation, legitimate interests, consent) and the right to object (Art. 21), incl. direct marketing. |
-| 13 | Providers list completed (Resend newsletter use, SMS providers, Telegram/Meta channels, optional DeepL/Nominatim). |
+| 13 | Providers list completed (Resend newsletter use, SMS providers, Telegram/Meta channels, optional DeepL/Nominatim). Edit of 2026-11-29: Nominatim has its own entry (search text and country code, or rounded pin coordinates, sent by the server to OSMF in the UK; no account data or user IP; results cached up to 30 days). |
 | 14 | Transfers: no compliance claim; mechanisms "being verified" and recorded in a register. |
 | 15 | Retention table aligned with the code (see `data-retention-policy.md`). |
 | 17 | Rights with the request route, verification without ID documents by default, 1 month (+2) deadline, free. |

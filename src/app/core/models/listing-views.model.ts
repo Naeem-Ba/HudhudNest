@@ -18,6 +18,10 @@ export interface ListingViewStatsItem {
   views7Days: number;
   views30Days: number;
   uniqueViewers30Days: number;
+  /** Contact is not a view: different people who wrote, their messages, and short-stay booking requests (all-time). */
+  contacts?: number;
+  messages?: number;
+  bookingRequests?: number;
 }
 
 export interface ListingViewStats {
@@ -28,6 +32,9 @@ export interface ListingViewStats {
   views7Days: number;
   views30Days: number;
   items: ListingViewStatsItem[];
+  totalContacts?: number;
+  totalMessages?: number;
+  totalBookingRequests?: number;
 }
 
 export interface ListingViewTrend {

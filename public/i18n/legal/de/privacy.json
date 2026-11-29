@@ -230,7 +230,7 @@
         },
         {
           "ul": [
-            "Hosting und Infrastruktur: Render (die API), Supabase (die Datenbank und die Warteliste der Startseite), Netlify (die Web-App und die Website-Seiten) sowie ein Cloud-Speicheranbieter für verschlüsselte Sicherungen.",
+            "Hosting und Infrastruktur: Hostinger (die API), Supabase (die Datenbank und die Warteliste der Startseite), Upstash (Zwischenspeicherung), Netlify (die Web-App und die Website-Seiten) sowie ein Cloud-Speicheranbieter für verschlüsselte Sicherungen.",
             "Cloudinary: Speicherung und Auslieferung von Profil- und Inseratsbildern.",
             "Resend: Versand von E-Mails (Kontobestätigung, Zurücksetzen des Passworts, Sicherheitswarnungen, Bestätigung der Newsletter-Anmeldung und Newsletter an Personen, die ihre Anmeldung bestätigt haben).",
             "SMS-Anbieter (etwa Twilio, D7 Networks oder Unimatrix, je nach Land und Konfiguration): Zustellung von Bestätigungscodes per SMS.",
@@ -240,7 +240,8 @@
             "Google Firebase Cloud Messaging und Apple Push Notification Service: Zustellung von Push-Benachrichtigungen, nur wenn Sie diese aktivieren.",
             "OpenStreetMap (Kachelserver der OpenStreetMap Foundation): Kartenkacheln; der Kachelserver sieht Ihre IP-Adresse.",
             "Have I Been Pwned: Prüfung auf geleakte Passwörter per k-Anonymität, siehe Abschnitt 8.",
-            "Nur wenn aktiviert: DeepL für die maschinelle Übersetzung öffentlicher Inseratstexte und der Nominatim-Dienst von OpenStreetMap zur Umwandlung von Adressen in Koordinaten auf unserem Server. Beide sind in der Standardkonfiguration deaktiviert."
+            "OpenStreetMap (der Dienst Nominatim): Adresssuche auf der Karte. Wenn Sie auf der Karte suchen oder eine Markierung setzen, sendet unser Server der OpenStreetMap Foundation im Vereinigten Königreich den Suchtext und den Ländercode oder die auf etwa 11 Meter gerundeten Koordinaten der Markierung, jeweils zusammen mit der Anzeigesprache. Ihre Kontodaten und Ihre IP-Adresse senden wir dabei nicht mit. Die Ergebnisse speichern wir bis zu 30 Tage zwischen, ohne sie mit Ihrem Konto zu verknüpfen.",
+            "Nur wenn aktiviert: DeepL für die maschinelle Übersetzung öffentlicher Inseratstexte. Dieser Dienst ist in der Standardkonfiguration deaktiviert."
           ]
         },
         {

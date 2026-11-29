@@ -24,20 +24,31 @@
   <ul class="ssb__list" *ngIf="!loading() && sorted().length > 0">
     <li class="ssb__card" *ngFor="let booking of sorted(); trackBy: trackById">
       <div class="ssb__card-main">
-        <a [routerLink]="['/short-stay', booking.shortStayListingId]" class="ssb__title">
+        <a [routerLink]="['/short-stay', booking.shortStayListingId]" class="ssb__title" *ngIf="booking.listingIsPublished !== false; else unpublishedTitle">
           {{ booking.listingTitle }}
         </a>
+        <ng-template #unpublishedTitle><span class="ssb__title">{{ booking.listingTitle }}</span></ng-template>
         <span class="ssb__status" [class]="'ssb__status--' + booking.status.toLowerCase()">
           {{ statusLabel(booking.status) | translate }}
         </span>
       </div>
 
+      <p class="ssb__place" data-testid="booking-place" *ngIf="placeLine(booking) as place">
+        <span class="ssb__label">{{ 'SHORTSTAY.BOOKINGS.PROPERTY' | translate }}:</span> {{ place }}
+      </p>
+      <p class="ssb__requester" data-testid="booking-requester" *ngIf="tab() === 'host' && booking.guestName">
+        {{ 'SHORTSTAY.BOOKINGS.REQUESTER' | translate:{ name: booking.guestName } }}
+      </p>
+
       <div class="ssb__dates">
         <span>{{ booking.checkIn | localDate:'d MMM y' }} → {{ booking.checkOut | localDate:'d MMM y' }}</span>
-        <span class="ssb__guests">
-          {{ 'SHORTSTAY.BOOKINGS.GUESTS' | translate:{ count: booking.adults + booking.children } }}
+        <span class="ssb__guests" data-testid="booking-guests">
+          {{ guestsLabel(booking).key | translate:{ count: guestsLabel(booking).count } }}
         </span>
       </div>
+      <p class="ssb__breakdown" data-testid="booking-guests-breakdown" *ngIf="hasGuestBreakdown(booking)">
+        {{ 'SHORTSTAY.BOOKINGS.GUESTS_BREAKDOWN' | translate:{ adults: booking.adults, children: booking.children, infants: booking.infants } }}
+      </p>
 
       <p class="ssb__deadline" data-testid="confirmation-deadline" *ngIf="confirmationDeadline(booking) as deadline">
         ⏳ {{ 'SHORTSTAY.BOOKINGS.CONFIRM_BEFORE' | translate:{ date: (deadline | localDate:'d MMM y, HH:mm') } }}
@@ -51,6 +62,24 @@
       </div>
 
       <div class="ssb__actions">
+        <a class="btn btn--sm btn--outline" data-testid="view-listing" *ngIf="booking.listingIsPublished !== false"
+          [routerLink]="['/short-stay', booking.shortStayListingId]">
+          {{ 'SHORTSTAY.BOOKINGS.VIEW_LISTING' | translate }}
+        </a>
+        <span class="ssb__unavailable" data-testid="listing-unavailable" *ngIf="booking.listingIsPublished === false">
+          {{ 'SHORTSTAY.BOOKINGS.LISTING_UNAVAILABLE' | translate }}
+        </span>
+
+        <button type="button" class="btn btn--sm btn--outline" data-testid="thread-toggle"
+          [attr.aria-expanded]="isThreadOpen(booking)" (click)="toggleThread(booking)">
+          {{ (isThreadOpen(booking)
+              ? 'SHORTSTAY.BOOKINGS.MESSAGES_CLOSE'
+              : (tab() === 'host' ? 'SHORTSTAY.BOOKINGS.MESSAGES_OPEN_GUEST' : 'SHORTSTAY.BOOKINGS.MESSAGES_OPEN_HOST')) | translate }}
+          <span class="ssb__badge" data-testid="thread-unread" *ngIf="(booking.unreadMessageCount ?? 0) > 0">
+            {{ 'SHORTSTAY.BOOKINGS.MESSAGES_UNREAD' | translate:{ count: booking.unreadMessageCount } }}
+          </span>
+        </button>
+
         <button type="button" class="btn btn--sm btn--danger" *ngIf="canCancel(booking)"
           [disabled]="processingId() === booking.id" (click)="cancel(booking)">
           {{ 'SHORTSTAY.BOOKINGS.CANCEL' | translate }}
@@ -97,6 +126,12 @@
           {{ 'SHORTSTAY.BOOKINGS.COMPLETE' | translate }}
         </button>
       </div>
+
+      <app-booking-thread *ngIf="isThreadOpen(booking)"
+        [bookingId]="booking.id" [listingTitle]="booking.listingTitle"
+        [checkIn]="booking.checkIn" [checkOut]="booking.checkOut"
+        [fallbackName]="tab() === 'host' ? (booking.guestName ?? null) : null"
+        (opened)="onThreadRead(booking.id)" />
     </li>
   </ul>
 </div>

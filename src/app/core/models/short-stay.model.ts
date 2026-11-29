@@ -184,6 +184,8 @@ export interface ShortStayListingSearchFilter {
   /** People who sleep there; compared with the capacity of the room that is booked. */
   guests?: number;
   minBedrooms?: number;
+  /** Only the listings published under this office (its public page). */
+  agencyId?: string;
   instantBooking?: boolean;
   /** Every one of these amenities must be offered. */
   amenityIds?: string[];
@@ -247,7 +249,41 @@ export interface BookingDto {
   confirmationDeadline?: string | null;
   /** Guest side only: true once a Completed stay has been reviewed. Absent on host requests. */
   reviewed?: boolean | null;
+  /** The booked place, from the listing's own place data (absent from an older API). The catalog place is withheld from a guest when the listing hides its exact place. */
+  governorateId?: number | null;
+  districtId?: number | null;
+  neighborhoodId?: number | null;
+  city?: string | null;
+  locationId?: number | null;
+  /** False once the listing was unpublished, taken down or deleted; absent (treated as true) from an older API. */
+  listingIsPublished?: boolean;
+  /** Host side only: the requester's display name. */
+  guestName?: string | null;
+  /** Messages in the booking thread the caller has not read; absent from an older API. */
+  unreadMessageCount?: number;
 }
+
+/** One message of a booking thread; `mine` is relative to the signed-in user. */
+export interface BookingMessage {
+  id: string;
+  senderUserId: string;
+  mine: boolean;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface BookingThread {
+  bookingId: string;
+  shortStayListingId: string;
+  listingTitle: string;
+  otherPartyName: string;
+  otherPartyRole: 'Guest' | 'Host';
+  messages: BookingMessage[];
+}
+
+/** The longest booking message the API accepts. */
+export const BOOKING_MESSAGE_MAX_LENGTH = 1000;
 
 export interface CreateBookingRequest {
   unitId: string;
@@ -466,3 +502,20 @@ export interface AdminShortStayFilter {
 }
 
 export const ADMIN_SHORT_STAY_REASON_MAX_LENGTH = 500;
+
+/**
+ * Which text shows the number of guests of a booking: Arabic has its own forms for one and two, the other languages
+ * use the count form for everything but one. Infants do not occupy a sleeping place and are not part of the total
+ * (the API counts adults + children against the capacity), so the breakdown line shows them apart.
+ */
+export function bookingGuestsLabel(booking: Pick<BookingDto, 'adults' | 'children'>): { key: string; count: number } {
+  const count = booking.adults + booking.children;
+  if (count === 1) return { key: 'SHORTSTAY.BOOKINGS.GUESTS_ONE', count };
+  if (count === 2) return { key: 'SHORTSTAY.BOOKINGS.GUESTS_TWO', count };
+  return { key: count > 10 ? 'SHORTSTAY.BOOKINGS.GUESTS_MANY' : 'SHORTSTAY.BOOKINGS.GUESTS', count };
+}
+
+/** True when the booking has children or infants worth a breakdown line next to the total. */
+export function bookingHasGuestBreakdown(booking: Pick<BookingDto, 'children' | 'infants'>): boolean {
+  return booking.children > 0 || booking.infants > 0;
+}

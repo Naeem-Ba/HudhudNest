@@ -35,7 +35,7 @@ documents only the owner (and a lawyer) can supply.
 | # | Item | Who |
 |---|---|---|
 | 1 | Operator legal name, legal form, representative, street, postal code (`controller-identity.ts`) | Owner |
-| 2 | Region, plan and DPA for Supabase, Render, Netlify, Cloudinary, Resend, each SMS provider, backup storage; transfer mechanism per provider | Owner + lawyer |
+| 2 | Region, plan and DPA for Supabase, Hostinger, Upstash, Netlify, Cloudinary, Resend, each SMS provider, backup storage; transfer mechanism per provider | Owner + lawyer |
 | 3 | Publication and effective dates in `consent-versions.ts` (set on the day of publication, never back-dated) | Owner |
 | 4 | Lawyer review of all four languages | Lawyer |
 
