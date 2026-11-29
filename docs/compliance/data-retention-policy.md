@@ -21,7 +21,7 @@ API `appsettings.json`; the jobs take a PostgreSQL advisory lock so only one ins
 | Newsletter: account deleted | Withdrawn and e-mail erased inside the deletion transaction | `DeleteUserCommandHandler` | Implemented |
 | Consent records (terms, privacy) | Life of the account, then as long as needed to prove acceptance until limitation periods end | none (kept) | Requires Legal Review (define the end date per market) |
 | Push tokens | Until notifications are off or the account is deleted | existing | Implemented |
-| Operational/error logs | Provider's own retention (Render, Netlify) | provider | Requires verification |
+| Operational/error logs | API on the Hostinger VPS: rotated by size (3 files of 10 MB per container, `deploy/RUNBOOK.md` in the API repository; not verified on the server). Netlify: provider's own retention | Docker log rotation / provider | Requires verification |
 | Backups | Every 48 h, daily 30 days, weekly 12 weeks, monthly 12 months; encrypted | backup workflow | Implemented (conflicts with the 90-day target: human decision) |
 
 ## Legal hold
