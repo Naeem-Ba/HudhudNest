@@ -158,7 +158,8 @@
     "OFFICES": "Agencies",
     "ADMIN_AGENCIES": "Agency verification",
     "ADMIN_LEGAL_HOLDS": "Legal holds",
-    "VALUATION_REQUESTS": "Valuation requests"
+    "VALUATION_REQUESTS": "Valuation requests",
+    "INFO_SUPPORT": "Info and support"
   },
   "AUTH": {
     "LOGIN_TITLE": "Welcome",
@@ -468,19 +469,10 @@
     "STRONG": "Strong"
   },
   "HOME": {
-    "stat_properties_value": "+100",
-    "stat_cities_value": "5+",
-    "stat_free_value": "Free",
     "title": "Find the right home for you",
     "subtitle": "We help you browse properties for sale and rent easily and clearly",
     "btn_view": "View properties",
     "btn_add": "Add new property",
-    "tips": "Tips",
-    "tips_list": {
-      "multi_images": "You can upload multiple images for each property.",
-      "click_details": "Click the property to view the details.",
-      "use_nav": "Use the navigation bar for quick access."
-    },
     "view_all": "View all",
     "latest_apartments": "Latest properties",
     "hero_subtitle": "Your easiest path to your next property",
@@ -490,9 +482,6 @@
     "price_estimate_cta": "See price ranges",
     "browse_properties": "Browse properties",
     "list_property": "List your property",
-    "stat_properties": "Properties",
-    "stat_cities": "Cities",
-    "stat_free": "Publish listing",
     "latest_label": "Recently added",
     "no_properties": "No properties have been added yet.",
     "be_first": "Add the first property",
@@ -513,6 +502,14 @@
       "listing_type": "Rent / Sale",
       "listing_type_any": "Any",
       "submit": "Search"
+    },
+    "explore": {
+      "TITLE": "Explore HudhudNest",
+      "SHORT_STAY": "Furnished stays by the night",
+      "INVESTMENTS": "Real estate investment opportunities",
+      "SERVICES": "Property services from providers",
+      "OFFICES": "Real estate agencies and their details",
+      "VALUATION": "An indicative value for your property"
     }
   },
   "KONTAKT": {
@@ -5395,5 +5392,13 @@
     "ALT": "{{title}} - photo {{n}} of {{total}}",
     "ALT_N": "Photo {{n}} of {{total}}",
     "VIEW_ALL": "View all {{count}} photos"
+  },
+  "FOOTER": {
+    "ARIA": "Footer links",
+    "TAGLINE": "Property in Syria – clear and direct.",
+    "EXPLORE": "Browse",
+    "LEGAL": "Legal",
+    "SUPPORT": "Support",
+    "RIGHTS": "All rights reserved"
   }
 }

@@ -158,7 +158,8 @@
     "OFFICES": "المكاتب العقارية",
     "ADMIN_AGENCIES": "توثيق المكاتب",
     "ADMIN_LEGAL_HOLDS": "الحجز القانوني",
-    "VALUATION_REQUESTS": "طلبات التقييم"
+    "VALUATION_REQUESTS": "طلبات التقييم",
+    "INFO_SUPPORT": "المعلومات والدعم"
   },
   "AUTH": {
     "LOGIN_TITLE": "أهلاً بك",
@@ -468,19 +469,10 @@
     "STRONG": "قوية"
   },
   "HOME": {
-    "stat_properties_value": "+١٠٠",
-    "stat_cities_value": "٥+",
-    "stat_free_value": "مجاني",
     "title": "اعثر على منزلك المناسب",
     "subtitle": "نساعدك في تصفح عقارات للبيع والإيجار بسهولة ووضوح",
     "btn_view": "عرض العقارات",
     "btn_add": "إضافة عقار جديد",
-    "tips": "نصائح",
-    "tips_list": {
-      "multi_images": "يمكنك رفع عدة صور لكل عقار.",
-      "click_details": "اضغط على العقار لمشاهدة التفاصيل.",
-      "use_nav": "استخدم شريط التنقل للوصول السريع."
-    },
     "view_all": "عرض الكل",
     "latest_apartments": "أحدث العقارات",
     "hero_subtitle": "طريقك الأسهل إلى عقارك القادم",
@@ -490,9 +482,6 @@
     "price_estimate_cta": "اعرف نطاق الأسعار",
     "browse_properties": "تصفح العقارات",
     "list_property": "أضف عقارك",
-    "stat_properties": "عقار",
-    "stat_cities": "مدن",
-    "stat_free": "نشر الإعلان",
     "latest_label": "أضيفت حديثًا",
     "no_properties": "لا توجد عقارات مضافة حتى الآن.",
     "be_first": "أضف أول عقار",
@@ -513,6 +502,14 @@
       "listing_type": "إيجار / بيع",
       "listing_type_any": "الكل",
       "submit": "بحث"
+    },
+    "explore": {
+      "TITLE": "استكشف HudhudNest",
+      "SHORT_STAY": "إقامات قصيرة مفروشة بالأيام والليالي",
+      "INVESTMENTS": "فرص استثمار عقاري معروضة",
+      "SERVICES": "خدمات عقارية من مزوّدين",
+      "OFFICES": "مكاتب عقارية وبياناتها",
+      "VALUATION": "تقدير مبدئي لقيمة عقارك"
     }
   },
   "KONTAKT": {
@@ -5395,5 +5392,13 @@
     "ALT": "{{title}} - صورة {{n}} من {{total}}",
     "ALT_N": "صورة {{n}} من {{total}}",
     "VIEW_ALL": "عرض جميع الصور ({{count}})"
+  },
+  "FOOTER": {
+    "ARIA": "روابط التذييل",
+    "TAGLINE": "عقارات في سوريا – بوضوح ومباشرة.",
+    "EXPLORE": "التصفح",
+    "LEGAL": "المعلومات القانونية",
+    "SUPPORT": "الدعم",
+    "RIGHTS": "جميع الحقوق محفوظة"
   }
 }

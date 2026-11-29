@@ -126,6 +126,17 @@ describe('NavbarComponent (Phase 6)', () => {
     expect(drawerLink!.textContent).not.toContain('➕');
   });
 
+  it('القائمة الجانبية: روابط الخصوصية والشروط والـ Impressum تظهر لزائر غير مسجل ولمستخدم مسجل', () => {
+    const legal = () => Array.from(el().querySelectorAll<HTMLAnchorElement>('[data-testid="drawer-legal"] a')).map(a => a.getAttribute('href'));
+    fixture.detectChanges();
+    expect(legal()).toEqual(['/privacy-policy', '/terms-of-service', '/impressum']);
+
+    auth.signIn({});
+    profile.profileSubject.next({ Id: 'u1', EmailConfirmed: true, PlanTier: 'Free' } as UserProfile);
+    fixture.detectChanges();
+    expect(legal()).toEqual(['/privacy-policy', '/terms-of-service', '/impressum']);
+  });
+
   // ────────────── الصورة الشخصية ──────────────
 
   it('✅ صورة موجودة ⇒ تظهر في الزر وفي رأس القائمة، بلا "?" إطلاقاً', () => {
