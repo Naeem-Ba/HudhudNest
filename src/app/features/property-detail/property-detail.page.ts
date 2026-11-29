@@ -14,6 +14,7 @@
 //   ✅ RTL-aware gallery navigation
 // =============================================================
 
+import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -91,7 +92,7 @@ const LISTING_JSON_LD_ID = 'ld-real-estate-listing';
   selector: 'app-property-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ AreaUnitLabelPipe, LocalizedDatePipe, LocalizedNumberPipe,
+  imports: [ StarRatingInputComponent, AreaUnitLabelPipe, LocalizedDatePipe, LocalizedNumberPipe,
     AdSlotComponent,
     PriceHistoryComponent,
     ListingStatusPanelComponent,
