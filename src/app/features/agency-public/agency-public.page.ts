@@ -10,6 +10,7 @@
 // الفروع (P2): قائمة بالمحافظة/المنطقة والعنوان والهاتف، وخريطة صغيرة لما له إحداثيات فقط (لا موقع افتراضي).
 //
 // نفس نمط الملف الواحد المستخدم في user-profile.page.ts.
+import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
@@ -20,6 +21,8 @@ import { catchError, forkJoin, of, switchMap, tap } from 'rxjs';
 
 import { AgenciesApiService } from '../../core/api/agencies-api.service';
 import { PropertyApiService } from '../../core/api/property-api.service';
+import { ShortStayListingApiService } from '../../core/api/short-stay-listing-api.service';
+import { ShortStayListingSummary } from '../../core/models/short-stay.model';
 import {
   AGENCY_RATING_COMMENT_MAX_LENGTH,
   AGENCY_RATING_CRITERIA,
@@ -77,7 +80,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
   selector: 'app-agency-public-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ LocalizedDatePipe,ListingViewCountComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective, OfficesMapComponent],
+  imports: [ StarRatingInputComponent, LocalizedDatePipe,ListingViewCountComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective, OfficesMapComponent],
   template: `
     <section class="container agency-page" *ngIf="!loading(); else loadingTpl">
       <app-empty-state
@@ -252,17 +255,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
                   <span class="rating-form__criterion-label" [id]="'agency-crit-' + c.key">{{ c.labelKey | translate }}</span>
                   <span class="rating-form__criterion-hint">{{ c.hintKey | translate }}</span>
                 </div>
-                <div class="star-input" role="radiogroup" [attr.aria-labelledby]="'agency-crit-' + c.key">
-                  <button
-                    type="button"
-                    role="radio"
-                    *ngFor="let n of [1, 2, 3, 4, 5]"
-                    [attr.aria-checked]="ratingForm.controls[c.key].value === n"
-                    [attr.aria-label]="n + ' / 5'"
-                    [class.star-input__btn--filled]="ratingForm.controls[c.key].value >= n"
-                    (click)="setCriterion(c.key, n)"
-                  >★</button>
-                </div>
+                <app-star-rating-input [labelledBy]="'agency-crit-' + c.key" [value]="ratingForm.controls[c.key].value || 0" (valueChange)="setCriterion(c.key, $event)"></app-star-rating-input>
               </div>
 
               <p class="rating-form__error" *ngIf="showMissingCriteria()" role="alert">
@@ -348,7 +341,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
         <p class="muted" *ngIf="activeTab() !== 'active'">{{ 'AGENCY_PUBLIC.CLOSED_NOTE' | translate }}</p>
 
         <p class="muted" *ngIf="listingsLoading()">{{ 'COMMON.LOADING' | translate }}</p>
-        <p class="muted" *ngIf="!listingsLoading() && listings().length === 0">{{ emptyListingsKey() | translate }}</p>
+        <p class="muted" *ngIf="!listingsLoading() && listings().length === 0 && !(activeTab() === 'active' && stays().length > 0)">{{ emptyListingsKey() | translate }}</p>
         <div class="listing-grid" *ngIf="listings().length > 0">
           <a class="listing-card" *ngFor="let listing of listings()" [routerLink]="['/properties', listing.id]"
             (click)="track({ type: 'ListingClick' })"
@@ -376,6 +369,27 @@ const OFFICE_JSON_LD_ID = 'ld-office';
           [disabled]="listingsLoading()" (click)="loadMore()">
           {{ 'AGENCY_PUBLIC.LOAD_MORE' | translate }}
         </button>
+
+        <!-- The office's short-stay listings (published under this office). Sale/rent above, stays here. -->
+        <div *ngIf="activeTab() === 'active' && stays().length > 0" data-testid="office-stays">
+          <h3 class="section-title section-title--sub">{{ 'AGENCY_PUBLIC.STAYS' | translate }}</h3>
+          <div class="listing-grid">
+            <a class="listing-card" *ngFor="let stay of stays()" [routerLink]="['/short-stay', stay.id]" data-testid="office-stay-card"
+              (click)="track({ type: 'ListingClick' })">
+              <div class="listing-card__media">
+                <img class="listing-card__image" [src]="stay.mainPhotoUrl || '/images/no-image.svg'" appImageFallback="/images/no-image.svg" alt="" />
+              </div>
+              <div class="listing-card__body">
+                <p class="listing-card__title">{{ stay.title }}</p>
+                <p class="listing-card__city">{{ stay.city }}</p>
+                <p class="listing-card__price" *ngIf="stay.fromPricePerNight != null">
+                  {{ 'AGENCY_PUBLIC.STAY_PER_NIGHT' | translate:{ price: stay.fromPricePerNight, currency: stay.currencyCode } }}
+                </p>
+                <app-listing-view-count class="card-views" [compact]="true" [count]="stay.viewCount"></app-listing-view-count>
+              </div>
+            </a>
+          </div>
+        </div>
       </ng-container>
     </section>
 
@@ -443,9 +457,9 @@ const OFFICE_JSON_LD_ID = 'ld-office';
     .agency-header__overall-max { font-size: .95rem; color: var(--gray-500); margin-inline-start: -.35rem; }
     .agency-header__overall-count { font-size: .75rem; color: var(--gray-500); }
     .agency-header__rate-cta, .agency-header__share { flex: 0 0 auto; white-space: nowrap; }
-    .stars { color: var(--gray-300); font-size: 1.1rem; line-height: 1; }
+    .stars { color: var(--rating-star-off); font-size: 1.1rem; line-height: 1; }
     .stars--sm { font-size: .85rem; }
-    .stars .star--filled { color: var(--warning-text); }
+    .stars .star--filled { color: var(--rating-star); }
     .rating-breakdown__row { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
     .rating-breakdown__label { flex: 0 0 130px; font-size: .85rem; color: var(--gray-700); }
     .rating-breakdown__bar { flex: 1; height: 8px; background: var(--gray-100); border-radius: 999px; overflow: hidden; }
@@ -464,9 +478,6 @@ const OFFICE_JSON_LD_ID = 'ld-office';
     .rating-form__criterion-hint { font-size: .75rem; color: var(--gray-500); }
     .rating-form__error { margin: .25rem 0 0; color: var(--danger-text); font-size: .85rem; }
     .rating-form__counter { align-self: flex-end; font-size: .72rem; color: var(--text-muted); }
-    .star-input { display: flex; gap: .25rem; }
-    .star-input button { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray-300); line-height: 1; padding: 0; min-width: 32px; min-height: 32px; }
-    .star-input__btn--filled { color: var(--warning-text); }
     .rating-form textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: .6rem; font-family: inherit; resize: vertical; background: var(--surface); color: var(--gray-800); }
     .rating-list { display: flex; flex-direction: column; gap: 1rem; }
     .rating-item { display: flex; gap: .75rem; }
@@ -483,6 +494,7 @@ export class AgencyPublicPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly agenciesApi = inject(AgenciesApiService);
   private readonly propertyApi = inject(PropertyApiService);
+  private readonly shortStayApi = inject(ShortStayListingApiService);
   private readonly pageMeta = inject(PageMetaService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
@@ -606,6 +618,8 @@ export class AgencyPublicPage implements OnInit {
     ]));
   });
   readonly listings = signal<Property[]>([]);
+  /** The office's published short-stay listings (the sale/rent ones are in `listings`). */
+  readonly stays = signal<ShortStayListingSummary[]>([]);
   readonly listingsLoading = signal(false);
   readonly hasMore = signal(false);
   private listingsPage = 1;
@@ -735,6 +749,7 @@ export class AgencyPublicPage implements OnInit {
           this.notFound.set(false);
           this.agency.set(null);
           this.listings.set([]);
+          this.stays.set([]);
           this.hasMore.set(false);
           this.activeTab.set('active');
           this.soldCount.set(0);
@@ -764,6 +779,7 @@ export class AgencyPublicPage implements OnInit {
           this.loadBranchPlaces(agency.branches ?? [], agency);
           this.track({ type: 'ProfileView', source: visitSource() }, agency.id);
           this.loadListings(agency.id, 1);
+          this.loadStays(agency.id);
           this.loadClosedDealCounts(agency.id);
           this.loadRatings(agency.id);
           if (this.isLoggedIn()) {
@@ -929,6 +945,17 @@ export class AgencyPublicPage implements OnInit {
 
     count('Sold', n => this.soldCount.set(n));
     count('Rented', n => this.rentedCount.set(n));
+  }
+
+  /** Short stays published under this office; a failure leaves the page as it was (the sale/rent list is independent). */
+  private loadStays(agencyId: string): void {
+    this.shortStayApi
+      .search({ agencyId, page: 1, pageSize: LISTINGS_PAGE_SIZE })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: result => { if (this.agency()?.id === agencyId) this.stays.set(result.items); },
+        error: () => this.stays.set([])
+      });
   }
 
   private loadListings(agencyId: string, page: number): void {

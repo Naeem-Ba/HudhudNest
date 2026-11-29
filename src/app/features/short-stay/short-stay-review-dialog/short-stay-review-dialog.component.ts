@@ -1,6 +1,7 @@
 // «قيّم إقامتك»: نافذة صغيرة (1–5 نجوم + تعليق اختياري حتى 1000 حرف) تُرسل إلى
 // POST /api/short-stay/reviews. الخادم هو الحَكَم على الأهلية (الحجز مكتمل وانتهى تاريخ المغادرة
 // ولدى المضيف خطة فعّالة)؛ أي رفض (400) تُعرض رسالته العربية كما هي داخل النافذة.
+import { StarRatingInputComponent } from '../../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +21,7 @@ import {
   selector: 'app-short-stay-review-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslateModule, ConfirmModalComponent],
+  imports: [StarRatingInputComponent, CommonModule, TranslateModule, ConfirmModalComponent],
   template: `
     <app-confirm-modal
       [open]="!!booking"
@@ -34,19 +35,7 @@ import {
       <div class="srd" *ngIf="booking as b">
         <p class="srd__listing">{{ b.listingTitle }}</p>
 
-        <div class="srd__stars" role="radiogroup" [attr.aria-label]="'REVIEW.RATING' | translate">
-          <button
-            *ngFor="let n of starValues"
-            type="button"
-            role="radio"
-            class="srd__star"
-            data-testid="review-star"
-            [class.srd__star--on]="n <= rating()"
-            [attr.aria-checked]="rating() === n"
-            [attr.aria-label]="n + ' / 5'"
-            (click)="rating.set(n)"
-          >★</button>
-        </div>
+        <div class="srd__stars"><app-star-rating-input [ariaLabel]="'REVIEW.RATING' | translate" [value]="rating()" (valueChange)="rating.set($event)"></app-star-rating-input></div>
 
         <label class="srd__label" for="srd-comment">{{ 'SHORTSTAY.REVIEWS.COMMENT_LABEL' | translate }}</label>
         <textarea
@@ -71,11 +60,6 @@ import {
     .srd { display: flex; flex-direction: column; gap: .5rem; }
     .srd__listing { margin: 0; font-weight: 700; color: var(--text-strong); }
     .srd__stars { display: flex; gap: .25rem; direction: ltr; justify-content: center; }
-    .srd__star {
-      background: none; border: 0; cursor: pointer; padding: .1rem .2rem;
-      font-size: 2rem; line-height: 1; color: var(--gray-300);
-    }
-    .srd__star--on { color: var(--warning-text); }
     .srd__label { font-size: .8125rem; font-weight: 600; }
     .srd__comment {
       border: 1px solid var(--border); border-radius: var(--r-sm, 8px); padding: .5rem .6rem;

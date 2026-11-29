@@ -55,7 +55,7 @@ const PAGE_SIZE = 10;
   styles: [`
     .ssr h2 { font-size: 1.0625rem; margin-bottom: .6rem; }
     .ssr__summary { margin: 0 0 .75rem; color: var(--gray-700); }
-    .ssr__stars { color: var(--warning-text); }
+    .ssr__stars { color: var(--rating-star); }
     .ssr__state { color: var(--gray-500); }
     .ssr__state--error { color: var(--danger-text); }
     .ssr__list { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .75rem; }

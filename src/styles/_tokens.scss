@@ -231,6 +231,8 @@
   --success-icon:   #16a34a;
   --warning-bg:     var(--warning-soft);
   --warning-text:   #92400e;
+  --rating-star:     #d97706;   /* gold, ≥3:1 on surfaces (graphic) */
+  --rating-star-off: #7c8aa0;   /* unselected: outline glyph + ≥3:1 */
   --warning-border: rgba(217, 119, 6, .4);
   --warning-icon:   #d97706;
   --warning-dark:   var(--warning-text);
@@ -364,6 +366,8 @@ html[data-theme="dark"] {
   --success-border: rgba(74, 222, 128, .4);
   --success-icon:   #4ade80;
   --warning-text:   #fbbf24;
+  --rating-star:     #fbbf24;
+  --rating-star-off: #8b8f9a;
   --warning-border: rgba(251, 191, 36, .4);
   --warning-icon:   #fbbf24;
   --danger-text:    #f87171;

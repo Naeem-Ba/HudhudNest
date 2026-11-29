@@ -10,6 +10,7 @@
 // بهذا المشروع لصفحات الميزات متوسطة الحجم (property-messages.page.ts).
 // =============================================================
 
+import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -44,7 +45,7 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-user-profile-page',
   standalone: true,
-  imports: [ LocalizedDatePipe,CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective],
+  imports: [ StarRatingInputComponent, LocalizedDatePipe,CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container profile-page" *ngIf="!loading(); else loadingTpl">
@@ -194,17 +195,7 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
                   <span class="rating-form__criterion-label" [id]="'crit-' + c.key">{{ c.labelKey | translate }}</span>
                   <span class="rating-form__criterion-hint">{{ c.hintKey | translate }}</span>
                 </div>
-                <div class="star-input" role="radiogroup" [attr.aria-labelledby]="'crit-' + c.key">
-                  <button
-                    type="button"
-                    role="radio"
-                    *ngFor="let n of [1,2,3,4,5]"
-                    [attr.aria-checked]="ratingForm.controls[c.key].value === n"
-                    [attr.aria-label]="n + ' / 5'"
-                    [class.star-input__btn--filled]="ratingForm.controls[c.key].value >= n"
-                    (click)="setCriterion(c.key, n)"
-                  >★</button>
-                </div>
+                <app-star-rating-input [labelledBy]="'crit-' + c.key" [value]="ratingForm.controls[c.key].value || 0" (valueChange)="setCriterion(c.key, $event)"></app-star-rating-input>
               </div>
 
               <p class="rating-form__error" *ngIf="showMissingCriteria()" role="alert">
@@ -339,9 +330,9 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
     .rate-card__loading { display: flex; justify-content: center; padding: 1.5rem 0; }
     .rating-form__edit-hint { margin: 0 0 .5rem; font-size: .85rem; color: var(--warning-text); background: var(--warning-soft); padding: .5rem .75rem; border-radius: 8px; }
 
-    .stars { color: var(--gray-300); font-size: 1.1rem; line-height: 1; }
+    .stars { color: var(--rating-star-off); font-size: 1.1rem; line-height: 1; }
     .stars--sm { font-size: .85rem; }
-    .stars .star--filled { color: var(--warning-text); }
+    .stars .star--filled { color: var(--rating-star); }
 
     .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; }
     .stat-tile {
@@ -370,11 +361,6 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
     .rating-form__criterion-hint { font-size: .75rem; color: var(--gray-500); }
     .rating-form__error { margin: .25rem 0 0; color: var(--danger-text); font-size: .85rem; }
     .rating-form__counter { align-self: flex-end; font-size: .72rem; color: var(--text-muted); }
-    .star-input { display: flex; gap: .25rem; }
-    .star-input button {
-      background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray-300); line-height: 1; padding: 0;
-    }
-    .star-input__btn--filled { color: var(--warning-text); }
     .rating-form textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: .6rem; font-family: inherit; resize: vertical; background: var(--surface); color: var(--gray-800); }
 
     .rating-list { display: flex; flex-direction: column; gap: 1rem; }

@@ -560,15 +560,7 @@
         <form class="detail-form" [formGroup]="reviewForm" (ngSubmit)="submitReview()" novalidate>
           <div class="form-group">
             <label>{{ 'REVIEW.RATING' | translate }}</label>
-            <div class="star-selector" role="group" [attr.aria-label]="'COMMON.PICK_RATING' | translate">
-              <button *ngFor="let star of starsRange" type="button"
-                class="star-btn"
-                [class.star-btn--active]="reviewForm.value.rating! >= star"
-                (click)="reviewForm.patchValue({ rating: star })"
-                [attr.aria-label]="star + ' نجوم'">
-                ★
-              </button>
-            </div>
+            <app-star-rating-input [ariaLabel]="'COMMON.PICK_RATING' | translate" [value]="reviewForm.value.rating || 0" (valueChange)="reviewForm.patchValue({ rating: $event })"></app-star-rating-input>
           </div>
           <div class="form-group">
             <label for="comment">{{ 'REVIEW.COMMENT' | translate }}</label>

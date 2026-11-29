@@ -49,6 +49,12 @@ import { formatViewCountFull } from '../../shared/utils/view-count';
           <article><strong>{{ n(s.views7Days) }}</strong><span>{{ 'VIEW_STATS.LAST_7' | translate }}</span></article>
           <article><strong>{{ n(s.views30Days) }}</strong><span>{{ 'VIEW_STATS.LAST_30' | translate }}</span></article>
         </div>
+        <div class="metrics" data-testid="contact-metrics">
+          <article><strong>{{ n(s.totalContacts ?? 0) }}</strong><span>{{ 'VIEW_STATS.CONTACTS' | translate }}</span></article>
+          <article><strong>{{ n(s.totalMessages ?? 0) }}</strong><span>{{ 'VIEW_STATS.MESSAGES' | translate }}</span></article>
+          <article><strong>{{ n(s.totalBookingRequests ?? 0) }}</strong><span>{{ 'VIEW_STATS.BOOKING_REQUESTS' | translate }}</span></article>
+        </div>
+        <p class="note">{{ 'VIEW_STATS.CONTACT_NOTE' | translate }}</p>
 
         @if (trend(); as t) {
           <div class="trend" data-testid="views-trend">
@@ -71,6 +77,9 @@ import { formatViewCountFull } from '../../shared/utils/view-count';
                   <th scope="col">{{ 'VIEW_STATS.LAST_7' | translate }}</th>
                   <th scope="col">{{ 'VIEW_STATS.LAST_30' | translate }}</th>
                   <th scope="col">{{ 'VIEW_STATS.UNIQUE_30' | translate }}</th>
+                  <th scope="col">{{ 'VIEW_STATS.CONTACTS' | translate }}</th>
+                  <th scope="col">{{ 'VIEW_STATS.MESSAGES' | translate }}</th>
+                  <th scope="col">{{ 'VIEW_STATS.BOOKING_REQUESTS' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -81,6 +90,9 @@ import { formatViewCountFull } from '../../shared/utils/view-count';
                     <td>{{ n(item.views7Days) }}</td>
                     <td>{{ n(item.views30Days) }}</td>
                     <td>{{ n(item.uniqueViewers30Days) }}</td>
+                    <td>{{ n(item.contacts ?? 0) }}</td>
+                    <td>{{ n(item.messages ?? 0) }}</td>
+                    <td>{{ n(item.bookingRequests ?? 0) }}</td>
                   </tr>
                 }
               </tbody>

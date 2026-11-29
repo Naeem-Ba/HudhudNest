@@ -103,4 +103,29 @@
     flex-wrap: wrap;
     margin-top: 0.75rem;
   }
+
+  &__place, &__requester, &__breakdown {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    color: var(--gray-600, #4b5563);
+  }
+
+  &__label { font-weight: 600; }
+
+  &__unavailable {
+    font-size: 0.8125rem;
+    color: var(--warning-text);
+    align-self: center;
+  }
+
+  &__badge {
+    display: inline-block;
+    margin-inline-start: 0.4rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--danger-soft, #fee2e2);
+    color: var(--danger-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
 }

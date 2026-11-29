@@ -6,6 +6,8 @@
 //   POST   /api/short-stay/bookings                                     ← إنشاء حجز
 //   PUT    /api/short-stay/bookings/{id}/approve|reject|record-deposit-paid|confirm|check-in|check-out|complete
 //   DELETE /api/short-stay/bookings/{id}                                 ← إلغاء
+//   GET    /api/short-stay/bookings/{id}/messages                        ← محادثة الحجز (الضيف والمضيف فقط)
+//   POST   /api/short-stay/bookings/{id}/messages                        ← رسالة جديدة في المحادثة
 
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
@@ -13,6 +15,8 @@ import { BackendApiService } from './backend-api.service';
 import { ApiPagedResult, unwrapItems } from '../models/api.model';
 import {
   BookingDto,
+  BookingMessage,
+  BookingThread,
   CreateBookingRequest,
   PricingBreakdown,
   UnitAvailabilityRange
@@ -91,5 +95,13 @@ export class ShortStayBookingApiService {
 
   cancel(id: string, note?: string): Observable<BookingDto> {
     return this.api.delete<BookingDto>(`${this.endpoint}/${id}`, { note: note ?? null });
+  }
+
+  getMessages(bookingId: string): Observable<BookingThread> {
+    return this.api.get<BookingThread>(`${this.endpoint}/${bookingId}/messages`);
+  }
+
+  sendMessage(bookingId: string, body: string): Observable<BookingMessage> {
+    return this.api.post<BookingMessage>(`${this.endpoint}/${bookingId}/messages`, { body });
   }
 }

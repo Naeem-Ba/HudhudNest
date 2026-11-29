@@ -65,6 +65,7 @@ export class ShortStayListingApiService {
       checkOut: filter.checkOut,
       guests: filter.guests,
       minBedrooms: filter.minBedrooms,
+      agencyId: filter.agencyId,
       instantBooking: filter.instantBooking,
       amenityIds: filter.amenityIds,
       minPrice: filter.minPrice,
