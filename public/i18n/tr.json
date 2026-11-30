@@ -158,7 +158,8 @@
     "OFFICES": "Emlak ofisleri",
     "ADMIN_AGENCIES": "Ofis doğrulama",
     "ADMIN_LEGAL_HOLDS": "Yasal bekletmeler",
-    "VALUATION_REQUESTS": "Değerleme talepleri"
+    "VALUATION_REQUESTS": "Değerleme talepleri",
+    "INFO_SUPPORT": "Bilgi ve destek"
   },
   "AUTH": {
     "LOGIN_TITLE": "Hoş geldiniz",
@@ -468,19 +469,10 @@
     "STRONG": "Güçlü"
   },
   "HOME": {
-    "stat_properties_value": "+100",
-    "stat_cities_value": "5+",
-    "stat_free_value": "Ücretsiz",
     "title": "Size uygun evi bulun",
     "subtitle": "Satılık ve kiralık gayrimenkulleri kolayca ve net bir şekilde incelemenize yardımcı oluyoruz",
     "btn_view": "İlanları görüntüle",
     "btn_add": "Yeni ilan ekle",
-    "tips": "İpuçları",
-    "tips_list": {
-      "multi_images": "Her ilan için birden fazla görsel yükleyebilirsiniz.",
-      "click_details": "Ayrıntıları görmek için ilana tıklayın.",
-      "use_nav": "Hızlı erişim için gezinme çubuğunu kullanın."
-    },
     "view_all": "Tümünü gör",
     "latest_apartments": "Son ilanlar",
     "hero_subtitle": "Bir sonraki mülkünüze giden en kolay yol",
@@ -490,9 +482,6 @@
     "price_estimate_cta": "Fiyat aralıklarını gör",
     "browse_properties": "İlanlara göz at",
     "list_property": "Mülkünüzü ilana verin",
-    "stat_properties": "İlan",
-    "stat_cities": "Şehir",
-    "stat_free": "İlan yayınlama",
     "latest_label": "Yeni eklenenler",
     "no_properties": "Henüz hiç ilan eklenmedi.",
     "be_first": "İlk ilanı siz ekleyin",
@@ -513,6 +502,14 @@
       "listing_type": "Kiralık / Satılık",
       "listing_type_any": "Tümü",
       "submit": "Ara"
+    },
+    "explore": {
+      "TITLE": "HudhudNest’i keşfedin",
+      "SHORT_STAY": "Gecelik eşyalı konaklamalar",
+      "INVESTMENTS": "Gayrimenkul yatırım fırsatları",
+      "SERVICES": "Sağlayıcılardan emlak hizmetleri",
+      "OFFICES": "Emlak ofisleri ve bilgileri",
+      "VALUATION": "Mülkünüz için gösterge niteliğinde değer"
     }
   },
   "KONTAKT": {
@@ -5395,5 +5392,13 @@
     "ALT": "{{title}} - fotoğraf {{n}} / {{total}}",
     "ALT_N": "Fotoğraf {{n}} / {{total}}",
     "VIEW_ALL": "Tüm {{count}} fotoğrafı gör"
+  },
+  "FOOTER": {
+    "ARIA": "Alt bilgi bağlantıları",
+    "TAGLINE": "Suriye’de emlak – net ve doğrudan.",
+    "EXPLORE": "Keşfet",
+    "LEGAL": "Yasal bilgiler",
+    "SUPPORT": "Destek",
+    "RIGHTS": "Tüm hakları saklıdır"
   }
 }

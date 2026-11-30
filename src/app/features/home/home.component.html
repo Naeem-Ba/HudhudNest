@@ -84,23 +84,16 @@
     </div>
   </section>
 
-  <!-- ── Quick Stats ── -->
-  <section class="home-stats">
+  <!-- ── Explore: real entry points to the other product areas (no figures; the old band showed hard-coded counts) ── -->
+  <section class="home-explore" [attr.aria-label]="'HOME.explore.TITLE' | translate">
     <div class="container">
-      <div class="stats-grid">
-        <div class="stat-item">
-          <span class="stat-item__number">{{ 'HOME.stat_properties_value' | translate }}</span>
-          <span class="stat-item__label">{{ 'HOME.stat_properties' | translate }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-item__number">{{ 'HOME.stat_cities_value' | translate }}</span>
-          <span class="stat-item__label">{{ 'HOME.stat_cities' | translate }}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-item__number">{{ 'HOME.stat_free_value' | translate }}</span>
-          <span class="stat-item__label">{{ 'HOME.stat_free' | translate }}</span>
-        </div>
-      </div>
+      <ul class="explore-grid">
+        <li><a routerLink="/short-stay" class="explore-card"><strong>{{ 'NAVBAR.SHORT_STAY' | translate }}</strong><span>{{ 'HOME.explore.SHORT_STAY' | translate }}</span></a></li>
+        <li><a routerLink="/investments" class="explore-card"><strong>{{ 'NAVBAR.INVESTMENTS' | translate }}</strong><span>{{ 'HOME.explore.INVESTMENTS' | translate }}</span></a></li>
+        <li><a routerLink="/services" class="explore-card"><strong>{{ 'NAVBAR.SERVICES' | translate }}</strong><span>{{ 'HOME.explore.SERVICES' | translate }}</span></a></li>
+        <li><a routerLink="/offices" class="explore-card"><strong>{{ 'NAVBAR.OFFICES' | translate }}</strong><span>{{ 'HOME.explore.OFFICES' | translate }}</span></a></li>
+        <li><a routerLink="/valuation" class="explore-card"><strong>{{ 'NAVBAR.VALUATION' | translate }}</strong><span>{{ 'HOME.explore.VALUATION' | translate }}</span></a></li>
+      </ul>
     </div>
   </section>
 
@@ -199,23 +192,6 @@
         <a routerLink="/property-form" class="btn btn--primary">
           {{ 'HOME.be_first' | translate }}
         </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Tips Section ── -->
-  <section class="home-tips">
-    <div class="container">
-      <div class="tips-card">
-        <div class="tips-card__icon">💡</div>
-        <div>
-          <h3 class="tips-card__title">{{ 'HOME.tips' | translate }}</h3>
-          <ul class="tips-list">
-            <li>{{ 'HOME.tips_list.multi_images' | translate }}</li>
-            <li>{{ 'HOME.tips_list.click_details' | translate }}</li>
-            <li>{{ 'HOME.tips_list.use_nav' | translate }}</li>
-          </ul>
-        </div>
       </div>
     </div>
   </section>
