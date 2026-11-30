@@ -241,44 +241,45 @@
   }
 }
 
-/* ── Stats Bar ── */
-.home-stats {
+/* ── Explore band ── */
+.home-explore {
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-block: 1px solid var(--border);
   padding-block: 1.25rem;
 }
 
-.stats-grid {
-  display: flex;
-  align-items: center;
-  gap: 3rem;
-  flex-wrap: wrap;
-  justify-content: center;
+.explore-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .75rem;
 }
 
-.stat-item {
+.explore-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: .15rem;
-  text-align: center;
+  gap: .2rem;
+  height: 100%;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  color: var(--gray-600);
+  transition: border-color .15s ease, background-color .15s ease;
 
-  &__number {
-    font-size: 1.6rem;
-    font-weight: 900;
-    color: var(--text-strong);
-    font-family: var(--font-display);
-    line-height: 1;
-  }
+  strong { color: var(--text-strong); font-size: .95rem; }
+  span { font-size: .8rem; line-height: 1.5; }
 
-  &__label {
-    font-size: .75rem;
-    color: var(--gray-500);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-  }
+  &:hover { border-color: var(--gold); background: var(--gray-50); }
+  &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
+
+@media (max-width: 1100px) { .explore-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .explore-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 380px) { .explore-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .explore-card { transition: none; } }
 
 /* ── Home Sections ── */
 .home-section {
@@ -372,6 +373,17 @@
     transform: scale(1.04);
   }
 
+  /* Heart over the photo, same place and size as on the listing list. */
+  &__fav {
+    --icon-btn-size: 40px;
+    display: block;
+    line-height: 0;
+    position: absolute;
+    top: .6rem;
+    inset-inline-end: .6rem;
+    z-index: 2;
+  }
+
   &__body {
     padding: 1rem;
     display: flex;
@@ -446,60 +458,6 @@
   }
 }
 
-/* ── Tips Card ── */
-.home-tips {
-  background: var(--gray-50);
-  padding-block: 2.5rem;
-}
-
-.tips-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: 1.5rem;
-  max-width: 680px;
-  margin-inline: auto;
-
-  &__icon {
-    font-size: 1.5rem;
-    flex-shrink: 0;
-    margin-top: .1rem;
-  }
-
-  &__title {
-    font-size: .95rem;
-    font-weight: 700;
-    color: var(--text-strong);
-    margin-bottom: .65rem;
-  }
-}
-
-.tips-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: .4rem;
-
-  li {
-    font-size: .88rem;
-    color: var(--gray-600);
-    line-height: 1.6;
-    padding-inline-start: 1.1rem;
-    position: relative;
-
-    &::before {
-      content: '•';
-      position: absolute;
-      inset-inline-start: 0;
-      color: var(--gold);
-      font-weight: 700;
-    }
-  }
-}
-
 /* ── CTA Section ── */
 .home-cta {
   background: linear-gradient(135deg, var(--navy) 0%, var(--navy-600) 100%);
@@ -552,9 +510,5 @@
     text-align: center;
 
     .btn { width: 100%; }
-  }
-
-  .stats-grid {
-    gap: 2rem;
   }
 }

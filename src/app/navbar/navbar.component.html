@@ -862,6 +862,15 @@
           Türkçe
         </button>
       </div>
+
+      <!-- Info and support: legal pages are public (no sign-in) and must stay reachable from the drawer. -->
+      <div class="mobile-drawer__divider"></div>
+      <p class="mobile-drawer__label" id="mobile-drawer-info-label">{{ 'NAVBAR.INFO_SUPPORT' | translate }}</p>
+      <div role="group" aria-labelledby="mobile-drawer-info-label" data-testid="drawer-legal">
+        <a routerLink="/privacy-policy" routerLinkActive="mobile-drawer__link--active" ariaCurrentWhenActive="page" class="mobile-drawer__link" data-testid="drawer-privacy" (click)="closeMobileMenu()">{{ 'LEGAL_LINKS.PRIVACY' | translate }}</a>
+        <a routerLink="/terms-of-service" routerLinkActive="mobile-drawer__link--active" ariaCurrentWhenActive="page" class="mobile-drawer__link" data-testid="drawer-terms" (click)="closeMobileMenu()">{{ 'LEGAL_LINKS.TERMS' | translate }}</a>
+        <a routerLink="/impressum" routerLinkActive="mobile-drawer__link--active" ariaCurrentWhenActive="page" class="mobile-drawer__link" data-testid="drawer-impressum" (click)="closeMobileMenu()">{{ 'LEGAL_LINKS.IMPRINT' | translate }}</a>
+      </div>
     </nav>
   </div>
 

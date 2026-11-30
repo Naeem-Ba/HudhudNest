@@ -158,7 +158,8 @@
     "OFFICES": "Makler",
     "ADMIN_AGENCIES": "Makler-Verifizierung",
     "ADMIN_LEGAL_HOLDS": "Rechtliche Sperren",
-    "VALUATION_REQUESTS": "Bewertungsanfragen"
+    "VALUATION_REQUESTS": "Bewertungsanfragen",
+    "INFO_SUPPORT": "Infos und Support"
   },
   "AUTH": {
     "LOGIN_TITLE": "Willkommen",
@@ -468,19 +469,10 @@
     "STRONG": "Stark"
   },
   "HOME": {
-    "stat_properties_value": "+100",
-    "stat_cities_value": "5+",
-    "stat_free_value": "Kostenlos",
     "title": "Finden Sie das passende Zuhause",
     "subtitle": "Wir helfen Ihnen, Immobilien zum Kauf und zur Miete einfach und übersichtlich zu durchsuchen",
     "btn_view": "Immobilien anzeigen",
     "btn_add": "Neue Immobilie hinzufügen",
-    "tips": "Tipps",
-    "tips_list": {
-      "multi_images": "Sie können für jede Immobilie mehrere Bilder hochladen.",
-      "click_details": "Klicken Sie auf die Immobilie, um die Details anzuzeigen.",
-      "use_nav": "Verwenden Sie die Navigationsleiste für schnellen Zugriff."
-    },
     "view_all": "Alle anzeigen",
     "latest_apartments": "Neueste Immobilien",
     "hero_subtitle": "Ihr einfachster Weg zur nächsten Immobilie",
@@ -490,9 +482,6 @@
     "price_estimate_cta": "Preisspannen ansehen",
     "browse_properties": "Immobilien durchsuchen",
     "list_property": "Immobilie anbieten",
-    "stat_properties": "Immobilien",
-    "stat_cities": "Städte",
-    "stat_free": "Anzeige veröffentlichen",
     "latest_label": "Kürzlich hinzugefügt",
     "no_properties": "Es wurden noch keine Immobilien hinzugefügt.",
     "be_first": "Erste Immobilie hinzufügen",
@@ -513,6 +502,14 @@
       "listing_type": "Miete / Kauf",
       "listing_type_any": "Alle",
       "submit": "Suchen"
+    },
+    "explore": {
+      "TITLE": "HudhudNest entdecken",
+      "SHORT_STAY": "Möblierte Aufenthalte pro Nacht",
+      "INVESTMENTS": "Immobilien-Investitionsmöglichkeiten",
+      "SERVICES": "Immobilienservices von Anbietern",
+      "OFFICES": "Immobilienbüros und ihre Angaben",
+      "VALUATION": "Ein Richtwert für Ihre Immobilie"
     }
   },
   "KONTAKT": {
@@ -5395,5 +5392,13 @@
     "ALT": "{{title}} - Foto {{n}} von {{total}}",
     "ALT_N": "Foto {{n}} von {{total}}",
     "VIEW_ALL": "Alle {{count}} Fotos ansehen"
+  },
+  "FOOTER": {
+    "ARIA": "Links im Seitenfuß",
+    "TAGLINE": "Immobilien in Syrien – übersichtlich und direkt.",
+    "EXPLORE": "Entdecken",
+    "LEGAL": "Rechtliches",
+    "SUPPORT": "Support",
+    "RIGHTS": "Alle Rechte vorbehalten"
   }
 }
