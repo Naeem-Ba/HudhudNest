@@ -8,7 +8,7 @@ import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, of } from 'rxjs';
 
-import { NavbarComponent, navLayoutFor } from './navbar.component';
+import { NavbarComponent, navLayoutFor, secondaryLinksThatFit } from './navbar.component';
 import { AuthService, AuthenticatedUser } from '../core/auth/auth.service';
 import { LoginMethod } from '../core/auth/login-identifier';
 import { ProfileService, UserProfile } from '../core/api/profile.service';
@@ -417,6 +417,16 @@ describe('NavbarComponent (Phase 6)', () => {
       for (const available of [1000, 1094, 1300, 1425, 1600]) {
         expect(navLayoutFor({ ...english, available })).toBe(navLayoutFor({ ...english, available }));
       }
+    });
+
+    it('✅ condensed: تبقى في الصف الروابط الثانوية التي تتسع فقط، بالترتيب، والباقي خلف زر القائمة', () => {
+      // 134 + 640 + 228 + 52 + 40 = 1094 is the least room for the condensed layout (no secondary link fits).
+      const widths = [100, 120, 140, 90, 110, 130];
+      expect(secondaryLinksThatFit({ ...english, available: 1094 }, widths, 10)).toBe(0);
+      // Room for exactly the first two (110 + 130 = 240) but not the third (+150).
+      expect(secondaryLinksThatFit({ ...english, available: 1094 + 240 }, widths, 10)).toBe(2);
+      expect(secondaryLinksThatFit({ ...english, available: 1094 + 239 }, widths, 10)).toBe(1);
+      expect(secondaryLinksThatFit({ ...english, available: 5000 }, widths, 10)).toBe(6);
     });
 
     it('✅ الروابط الثانوية موسومة في الشريط (لتختفي في وضع condensed) والرئيسية لا', () => {

@@ -153,6 +153,8 @@
                 {{ 'PROPERTY.IN_YOUR_AREA' | translate }}
               </span>
             </div>
+            <!-- Same heart as the listing list (one shared favorites set); it stops the click so the card link does not open. -->
+            <app-favorite-toggle-button class="prop-card__fav" [propertyId]="p.id"></app-favorite-toggle-button>
           </div>
           <div class="prop-card__body listing-muted__text">
             <h3 class="prop-card__title line-clamp-2">{{ (p.title | listingTitle: 'property' : p.id) || ('PROPERTY_LIST.NO_TITLE' | translate) }}</h3>

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,6 +14,8 @@ import { LanguageService } from '../../core/services/language.service';
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { UrlService } from '../../core/services/url.service';
 import { ListingTitleTranslationService } from '../../core/api/listing-title-translation.service';
+import { FavoritesApiService } from '../../core/api/favorites-api.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { HomeComponent } from './home.component';
 
 function listing(id: string, createdAt: string, extra: Partial<Property> = {}): Property {
@@ -36,6 +39,9 @@ describe('HomeComponent — latest listings', () => {
       imports: [HomeComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
+        // The card heart (shared favorites set) is rendered for real; its services are stubbed here.
+        { provide: FavoritesApiService, useValue: { favoriteIds: signal(new Set<string>()), loadState: signal('ready'), toggleFavorite: () => of(true) } },
+        { provide: AuthService, useValue: { getAccessToken: () => null } },
         { provide: PropertyApiService, useValue: api },
         { provide: InterestAreasService, useValue: { param$: interest$.asObservable() } },
         {
@@ -128,6 +134,17 @@ describe('HomeComponent — latest listings', () => {
     const badges = fixture.nativeElement.querySelectorAll('.badge--area');
     expect(badges.length).toBe(1);
     expect(badges[0].closest('a, article, .prop-card')?.textContent).toContain('T-local-ad');
+  });
+
+  it('every card carries the same favorite heart as the listing list', () => {
+    const fixture = create();
+    api.getProperties.and.returnValue(of([listing('a', '2026-01-01T00:00:00Z'), listing('b', '2026-01-02T00:00:00Z')]));
+
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll('.prop-card');
+    expect(cards.length).toBe(2);
+    cards.forEach((card: Element) => expect(card.querySelector('app-favorite-toggle-button button.fav-btn')).not.toBeNull());
   });
 
   describe('hero search', () => {

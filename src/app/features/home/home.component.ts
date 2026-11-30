@@ -25,6 +25,7 @@ import { isReservedListing } from '../../shared/utils/listing-status';
 import { AreaUnitLabelPipe } from '../../shared/pipes/area-unit-label.pipe';
 import { ListingTitlePipe } from '../../shared/pipes/listing-title.pipe';
 import { ListingTitleTranslationBarComponent } from '../../shared/ui/listing-title-translation-bar.component';
+import { FavoriteToggleButtonComponent } from '../../shared/ui/favorite-toggle-button.component';
 import { ListingViewCountComponent } from '../../shared/ui/listing-view-count.component';
 import { ComboBoxComponent, ComboOption } from '../../shared/ui/combo-box.component';
 
@@ -41,6 +42,7 @@ interface HeroPriceOption {
     ListingTitlePipe,
     ListingTitleTranslationBarComponent,
     ListingViewCountComponent,
+    FavoriteToggleButtonComponent,
     ComboBoxComponent,
     CommonModule,
     RouterLink,
