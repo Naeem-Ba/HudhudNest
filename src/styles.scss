@@ -396,6 +396,16 @@ textarea.ng-valid.ng-touched {
   &--archived { background: var(--gray-100); color: var(--gray-600); }
 }
 
+/* شارات فوق صور البطاقات (.card-badges): رموز rent/sale/featured/area/reserved شبه شفافة (في الوضع الداكن خصوصًا) لأنها صُمّمت لتجلس على سطح مصمت،
+   فكانت تضيع فوق الصورة (للإيجار/للبيع/مميّز شبه غير مقروءة). نضع السطح المصمت تحتها فيبقى اللون نفسه ويصير النص مقروءًا. */
+.card-badges {
+  .badge--rent     { background: linear-gradient(var(--badge-rent-bg), var(--badge-rent-bg)), var(--surface); }
+  .badge--sale     { background: linear-gradient(var(--badge-sale-bg), var(--badge-sale-bg)), var(--surface); }
+  .badge--featured { background: linear-gradient(var(--badge-featured-bg), var(--badge-featured-bg)), var(--surface); }
+  .badge--area     { background: linear-gradient(var(--success-soft), var(--success-soft)), var(--surface); }
+  .badge--reserved { background: linear-gradient(var(--warning-soft), var(--warning-soft)), var(--surface); }
+}
+
 /* بطاقة إعلان محجوز أو مباع/مؤجر أفتح لونًا من العادية كي تُميَّز بنظرة واحدة، دون أن تصير غير مقروءة. */
 .listing-muted {
   .listing-muted__media { opacity: .72; filter: saturate(.7); }

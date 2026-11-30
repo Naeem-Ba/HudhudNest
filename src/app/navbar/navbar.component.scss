@@ -976,7 +976,7 @@
    tab order, so they can still be measured) and the menu button, which lists every link, appears next to the
    main ones. */
 .navbar--condensed {
-  .navbar__link--secondary {
+  .navbar__link--secondary:not(.navbar__link--kept) {
     position: absolute;
     visibility: hidden;
     pointer-events: none;

@@ -103,6 +103,24 @@ export function navLayoutFor(m: NavMeasure): NavLayout {
   return 'menu';
 }
 
+/**
+ * In the condensed layout: how many of the secondary links (in their order) still fit next to the main ones. The rest
+ * stay behind the menu button. Same inputs as navLayoutFor, plus the natural widths of the secondary links and the gap
+ * between links; it never returns more than there are links.
+ */
+export function secondaryLinksThatFit(m: NavMeasure, secondaryWidths: number[], navGap: number): number {
+  let room = m.available - (m.brand + m.actions + 2 * m.gap + m.menuButton) - m.navPrimary;
+  let count = 0;
+  for (const width of secondaryWidths) {
+    room -= navGap + width;
+    if (room < 0) {
+      break;
+    }
+    count++;
+  }
+  return count;
+}
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
@@ -537,7 +555,8 @@ export class NavbarComponent implements OnInit, AfterViewInit {
     const rowWidth = (items: HTMLElement[]): number =>
       items.reduce((sum, link) => sum + link.offsetWidth, 0) + navGap * Math.max(0, items.length - 1);
 
-    const layout = navLayoutFor({
+    const secondary = links.filter(link => link.classList.contains('navbar__link--secondary'));
+    const measure: NavMeasure = {
       available: inner.clientWidth,
       brand: brand.offsetWidth,
       nav: rowWidth(links),
@@ -545,7 +564,13 @@ export class NavbarComponent implements OnInit, AfterViewInit {
       actions: actions.offsetWidth - (toggleShown ? this.menuButtonWidth : 0),
       menuButton: this.menuButtonWidth,
       gap
-    });
+    };
+    const layout = navLayoutFor(measure);
+
+    // Condensed: keep as many secondary links in the row as fit (the free space used to stay empty); the others
+    // remain reachable through the menu button.
+    const shown = layout === 'condensed' ? secondaryLinksThatFit(measure, secondary.map(link => link.offsetWidth), navGap) : 0;
+    secondary.forEach((link, index) => link.classList.toggle('navbar__link--kept', index < shown));
 
     const compact = layout === 'menu';
     const condensed = layout === 'condensed';
