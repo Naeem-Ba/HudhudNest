@@ -44,6 +44,9 @@ export function routeForNotification(item: Pick<NotificationItem, 'type' | 'targ
     case 'agency-invitation':
     case 'agency':
       return ['/my-agency'];
+    case 'agency-investment':
+      // Addressed to an office: its own investment project (returned, approved or published).
+      return entityId ? ['/my-agency/investments', entityId] : ['/my-agency/investments'];
     case 'valuation':
       // The customer's own request: its office answers, or why it closed.
       return entityId ? ['/valuation', entityId] : ['/valuation'];
