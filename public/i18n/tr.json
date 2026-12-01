@@ -2810,7 +2810,12 @@
       "EMPTY_TITLE": "Takip listeniz boş",
       "EMPTY_MESSAGE": "Kaydettiğiniz projeler burada görünecek."
     },
-    "GENERAL_DISCLAIMER": "Bu sayfalardaki bilgiler yalnızca yatırım fırsatlarını tanıtır. Yatırım, finansal veya hukuki danışmanlık değildir, bağlayıcı bir teklif değildir ve herhangi bir getiri garantisi değildir. Her yatırım, sermayenin bir kısmının veya tamamının kaybedilmesine kadar varan risk taşır. Karar vermeden önce profesyonel danışmanlık alın."
+    "GENERAL_DISCLAIMER": "Bu sayfalardaki bilgiler yalnızca yatırım fırsatlarını tanıtır. Yatırım, finansal veya hukuki danışmanlık değildir, bağlayıcı bir teklif değildir ve herhangi bir getiri garantisi değildir. Her yatırım, sermayenin bir kısmının veya tamamının kaybedilmesine kadar varan risk taşır. Karar vermeden önce profesyonel danışmanlık alın.",
+    "OFFERING_PARTY": {
+      "TITLE": "Sunan taraf",
+      "VERIFIED": "Doğrulanmış ofis",
+      "NOTE": "Projeyi bu ofis sunmaktadır. Doğrulanmış ofis, yöneticilerin kaydını incelediği anlamına gelir; projenin veya getirilerinin garantisi değildir."
+    }
   },
   "ADMIN_INVESTMENTS": {
     "LIST": {
