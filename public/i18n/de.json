@@ -2810,7 +2810,12 @@
       "EMPTY_TITLE": "Ihre Merkliste ist leer",
       "EMPTY_MESSAGE": "Gespeicherte Projekte werden hier angezeigt."
     },
-    "GENERAL_DISCLAIMER": "Die Angaben auf diesen Seiten stellen Investitionsmöglichkeiten lediglich vor. Sie sind keine Anlage-, Finanz- oder Rechtsberatung, kein verbindliches Angebot und keine Zusage einer Rendite. Jede Investition birgt Risiken bis hin zum Verlust eines Teils oder des gesamten Kapitals. Holen Sie vor einer Entscheidung fachlichen Rat ein."
+    "GENERAL_DISCLAIMER": "Die Angaben auf diesen Seiten stellen Investitionsmöglichkeiten lediglich vor. Sie sind keine Anlage-, Finanz- oder Rechtsberatung, kein verbindliches Angebot und keine Zusage einer Rendite. Jede Investition birgt Risiken bis hin zum Verlust eines Teils oder des gesamten Kapitals. Holen Sie vor einer Entscheidung fachlichen Rat ein.",
+    "OFFERING_PARTY": {
+      "TITLE": "Angeboten von",
+      "VERIFIED": "Verifiziertes Büro",
+      "NOTE": "Dieses Büro bietet das Projekt an. Ein verifiziertes Büro bedeutet, dass die Administratoren seine Registrierung geprüft haben; es ist keine Garantie für das Projekt oder seine Erträge."
+    }
   },
   "ADMIN_INVESTMENTS": {
     "LIST": {

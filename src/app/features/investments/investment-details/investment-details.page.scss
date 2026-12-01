@@ -64,6 +64,17 @@
     h2 { font-size: 1.05rem; margin: 0 0 0.85rem; }
   }
 
+  &__party-line { margin: 0 0 0.4rem; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; font-weight: 600; }
+  &__party-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--success-text);
+    border: 1px solid var(--success-text);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+  }
+  &__party-note { margin: 0; font-size: 0.8rem; color: var(--gray-500, #6b7280); }
+
   &__description { line-height: 1.7; color: var(--gray-700, #374151); white-space: pre-line; }
 
   &__progress-bar {

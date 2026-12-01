@@ -2810,7 +2810,12 @@
       "EMPTY_TITLE": "Your watchlist is empty",
       "EMPTY_MESSAGE": "Projects you save will appear here."
     },
-    "GENERAL_DISCLAIMER": "The information on these pages only introduces investment opportunities. It is not investment, financial or legal advice, not a binding offer, and not a guarantee of any return. Every investment carries risk, up to the loss of part or all of the capital. Seek professional advice before deciding."
+    "GENERAL_DISCLAIMER": "The information on these pages only introduces investment opportunities. It is not investment, financial or legal advice, not a binding offer, and not a guarantee of any return. Every investment carries risk, up to the loss of part or all of the capital. Seek professional advice before deciding.",
+    "OFFERING_PARTY": {
+      "TITLE": "Offered by",
+      "VERIFIED": "Verified office",
+      "NOTE": "This office is the one offering the project. A verified office means the administrators reviewed its registration; it is not a guarantee of the project or its returns."
+    }
   },
   "ADMIN_INVESTMENTS": {
     "LIST": {
