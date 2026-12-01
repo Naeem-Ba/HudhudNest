@@ -88,8 +88,8 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular/build": "^20.3.42",
-    "@angular/cli": "^20.3.42",
+    "@angular/build": "^20.3.43",
+    "@angular/cli": "^20.3.43",
     "@angular/compiler-cli": "^20.3.34",
     "@capacitor/cli": "^8.6.0",
     "@playwright/test": "^1.64.1",
