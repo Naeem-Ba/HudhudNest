@@ -569,7 +569,8 @@ const CONFIG = {
       "المشاركة لا تتطلب معلومات شخصية، واسم المكتب اختياري.",
       "رقم واتساب اختياري دائماً، ولا يؤثر على إجاباتكم.",
       "لن تُنشر الإجابات باسم المكتب.",
-      "نحتفظ بالإجابات مدة " + CONFIG.RETENTION_TEXT + " ثم نحذفها.",
+      "إن تركتم رقماً بموافقتكم يظهر لكم رابط دعوة فيه رمز قصير مشتق من رقم ردّكم، نستعمله لمعرفة من وصل عبر رابطكم، ولا يُظهر اسمكم ولا رقمكم لمن يستلمه.",
+      "نحتفظ بالإجابات مدة "+ CONFIG.RETENTION_TEXT + " ثم نحذفها.",
       "لا توجد إجابة صحيحة أو خاطئة، وإجابة «لا» مفيدة لنا بقدر «نعم»."
     ];
     var ul = el("ul", { className: "privacy" }, items.map(function (t) { return el("li", { text: t }); }));
@@ -858,8 +859,14 @@ const CONFIG = {
     var h = $screen.querySelector("h1"); if (h) h.focus({ preventScroll: true });
   }
   /* Share options: the phone's share sheet when available, plus explicit links, so the person chooses. */
-  function shareBlock() {
-    var url = String(CONFIG.SURVEY_URL || (location.origin + location.pathname));
+  /* Referral code: the last 8 hex characters of the response id. Referred rows carry it as ref = "r_<code>". */
+  function inviteCode(id) {
+    var code = String(id || "").replace(/-/g, "").slice(-8);
+    return /^[0-9a-f]{8}$/.test(code) ? code : null;
+  }
+  function shareBlock(code) {
+    var url = String(CONFIG.SURVEY_URL || (location.origin + location.pathname)) + "?utm_source=share" +
+      (code ? "&utm_medium=referral&ref=r_" + code : "");
     var text = "استبيان قصير لمكاتب العقارات في سوريا عن طريقة عرض العقارات:";
     var enc = encodeURIComponent, list = [];
     if (typeof navigator.share === "function") {
@@ -876,17 +883,23 @@ const CONFIG = {
       else window.prompt("انسخوا الرابط:", url);
     });
     list.push(copy);
-    return el("div", { className: "share" }, [el("h2", { className: "sub-title", text: "ساعدونا بنشر الاستبيان بين زملائكم" }),
-      el("p", { className: "q-help", text: "اختاروا الطريقة التي تناسبكم." }), el("div", { className: "share-list" }, list)]);
+    return el("div", { className: "share" }, [
+      el("h2", { className: "sub-title", text: code ? "قدّموا دوركم: ادعوا 3 مكاتب" : "ساعدونا بنشر الاستبيان بين زملائكم" }),
+      el("p", { className: "q-help", text: code
+        ? "أنتم في قائمة الانتظار. كل مكتب أو وسيط يملأ الاستبيان عبر رابطكم الخاص يقدّم دوركم في دعوات المرحلة التجريبية. انسخوا الرابط الآن، فلن يظهر مرة أخرى بعد إغلاق الصفحة."
+        : "اختاروا الطريقة التي تناسبكم." }),
+      code ? el("p", { className: "q-help", id: "invite_url", dir: "ltr", style: "word-break:break-all", text: url }) : null,
+      el("div", { className: "share-list" }, list)]);
   }
-  function showThanks(withContact) {
+  function showThanks(withContact, submissionId) {
     S.current = "thanks";
     $screen.textContent = "";
     var kids = [el("h1", { tabindex: "-1", text: "شكراً لوقتكم" }), el("p", { className: "status", text: "تم حفظ إجاباتكم. ستساعدنا في فهم احتياجات المكاتب العقارية قبل إطلاق أي شيء." })];
     if (withContact && Number(CONFIG.FOLLOWUP_DAYS) > 0) {
       kids.push(el("p", { className: "note", text: "قد نتواصل معكم عبر واتساب خلال " + Number(CONFIG.FOLLOWUP_DAYS) + " أيام تقريباً بخصوص المرحلة التجريبية فقط، وسنرسل التفاصيل والشروط عند اعتمادها. لا يوجد أي التزام عليكم." }));
     }
-    kids.push(shareBlock());
+    /* A personal link only for offices on the waitlist (they left a number with consent). */
+    kids.push(shareBlock(withContact ? inviteCode(submissionId) : null));
     kids.push(el("p", { className: "q-help", text: "يمكنكم إغلاق هذه الصفحة الآن." }));
     $screen.appendChild(el("div", { className: "center" }, kids));
     $actions.hidden = true; $progress.hidden = true; setError("");
@@ -894,9 +907,10 @@ const CONFIG = {
   }
   function onSaved() {
     var withContact = !!(S.pending && S.pending.contact_consent);
+    var submissionId = S.pending ? S.pending.submission_id : null;
     S.done = true; S.pending = null; sending = false;
     clearAllLocal();                       /* removes progress and the pending copy (incl. the number) */
-    showThanks(withContact);
+    showThanks(withContact, submissionId);
   }
   function send() {
     if (sending || !S.pending) return;
