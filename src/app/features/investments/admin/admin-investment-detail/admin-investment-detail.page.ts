@@ -19,9 +19,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AdminInvestmentApiService } from '../../../../core/api/admin-investment-api.service';
 import { apiErrorText } from '../../../../core/api/api-error-text';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { AdminAgencySummary } from '../../../../core/models/agency.model';
 import {
   AdminInvestmentDocument,
   AdminInvestmentInterest,
+  InvestmentApprovalBlocker,
   InvestmentDocumentType,
   InvestmentProjectReview,
   InvestmentProjectStatus,
@@ -37,13 +40,14 @@ import { FormErrorComponent } from '../../../../shared/ui/form-error.component';
 import { ConfirmModalComponent } from '../../../../shared/ui/confirm-modal.component';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../../shared/pipes/localized-number.pipe';
+import { AdminOfficePickerComponent } from '../admin-office-picker/admin-office-picker.component';
 
 const PROJECT_TYPES: InvestmentProjectType[] = [
   'Residential', 'Commercial', 'Mixed', 'Industrial', 'Land', 'Renovation', 'NewConstruction'
 ];
 const RISK_LEVELS: InvestmentRiskLevel[] = ['Low', 'Medium', 'High', 'VeryHigh'];
 const DOCUMENT_TYPES: InvestmentDocumentType[] = [
-  'ProjectPlan', 'FinancialStatement', 'Valuation', 'LegalDocument', 'Permit', 'Prospectus', 'Other'
+  'ProjectPlan', 'FinancialStatement', 'Valuation', 'LegalDocument', 'Permit', 'Prospectus', 'Other', 'OwnershipDocument'
 ];
 const UPDATE_TYPES: InvestmentUpdateType[] = [
   'General', 'ConstructionStarted', 'RenovationProgress', 'Milestone', 'FinancialUpdate'
@@ -77,7 +81,7 @@ interface PendingWorkflowAction {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ LocalizedDatePipe, LocalizedNumberPipe,
     CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslateModule,
-    LoadingSpinnerComponent, FormErrorComponent, ConfirmModalComponent
+    LoadingSpinnerComponent, FormErrorComponent, ConfirmModalComponent, AdminOfficePickerComponent
   ],
   templateUrl: './admin-investment-detail.page.html',
   styleUrls: ['./admin-investment-detail.page.scss']
@@ -89,6 +93,7 @@ export class AdminInvestmentDetailPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly auth = inject(AuthService);
 
   readonly projectId = this.route.snapshot.paramMap.get('id')!;
 
@@ -108,7 +113,39 @@ export class AdminInvestmentDetailPage implements OnInit {
 
   readonly currentStatus = computed<InvestmentProjectStatus>(() => this.review()?.project.status ?? 'Draft');
   readonly availableActions = computed<InvestmentWorkflowAction[]>(() => VALID_ACTIONS[this.currentStatus()] ?? []);
+  /** Approve stays visible but disabled while something blocks it, with the reasons listed above it. */
+  isActionDisabled(action: InvestmentWorkflowAction): boolean {
+    return action === 'approve' && this.approvalBlockers().length > 0;
+  }
   readonly canEditProgress = computed(() => PROGRESS_STATUSES.includes(this.currentStatus()));
+
+  // ── Offering party and ownership verification (audit D-02/D-03) ──
+  // Mirrors the server's gates so the screen explains what is missing; the server checks every one of them again.
+  readonly offering = computed(() => this.review()?.offering ?? null);
+  readonly isCreator = computed(() => {
+    const creator = this.offering()?.creatorUserId;
+    const me = this.auth.getCurrentUserId();
+    return !!creator && !!me && creator.toLowerCase() === me.toLowerCase();
+  });
+  readonly canChangeOffice = computed(() => this.currentStatus() === 'Draft' || this.currentStatus() === 'Rejected');
+  readonly ownershipDocuments = computed(() => this.documents().filter(d => d.documentType === 'OwnershipDocument'));
+  readonly approvalBlockers = computed<InvestmentApprovalBlocker[]>(() => {
+    const offering = this.offering();
+    const blockers: InvestmentApprovalBlocker[] = [];
+    if (!offering) return ['NO_OFFICE'];
+    if (!offering.officeIsActive) blockers.push('OFFICE_INACTIVE');
+    if (offering.verificationStatus !== 'Verified') blockers.push('OFFICE_NOT_VERIFIED');
+    if (!offering.ownershipVerified) blockers.push('OWNERSHIP_NOT_VERIFIED');
+    if (this.isCreator()) blockers.push('IS_CREATOR');
+    return blockers;
+  });
+  readonly canVerifyOwnership = computed(() =>
+    this.currentStatus() === 'UnderReview' && !!this.offering() && !this.offering()!.ownershipVerified
+    && !this.isCreator() && this.ownershipDocuments().length > 0);
+  readonly changingOffice = signal(false);
+  readonly savingOffice = signal(false);
+  readonly verifyingOwnership = signal(false);
+  verifyNote = '';
 
   readonly overviewSubmitted = signal(false);
   readonly savingOverview = signal(false);
@@ -285,6 +322,46 @@ export class AdminInvestmentDetailPage implements OnInit {
 
   // ── Workflow ──────────────────────────────────────────────────
 
+  // ── Offering office / ownership verification ──────────────────
+
+  onOfficeChosen(office: AdminAgencySummary | null): void {
+    if (!office) return;
+    this.savingOffice.set(true);
+    this.api.assignOfferingAgency(this.projectId, office.id).subscribe({
+      next: () => {
+        this.toast.success(this.translate.instant('ADMIN_INVESTMENTS.OFFERING.OFFICE_SAVED'));
+        this.savingOffice.set(false);
+        this.changingOffice.set(false);
+        this.loadAll();
+      },
+      error: err => {
+        this.toast.error(apiErrorText(err) || this.translate.instant('ADMIN_INVESTMENTS.OFFERING.OFFICE_ERROR'));
+        this.savingOffice.set(false);
+      }
+    });
+  }
+
+  verifyOwnership(): void {
+    if (!this.canVerifyOwnership()) return;
+    this.verifyingOwnership.set(true);
+    this.api.verifyOwnership(this.projectId, this.verifyNote.trim() || null).subscribe({
+      next: () => {
+        this.toast.success(this.translate.instant('ADMIN_INVESTMENTS.OFFERING.VERIFIED_OK'));
+        this.verifyingOwnership.set(false);
+        this.verifyNote = '';
+        this.loadAll();
+      },
+      error: err => {
+        this.toast.error(apiErrorText(err) || this.translate.instant('ADMIN_INVESTMENTS.OFFERING.VERIFY_ERROR'));
+        this.verifyingOwnership.set(false);
+      }
+    });
+  }
+
+  blockerKey(blocker: InvestmentApprovalBlocker): string {
+    return `ADMIN_INVESTMENTS.OFFERING.BLOCKER_${blocker}`;
+  }
+
   requestAction(action: InvestmentWorkflowAction): void {
     const danger = action === 'reject' || action === 'suspend' || action === 'close';
     this.rejectReason = '';
@@ -427,7 +504,9 @@ export class AdminInvestmentDetailPage implements OnInit {
     if (!this.selectedFile) return;
 
     this.uploadingDocument.set(true);
-    this.api.uploadDocument(this.projectId, this.selectedFile, this.selectedDocumentType, this.documentIsPublic).subscribe({
+    // A deed or authorisation is never public: the server refuses it, and the box is off for this type.
+    const isPublic = this.selectedDocumentType === 'OwnershipDocument' ? false : this.documentIsPublic;
+    this.api.uploadDocument(this.projectId, this.selectedFile, this.selectedDocumentType, isPublic).subscribe({
       next: () => {
         this.toast.success(this.translate.instant('ADMIN_INVESTMENTS.DETAIL.DOCUMENT_UPLOADED'));
         this.uploadingDocument.set(false);

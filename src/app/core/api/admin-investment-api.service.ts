@@ -6,6 +6,8 @@
 //   GET    /api/admin/investments/projects/{id}                               ← full review
 //   POST   /api/admin/investments/projects                                    ← create (Draft)
 //   PUT    /api/admin/investments/projects/{id}                               ← edit content/params
+//   PUT    /api/admin/investments/projects/{id}/offering-agency  { agencyId } ← name/change the offering office (draft or returned only)
+//   POST   /api/admin/investments/projects/{id}/verify-ownership { note }     ← the administrator confirms ownership (not the creator)
 //   POST   /api/admin/investments/projects/{id}/submit-review                 ← workflow
 //   POST   /api/admin/investments/projects/{id}/approve                       ← workflow
 //   POST   /api/admin/investments/projects/{id}/reject           { reason }   ← workflow
@@ -79,6 +81,16 @@ export class AdminInvestmentApiService {
 
   updateProject(id: string, request: UpdateInvestmentProjectRequest): Observable<void> {
     return this.api.put<void>(`${this.endpoint}/projects/${id}`, request);
+  }
+
+  /** Names or changes the office that offers the project; only while it is a draft or returned. */
+  assignOfferingAgency(id: string, agencyId: string): Observable<void> {
+    return this.api.put<void>(`${this.endpoint}/projects/${id}/offering-agency`, { agencyId });
+  }
+
+  /** The administrator confirms the office's ownership of, or authority over, the property. 403 for the project's creator. */
+  verifyOwnership(id: string, note: string | null): Observable<void> {
+    return this.api.post<void>(`${this.endpoint}/projects/${id}/verify-ownership`, { note });
   }
 
   // ── Workflow — one explicit call per transition, never a status PUT ─

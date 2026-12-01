@@ -208,3 +208,12 @@ textarea { resize: vertical; }
 @include bp.mobile {
   .field-row { flex-direction: column; }
 }
+
+/* Offering office and ownership verification (audit D-02/D-03) */
+.facts { display: flex; flex-direction: column; gap: .6rem; margin: 0 0 1rem; }
+.facts > div { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: .75rem; align-items: baseline; }
+.facts dt { color: var(--gray-500); font-size: var(--text-sm); font-weight: 600; }
+.facts dd { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.subhead { margin: 1rem 0 .4rem; font-size: 1rem; color: var(--text-strong); }
+.blockers { margin: 0 0 .75rem; padding-inline-start: 1.2rem; color: var(--warning-text); font-size: var(--text-sm); }
+@media (max-width: 600px) { .facts > div { grid-template-columns: 1fr; gap: .15rem; } }

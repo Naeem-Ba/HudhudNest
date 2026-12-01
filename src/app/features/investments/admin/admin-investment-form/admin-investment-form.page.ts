@@ -24,6 +24,8 @@ import { PropertyApiService } from '../../../../core/api/property-api.service';
 import { InvestmentProjectType } from '../../../../core/models/investment.model';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { FormErrorComponent } from '../../../../shared/ui/form-error.component';
+import { AdminAgencySummary } from '../../../../core/models/agency.model';
+import { AdminOfficePickerComponent } from '../admin-office-picker/admin-office-picker.component';
 
 const PROJECT_TYPES: InvestmentProjectType[] = [
   'Residential', 'Commercial', 'Mixed', 'Industrial', 'Land', 'Renovation', 'NewConstruction'
@@ -33,7 +35,7 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
   selector: 'app-admin-investment-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, TranslateModule, FormErrorComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, TranslateModule, FormErrorComponent, AdminOfficePickerComponent],
   template: `
     <section class="page">
       <header class="page-header">
@@ -57,6 +59,15 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
           <p class="property-preview property-preview--error" *ngIf="propertyLookupError()">
             {{ 'ADMIN_INVESTMENTS.FORM.PROPERTY_NOT_FOUND' | translate }}
           </p>
+        </div>
+
+        <div class="field">
+          <label>{{ 'ADMIN_INVESTMENTS.FORM.OFFERING_OFFICE' | translate }}</label>
+          <app-admin-office-picker (officeSelected)="onOfficeSelected($event)"></app-admin-office-picker>
+          <p class="field-error" *ngIf="submitted() && !form.controls.offeringAgencyId.value">
+            {{ 'ADMIN_INVESTMENTS.FORM.OFFERING_OFFICE_REQUIRED' | translate }}
+          </p>
+          <p class="field-hint">{{ 'ADMIN_INVESTMENTS.FORM.OFFERING_OFFICE_HINT' | translate }}</p>
         </div>
 
         <div class="field">
@@ -118,6 +129,8 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
     }
     textarea { resize: vertical; }
 
+    .field-error { margin:0; font-size:.85rem; color: var(--danger-text); }
+    .field-hint { margin:0; font-size:.8rem; color: var(--gray-500); }
     .property-lookup { display:flex; gap:.5rem; }
     .property-lookup input { flex: 1; }
     .property-preview { margin:.2rem 0 0; font-size:.85rem; color: var(--success-text); }
@@ -147,11 +160,16 @@ export class AdminInvestmentFormPage {
 
   readonly form = this.fb.nonNullable.group({
     propertyId: ['', [Validators.required]],
+    offeringAgencyId: ['', [Validators.required]],
     title: ['', [Validators.required, Validators.maxLength(200)]],
     description: ['', [Validators.required, Validators.maxLength(8000)]],
     projectType: ['Residential' as InvestmentProjectType, [Validators.required]],
     currency: ['USD', [Validators.required, Validators.minLength(3), Validators.maxLength(3)]]
   });
+
+  onOfficeSelected(office: AdminAgencySummary | null): void {
+    this.form.controls.offeringAgencyId.setValue(office?.id ?? '');
+  }
 
   lookupProperty(): void {
     const propertyId = this.form.controls.propertyId.value.trim();
@@ -188,6 +206,7 @@ export class AdminInvestmentFormPage {
     this.api
       .createProject({
         propertyId: value.propertyId.trim(),
+        offeringAgencyId: value.offeringAgencyId,
         title: value.title.trim(),
         description: value.description.trim(),
         projectType: value.projectType,

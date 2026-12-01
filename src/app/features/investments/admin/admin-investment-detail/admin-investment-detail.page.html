@@ -30,6 +30,10 @@
       </li>
     </ul>
 
+    <ul class="blockers" *ngIf="currentStatus() === 'UnderReview' && approvalBlockers().length > 0">
+      <li *ngFor="let blocker of approvalBlockers()">{{ blockerKey(blocker) | translate }}</li>
+    </ul>
+
     <p class="rejection-reason" *ngIf="review()?.rejectionReason">
       {{ 'ADMIN_INVESTMENTS.DETAIL.REJECTION_REASON' | translate }}: {{ review()?.rejectionReason }}
     </p>
@@ -41,6 +45,7 @@
         class="btn"
         [class.btn--danger]="action === 'reject' || action === 'suspend' || action === 'close'"
         [class.btn--primary]="action !== 'reject' && action !== 'suspend' && action !== 'close'"
+        [disabled]="isActionDisabled(action)"
         (click)="requestAction(action)"
       >
         {{ actionLabelKey(action) | translate }}
@@ -49,6 +54,93 @@
         {{ 'ADMIN_INVESTMENTS.DETAIL.NO_ACTIONS' | translate }}
       </p>
     </div>
+  </section>
+
+  <!-- ── Offering office and ownership verification (audit D-02/D-03) ── -->
+  <section class="card" data-testid="offering-card">
+    <h2>{{ 'ADMIN_INVESTMENTS.OFFERING.TITLE' | translate }}</h2>
+    <p class="section-note">{{ 'ADMIN_INVESTMENTS.OFFERING.NOTE' | translate }}</p>
+
+    <ng-container *ngIf="offering() as offering; else noOfficeTpl">
+      <dl class="facts">
+        <div>
+          <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.OFFICE' | translate }}</dt>
+          <dd>
+            <a [routerLink]="['/offices', offering.slug]" target="_blank" rel="noopener">{{ offering.name }}</a>
+            <span class="visibility-chip" [class.visibility-chip--public]="offering.verificationStatus === 'Verified'">
+              {{ ('OFFICES.VERIFICATION.' + offering.verificationStatus.toUpperCase()) | translate }}
+            </span>
+            <span class="visibility-chip" *ngIf="!offering.officeIsActive">{{ 'ADMIN_INVESTMENTS.OFFICE_PICKER.INACTIVE' | translate }}</span>
+          </dd>
+        </div>
+        <div *ngIf="offering.licenseNumber">
+          <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.LICENSE' | translate }}</dt>
+          <dd dir="ltr">{{ offering.licenseNumber }}</dd>
+        </div>
+        <div *ngIf="offering.city">
+          <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.CITY' | translate }}</dt>
+          <dd>{{ offering.city }}</dd>
+        </div>
+        <div *ngIf="offering.contactPhone || offering.contactEmail">
+          <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.CONTACT' | translate }}</dt>
+          <dd><span dir="ltr">{{ offering.contactPhone || '' }}</span> <span dir="ltr">{{ offering.contactEmail || '' }}</span></dd>
+        </div>
+        <div>
+          <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.OWNERSHIP' | translate }}</dt>
+          <dd>
+            <span class="visibility-chip" [class.visibility-chip--public]="offering.ownershipVerified">
+              {{ (offering.ownershipVerified ? 'ADMIN_INVESTMENTS.OFFERING.OWNERSHIP_VERIFIED' : 'ADMIN_INVESTMENTS.OFFERING.OWNERSHIP_NOT_VERIFIED') | translate }}
+            </span>
+            <ng-container *ngIf="offering.ownershipVerified && offering.ownershipVerifiedAt">
+              {{ offering.ownershipVerifiedAt | localDate:'mediumDate' }}
+            </ng-container>
+          </dd>
+        </div>
+        <div *ngIf="offering.ownershipVerificationNote">
+          <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.NOTE_LABEL' | translate }}</dt>
+          <dd>{{ offering.ownershipVerificationNote }}</dd>
+        </div>
+      </dl>
+
+      <p class="section-note section-note--warning" *ngIf="isCreator()">⚠️ {{ 'ADMIN_INVESTMENTS.OFFERING.YOU_CREATED' | translate }}</p>
+
+      <h3 class="subhead">{{ 'ADMIN_INVESTMENTS.OFFERING.OWNERSHIP_DOCS' | translate }}</h3>
+      <ul class="document-list" *ngIf="ownershipDocuments().length > 0">
+        <li *ngFor="let doc of ownershipDocuments(); trackBy: trackByDocId">
+          <span class="doc-name">{{ doc.fileName }}</span>
+          <span class="visibility-chip">{{ 'ADMIN_INVESTMENTS.DETAIL.PRIVATE' | translate }}</span>
+          <a class="btn btn--outline btn--small" [href]="doc.url" target="_blank" rel="noopener noreferrer">{{ 'ADMIN_INVESTMENTS.OFFERING.OPEN_DOCUMENT' | translate }}</a>
+        </li>
+      </ul>
+      <p class="empty-note" *ngIf="ownershipDocuments().length === 0">{{ 'ADMIN_INVESTMENTS.OFFERING.NO_OWNERSHIP_DOCS' | translate }}</p>
+
+      <form class="form" *ngIf="canVerifyOwnership()" (ngSubmit)="verifyOwnership()">
+        <div class="field">
+          <label for="verify-note">{{ 'ADMIN_INVESTMENTS.OFFERING.VERIFY_NOTE_LABEL' | translate }}</label>
+          <textarea id="verify-note" name="verifyNote" rows="2" maxlength="1000" [(ngModel)]="verifyNote"></textarea>
+          <p class="section-note">{{ 'ADMIN_INVESTMENTS.OFFERING.VERIFY_HINT' | translate }}</p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" [disabled]="verifyingOwnership()">
+            {{ verifyingOwnership() ? ('COMMON.SAVING' | translate) : ('ADMIN_INVESTMENTS.OFFERING.VERIFY_ACTION' | translate) }}
+          </button>
+        </div>
+      </form>
+    </ng-container>
+
+    <ng-template #noOfficeTpl>
+      <p class="section-note section-note--warning">⚠️ {{ 'ADMIN_INVESTMENTS.OFFERING.NO_OFFICE' | translate }}</p>
+    </ng-template>
+
+    <ng-container *ngIf="canChangeOffice()">
+      <button type="button" class="btn btn--outline" *ngIf="!changingOffice()" (click)="changingOffice.set(true)">
+        {{ (offering() ? 'ADMIN_INVESTMENTS.OFFERING.CHANGE_OFFICE' : 'ADMIN_INVESTMENTS.OFFERING.CHOOSE_OFFICE') | translate }}
+      </button>
+      <div *ngIf="changingOffice()">
+        <app-admin-office-picker (officeSelected)="onOfficeChosen($event)"></app-admin-office-picker>
+        <p class="section-note" *ngIf="savingOffice()">{{ 'COMMON.SAVING' | translate }}</p>
+      </div>
+    </ng-container>
   </section>
 
   <!-- ── Progress after the editing stage (P10-D12) ───────── -->
@@ -333,7 +425,7 @@
         <option *ngFor="let type of documentTypes" [value]="type">{{ ('INVESTMENTS.DOCUMENT_TYPE.' + type.toUpperCase()) | translate }}</option>
       </select>
       <label class="checkbox-label">
-        <input type="checkbox" [(ngModel)]="documentIsPublic" [ngModelOptions]="{standalone: true}" />
+        <input type="checkbox" [(ngModel)]="documentIsPublic" [ngModelOptions]="{standalone: true}" [disabled]="selectedDocumentType === 'OwnershipDocument'" />
         {{ 'ADMIN_INVESTMENTS.DETAIL.MAKE_PUBLIC' | translate }}
       </label>
       <button type="button" class="btn btn--primary" [disabled]="!selectedFile || uploadingDocument()" (click)="uploadDocument()">
@@ -351,6 +443,7 @@
         <button
           type="button"
           class="btn btn--outline btn--small"
+          *ngIf="doc.documentType !== 'OwnershipDocument'"
           [disabled]="togglingDocumentId() === doc.id"
           (click)="toggleDocumentVisibility(doc)"
         >

@@ -2777,7 +2777,8 @@
       "LEGALDOCUMENT": "Legal document",
       "PERMIT": "Permit",
       "PROSPECTUS": "Prospectus",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "OWNERSHIPDOCUMENT": "Ownership or authorisation document (private)"
     },
     "UPDATES": {
       "TITLE": "Project Updates"
@@ -2829,7 +2830,11 @@
       "LOAD_ERROR": "Could not load investment projects.",
       "EMPTY_TITLE": "No investment projects yet",
       "EMPTY_MESSAGE": "Create the first investment project to get started.",
-      "COL_INTERESTS": "Interested"
+      "COL_INTERESTS": "Interested",
+      "COL_OFFICE": "Offering office",
+      "NO_OFFICE": "No offering office",
+      "OWNERSHIP_VERIFIED": "Ownership verified",
+      "OWNERSHIP_PENDING": "Ownership not verified"
     },
     "FORM": {
       "CREATE_TITLE": "New Investment Project",
@@ -2853,12 +2858,15 @@
       "END_DATE": "End date",
       "CREATE_SUBMIT": "Create project",
       "CREATE_SUCCESS": "Investment project created as a Draft.",
-      "CREATE_ERROR": "Could not create the investment project."
+      "CREATE_ERROR": "Could not create the investment project.",
+      "OFFERING_OFFICE": "Offering office",
+      "OFFERING_OFFICE_REQUIRED": "Choose the office that offers this project.",
+      "OFFERING_OFFICE_HINT": "Any registered real estate office. The project cannot be approved until the office is verified and ownership is verified."
     },
     "WORKFLOW": {
       "ACTION_SUBMIT_REVIEW": "Submit for review",
       "ACTION_APPROVE": "Approve",
-      "ACTION_REJECT": "Reject",
+      "ACTION_REJECT": "Return to the office (reject)",
       "ACTION_SCHEDULE": "Schedule for publishing",
       "ACTION_PUBLISH": "Publish",
       "ACTION_SUSPEND": "Suspend",
@@ -2892,7 +2900,7 @@
       "READINESS_DOCUMENTS": "Required public documents (project plan, financial statement)",
       "REJECTION_REASON": "Rejection reason",
       "CONFIRM_ACTION_INTRO": "Current status: {{status}}. Confirm this action?",
-      "REJECT_REASON_LABEL": "Reason (shown to the project owner)",
+      "REJECT_REASON_LABEL": "Reason (shown to the office)",
       "SCHEDULE_AT_LABEL": "Scheduled publish date/time (optional)",
       "SCHEDULE_HINT": "Leave empty to allow publishing immediately once Scheduled. Time is in your device's time zone. The project is published automatically when the time comes, provided the publish requirements are met.",
       "OVERVIEW_TITLE": "Overview",
@@ -2937,6 +2945,43 @@
       "INTEREST_STATUS_WITHDRAWN": "Withdrawn",
       "INTEREST_STATUS_CONTACTED": "Contacted",
       "DOCUMENT_PRIVACY_WARNING": "Note: \"Private\" means not listed on the project page; it is not confidential. Anyone with the file link can open it. Do not upload sensitive documents here (IDs, signed contracts, bank details)."
+    },
+    "OFFICE_PICKER": {
+      "PLACEHOLDER": "Search by office name (at least 2 characters)",
+      "NO_RESULTS": "No office with this name.",
+      "INACTIVE": "Deactivated",
+      "CHANGE": "Change"
+    },
+    "OFFERING": {
+      "TITLE": "Offering office and ownership verification",
+      "NOTE": "Here you verify the office and the ownership of the property or the owner's authorisation. Whoever created the project cannot verify its ownership, approve it or publish it.",
+      "OFFICE": "Office",
+      "LICENSE": "License number",
+      "CITY": "City",
+      "CONTACT": "Contact",
+      "OWNERSHIP": "Property ownership",
+      "OWNERSHIP_VERIFIED": "Verified",
+      "OWNERSHIP_NOT_VERIFIED": "Not verified yet",
+      "NOTE_LABEL": "Verification note",
+      "YOU_CREATED": "You created this project, so you cannot verify its ownership, approve it or publish it. Another administrator is needed.",
+      "OWNERSHIP_DOCS": "Ownership or authorisation document",
+      "OPEN_DOCUMENT": "Open",
+      "NO_OWNERSHIP_DOCS": "The office has not uploaded an ownership or authorisation document yet. Ownership cannot be verified without one.",
+      "VERIFY_NOTE_LABEL": "Verification note (optional)",
+      "VERIFY_HINT": "Open and review the document before verifying. The decision is yours; the system makes no legal judgement about the document.",
+      "VERIFY_ACTION": "I verified the ownership",
+      "VERIFIED_OK": "Ownership verified.",
+      "VERIFY_ERROR": "Could not verify ownership.",
+      "OFFICE_SAVED": "Offering office set.",
+      "OFFICE_ERROR": "Could not set the offering office.",
+      "CHANGE_OFFICE": "Change office",
+      "CHOOSE_OFFICE": "Choose office",
+      "NO_OFFICE": "This project has no offering office (it predates the feature). Choose one before it can be approved.",
+      "BLOCKER_NO_OFFICE": "No offering office: choose one first.",
+      "BLOCKER_OFFICE_INACTIVE": "The office is deactivated.",
+      "BLOCKER_OFFICE_NOT_VERIFIED": "The office is not verified by an administrator: verify it in the offices directory.",
+      "BLOCKER_OWNERSHIP_NOT_VERIFIED": "Property ownership is not verified yet.",
+      "BLOCKER_IS_CREATOR": "You created this project; another administrator must approve it."
     }
   },
   "LANDING": {

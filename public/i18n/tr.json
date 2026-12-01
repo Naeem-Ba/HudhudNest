@@ -2777,7 +2777,8 @@
       "LEGALDOCUMENT": "Hukuki belge",
       "PERMIT": "Ruhsat / izin",
       "PROSPECTUS": "İzahname",
-      "OTHER": "Diğer"
+      "OTHER": "Diğer",
+      "OWNERSHIPDOCUMENT": "Mülkiyet veya yetki belgesi (özel)"
     },
     "UPDATES": {
       "TITLE": "Proje güncellemeleri"
@@ -2829,7 +2830,11 @@
       "LOAD_ERROR": "Yatırım projeleri yüklenemedi.",
       "EMPTY_TITLE": "Henüz yatırım projesi yok",
       "EMPTY_MESSAGE": "Başlamak için ilk yatırım projesini oluşturun.",
-      "COL_INTERESTS": "İlgilenen"
+      "COL_INTERESTS": "İlgilenen",
+      "COL_OFFICE": "Teklif eden ofis",
+      "NO_OFFICE": "Teklif eden ofis yok",
+      "OWNERSHIP_VERIFIED": "Mülkiyet doğrulandı",
+      "OWNERSHIP_PENDING": "Mülkiyet doğrulanmadı"
     },
     "FORM": {
       "CREATE_TITLE": "Yeni yatırım projesi",
@@ -2853,12 +2858,15 @@
       "END_DATE": "Bitiş tarihi",
       "CREATE_SUBMIT": "Projeyi oluştur",
       "CREATE_SUCCESS": "Yatırım projesi taslak olarak oluşturuldu.",
-      "CREATE_ERROR": "Yatırım projesi oluşturulamadı."
+      "CREATE_ERROR": "Yatırım projesi oluşturulamadı.",
+      "OFFERING_OFFICE": "Teklif eden ofis",
+      "OFFERING_OFFICE_REQUIRED": "Bu projeyi sunan ofisi seçin.",
+      "OFFERING_OFFICE_HINT": "Kayıtlı herhangi bir emlak ofisi. Ofis doğrulanmadan ve mülkiyet doğrulanmadan proje onaylanamaz."
     },
     "WORKFLOW": {
       "ACTION_SUBMIT_REVIEW": "İncelemeye gönder",
       "ACTION_APPROVE": "Onayla",
-      "ACTION_REJECT": "Reddet",
+      "ACTION_REJECT": "Ofise iade et (reddet)",
       "ACTION_SCHEDULE": "Yayın için planla",
       "ACTION_PUBLISH": "Yayınla",
       "ACTION_SUSPEND": "Askıya al",
@@ -2892,7 +2900,7 @@
       "READINESS_DOCUMENTS": "Gerekli herkese açık belgeler (proje planı, finansal tablo)",
       "REJECTION_REASON": "Ret gerekçesi",
       "CONFIRM_ACTION_INTRO": "Mevcut durum: {{status}}. Bu işlem onaylansın mı?",
-      "REJECT_REASON_LABEL": "Gerekçe (proje sahibine gösterilir)",
+      "REJECT_REASON_LABEL": "Gerekçe (ofise gösterilir)",
       "SCHEDULE_AT_LABEL": "Planlanan yayın tarihi/saati (isteğe bağlı)",
       "SCHEDULE_HINT": "Planlandı durumuna geçer geçmez hemen yayınlanmasına izin vermek için boş bırakın. Saat, cihazınızın saat dilimindedir. Zamanı geldiğinde, yayın koşulları sağlanmışsa proje otomatik olarak yayınlanır.",
       "OVERVIEW_TITLE": "Genel bakış",
@@ -2937,6 +2945,43 @@
       "INTEREST_STATUS_WITHDRAWN": "Geri çekildi",
       "INTEREST_STATUS_CONTACTED": "İletişime geçildi",
       "DOCUMENT_PRIVACY_WARNING": "Not: \"Özel\", proje sayfasında listelenmediği anlamına gelir; gizli olduğu anlamına gelmez. Dosya bağlantısına sahip herkes açabilir. Buraya hassas belgeler (kimlikler, imzalı sözleşmeler, banka bilgileri) yüklemeyin."
+    },
+    "OFFICE_PICKER": {
+      "PLACEHOLDER": "Ofis adıyla ara (en az 2 karakter)",
+      "NO_RESULTS": "Bu adla bir ofis yok.",
+      "INACTIVE": "Devre dışı",
+      "CHANGE": "Değiştir"
+    },
+    "OFFERING": {
+      "TITLE": "Teklif eden ofis ve mülkiyet doğrulaması",
+      "NOTE": "Burada ofisi ve gayrimenkulün mülkiyetini veya mal sahibinin yetkisini doğrularsınız. Projeyi oluşturan kişi mülkiyetini doğrulayamaz, onaylayamaz ve yayımlayamaz.",
+      "OFFICE": "Ofis",
+      "LICENSE": "Lisans numarası",
+      "CITY": "Şehir",
+      "CONTACT": "İletişim",
+      "OWNERSHIP": "Gayrimenkul mülkiyeti",
+      "OWNERSHIP_VERIFIED": "Doğrulandı",
+      "OWNERSHIP_NOT_VERIFIED": "Henüz doğrulanmadı",
+      "NOTE_LABEL": "Doğrulama notu",
+      "YOU_CREATED": "Bu projeyi siz oluşturdunuz; bu yüzden mülkiyetini doğrulayamaz, onaylayamaz ve yayımlayamazsınız. Başka bir yönetici gerekir.",
+      "OWNERSHIP_DOCS": "Mülkiyet veya yetki belgesi",
+      "OPEN_DOCUMENT": "Aç",
+      "NO_OWNERSHIP_DOCS": "Ofis henüz bir mülkiyet veya yetki belgesi yüklemedi. Belge olmadan mülkiyet doğrulanamaz.",
+      "VERIFY_NOTE_LABEL": "Doğrulama notu (isteğe bağlı)",
+      "VERIFY_HINT": "Doğrulamadan önce belgeyi açıp inceleyin. Karar sizindir; sistem belge hakkında hukuki bir değerlendirme yapmaz.",
+      "VERIFY_ACTION": "Mülkiyeti doğruladım",
+      "VERIFIED_OK": "Mülkiyet doğrulandı.",
+      "VERIFY_ERROR": "Mülkiyet doğrulanamadı.",
+      "OFFICE_SAVED": "Teklif eden ofis belirlendi.",
+      "OFFICE_ERROR": "Teklif eden ofis belirlenemedi.",
+      "CHANGE_OFFICE": "Ofisi değiştir",
+      "CHOOSE_OFFICE": "Ofis seç",
+      "NO_OFFICE": "Bu projenin teklif eden ofisi yok (bu özellikten önce oluşturulmuş). Onaylanabilmesi için bir ofis seçin.",
+      "BLOCKER_NO_OFFICE": "Teklif eden ofis yok: önce birini seçin.",
+      "BLOCKER_OFFICE_INACTIVE": "Ofis devre dışı.",
+      "BLOCKER_OFFICE_NOT_VERIFIED": "Ofis bir yönetici tarafından doğrulanmadı: ofis rehberinde doğrulayın.",
+      "BLOCKER_OWNERSHIP_NOT_VERIFIED": "Gayrimenkul mülkiyeti henüz doğrulanmadı.",
+      "BLOCKER_IS_CREATOR": "Projeyi siz oluşturdunuz; onaylaması için başka bir yönetici gerekir."
     }
   },
   "LANDING": {
