@@ -499,6 +499,7 @@ var CONFIG = {
         h('li', null, 'الغرض: البحث وفهم احتياجات السوق العقاري لتطوير منصة HUDHUDNEST.'),
         h('li', null, 'نجمع إجاباتك على الأسئلة، ومصدر الوصول إلى الرابط (مثل اسم الحملة)، ونوع الجهاز (هاتف أو كمبيوتر) فقط. لا نخزّن عنوان IP مع إجاباتك ولا نجمع موقعك الدقيق، لكن مزوّدي الاستضافة (Netlify وSupabase) قد يسجّلون عنوان IP تقنياً في سجلاتهم.'),
         h('li', null, 'لا يوجد سؤال إلزامي عن معلومات شخصية. الاسم ورقم واتساب اختياريان، ولا نحفظهما ولا نتواصل معك إلا بموافقتك الصريحة.'),
+        h('li', null, 'إن تركت رقمك بموافقتك يظهر لك رابط دعوة فيه رمز قصير مشتق من رقم ردّك، نستعمله لمعرفة من وصل عبر رابطك. الرمز لا يُظهر اسمك ولا رقمك لمن يستلم الرابط.'),
         h('li', null, CONFIG.RETENTION_TEXT),
         h('li', null, 'لطلب حذف بياناتك أو أي استفسار: ', mail ? h('a', { href: 'mailto:' + mail }, mail) : 'من خلال صفحة سياسة الخصوصية', '.')),
       CONFIG.PRIVACY_URL ? h('a', { href: CONFIG.PRIVACY_URL, target: '_blank', rel: 'noopener' }, 'سياسة الخصوصية الكاملة') : null);
@@ -611,6 +612,7 @@ var CONFIG = {
         body = [
           h('h2', { id: 'q12_t', 'data-focus': true }, 'هل تريد دعوة للتجربة المبكرة؟'),
           h('p', { cls: 'hint' }, 'اختياري بالكامل. يمكنك ترك الحقول فارغة والضغط على إرسال.'),
+          h('p', { cls: 'hint' }, 'إن تركت رقمك تدخل قائمة الانتظار وتحصل بعد الإرسال على رابط دعوة خاص بك: كل من يملأ الاستبيان عبره يقدّم دورك.'),
           h('label', { cls: 'field', 'for': 'c_name' }, 'الاسم (اختياري)'),
           h('input', { type: 'text', id: 'c_name', maxlength: 80, autocomplete: 'name' }),
           h('label', { cls: 'field', 'for': 'c_phone' }, 'رقم واتساب مع رمز الدولة (اختياري)'),
@@ -1098,10 +1100,13 @@ var CONFIG = {
   }
 
   // Share options: the phone's own share sheet when available, plus explicit links, so the person chooses.
-  function shareNodes(url, text) {
+  function shareNodes(url, text, invite) {
     var enc = encodeURIComponent, full = text, nodes = [];
-    nodes.push(h('h2', { style: 'font-size:1.05rem;margin:22px 0 4px' }, 'ساعدنا بمشاركة الاستبيان'));
-    nodes.push(h('p', { cls: 'hint', style: 'margin-top:0' }, 'اختر الطريقة التي تناسبك.'));
+    nodes.push(h('h2', { style: 'font-size:1.05rem;margin:22px 0 4px' }, invite ? 'قدّم دورك: ادعُ 3 أصدقاء' : 'ساعدنا بمشاركة الاستبيان'));
+    nodes.push(h('p', { cls: 'hint', style: 'margin-top:0' }, invite
+      ? 'أنت في قائمة الانتظار. كل من يملأ الاستبيان عبر رابطك الخاص يقدّم دورك في دعوات التجربة المبكرة. انسخ الرابط الآن، فلن يظهر مرة أخرى بعد إغلاق الصفحة.'
+      : 'اختر الطريقة التي تناسبك.'));
+    if (invite) nodes.push(h('p', { cls: 'ref', id: 'invite_url', dir: 'ltr', style: 'word-break:break-all;margin:0 0 8px' }, url));
     var list = [];
     if (typeof navigator.share === 'function') {
       list.push(h('button', { type: 'button', cls: 'btn btn-primary', id: 'share_native' }, 'مشاركة عبر تطبيقات هاتفك'));
@@ -1123,16 +1128,26 @@ var CONFIG = {
     return nodes;
   }
 
+  // Referral code: the LAST 8 hex characters of the response id (the first 8 are the deletion reference shown to the
+  // participant, so they are never put in a shareable link). Referred rows carry it as utm_content = 'r_<code>'.
+  function inviteCode(id) {
+    var code = String(id || '').replace(/-/g, '').slice(-8);
+    return /^[0-9a-f]{8}$/.test(code) ? code : null;
+  }
+
   function renderThanks(screened, ref, withContact) {
     state.phase = 'done';
     setProgress(100);
-    var shareUrl = (CONFIG.SURVEY_URL || (location.origin + location.pathname)) + '?utm_source=share';
+    // A personal link only for people on the waitlist (they left a number with consent).
+    var code = (!screened && withContact) ? inviteCode(ref) : null;
+    var shareUrl = (CONFIG.SURVEY_URL || (location.origin + location.pathname)) + '?utm_source=share' +
+      (code ? '&utm_medium=referral&utm_content=r_' + code : '');
     var shareText = 'استبيان قصير (نحو 5 دقائق) عن تجربة البحث عن عقار في دمشق وريفها: ' + shareUrl;
     mount(screenEl,
       h('h1', { 'data-focus': true }, 'شكراً لوقتك 🙏'),
       !screened ? h('p', null, 'إجاباتك ستساعدنا نبني شيئاً يحل مشكلة حقيقية.') : h('p', null, 'هذا الاستبيان مخصص لمن يبحث أو بحث عن عقار خلال آخر سنة. نقدّر وقتك.'),
       (!screened && withContact) ? h('p', null, 'سنتواصل معك عند فتح التجربة المبكرة.') : null,
-      shareNodes(shareUrl, shareText),
+      shareNodes(shareUrl, shareText, !!code),
       ref ? h('p', { cls: 'hint', style: 'margin-top:16px' }, 'الرقم المرجعي لردّك (لطلب الحذف لاحقاً): ', h('span', { cls: 'ref' }, ref.slice(0, 8))) : null);
     focusHeading();
   }
