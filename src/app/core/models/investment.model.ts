@@ -363,3 +363,59 @@ export interface AddInvestmentUpdateRequest {
   content: string;
   updateType: InvestmentUpdateType;
 }
+
+// ── Office workbench (audit 2026-12-01, D-02): GET/POST/PUT /api/agency/investments ──────
+
+export interface AgencyInvestmentListItem {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  title: string;
+  status: InvestmentProjectStatus;
+  projectType: InvestmentProjectType;
+  targetAmount: number;
+  currency: string;
+  createdAt: string;
+  publishedAt: string | null;
+  /** Why the administrators sent it back; set while the project is Rejected. */
+  rejectionReason: string | null;
+  isOwnershipVerified: boolean;
+  /** True while the project is still the office's to edit (Draft or returned). */
+  canEdit: boolean;
+}
+
+export interface AgencyInvestmentReadiness {
+  hasTitleAndDescription: boolean;
+  hasFinancials: boolean;
+  hasOwnershipDocument: boolean;
+  officeIsVerified: boolean;
+  /** Only the office owner may send the project to the administrators. */
+  isOwner: boolean;
+  canSubmit: boolean;
+}
+
+export interface AgencyInvestmentDocument extends InvestmentDocument {
+  isPublic?: boolean;
+}
+
+/** The office's view: no risk assessment and no list of interested investors, on purpose. */
+export interface AgencyInvestmentDetails {
+  project: InvestmentProjectDetails;
+  rejectionReason: string | null;
+  isOwnershipVerified: boolean;
+  canEdit: boolean;
+  financials: InvestmentFinancialSummary | null;
+  documents: AgencyInvestmentDocument[];
+  readiness: AgencyInvestmentReadiness;
+}
+
+export interface CreateAgencyInvestmentRequest {
+  propertyId: string;
+  title: string;
+  description: string;
+  projectType: InvestmentProjectType;
+  currency: string;
+}
+
+/** Same fields as the administrator's edit, minus the raised amount (which only an administrator corrects). */
+export type UpdateAgencyInvestmentRequest = Omit<UpdateInvestmentProjectRequest, 'raisedAmount'>;
