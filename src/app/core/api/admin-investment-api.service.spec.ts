@@ -37,4 +37,29 @@ describe('AdminInvestmentApiService (QA phase 10 additions)', () => {
     expect(req.request.method).toBe('GET');
     req.flush([{ id: 'i1', userId: 'u1', userName: 'Sami', email: 'a@b.c', phoneNumber: null, status: 'Active', createdAt: '', updatedAt: '' }]);
   });
+
+  it('names the offering office with a PUT carrying the agency id', () => {
+    service.assignOfferingAgency('p1', 'a1').subscribe();
+    const req = http.expectOne(r => r.url.endsWith('/admin/investments/projects/p1/offering-agency'));
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ agencyId: 'a1' });
+    req.flush(null);
+  });
+
+  it('verifies ownership with a POST carrying the note (null when empty)', () => {
+    service.verifyOwnership('p1', null).subscribe();
+    const req = http.expectOne(r => r.url.endsWith('/admin/investments/projects/p1/verify-ownership'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ note: null });
+    req.flush(null);
+  });
+
+  it('sends the offering office when creating a project', () => {
+    service.createProject({
+      propertyId: 'pr1', offeringAgencyId: 'a1', title: 'T', description: 'D', projectType: 'Residential', currency: 'USD'
+    }).subscribe();
+    const req = http.expectOne(r => r.url.endsWith('/admin/investments/projects') && r.method === 'POST');
+    expect((req.request.body as { offeringAgencyId: string }).offeringAgencyId).toBe('a1');
+    req.flush({ id: 'x' });
+  });
 });

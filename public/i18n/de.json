@@ -2777,7 +2777,8 @@
       "LEGALDOCUMENT": "Rechtsdokument",
       "PERMIT": "Genehmigung",
       "PROSPECTUS": "Prospekt",
-      "OTHER": "Sonstiges"
+      "OTHER": "Sonstiges",
+      "OWNERSHIPDOCUMENT": "Eigentums- oder Vollmachtsnachweis (privat)"
     },
     "UPDATES": {
       "TITLE": "Projekt-Updates"
@@ -2829,7 +2830,11 @@
       "LOAD_ERROR": "Investitionsprojekte konnten nicht geladen werden.",
       "EMPTY_TITLE": "Noch keine Investitionsprojekte",
       "EMPTY_MESSAGE": "Erstellen Sie das erste Investitionsprojekt, um zu beginnen.",
-      "COL_INTERESTS": "Interessenten"
+      "COL_INTERESTS": "Interessenten",
+      "COL_OFFICE": "Anbietendes Büro",
+      "NO_OFFICE": "Kein anbietendes Büro",
+      "OWNERSHIP_VERIFIED": "Eigentum bestätigt",
+      "OWNERSHIP_PENDING": "Eigentum nicht bestätigt"
     },
     "FORM": {
       "CREATE_TITLE": "Neues Investitionsprojekt",
@@ -2853,12 +2858,15 @@
       "END_DATE": "Enddatum",
       "CREATE_SUBMIT": "Projekt erstellen",
       "CREATE_SUCCESS": "Investitionsprojekt als Entwurf erstellt.",
-      "CREATE_ERROR": "Investitionsprojekt konnte nicht erstellt werden."
+      "CREATE_ERROR": "Investitionsprojekt konnte nicht erstellt werden.",
+      "OFFERING_OFFICE": "Anbietendes Büro",
+      "OFFERING_OFFICE_REQUIRED": "Wählen Sie das Büro, das dieses Projekt anbietet.",
+      "OFFERING_OFFICE_HINT": "Jedes registrierte Immobilienbüro. Das Projekt kann erst genehmigt werden, wenn das Büro verifiziert und das Eigentum bestätigt ist."
     },
     "WORKFLOW": {
       "ACTION_SUBMIT_REVIEW": "Zur Prüfung einreichen",
       "ACTION_APPROVE": "Genehmigen",
-      "ACTION_REJECT": "Ablehnen",
+      "ACTION_REJECT": "An das Büro zurückgeben (ablehnen)",
       "ACTION_SCHEDULE": "Veröffentlichung planen",
       "ACTION_PUBLISH": "Veröffentlichen",
       "ACTION_SUSPEND": "Aussetzen",
@@ -2892,7 +2900,7 @@
       "READINESS_DOCUMENTS": "Erforderliche öffentliche Dokumente (Projektplan, Finanzbericht)",
       "REJECTION_REASON": "Ablehnungsgrund",
       "CONFIRM_ACTION_INTRO": "Aktueller Status: {{status}}. Diese Aktion bestätigen?",
-      "REJECT_REASON_LABEL": "Grund (dem Projektinhaber angezeigt)",
+      "REJECT_REASON_LABEL": "Grund (dem Büro angezeigt)",
       "SCHEDULE_AT_LABEL": "Geplanter Veröffentlichungszeitpunkt (optional)",
       "SCHEDULE_HINT": "Leer lassen, um sofortige Veröffentlichung nach Erreichen von \"Geplant\" zu erlauben. Die Zeit gilt in der Zeitzone Ihres Geräts. Das Projekt wird zur geplanten Zeit automatisch veröffentlicht, sofern die Voraussetzungen erfüllt sind.",
       "OVERVIEW_TITLE": "Übersicht",
@@ -2937,6 +2945,43 @@
       "INTEREST_STATUS_WITHDRAWN": "Zurückgezogen",
       "INTEREST_STATUS_CONTACTED": "Kontaktiert",
       "DOCUMENT_PRIVACY_WARNING": "Hinweis: „Privat“ heißt nur, dass das Dokument nicht auf der Projektseite aufgeführt wird; es ist nicht vertraulich. Wer den Dateilink kennt, kann es öffnen. Laden Sie hier keine sensiblen Dokumente hoch (Ausweise, unterschriebene Verträge, Bankdaten)."
+    },
+    "OFFICE_PICKER": {
+      "PLACEHOLDER": "Nach Büroname suchen (mindestens 2 Zeichen)",
+      "NO_RESULTS": "Kein Büro mit diesem Namen.",
+      "INACTIVE": "Deaktiviert",
+      "CHANGE": "Ändern"
+    },
+    "OFFERING": {
+      "TITLE": "Anbietendes Büro und Eigentumsprüfung",
+      "NOTE": "Hier prüfen Sie das Büro sowie das Eigentum an der Immobilie oder die Vollmacht des Eigentümers. Wer das Projekt angelegt hat, kann dessen Eigentum nicht bestätigen, es nicht genehmigen und nicht veröffentlichen.",
+      "OFFICE": "Büro",
+      "LICENSE": "Lizenznummer",
+      "CITY": "Stadt",
+      "CONTACT": "Kontakt",
+      "OWNERSHIP": "Eigentum an der Immobilie",
+      "OWNERSHIP_VERIFIED": "Bestätigt",
+      "OWNERSHIP_NOT_VERIFIED": "Noch nicht bestätigt",
+      "NOTE_LABEL": "Prüfvermerk",
+      "YOU_CREATED": "Sie haben dieses Projekt angelegt und können sein Eigentum daher nicht bestätigen, es nicht genehmigen und nicht veröffentlichen. Es wird eine andere Administratorin oder ein anderer Administrator benötigt.",
+      "OWNERSHIP_DOCS": "Eigentums- oder Vollmachtsnachweis",
+      "OPEN_DOCUMENT": "Öffnen",
+      "NO_OWNERSHIP_DOCS": "Das Büro hat noch keinen Eigentums- oder Vollmachtsnachweis hochgeladen. Ohne ihn kann das Eigentum nicht bestätigt werden.",
+      "VERIFY_NOTE_LABEL": "Prüfvermerk (optional)",
+      "VERIFY_HINT": "Öffnen und prüfen Sie das Dokument vor der Bestätigung. Die Entscheidung liegt bei Ihnen; das System trifft keine rechtliche Bewertung des Dokuments.",
+      "VERIFY_ACTION": "Eigentum geprüft",
+      "VERIFIED_OK": "Eigentum bestätigt.",
+      "VERIFY_ERROR": "Eigentum konnte nicht bestätigt werden.",
+      "OFFICE_SAVED": "Anbietendes Büro festgelegt.",
+      "OFFICE_ERROR": "Das anbietende Büro konnte nicht festgelegt werden.",
+      "CHANGE_OFFICE": "Büro ändern",
+      "CHOOSE_OFFICE": "Büro wählen",
+      "NO_OFFICE": "Dieses Projekt hat kein anbietendes Büro (es stammt aus der Zeit davor). Wählen Sie eines, bevor es genehmigt werden kann.",
+      "BLOCKER_NO_OFFICE": "Kein anbietendes Büro: bitte zuerst eines wählen.",
+      "BLOCKER_OFFICE_INACTIVE": "Das Büro ist deaktiviert.",
+      "BLOCKER_OFFICE_NOT_VERIFIED": "Das Büro ist nicht von einem Administrator verifiziert: im Büroverzeichnis verifizieren.",
+      "BLOCKER_OWNERSHIP_NOT_VERIFIED": "Das Eigentum an der Immobilie ist noch nicht bestätigt.",
+      "BLOCKER_IS_CREATOR": "Sie haben das Projekt angelegt; ein anderer Administrator muss es genehmigen."
     }
   },
   "LANDING": {
