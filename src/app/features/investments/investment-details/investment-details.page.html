@@ -27,6 +27,18 @@
       <div class="invd__main">
         <p class="invd__disclaimer">⚠️ {{ 'INVESTMENTS.GENERAL_DISCLAIMER' | translate }}</p>
 
+        <!-- Who offers it (audit 2026-12-01, D-02). Absent on projects that predate the offering party: show nothing then. -->
+        <section class="invd__card invd__party" *ngIf="p.offeringParty as party" data-testid="investment-offering-party">
+          <h2>{{ 'INVESTMENTS.OFFERING_PARTY.TITLE' | translate }}</h2>
+          <p class="invd__party-line">
+            <a [routerLink]="['/offices', party.slug]" data-testid="investment-offering-party-link">{{ party.name }}</a>
+            <span class="invd__party-badge" *ngIf="party.isVerified" data-testid="investment-offering-party-verified">
+              ✓ {{ 'INVESTMENTS.OFFERING_PARTY.VERIFIED' | translate }}
+            </span>
+          </p>
+          <p class="invd__party-note">{{ 'INVESTMENTS.OFFERING_PARTY.NOTE' | translate }}</p>
+        </section>
+
         <!-- Funding -->
         <section class="invd__card">
           <h2>{{ 'INVESTMENTS.DETAILS.FUNDING' | translate }}</h2>

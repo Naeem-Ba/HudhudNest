@@ -94,3 +94,59 @@ describe('InvestmentDetailsPage calculator (QA phase 10, D07)', () => {
     document.documentElement.lang = previousLang;
   });
 });
+
+describe('InvestmentDetailsPage offering party (audit 2026-12-01, D-02)', () => {
+  let api: jasmine.SpyObj<InvestmentApiService>;
+
+  function render(offeringParty: InvestmentProjectDetails['offeringParty']) {
+    api = jasmine.createSpyObj('InvestmentApiService', [
+      'getProjectById', 'getFinancials', 'getRisk', 'getDocuments', 'getUpdates', 'calculate'
+    ]);
+    api.getProjectById.and.returnValue(of({ ...project(null), offeringParty } as InvestmentProjectDetails));
+    api.getFinancials.and.returnValue(of(null as never));
+    api.getRisk.and.returnValue(of(null as never));
+    api.getDocuments.and.returnValue(of([]));
+    api.getUpdates.and.returnValue(of([]));
+    TestBed.configureTestingModule({
+      imports: [InvestmentDetailsPage, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]),
+        { provide: InvestmentApiService, useValue: api },
+        { provide: AuthService, useValue: { getAccessToken: () => null } },
+        { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error', 'show']) },
+        { provide: PageMetaService, useValue: jasmine.createSpyObj('PageMetaService', ['applyDynamic', 'clear', 'markNotFound']) },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' } } } }
+      ]
+    });
+    const fixture = TestBed.createComponent(InvestmentDetailsPage);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('names the offering office and links to its public page', () => {
+    const html = render({ agencyId: 'a1', name: 'Cedar Realty', slug: 'cedar-realty', isVerified: false });
+
+    expect(html.querySelector('[data-testid="investment-offering-party"]')).not.toBeNull();
+    const link = html.querySelector('[data-testid="investment-offering-party-link"]') as HTMLAnchorElement;
+    expect(link.textContent).toContain('Cedar Realty');
+    expect(link.getAttribute('href')).toBe('/offices/cedar-realty');
+  });
+
+  it('shows the verified mark only for a verified office', () => {
+    expect(render({ agencyId: 'a1', name: 'Cedar', slug: 'cedar', isVerified: false })
+      .querySelector('[data-testid="investment-offering-party-verified"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+
+    expect(render({ agencyId: 'a1', name: 'Cedar', slug: 'cedar', isVerified: true })
+      .querySelector('[data-testid="investment-offering-party-verified"]')).not.toBeNull();
+  });
+
+  it('shows no offering party section for a project that predates the feature', () => {
+    expect(render(null).querySelector('[data-testid="investment-offering-party"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+
+    expect(render(undefined).querySelector('[data-testid="investment-offering-party"]')).toBeNull();
+  });
+});

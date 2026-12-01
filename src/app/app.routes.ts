@@ -177,6 +177,28 @@ export const routes: Routes = [
             .then(m => m.AgencyFormPage)
       },
       {
+        // The office's investment workbench (audit 2026-12-01, D-02). 'new' before ':id' so it is never taken as an id.
+        path: 'my-agency/investments',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/investments/office/agency-investments-list.page')
+            .then(m => m.AgencyInvestmentsListPage)
+      },
+      {
+        path: 'my-agency/investments/new',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/investments/office/agency-investment-new.page')
+            .then(m => m.AgencyInvestmentNewPage)
+      },
+      {
+        path: 'my-agency/investments/:id',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/investments/office/agency-investment-editor.page')
+            .then(m => m.AgencyInvestmentEditorPage)
+      },
+      {
         // The office's valuation inbox: customers near the office asking for its price opinion.
         path: 'my-agency/valuations',
         canActivate: [AuthGuard],
