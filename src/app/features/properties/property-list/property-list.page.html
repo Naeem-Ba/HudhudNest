@@ -502,6 +502,10 @@
                 <span aria-hidden="true">📍</span>
                 {{ 'PROPERTY.IN_YOUR_AREA' | translate }}
               </span>
+              <span class="badge badge--video" *ngIf="property.hasVideo" data-testid="card-video-badge">
+                <span aria-hidden="true">🎬</span>
+                {{ 'LISTING_VIDEO.BADGE' | translate }}
+              </span>
             </div>
             <!-- القلب أحمر عندما يكون العقار في المفضلة — الحالة مصدرها FavoritesApiService المشترك. -->
             <app-favorite-toggle-button

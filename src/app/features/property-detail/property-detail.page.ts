@@ -58,6 +58,7 @@ import { SERVICE_CATEGORIES, ServiceCategory, ServiceOfferingDto, ServiceRequest
 import { ServiceConversationActivity, ServiceConversationComponent } from '../services/service-conversation.component';
 import { ServiceCategoryAvailabilityDto } from '../../core/models/provider-onboarding.model';
 import { validateMessageContent } from '../../core/models/message.model';
+import { ListingVideoPlayerComponent } from '../../shared/ui/listing-video-player.component';
 import { ImageFallbackDirective } from '../../shared/directives/image-fallback.directive';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
@@ -93,7 +94,7 @@ const LISTING_JSON_LD_ID = 'ld-real-estate-listing';
   selector: 'app-property-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ StarRatingInputComponent, ListingDateComponent, AreaUnitLabelPipe, LocalizedDatePipe, LocalizedNumberPipe,
+  imports: [ StarRatingInputComponent, ListingDateComponent, ListingVideoPlayerComponent, AreaUnitLabelPipe, LocalizedDatePipe, LocalizedNumberPipe,
     AdSlotComponent,
     PriceHistoryComponent,
     ListingStatusPanelComponent,
