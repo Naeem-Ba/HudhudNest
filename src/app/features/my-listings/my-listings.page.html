@@ -92,7 +92,7 @@
 
         <dl class="meta-grid">
           <dt>{{ 'PROPERTY_DETAIL.CITY' | translate }}</dt>
-          <dd>{{ p.city || '—' }}</dd>
+          <dd>{{ locations.city(p) || '—' }}</dd>
 
           <dt>{{ 'PROPERTY_DETAIL.PRICE' | translate }}</dt>
           <dd>{{ getPrice(p) }}</dd>

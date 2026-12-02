@@ -29,9 +29,10 @@ export function normalizePlaceName(value: string | null | undefined): string {
  *
  * A listing stores `city` (the governorate) and `region` (the district) as plain text in whatever language
  * its owner had selected, so an English visitor saw "دمشق" and an Arabic visitor "Damascus". The lookup
- * tables carry a fixed Arabic and English name (and, where entered, a German name) for every place; this service re-resolves the stored ids
- * (or, for older listings without ids, the stored text) against them. German uses the
- * German name where the table has one and falls back to English. Unknown places are shown exactly as stored.
+ * tables carry a fixed Arabic and English name (and, where entered, German and Turkish names) for every place; this service
+ * re-resolves the stored ids (or, for older listings without ids, the stored text in any of those languages) against them.
+ * German and Turkish use their own name where the table has one and fall back to English. Places the catalog does not know
+ * (text an owner typed freely) are shown exactly as stored: guessing a transliteration would print wrong names.
  */
 @Injectable({ providedIn: 'root' })
 export class LocationNamesService {
@@ -83,7 +84,8 @@ export class LocationNamesService {
     return list.find(item =>
       normalizePlaceName(item.nameAr) === wanted ||
       normalizePlaceName(item.nameEn) === wanted ||
-      normalizePlaceName(item.nameDe) === wanted);
+      normalizePlaceName(item.nameDe) === wanted ||
+      normalizePlaceName(item.nameTr) === wanted);
   }
 
   private label(item: StructuredLocationLookup): string {

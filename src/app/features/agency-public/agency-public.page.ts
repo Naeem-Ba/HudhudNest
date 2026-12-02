@@ -55,6 +55,7 @@ import { NativeShareProvider } from '../../core/sharing/providers/native-share.p
 import { PropertyShareUrlService } from '../../core/sharing/property-share-url.service';
 import { LookupsApiService, StructuredLocationLookup, pickLocalizedName } from '../../core/api/lookups-api.service';
 import { LanguageService } from '../../core/services/language.service';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 const LISTINGS_PAGE_SIZE = 12;
 
@@ -101,7 +102,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
                   [attr.title]="'AGENCY_PUBLIC.VERIFIED_HINT' | translate">
               ✓ {{ 'OFFICES.VERIFICATION.VERIFIED' | translate }}
             </span>
-            <p class="agency-header__meta" *ngIf="a.city">📍 {{ a.city }}</p>
+            <p class="agency-header__meta" *ngIf="a.city">📍 {{ locations.city({ city: a.city }) }}</p>
             <p class="agency-header__meta" *ngIf="a.activeListingCount != null" data-testid="active-listing-count">
               {{ 'OFFICES.ACTIVE_LISTINGS' | translate: { count: a.activeListingCount } }}
             </p>
@@ -359,7 +360,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
             </div>
             <div class="listing-card__body listing-muted__text">
               <p class="listing-card__title">{{ listing.title }}</p>
-              <p class="listing-card__city">{{ listing.city }}</p>
+              <p class="listing-card__city">{{ locations.city(listing) }}</p>
               <p class="listing-card__price">{{ listingPrice(listing) }}</p>
               <app-listing-view-count class="card-views" [compact]="true" [count]="listing.viewCount"></app-listing-view-count>
             </div>
@@ -381,7 +382,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
               </div>
               <div class="listing-card__body">
                 <p class="listing-card__title">{{ stay.title }}</p>
-                <p class="listing-card__city">{{ stay.city }}</p>
+                <p class="listing-card__city">{{ locations.city(stay) }}</p>
                 <p class="listing-card__price" *ngIf="stay.fromPricePerNight != null">
                   {{ 'AGENCY_PUBLIC.STAY_PER_NIGHT' | translate:{ price: stay.fromPricePerNight, currency: stay.currencyCode } }}
                 </p>
@@ -491,6 +492,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
   `]
 })
 export class AgencyPublicPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly route = inject(ActivatedRoute);
   private readonly agenciesApi = inject(AgenciesApiService);
   private readonly propertyApi = inject(PropertyApiService);
@@ -695,7 +697,7 @@ export class AgencyPublicPage implements OnInit {
     if (!parts.length) {
       const main = this.branches().find(br => br.isMain) ?? this.branches()[0];
       if (main) return this.placeText(this.placeOf(main));
-      return this.agency()?.city?.trim() || null;
+      return this.locations.city({ city: this.agency()?.city?.trim() }) || null;
     }
     return parts.join(this.currentLang() === 'ar' ? '، ' : ', ');
   }

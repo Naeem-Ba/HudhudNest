@@ -21,6 +21,7 @@ import { Agency, AgencyRatingEligibilityDto, AgencyRatingSummaryDto } from '../.
 import { ShortStayListingApiService } from '../../core/api/short-stay-listing-api.service';
 import { LookupsApiService } from '../../core/api/lookups-api.service';
 import { LanguageService } from '../../core/services/language.service';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 const AGENCY: Agency = {
   id: 'agency-1',
@@ -60,6 +61,7 @@ describe('AgencyPublicPage', () => {
   function create(opts: { slug?: string; userId?: string | null } = {}): AgencyPublicPage {
     TestBed.configureTestingModule({
       providers: [
+        provideLocationNamesStub(),
         AgencyPublicPage,
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: opts.slug ?? 'xyz' })) } },
         { provide: PageMetaService, useValue: jasmine.createSpyObj<PageMetaService>('PageMetaService', ['applyDynamic', 'markNotFound', 'clear']) },

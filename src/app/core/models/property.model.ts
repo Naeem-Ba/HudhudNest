@@ -135,7 +135,14 @@ export interface Property {
   // أوقفته الإدارة بسبب يراه المالك فقط (QA المرحلة 8، P8-D10). غائبان من خادم أقدم فلا يُفترضان.
   isTakenDown?: boolean;
   takenDownReason?: string | null;
+  // التواريخ الثلاثة منفصلة: النشر الأصلي لا يتغير، والتجديد يتغير بالتمديد فقط، وتاريخ التعديل لا يُعرض للمستخدم.
   publishedAt?: string;
+  renewedAt?: string | null;
+  displayDate?: string | null;
+  displayDateKind?: 'renewed' | 'published';
+  /** True when the listing has a verified video. Lists carry only this flag; the file reference comes with the detail. */
+  hasVideo?: boolean;
+  video?: ListingVideo | null;
   expiresAt?: string;
   // إعلان مميّز مدفوع. isFeatured هو القيمة الفعّالة وقت الاستجابة لا العمود الخام:
   // كنس إنهاء التمييز يعمل كل ست ساعات، فبين دورتين قد يبقى العمود true لنافذة انقضت.
@@ -218,6 +225,12 @@ export interface PropertyFilterDto {
 
   // Sorting
   // Values: 'CreatedAt' | 'PurchasePrice' | 'ColdRent' | 'Area'
+  // Listing date filter (UTC instants; dateTo exclusive). dateBasis: 'activity' (last renewal, else publication) | 'published'.
+  datePreset?: string;
+  dateBasis?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  // Values: 'CreatedAt' (default, featured first) | 'Date' (flat; sortDescending=false = oldest first) | 'Price' | ...
   sortBy?: string;               // ✅ مضاف
   sortDescending?: boolean;      // ✅ مضاف
 
@@ -306,4 +319,12 @@ export interface PropertyImageDto {
   isMain?: boolean;
   SortOrder?: number;
   sortOrder?: number;
+}
+
+/** The video of a listing, as the detail page and the owner's edit form receive it (verified by the server). */
+export interface ListingVideo {
+  url: string;
+  posterUrl?: string | null;
+  durationSeconds?: number | null;
+  sizeBytes?: number | null;
 }

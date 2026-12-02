@@ -3,6 +3,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PropertyPrintService, escapeHtml } from './property-print.service';
 import { Property } from '../models/property.model';
 import { environment } from '../../../environments/environment';
+import { provideLocationNamesStub } from '../api/location-names.service.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
@@ -29,7 +30,7 @@ describe('PropertyPrintService', () => {
   let service: PropertyPrintService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideLocationNamesStub()] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
       AMENITIES_CATALOG: { pool: 'Swimming pool' },

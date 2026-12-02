@@ -31,9 +31,9 @@ export interface LookupItem {
  * Phase-0, Task 0 follow-up: the real, DB-backed structured-location catalog
  * (Governorate/District/Neighborhood). Distinct from LookupItem above — these
  * carry numeric ids (matching Property.GovernorateId/DistrictId/NeighborhoodId,
- * which are `int?` on the backend) and Arabic/English names plus an optional
- * German name — see language.service.ts's LangCode ('en'|'ar'|'de');
- * `de` uses `nameDe` and falls back to `nameEn` (see pickLocalizedName below).
+ * which are `int?` on the backend) and Arabic/English names plus optional
+ * German and Turkish names; `de`/`tr` use `nameDe`/`nameTr` and fall back to
+ * `nameEn` (see pickLocalizedName below).
  */
 export interface StructuredLocationLookup {
   id: number;
@@ -41,6 +41,8 @@ export interface StructuredLocationLookup {
   nameEn: string;
   /** German name; empty/absent where none was entered (the English name is shown then). */
   nameDe?: string | null;
+  /** Turkish name; empty/absent where none was entered (the English name is shown then). */
+  nameTr?: string | null;
   parentId?: number | null;
 }
 
@@ -72,14 +74,15 @@ export interface CurrencyLookup {
 
 /**
  * Picks the display name matching the current UI language for a lookup item.
- * Governorates/districts/neighborhoods may carry a German name (`nameDe`); where
- * it is missing, and for every other lookup, German falls back to English, Turkish
- * has no place-name columns and uses English too (place names are not translated, QA Phase 16 D09), and
- * anything unrecognized falls back to English as well.
+ * Governorates/districts/neighborhoods may carry a German (`nameDe`) and a Turkish
+ * (`nameTr`) name; where one is missing, and for every other lookup, German and Turkish
+ * fall back to English, and English falls back to Arabic (a place with no Latin name yet
+ * is shown honestly in Arabic rather than as an empty label). Unrecognized languages use English.
  */
-export function pickLocalizedName(item: { nameAr: string; nameEn: string; nameDe?: string | null }, lang: string): string {
+export function pickLocalizedName(item: { nameAr: string; nameEn: string; nameDe?: string | null; nameTr?: string | null }, lang: string): string {
   if (lang === 'ar') return item.nameAr || item.nameEn;
   if (lang === 'de' && item.nameDe) return item.nameDe;
+  if (lang === 'tr' && item.nameTr) return item.nameTr;
   return item.nameEn || item.nameAr;
 }
 
@@ -223,6 +226,7 @@ export class LookupsApiService {
         nameAr: String(item['nameAr'] ?? ''),
         nameEn: String(item['nameEn'] ?? ''),
         nameDe: item['nameDe'] ? String(item['nameDe']) : null,
+        nameTr: item['nameTr'] ? String(item['nameTr']) : null,
         parentId: item['parentId'] === undefined || item['parentId'] === null ? null : Number(item['parentId'])
       }))
       .filter(item => Number.isFinite(item.id));

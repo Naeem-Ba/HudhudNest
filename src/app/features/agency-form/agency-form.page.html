@@ -15,6 +15,10 @@
       <a class="valuations-link" *ngIf="!loading() && agency()" routerLink="/my-agency/valuations" data-testid="agency-valuations-link">
         🏷️ {{ 'VALUATION.OFFICE_INBOX.LINK' | translate }}
       </a>
+      <!-- Investment projects the office prepares for the administrators (audit 2026-12-01, D-02). -->
+      <a class="valuations-link" *ngIf="!loading() && agency()" routerLink="/my-agency/investments" data-testid="agency-investments-link">
+        📈 {{ 'OFFICE_INVESTMENTS.LINK' | translate }}
+      </a>
     </div>
 
     <div class="loading-state" *ngIf="loading()">

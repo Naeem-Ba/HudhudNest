@@ -26,6 +26,7 @@ import {
 import { ToastService } from '../../shared/services/toast.service';
 import { ServiceConversationActivity, ServiceConversationComponent } from './service-conversation.component';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 @Component({
   selector: 'app-my-service-requests-page',
@@ -36,6 +37,7 @@ import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MyServiceRequestsPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly requestsApi = inject(ServiceRequestService);
   private readonly offeringsApi = inject(ServiceOfferingService);
   private readonly propertyApi = inject(PropertyApiService);

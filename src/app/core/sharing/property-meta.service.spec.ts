@@ -4,6 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { PropertyMetaService } from './property-meta.service';
 import { Property } from '../models/property.model';
 import { environment } from '../../../environments/environment';
+import { provideLocationNamesStub } from '../api/location-names.service.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
@@ -28,7 +29,7 @@ describe('PropertyMetaService', () => {
   let originalLang: string;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideLocationNamesStub()] });
     service = TestBed.inject(PropertyMetaService);
     meta = TestBed.inject(Meta);
     title = TestBed.inject(Title);

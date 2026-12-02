@@ -7,6 +7,7 @@ import { ShortStayListingApiService } from '../../../core/api/short-stay-listing
 import { ShortStayListingSummary } from '../../../core/models/short-stay.model';
 import { ToastService } from '../../../shared/services/toast.service';
 import { MyShortStayListingsPage } from './my-short-stay-listings.page';
+import { provideLocationNamesStub } from '../../../core/api/location-names.service.testing';
 
 // Consistency audit P3-3: the API could delete a short-stay listing but the app only offered "unpublish".
 describe('MyShortStayListingsPage — delete', () => {
@@ -25,6 +26,7 @@ describe('MyShortStayListingsPage — delete', () => {
     TestBed.configureTestingModule({
       imports: [MyShortStayListingsPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: ShortStayListingApiService, useValue: api },
         { provide: ToastService, useValue: toast }

@@ -19,6 +19,7 @@ import { CreateSavedSearchPayload, SavedSearch, SavedSearchFrequency } from '../
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 @Component({
   selector: 'app-saved-searches',
@@ -36,6 +37,7 @@ import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
   styleUrls: ['./saved-searches.page.scss']
 })
 export class SavedSearchesPage implements OnInit {
+  private readonly locations = inject(LocationNamesService);
   private readonly api = inject(SavedSearchApiService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -133,7 +135,7 @@ export class SavedSearchesPage implements OnInit {
   summary(search: SavedSearch): string {
     const parts: string[] = [];
 
-    if (search.city) parts.push(search.city);
+    if (search.city) parts.push(this.locations.city(search));
     if (search.minPrice != null || search.maxPrice != null) {
       const currency = search.currencyCode ?? '';
       parts.push(`${search.minPrice ?? '…'} - ${search.maxPrice ?? '…'} ${currency}`.trim());

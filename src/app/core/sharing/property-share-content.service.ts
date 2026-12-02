@@ -18,11 +18,13 @@ import { PropertyShareUrlService } from './property-share-url.service';
 import { ShareableContent, SharePreview } from './share.model';
 import { listSeparator, uiNumberLocale } from '../i18n/ui-language';
 import { areaUnitKey } from '../../shared/pipes/area-unit-label.pipe';
+import { LocationNamesService } from '../api/location-names.service';
 
 const MAX_SUMMARY_LENGTH = 160;
 
 @Injectable({ providedIn: 'root' })
 export class PropertyShareContentService {
+  private readonly locations = inject(LocationNamesService);
   private readonly translate = inject(TranslateService);
 
   constructor(private readonly shareUrl: PropertyShareUrlService) {}
@@ -67,7 +69,7 @@ export class PropertyShareContentService {
     return {
       title: this.buildTitle(property),
       price: this.formatPrice(property),
-      location: [property.city?.trim(), property.region?.trim()].filter(Boolean).join(listSeparator()) || null,
+      location: [this.locations.city(property).trim(), this.locations.region(property).trim()].filter(Boolean).join(listSeparator()) || null,
       imageUrl: image
     };
   }
@@ -88,7 +90,7 @@ export class PropertyShareContentService {
     // Fallback for the rare listing with a blank title: synthesize one from listing type + city
     // rather than sharing an empty string.
     const mode = this.listingModeLabel(property);
-    const city = property.city?.trim();
+    const city = this.locations.city(property).trim();
     return city
       ? this.translate.instant('SHARE.MSG.FALLBACK_TITLE_CITY', { mode, city })
       : this.translate.instant('SHARE.MSG.FALLBACK_TITLE', { mode });
@@ -112,8 +114,9 @@ export class PropertyShareContentService {
       parts.push(price);
     }
 
-    if (property.city?.trim()) {
-      parts.push(property.city.trim());
+    const city = this.locations.city(property).trim();
+    if (city) {
+      parts.push(city);
     }
 
     const summary = parts.join(' • ');

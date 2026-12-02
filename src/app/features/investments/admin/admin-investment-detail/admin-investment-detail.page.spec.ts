@@ -6,8 +6,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { AdminInvestmentDetailPage } from './admin-investment-detail.page';
 import { AdminInvestmentApiService } from '../../../../core/api/admin-investment-api.service';
-import { AdminInvestmentInterest, InvestmentProjectReview, InvestmentProjectStatus } from '../../../../core/models/investment.model';
+import {
+  AdminInvestmentDocument, AdminInvestmentInterest, InvestmentOfferingReview, InvestmentProjectReview, InvestmentProjectStatus
+} from '../../../../core/models/investment.model';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../shared/services/toast.service';
+import { provideLocationNamesStub } from '../../../../core/api/location-names.service.testing';
 
 function review(status: InvestmentProjectStatus, raisedAmount = 0): InvestmentProjectReview {
   return {
@@ -26,20 +30,41 @@ const interest: AdminInvestmentInterest = {
   status: 'Active', createdAt: '2026-10-29T10:00:00Z', updatedAt: '2026-10-29T10:00:00Z'
 };
 
+const ME = 'admin-me';
+
+function offering(patch: Partial<InvestmentOfferingReview> = {}): InvestmentOfferingReview {
+  return {
+    agencyId: 'a1', name: 'Test Office', slug: 'test-office', verificationStatus: 'Verified', licenseNumber: 'L-1',
+    contactEmail: 'o@example.com', contactPhone: '+963111', city: 'Damascus', officeIsActive: true,
+    ownershipVerified: false, ownershipVerifiedAt: null, ownershipVerifiedByUserId: null, ownershipVerificationNote: null,
+    creatorUserId: 'office-user', ...patch
+  };
+}
+
+const ownershipDoc: AdminInvestmentDocument = {
+  id: 'd1', documentType: 'OwnershipDocument', fileName: 'deed.pdf', version: 1, publishedAt: null,
+  url: 'https://signed.example/deed', isPublic: false
+};
+
 describe('AdminInvestmentDetailPage (QA phase 10)', () => {
   let api: jasmine.SpyObj<AdminInvestmentApiService>;
   let toast: jasmine.SpyObj<ToastService>;
 
-  function create(status: InvestmentProjectStatus, raised = 0, interests: AdminInvestmentInterest[] = []) {
-    api.getProjectReview.and.returnValue(of(review(status, raised)));
-    api.getAllDocuments.and.returnValue(of([]));
+  function create(
+    status: InvestmentProjectStatus, raised = 0, interests: AdminInvestmentInterest[] = [],
+    offeringReview: InvestmentOfferingReview | null = null, documents: AdminInvestmentDocument[] = []
+  ) {
+    api.getProjectReview.and.returnValue(of({ ...review(status, raised), offering: offeringReview }));
+    api.getAllDocuments.and.returnValue(of(documents));
     api.getInterests.and.returnValue(of(interests));
     TestBed.configureTestingModule({
       imports: [AdminInvestmentDetailPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AdminInvestmentApiService, useValue: api },
         { provide: ToastService, useValue: toast },
+        { provide: AuthService, useValue: { getCurrentUserId: () => ME } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' } } } }
       ]
     });
@@ -50,7 +75,8 @@ describe('AdminInvestmentDetailPage (QA phase 10)', () => {
 
   beforeEach(() => {
     api = jasmine.createSpyObj('AdminInvestmentApiService', [
-      'getProjectReview', 'getAllDocuments', 'getInterests', 'resume', 'updateProgress', 'schedule', 'suspend'
+      'getProjectReview', 'getAllDocuments', 'getInterests', 'resume', 'updateProgress', 'schedule', 'suspend',
+      'verifyOwnership', 'assignOfferingAgency', 'uploadDocument'
     ]);
     toast = jasmine.createSpyObj('ToastService', ['success', 'error', 'show']);
   });
@@ -163,14 +189,140 @@ describe('AdminInvestmentDetailPage (QA phase 10)', () => {
     TestBed.configureTestingModule({
       imports: [AdminInvestmentDetailPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AdminInvestmentApiService, useValue: api },
         { provide: ToastService, useValue: toast },
+        { provide: AuthService, useValue: { getCurrentUserId: () => ME } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' } } } }
       ]
     });
     const page = TestBed.createComponent(AdminInvestmentDetailPage);
     page.detectChanges();
     expect(page.componentInstance.interestsError()).toBeTrue();
+  });
+  // ── Offering office and ownership verification (audit D-02/D-03) ──
+
+  describe('offering party', () => {
+    it('blocks approval and says why while the office or the ownership is not verified', () => {
+      const page = create('UnderReview', 0, [], offering({ verificationStatus: 'Pending', ownershipVerified: false })).componentInstance;
+
+      expect(page.approvalBlockers()).toEqual(['OFFICE_NOT_VERIFIED', 'OWNERSHIP_NOT_VERIFIED']);
+      expect(page.isActionDisabled('approve')).toBeTrue();
+      expect(page.isActionDisabled('reject')).toBeFalse();
+    });
+
+    it('allows approval once the office and the ownership are verified and the administrator is not the creator', () => {
+      const page = create('UnderReview', 0, [], offering({ ownershipVerified: true })).componentInstance;
+
+      expect(page.approvalBlockers()).toEqual([]);
+      expect(page.isActionDisabled('approve')).toBeFalse();
+    });
+
+    it('treats a project with no office as blocked (a project from before the offering party)', () => {
+      const page = create('UnderReview', 0, [], null).componentInstance;
+
+      expect(page.approvalBlockers()).toEqual(['NO_OFFICE']);
+    });
+
+    it('recognises the administrator who created the project and withholds verification and approval', () => {
+      const page = create('UnderReview', 0, [], offering({ creatorUserId: ME.toUpperCase(), ownershipVerified: true }), [ownershipDoc]).componentInstance;
+
+      expect(page.isCreator()).toBeTrue();
+      expect(page.approvalBlockers()).toEqual(['IS_CREATOR']);
+      expect(page.canVerifyOwnership()).toBeFalse();
+    });
+
+    it('offers ownership verification only with an ownership document attached, while under review, to a non-creator', () => {
+      expect(create('UnderReview', 0, [], offering(), []).componentInstance.canVerifyOwnership()).toBeFalse();
+
+      TestBed.resetTestingModule();
+      expect(create('UnderReview', 0, [], offering(), [ownershipDoc]).componentInstance.canVerifyOwnership()).toBeTrue();
+
+      TestBed.resetTestingModule();
+      expect(create('Draft', 0, [], offering(), [ownershipDoc]).componentInstance.canVerifyOwnership()).toBeFalse();
+
+      TestBed.resetTestingModule();
+      expect(create('UnderReview', 0, [], offering({ ownershipVerified: true }), [ownershipDoc]).componentInstance.canVerifyOwnership()).toBeFalse();
+    });
+
+    it('verifies ownership through the API with the trimmed note, then reloads', () => {
+      api.verifyOwnership.and.returnValue(of(undefined));
+      const page = create('UnderReview', 0, [], offering(), [ownershipDoc]).componentInstance;
+
+      page.verifyNote = '  سند طابو  ';
+      page.verifyOwnership();
+
+      expect(api.verifyOwnership).toHaveBeenCalledOnceWith('p1', 'سند طابو');
+      expect(api.getProjectReview).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not call the API when verification is not allowed', () => {
+      const page = create('UnderReview', 0, [], offering(), []).componentInstance;
+
+      page.verifyOwnership();
+
+      expect(api.verifyOwnership).not.toHaveBeenCalled();
+    });
+
+    it('shows the API sentence when verification is refused', () => {
+      api.verifyOwnership.and.returnValue(throwError(() => new HttpErrorResponse({
+        status: 403, error: { message: 'لا يمكنك توثيق ملكية مشروع أنشأته أنت.' }
+      })));
+      const page = create('UnderReview', 0, [], offering(), [ownershipDoc]).componentInstance;
+      document.documentElement.lang = 'ar';
+
+      page.verifyOwnership();
+
+      expect(toast.error).toHaveBeenCalledWith('لا يمكنك توثيق ملكية مشروع أنشأته أنت.');
+    });
+
+    it('lets the administrator change the office only on a draft or a returned project', () => {
+      for (const status of ['Draft', 'Rejected'] as InvestmentProjectStatus[]) {
+        TestBed.resetTestingModule();
+        expect(create(status, 0, [], offering()).componentInstance.canChangeOffice()).withContext(status).toBeTrue();
+      }
+      for (const status of ['UnderReview', 'Approved', 'Published'] as InvestmentProjectStatus[]) {
+        TestBed.resetTestingModule();
+        expect(create(status, 0, [], offering()).componentInstance.canChangeOffice()).withContext(status).toBeFalse();
+      }
+    });
+
+    it('assigns the chosen office through the API and reloads', () => {
+      api.assignOfferingAgency.and.returnValue(of(undefined));
+      const page = create('Draft', 0, [], offering()).componentInstance;
+
+      page.onOfficeChosen({ id: 'a2' } as never);
+
+      expect(api.assignOfferingAgency).toHaveBeenCalledOnceWith('p1', 'a2');
+      expect(api.getProjectReview).toHaveBeenCalledTimes(2);
+    });
+
+    it('uploads an ownership document as private even if the public box was ticked before', () => {
+      api.uploadDocument.and.returnValue(of({ id: 'd2' }));
+      const page = create('Draft', 0, [], offering()).componentInstance;
+      const file = new File(['%PDF-1.4'], 'deed.pdf', { type: 'application/pdf' });
+
+      page.selectedFile = file;
+      page.selectedDocumentType = 'OwnershipDocument';
+      page.documentIsPublic = true;
+      page.uploadDocument();
+
+      expect(api.uploadDocument).toHaveBeenCalledOnceWith('p1', file, 'OwnershipDocument', false);
+    });
+
+    it('renders the office, its verification state and the document link; never a publish button for the deed', () => {
+      const fixture = create('UnderReview', 0, [], offering({ ownershipVerified: false }), [ownershipDoc]);
+      const el = fixture.nativeElement as HTMLElement;
+
+      const card = el.querySelector('[data-testid="offering-card"]')!;
+      expect(card.textContent).toContain('Test Office');
+      expect(card.querySelector('a[href="https://signed.example/deed"]')).not.toBeNull();
+
+      const documentSection = Array.from(el.querySelectorAll('section.card')).find(s => s.textContent?.includes('deed.pdf') && !s.matches('[data-testid="offering-card"]'))!;
+      expect(documentSection.textContent).toContain('deed.pdf');
+      expect(Array.from(documentSection.querySelectorAll('li')).find(li => li.textContent?.includes('deed.pdf'))!
+        .querySelectorAll('button').length).toBe(1); // delete only, no publish/unpublish
+    });
   });
 });

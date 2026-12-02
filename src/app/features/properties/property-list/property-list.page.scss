@@ -929,3 +929,16 @@
   &:hover { background: var(--gold); color: var(--on-primary); }
   &:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
 }
+
+.date-custom {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 10px;
+  align-items: center;
+  margin-top: 8px;
+
+  input[type='date'] {
+    min-width: 0;
+    width: 100%;
+  }
+}

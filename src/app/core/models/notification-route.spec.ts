@@ -32,6 +32,8 @@ describe('routeForNotification', () => {
     expect(routeForNotification({ target: { kind: 'valuation', id: ENTITY } })).toEqual(['/valuation', ENTITY]);
     expect(routeForNotification({ target: { kind: 'valuation', id: 'not-an-id' } })).toEqual(['/valuation']);
     expect(routeForNotification({ target: { kind: 'valuation-office', id: ENTITY } })).toEqual(['/my-agency/valuations']);
+    expect(routeForNotification({ target: { kind: 'agency-investment', id: ENTITY } })).toEqual(['/my-agency/investments', ENTITY]);
+    expect(routeForNotification({ target: { kind: 'agency-investment', id: 'not-an-id' } })).toEqual(['/my-agency/investments']);
     expect(routeForNotification({ target: { kind: 'phone-verify' } })).toEqual(['/profile/phone-reverify']);
   });
 

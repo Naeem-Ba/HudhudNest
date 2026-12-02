@@ -37,7 +37,7 @@ import {
 } from '../../core/api/lookups-api.service';
 import { LocationsApiService } from '../../core/api/locations-api.service';
 import { GeoMapSuggestion } from '../../core/models/geo-location.model';
-import { Property, DuplicateCandidate } from '../../core/models/property.model';
+import { Property, DuplicateCandidate, ListingVideo } from '../../core/models/property.model';
 import { isMarketCurrency } from '../../core/pricing/market-currencies';
 import { ToastService } from '../../shared/services/toast.service';
 import { HttpContext } from '@angular/common/http';
@@ -54,6 +54,7 @@ import { EnumItem, EnumService } from '../../core/services/enum.service';
 import { ScrollLockService } from '../../core/services/scroll-lock.service';
 import { LISTING_PHOTO_COMPRESSION, compressImagesForUpload } from '../../shared/utils/image-compression';
 import { PhotoGuideSheetComponent } from '../../shared/ui/photo-guide/photo-guide-sheet.component';
+import { ListingVideoFieldComponent } from '../../shared/ui/listing-video-field.component';
 import { AmenityLabelPipe } from '../../pipes/amenity-label.pipe';
 import { PhotoGuideKind, photoGuideKindForListingType } from '../../shared/ui/photo-guide/photo-guide.data';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
@@ -255,6 +256,7 @@ function propertyFormValidator(group: AbstractControl): ValidationErrors | null 
     ImageFallbackDirective,
     GeoPickerComponent,
     PhotoGuideSheetComponent,
+    ListingVideoFieldComponent,
     AmenityLabelPipe
   ],
   templateUrl: './property-form.page.html',
@@ -367,6 +369,9 @@ export class PropertyFormPage implements OnInit {
   /** Places typed by the user that the catalog lacks; proposed to the administrators once the listing is saved. */
   private geoProposals: GeoProposal[] = [];
   @ViewChild(GeoPickerComponent) private geoPicker?: GeoPickerComponent;
+  @ViewChild(ListingVideoFieldComponent) private videoField?: ListingVideoFieldComponent;
+  /** The saved video of the listing being edited (null when it has none). */
+  readonly existingVideo = signal<ListingVideo | null>(null);
   readonly propertyTypeCatalog = signal<PropertyTypeLookup[]>([]);
   readonly structuredLocationLoadFailed = signal(false);
 
@@ -962,6 +967,7 @@ export class PropertyFormPage implements OnInit {
             .filter(image => !!image.url)
             .map(image => ({ id: image.id, url: image.url, isMain: !!image.isMain }));
           this.existingImages.set(existing);
+          this.existingVideo.set(property.video ?? null);
 
           // ✅ إضافة: تعليم المرافق المحفوظة مسبقاً للعقار كمُحدَّدة في واجهة
           // التعديل (بدلاً من فقدانها لأنه لم تكن هناك واجهة لعرضها أصلاً).
@@ -1344,7 +1350,7 @@ export class PropertyFormPage implements OnInit {
           if (this.selectedFiles().length > 0 && savedId) {
             this.uploadImages(savedId);
           } else {
-            this.onSaveSuccess(savedId);
+            this.finishSave(savedId);
           }
         },
         error: err => {
@@ -1404,12 +1410,30 @@ export class PropertyFormPage implements OnInit {
       .uploadImages(propertyId, formData, { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => this.onSaveSuccess(propertyId),
+        next: () => this.finishSave(propertyId),
         error: () => {
           this.showToast(this.translate.instant('PROPERTY_FORM.IMAGE_UPLOAD_WARNING'), 'error');
-          this.onSaveSuccess(propertyId, false);
+          this.finishSave(propertyId, false);
         }
       });
+  }
+
+  /**
+   * The listing (and its photos) are saved. A chosen video is uploaded last, with its own progress; if the user gives
+   * up on it, the listing stays saved and they are told the video is missing.
+   */
+  private finishSave(id: string, announce = true): void {
+    const field = this.videoField;
+    if (!id || !field?.hasStagedFile()) {
+      this.onSaveSuccess(id, announce);
+      return;
+    }
+    void field.uploadFor(id).then(uploaded => {
+      if (!uploaded) {
+        this.showToast(this.translate.instant('LISTING_VIDEO.SKIPPED_TOAST'), 'error');
+      }
+      this.onSaveSuccess(id, announce && uploaded);
+    });
   }
 
   private onSaveSuccess(id: string, announce = true): void {

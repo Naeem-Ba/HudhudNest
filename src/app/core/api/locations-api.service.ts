@@ -54,6 +54,7 @@ export function toGeoNode(raw: unknown): GeoNode {
     nameAr: String(r['nameAr'] ?? ''),
     nameEn: String(r['nameEn'] ?? ''),
     nameDe: str(r['nameDe']) || null,
+    nameTr: str(r['nameTr']) || null,
     legacyGovernorateId: num(r['legacyGovernorateId']),
     legacyDistrictId: num(r['legacyDistrictId']),
     legacyNeighborhoodId: num(r['legacyNeighborhoodId'])
@@ -72,6 +73,7 @@ export function toGeoLocation(raw: unknown): GeoLocation {
     nameAr: String(r['nameAr'] ?? ''),
     nameEn: String(r['nameEn'] ?? ''),
     nameDe: str(r['nameDe']) || null,
+    nameTr: str(r['nameTr']) || null,
     latitude: num(r['latitude']),
     longitude: num(r['longitude']),
     path: list(r['path']).map(toGeoNode),
@@ -162,6 +164,7 @@ function toAdminLocation(raw: unknown): GeoAdminLocation {
     nameAr: String(r['nameAr'] ?? ''),
     nameEn: String(r['nameEn'] ?? ''),
     nameDe: str(r['nameDe']) || null,
+    nameTr: str(r['nameTr']) || null,
     latitude: num(r['latitude']),
     longitude: num(r['longitude']),
     source: String(r['source'] ?? ''),
@@ -325,11 +328,11 @@ export class LocationsApiService {
     return this.api.get<unknown>(`${this.admin}/${id}`).pipe(map(toAdminLocation));
   }
 
-  adminCreate(body: { type: GeoLocationType; parentLocationId: number | null; nameAr: string; nameEn: string; nameDe?: string | null; latitude?: number | null; longitude?: number | null; reason?: string | null }): Observable<GeoAdminLocation> {
+  adminCreate(body: { type: GeoLocationType; parentLocationId: number | null; nameAr: string; nameEn: string; nameDe?: string | null; nameTr?: string | null; latitude?: number | null; longitude?: number | null; reason?: string | null }): Observable<GeoAdminLocation> {
     return this.api.post<unknown>(this.admin, body).pipe(map(toAdminLocation));
   }
 
-  adminUpdate(id: number, body: { nameAr?: string; nameEn?: string; nameDe?: string | null; latitude?: number | null; longitude?: number | null; clearCoordinates?: boolean; verificationStatus?: string; reason?: string | null }): Observable<GeoAdminLocation> {
+  adminUpdate(id: number, body: { nameAr?: string; nameEn?: string; nameDe?: string | null; nameTr?: string | null; latitude?: number | null; longitude?: number | null; clearCoordinates?: boolean; verificationStatus?: string; reason?: string | null }): Observable<GeoAdminLocation> {
     return this.api.put<unknown>(`${this.admin}/${id}`, body).pipe(map(toAdminLocation));
   }
 

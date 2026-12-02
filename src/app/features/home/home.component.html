@@ -152,6 +152,10 @@
                 <span aria-hidden="true">📍</span>
                 {{ 'PROPERTY.IN_YOUR_AREA' | translate }}
               </span>
+              <span class="badge badge--video" *ngIf="p.hasVideo" data-testid="card-video-badge">
+                <span aria-hidden="true">🎬</span>
+                {{ 'LISTING_VIDEO.BADGE' | translate }}
+              </span>
             </div>
             <!-- Same heart as the listing list (one shared favorites set); it stops the click so the card link does not open. -->
             <app-favorite-toggle-button class="prop-card__fav" [propertyId]="p.id"></app-favorite-toggle-button>
@@ -180,6 +184,7 @@
               </span>
               <app-listing-view-count class="card-views" [compact]="true" [count]="p.viewCount"></app-listing-view-count>
             </div>
+            <app-listing-date [renewedAt]="p.renewedAt" [publishedAt]="p.publishedAt"></app-listing-date>
             <p class="prop-card__price">
               {{ getPrice(p) }}
             </p>

@@ -82,6 +82,7 @@ const ALL_TYPES: InvestmentProjectType[] = [
       <div class="projects-table" *ngIf="!loading() && projects().length > 0">
         <div class="row row--head">
           <span>{{ 'ADMIN_INVESTMENTS.LIST.COL_TITLE' | translate }}</span>
+          <span>{{ 'ADMIN_INVESTMENTS.LIST.COL_OFFICE' | translate }}</span>
           <span>{{ 'ADMIN_INVESTMENTS.LIST.COL_TYPE' | translate }}</span>
           <span>{{ 'ADMIN_INVESTMENTS.LIST.COL_STATUS' | translate }}</span>
           <span>{{ 'ADMIN_INVESTMENTS.LIST.COL_FUNDING' | translate }}</span>
@@ -94,6 +95,15 @@ const ALL_TYPES: InvestmentProjectType[] = [
           <span [attr.data-label]="'ADMIN_INVESTMENTS.LIST.COL_TITLE' | translate">
             {{ project.title }}
             <code class="project-id">{{ project.id }}</code>
+          </span>
+          <span [attr.data-label]="'ADMIN_INVESTMENTS.LIST.COL_OFFICE' | translate" class="muted">
+            <ng-container *ngIf="project.offeringAgencyName; else noOffice">
+              {{ project.offeringAgencyName }}
+              <span class="ownership" [class.ownership--ok]="project.isOwnershipVerified">
+                {{ (project.isOwnershipVerified ? 'ADMIN_INVESTMENTS.LIST.OWNERSHIP_VERIFIED' : 'ADMIN_INVESTMENTS.LIST.OWNERSHIP_PENDING') | translate }}
+              </span>
+            </ng-container>
+            <ng-template #noOffice>{{ 'ADMIN_INVESTMENTS.LIST.NO_OFFICE' | translate }}</ng-template>
           </span>
           <span [attr.data-label]="'ADMIN_INVESTMENTS.LIST.COL_TYPE' | translate" class="muted">
             {{ ('INVESTMENTS.PROJECT_TYPE.' + project.projectType.toUpperCase()) | translate }}
@@ -143,12 +153,14 @@ const ALL_TYPES: InvestmentProjectType[] = [
 
     .projects-table { display:flex; flex-direction:column; gap:.5rem; }
     .row {
-      display:grid; grid-template-columns: 1.8fr 1.1fr 1fr 1.3fr .7fr 1fr 1fr; gap:1rem; align-items:center;
+      display:grid; grid-template-columns: 1.8fr 1.3fr 1.1fr 1fr 1.3fr .7fr 1fr 1fr; gap:1rem; align-items:center;
       background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md);
       padding:.85rem 1rem;
     }
     .row--head { background:transparent; border:0; color:var(--gray-500); font-size:var(--text-sm); font-weight:600; padding:0 1rem; }
     .muted { color:var(--text-muted); font-size: var(--text-sm); }
+    .ownership { display:block; font-size: var(--text-xs); color: var(--warning-text); }
+    .ownership--ok { color: var(--success-text); }
     .project-id { display:block; font-size: .7rem; color: var(--text-muted); margin-top: .15rem; }
 
     .status-chip {

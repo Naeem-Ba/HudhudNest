@@ -23,7 +23,7 @@
       <img [src]="listing.mainPhotoUrl || fallbackImage" [appImageFallback]="fallbackImage" [alt]="listing.title" class="msl__image" />
       <div class="msl__body">
         <h3>{{ listing.title }}</h3>
-        <p class="msl__meta">{{ listing.city || '—' }} · {{ listing.capacity }} {{ 'SHORTSTAY.MY_LISTINGS.GUESTS_SHORT' | translate }}</p>
+        <p class="msl__meta">{{ locations.city(listing) || '—' }} · {{ listing.capacity }} {{ 'SHORTSTAY.MY_LISTINGS.GUESTS_SHORT' | translate }}</p>
         <span class="msl__status" [class.msl__status--published]="listing.isPublished">
           {{ (listing.isPublished ? 'SHORTSTAY.MY_LISTINGS.PUBLISHED' : 'SHORTSTAY.MY_LISTINGS.DRAFT') | translate }}
         </span>

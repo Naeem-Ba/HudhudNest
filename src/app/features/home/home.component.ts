@@ -28,6 +28,7 @@ import { ListingTitleTranslationBarComponent } from '../../shared/ui/listing-tit
 import { FavoriteToggleButtonComponent } from '../../shared/ui/favorite-toggle-button.component';
 import { ListingViewCountComponent } from '../../shared/ui/listing-view-count.component';
 import { ComboBoxComponent, ComboOption } from '../../shared/ui/combo-box.component';
+import { ListingDateComponent } from '../../shared/ui/listing-date.component';
 
 /** خيارات سقف السعر بحقل البحث — تُرسَل كـ maxPrice لصفحة النتائج. */
 interface HeroPriceOption {
@@ -38,7 +39,7 @@ interface HeroPriceOption {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [ AreaUnitLabelPipe,
+  imports: [ AreaUnitLabelPipe, ListingDateComponent,
     ListingTitlePipe,
     ListingTitleTranslationBarComponent,
     ListingViewCountComponent,
