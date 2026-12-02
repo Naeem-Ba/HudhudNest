@@ -336,11 +336,40 @@
           <label class="filter-label" for="sort-by">{{ 'PROPERTY_LIST.SORT' | translate }}</label>
           <select id="sort-by" [(ngModel)]="sortBy" name="sortBy" [disabled]="geoModeActive()">
             <option value="CreatedAt">{{ 'PROPERTY_LIST.SORT_NEWEST' | translate }}</option>
+            <option value="Oldest">{{ 'PROPERTY_LIST.SORT_OLDEST' | translate }}</option>
             <option value="Price" [disabled]="!canSortByPrice">{{ 'PROPERTY_LIST.SORT_PRICE_ASC' | translate }}</option>
             <option value="PriceDesc" [disabled]="!canSortByPrice">{{ 'PROPERTY_LIST.SORT_PRICE_DESC' | translate }}</option>
           </select>
           <p class="filter-hint" *ngIf="geoModeActive()">{{ 'PROPERTY_LIST.SORT_BY_DISTANCE_HINT' | translate }}</p>
           <p class="filter-hint" *ngIf="!geoModeActive() && !canSortByPrice">{{ 'PROPERTY_LIST.SORT_PRICE_NEEDS_TYPE' | translate }}</p>
+          <p class="filter-hint" *ngIf="!geoModeActive() && (sortBy === 'CreatedAt' || sortBy === 'Oldest')">{{ 'PROPERTY_LIST.DATE_ORDER_HINT' | translate }}</p>
+        </div>
+
+        <!-- Listing date: a window, on the date the user names (original publication, or last activity). -->
+        <div class="filter-group" data-testid="date-filter">
+          <label class="filter-label" for="date-preset">{{ 'PROPERTY_LIST.DATE_FILTER' | translate }}</label>
+          <select id="date-preset" [(ngModel)]="datePreset" name="datePreset">
+            <option value="">{{ 'PROPERTY_LIST.DATE_ANY' | translate }}</option>
+            <option value="24h">{{ 'PROPERTY_LIST.DATE_24H' | translate }}</option>
+            <option value="7d">{{ 'PROPERTY_LIST.DATE_7D' | translate }}</option>
+            <option value="30d">{{ 'PROPERTY_LIST.DATE_30D' | translate }}</option>
+            <option value="90d">{{ 'PROPERTY_LIST.DATE_90D' | translate }}</option>
+            <option value="custom">{{ 'PROPERTY_LIST.DATE_CUSTOM' | translate }}</option>
+          </select>
+          <div class="date-custom" *ngIf="datePreset === 'custom'">
+            <label for="date-from">{{ 'PROPERTY_LIST.DATE_FROM' | translate }}</label>
+            <input id="date-from" type="date" [(ngModel)]="dateFromText" name="dateFrom" [max]="dateToText || null" />
+            <label for="date-to">{{ 'PROPERTY_LIST.DATE_TO' | translate }}</label>
+            <input id="date-to" type="date" [(ngModel)]="dateToText" name="dateTo" [min]="dateFromText || null" />
+          </div>
+          <ng-container *ngIf="datePreset || sortBy === 'Oldest'">
+            <label class="filter-label" for="date-basis">{{ 'PROPERTY_LIST.DATE_BASIS' | translate }}</label>
+            <select id="date-basis" [(ngModel)]="dateBasis" name="dateBasis">
+              <option value="activity">{{ 'PROPERTY_LIST.DATE_BASIS_ACTIVITY' | translate }}</option>
+              <option value="published">{{ 'PROPERTY_LIST.DATE_BASIS_PUBLISHED' | translate }}</option>
+            </select>
+            <p class="filter-hint">{{ 'PROPERTY_LIST.DATE_BASIS_HINT' | translate }}</p>
+          </ng-container>
         </div>
 
         <!-- Actions -->

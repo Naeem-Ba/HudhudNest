@@ -222,6 +222,12 @@ export interface PropertyFilterDto {
 
   // Sorting
   // Values: 'CreatedAt' | 'PurchasePrice' | 'ColdRent' | 'Area'
+  // Listing date filter (UTC instants; dateTo exclusive). dateBasis: 'activity' (last renewal, else publication) | 'published'.
+  datePreset?: string;
+  dateBasis?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  // Values: 'CreatedAt' (default, featured first) | 'Date' (flat; sortDescending=false = oldest first) | 'Price' | ...
   sortBy?: string;               // ✅ مضاف
   sortDescending?: boolean;      // ✅ مضاف
 
