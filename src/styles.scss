@@ -404,6 +404,7 @@ textarea.ng-valid.ng-touched {
   .badge--featured { background: linear-gradient(var(--badge-featured-bg), var(--badge-featured-bg)), var(--surface); }
   .badge--area     { background: linear-gradient(var(--success-soft), var(--success-soft)), var(--surface); }
   .badge--reserved { background: linear-gradient(var(--warning-soft), var(--warning-soft)), var(--surface); }
+  .badge--video    { background: var(--inverse-bg); color: var(--inverse-text); }
 }
 
 /* بطاقة إعلان محجوز أو مباع/مؤجر أفتح لونًا من العادية كي تُميَّز بنظرة واحدة، دون أن تصير غير مقروءة. */

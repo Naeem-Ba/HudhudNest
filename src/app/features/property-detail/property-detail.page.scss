@@ -37,6 +37,7 @@
 }
 
 /* ── Gallery ── */
+.gallery-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .gallery { min-width: 0; display: block; }
 
 /* ── Summary Card ── */

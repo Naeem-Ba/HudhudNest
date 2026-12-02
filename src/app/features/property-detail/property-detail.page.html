@@ -34,7 +34,12 @@
       <div class="container detail-hero__inner">
 
         <!-- Gallery: shared with the short-stay page (carousel on narrow, mosaic on wide, full-screen viewer) -->
-        <app-photo-gallery class="gallery" [images]="galleryImages()" [title]="p.title ?? ''"></app-photo-gallery>
+        <div class="gallery-col">
+          <app-photo-gallery class="gallery" [images]="galleryImages()" [title]="p.title ?? ''"></app-photo-gallery>
+
+          <!-- The video, when the listing has one: only a poster until the visitor presses play (nothing is downloaded before). -->
+          <app-listing-video-player *ngIf="p.video" class="listing-video" [video]="p.video"></app-listing-video-player>
+        </div>
 
         <!-- ── Summary Card ── -->
         <div class="summary-card">
