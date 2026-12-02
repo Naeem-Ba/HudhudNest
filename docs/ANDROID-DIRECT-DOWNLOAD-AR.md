@@ -11,6 +11,14 @@
 
 لا شيء يظهر للجمهور قبل الخطوة 4، ولا يمكن للبيان أن يشير إلى مضيف آخر: العنوان الوحيد المسموح هو `https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v<الإصدار>/HudhudNest-<الإصدار>.apk` (تفرضه `tools/lib/android-release.mjs` وتختبره `android-release.test.mjs`).
 
+## دائمًا آخر إصدار (2026-12-02)
+Edge Function باسم `netlify/edge-functions/download-latest.mjs` تجعل `/download` و`/download/android` يتبعان الإصدار المعلَّم **Latest** في `HudhudNest-Releases`، بلا بناء ولا نشر جديد للموقع:
+- بمجرد أن ينشر CI إصدار وسم `vX.Y.Z` يصبح هو ملف التنزيل، وتعرض الصفحة رقمه وحجمه وتاريخه وبصمته (من ملف `.sha256` المرفق).
+- PR الاعتماد (`downloads/android-release.json`) يبقى النسخة الاحتياطية: تُعرض إن تعذّر الوصول إلى GitHub. ما كُتب في هذا الملف عن أن دمجه هو لحظة ظهور الإصدار للجمهور لم يعد صحيحًا للإصدارات اللاحقة.
+- **التراجع عن إصدار:** في `HudhudNest-Releases` علّم إصدارًا أقدم بأنه Latest (Edit release ← Set as the latest release).
+- **إيقاف السلوك:** متغير Netlify `DOWNLOAD_ALWAYS_LATEST=false`. **سحب التنزيل كله:** `"approved": false` ثم نشر الموقع.
+- لا تغيّر أسماء الملفات (`HudhudNest-X.Y.Z.apk` و`.sha256`)، ولا تنشر في ذلك المستودع إصدارًا تجريبيًا على أنه Latest.
+
 ## إعداد لمرة واحدة: مستودع الإصدارات العام
 1. GitHub ← New repository ← الاسم **`HudhudNest-Releases`** ← **Public** ← أضف README قصيرًا (مثلًا: «ملفات التثبيت الرسمية لتطبيق HudhudNest؛ التحقق: SHA-256 في https://hudhudnest.com/download»). بلا كود مصدري.
 2. Settings ← General ← إن ظهر خيار **Release immutability** فعّله (لا يمكن بعدها استبدال ملف إصدار منشور بصمت؛ لم أتحقق من وجود الخيار في حسابك).
