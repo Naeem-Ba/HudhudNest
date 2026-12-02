@@ -7,6 +7,7 @@ import { CopyLinkProvider } from './providers/copy-link.provider';
 import { SharePlatform, ShareResult } from './share.model';
 import { Property } from '../models/property.model';
 import { environment } from '../../../environments/environment';
+import { provideLocationNamesStub } from '../api/location-names.service.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
@@ -36,7 +37,7 @@ describe('SocialShareService', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
-      providers: [{ provide: PropertyShareTrackingService, useValue: tracking }]
+      providers: [provideLocationNamesStub(),{ provide: PropertyShareTrackingService, useValue: tracking }]
     });
 
     service = TestBed.inject(SocialShareService);

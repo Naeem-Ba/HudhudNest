@@ -8,6 +8,7 @@ import { AdminShortStayPage } from './admin-short-stay.page';
 import { AdminShortStayService } from '../../core/api/admin-short-stay.service';
 import { AdminShortStayListing } from '../../core/models/short-stay.model';
 import { ToastService } from '../../shared/services/toast.service';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 function listing(overrides: Partial<AdminShortStayListing> = {}): AdminShortStayListing {
   return {
@@ -29,6 +30,7 @@ describe('AdminShortStayPage', () => {
     TestBed.configureTestingModule({
       imports: [AdminShortStayPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AdminShortStayService, useValue: api },
         { provide: ToastService, useValue: toast }

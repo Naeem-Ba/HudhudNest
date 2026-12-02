@@ -199,7 +199,7 @@
         <li *ngFor="let property of requestableProperties(); trackBy: trackByPropertyId">
           <button type="button" class="property-choice" (click)="chooseProperty(property)">
             <strong>{{ property.title }}</strong>
-            <span class="muted">{{ property.city }}</span>
+            <span class="muted">{{ locations.city(property) }}</span>
           </button>
         </li>
       </ul>

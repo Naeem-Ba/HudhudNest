@@ -79,7 +79,7 @@
         </div>
         <div *ngIf="offering.city">
           <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.CITY' | translate }}</dt>
-          <dd>{{ offering.city }}</dd>
+          <dd>{{ locations.city(offering) }}</dd>
         </div>
         <div *ngIf="offering.contactPhone || offering.contactEmail">
           <dt>{{ 'ADMIN_INVESTMENTS.OFFERING.CONTACT' | translate }}</dt>

@@ -10,9 +10,11 @@ import { MarketInsightsDto, PropertyStatsDto } from '../../core/models/analytics
 import { Property } from '../../core/models/property.model';
 import { ListingViewsPanelComponent } from './listing-views-panel.component';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 @Component({selector:'app-analytics-page',standalone:true,imports:[ LocalizedNumberPipe,CommonModule,ReactiveFormsModule,TranslateModule,ListingViewsPanelComponent],templateUrl:'./analytics.page.html',styleUrls:['./analytics.page.scss'],changeDetection:ChangeDetectionStrategy.OnPush})
 export class AnalyticsPage implements OnInit{
+ protected readonly locations = inject(LocationNamesService);
  private readonly analytics=inject(AnalyticsService);private readonly propertiesApi=inject(PropertyApiService);private readonly destroyRef=inject(DestroyRef);
  readonly countryControl=new FormControl('SY',{nonNullable:true});readonly selectedPropertyId=new FormControl('',{nonNullable:true});readonly market=signal<MarketInsightsDto|null>(null);readonly properties=signal<Property[]>([]);readonly propertyStats=signal<PropertyStatsDto|null>(null);readonly loadingMarket=signal(false);readonly loadingProperties=signal(false);readonly error=signal('');
  ngOnInit():void{this.loadMarket();this.loadProperties();}

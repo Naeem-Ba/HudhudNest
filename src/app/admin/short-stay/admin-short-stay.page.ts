@@ -14,6 +14,7 @@ import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 type ModalKind = 'takedown' | 'restore' | null;
 
@@ -34,6 +35,7 @@ type ModalKind = 'takedown' | 'restore' | null;
   styleUrls: ['./admin-short-stay.page.scss']
 })
 export class AdminShortStayPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly api = inject(AdminShortStayService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);

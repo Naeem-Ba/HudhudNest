@@ -22,6 +22,7 @@ import { amenityLabel } from '../i18n/amenity-label';
 import { currentUiLanguage, listSeparator, uiNumberLocale } from '../i18n/ui-language';
 import { areaUnitKey } from '../../shared/pipes/area-unit-label.pipe';
 import { formatListingPrice } from '../../shared/utils/listing-price';
+import { LocationNamesService } from '../api/location-names.service';
 
 export const PRINT_QUERY_PARAM = 'print';
 
@@ -47,6 +48,7 @@ function safeImageUrl(url: string | null | undefined): string | null {
 
 @Injectable({ providedIn: 'root' })
 export class PropertyPrintService {
+  private readonly locations = inject(LocationNamesService);
   private readonly translate = inject(TranslateService);
   private readonly shareUrl = inject(PropertyShareUrlService);
 
@@ -98,7 +100,7 @@ export class PropertyPrintService {
     if (property.rooms) rows.push({ label: t('PRINT.ROOMS'), value: num(property.rooms) });
     if (property.floor !== undefined && property.floor !== null) rows.push({ label: t('PRINT.FLOOR'), value: num(property.floor) });
 
-    const location = [property.city, property.region].map(v => v?.trim()).filter(Boolean).join(listSeparator());
+    const location = [this.locations.city(property), this.locations.region(property)].map(v => v?.trim()).filter(Boolean).join(listSeparator());
     if (location) rows.push({ label: t('PRINT.LOCATION'), value: location });
 
     return rows;

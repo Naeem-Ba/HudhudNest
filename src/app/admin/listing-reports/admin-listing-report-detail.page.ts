@@ -22,6 +22,7 @@ import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 type Mode = 'note' | 'info' | 'action' | 'close' | 'takedown' | 'restore' | 'reopen' | null;
 
@@ -106,7 +107,7 @@ type Mode = 'note' | 'info' | 'action' | 'close' | 'takedown' | 'restore' | 'reo
                 </dd>
                 <ng-container *ngIf="l.takenDownReason"><dt>{{ 'ADMIN_REPORTS.TAKEDOWN_REASON' | translate }}</dt><dd class="pre">{{ l.takenDownReason }}</dd></ng-container>
                 <ng-container *ngIf="l.price !== null"><dt>{{ 'ADMIN_REPORTS.PRICE' | translate }}</dt><dd dir="ltr">{{ l.price | localNumber }} {{ l.currencyCode }}</dd></ng-container>
-                <ng-container *ngIf="l.city"><dt>{{ 'ADMIN_REPORTS.CITY' | translate }}</dt><dd>{{ l.city }}</dd></ng-container>
+                <ng-container *ngIf="l.city"><dt>{{ 'ADMIN_REPORTS.CITY' | translate }}</dt><dd>{{ locations.city(l) }}</dd></ng-container>
                 <ng-container *ngIf="l.publishedAt"><dt>{{ 'ADMIN_REPORTS.PUBLISHED' | translate }}</dt><dd>{{ l.publishedAt | localDate:'mediumDate' }}</dd></ng-container>
               </dl>
             </section>
@@ -296,6 +297,7 @@ type Mode = 'note' | 'info' | 'action' | 'close' | 'takedown' | 'restore' | 'reo
   `]
 })
 export class AdminListingReportDetailPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly api = inject(AdminListingReportsService);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);

@@ -10,6 +10,7 @@ import { ServiceRequestService } from '../../core/api/service-request.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { Property } from '../../core/models/property.model';
 import { ServiceRequestDto } from '../../core/models/service.model';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 const request: ServiceRequestDto = {
   id: 'r1', requestNumber: 'SR-1', propertyId: 'p1', propertyTitle: 'Flat in Mezzeh', requesterId: 'u1',
@@ -27,6 +28,7 @@ describe('MyServiceRequestsPage', () => {
     TestBed.configureTestingModule({
       imports: [MyServiceRequestsPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: ServiceRequestService, useValue: requests },
         { provide: ServiceOfferingService, useValue: offerings },

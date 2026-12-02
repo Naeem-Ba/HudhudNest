@@ -152,6 +152,7 @@ const NEXT_LEVEL: Partial<Record<GeoLocationType, GeoLocationType>> = {
             <label>{{ 'ADMIN_GEO.NAME_AR' | translate }}<input type="text" [(ngModel)]="editNameAr" dir="rtl" /></label>
             <label>{{ 'ADMIN_GEO.NAME_EN' | translate }}<input type="text" [(ngModel)]="editNameEn" dir="ltr" /></label>
             <label>{{ 'ADMIN_GEO.NAME_DE' | translate }}<input type="text" [(ngModel)]="editNameDe" dir="ltr" /></label>
+            <label>{{ 'ADMIN_GEO.NAME_TR' | translate }}<input type="text" [(ngModel)]="editNameTr" dir="ltr" /></label>
           </div>
           <div class="grid3">
             <label>{{ 'ADMIN_GEO.LATITUDE' | translate }}<input type="number" step="any" [(ngModel)]="editLat" dir="ltr" /></label>
@@ -191,6 +192,7 @@ const NEXT_LEVEL: Partial<Record<GeoLocationType, GeoLocationType>> = {
               <label>{{ 'ADMIN_GEO.NAME_AR' | translate }}<input type="text" [(ngModel)]="childNameAr" dir="rtl" /></label>
               <label>{{ 'ADMIN_GEO.NAME_EN' | translate }}<input type="text" [(ngModel)]="childNameEn" dir="ltr" /></label>
               <label>{{ 'ADMIN_GEO.NAME_DE' | translate }}<input type="text" [(ngModel)]="childNameDe" dir="ltr" /></label>
+              <label>{{ 'ADMIN_GEO.NAME_TR' | translate }}<input type="text" [(ngModel)]="childNameTr" dir="ltr" /></label>
             </div>
             <button type="button" class="btn btn--primary" [disabled]="busy() || !childNameAr.trim() || !childNameEn.trim()" (click)="createChild(p, child)">{{ 'ADMIN_GEO.CREATE' | translate }}</button>
           </ng-container>
@@ -331,10 +333,10 @@ export class AdminGeoPage implements OnInit {
   readonly trail = signal<GeoAdminLocation[]>([]);
   readonly selectedPlace = signal<GeoAdminLocation | null>(null);
   placeQuery = ''; includeArchived = false;
-  editNameAr = ''; editNameEn = ''; editNameDe = ''; editVerification = 'Unverified';
+  editNameAr = ''; editNameEn = ''; editNameDe = ''; editNameTr = ''; editVerification = 'Unverified';
   editLat: number | null = null; editLng: number | null = null;
   reason = ''; newAlias = ''; mergeTargetId: number | null = null;
-  childNameAr = ''; childNameEn = ''; childNameDe = '';
+  childNameAr = ''; childNameEn = ''; childNameDe = ''; childNameTr = '';
 
   // policy / import / changes
   readonly policy = signal<GeoPolicy | null>(null);
@@ -347,7 +349,7 @@ export class AdminGeoPage implements OnInit {
 
   ngOnInit(): void { this.loadRequests(); }
 
-  name(item: { nameAr: string; nameEn: string; nameDe?: string | null }): string { return geoName(item, this.lang); }
+  name(item: { nameAr: string; nameEn: string; nameDe?: string | null; nameTr?: string | null }): string { return geoName(item, this.lang); }
   crumb(path: GeoRequest['parentPath']): string { return geoBreadcrumb(path, this.lang); }
   nextLevel(p: GeoAdminLocation): GeoLocationType | null { return NEXT_LEVEL[p.type] ?? null; }
   trackReq(_: number, r: GeoRequest): string { return r.id; }
@@ -418,16 +420,18 @@ export class AdminGeoPage implements OnInit {
 
   pickPlace(p: GeoAdminLocation): void {
     this.selectedPlace.set(p);
-    this.editNameAr = p.nameAr; this.editNameEn = p.nameEn; this.editNameDe = p.nameDe ?? '';
+    this.editNameAr = p.nameAr; this.editNameEn = p.nameEn; this.editNameDe = p.nameDe ?? ''; this.editNameTr = p.nameTr ?? '';
     this.editLat = p.latitude; this.editLng = p.longitude; this.editVerification = p.verificationStatus;
     this.reason = ''; this.newAlias = ''; this.mergeTargetId = null;
-    this.childNameAr = ''; this.childNameEn = ''; this.childNameDe = '';
+    this.childNameAr = ''; this.childNameEn = ''; this.childNameDe = ''; this.childNameTr = '';
   }
 
   savePlace(p: GeoAdminLocation): void {
     const hasCoords = this.editLat !== null && this.editLng !== null;
     this.mutatePlace(this.api.adminUpdate(p.id, {
       nameAr: this.editNameAr.trim(), nameEn: this.editNameEn.trim(), nameDe: this.editNameDe.trim() || null,
+      // An empty string clears the Turkish name (null would mean "unchanged").
+      nameTr: this.editNameTr.trim(),
       latitude: hasCoords ? this.editLat : null, longitude: hasCoords ? this.editLng : null,
       clearCoordinates: !hasCoords, verificationStatus: this.editVerification, reason: this.reason || null
     }));
@@ -441,11 +445,11 @@ export class AdminGeoPage implements OnInit {
     this.busy.set(true);
     this.run(this.api.adminCreate({
       type, parentLocationId: parent.id, nameAr: this.childNameAr.trim(), nameEn: this.childNameEn.trim(),
-      nameDe: this.childNameDe.trim() || null, reason: this.reason || null
+      nameDe: this.childNameDe.trim() || null, nameTr: this.childNameTr.trim() || null, reason: this.reason || null
     }), () => {
       this.toast.success(this.translate.instant('ADMIN_GEO.SAVED'));
       this.busy.set(false);
-      this.childNameAr = this.childNameEn = this.childNameDe = '';
+      this.childNameAr = this.childNameEn = this.childNameDe = this.childNameTr = '';
       this.loadPlaces();
     }, () => this.busy.set(false));
   }

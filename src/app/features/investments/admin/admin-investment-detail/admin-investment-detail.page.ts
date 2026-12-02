@@ -41,6 +41,7 @@ import { ConfirmModalComponent } from '../../../../shared/ui/confirm-modal.compo
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../../shared/pipes/localized-number.pipe';
 import { AdminOfficePickerComponent } from '../admin-office-picker/admin-office-picker.component';
+import { LocationNamesService } from '../../../../core/api/location-names.service';
 
 const PROJECT_TYPES: InvestmentProjectType[] = [
   'Residential', 'Commercial', 'Mixed', 'Industrial', 'Land', 'Renovation', 'NewConstruction'
@@ -87,6 +88,7 @@ interface PendingWorkflowAction {
   styleUrls: ['./admin-investment-detail.page.scss']
 })
 export class AdminInvestmentDetailPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(AdminInvestmentApiService);
