@@ -180,6 +180,7 @@
               </span>
               <app-listing-view-count class="card-views" [compact]="true" [count]="p.viewCount"></app-listing-view-count>
             </div>
+            <app-listing-date [renewedAt]="p.renewedAt" [publishedAt]="p.publishedAt"></app-listing-date>
             <p class="prop-card__price">
               {{ getPrice(p) }}
             </p>

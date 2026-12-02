@@ -5497,5 +5497,10 @@
     "SUBMIT_ACTION": "Zur Prüfung senden",
     "SUBMIT_SUCCESS": "Das Projekt wurde an die Administratoren gesendet.",
     "SUBMIT_ERROR": "Das Projekt konnte nicht gesendet werden."
+  },
+  "LISTING_DATE": {
+    "RENEWED": "Erneuert am {{date}}",
+    "PUBLISHED": "Veröffentlicht am {{date}}",
+    "ORIGINALLY_PUBLISHED": "Erstmals veröffentlicht am {{date}}"
   }
 }

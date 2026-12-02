@@ -5497,5 +5497,10 @@
     "SUBMIT_ACTION": "Send for review",
     "SUBMIT_SUCCESS": "The project was sent to the administrators.",
     "SUBMIT_ERROR": "Could not send the project."
+  },
+  "LISTING_DATE": {
+    "RENEWED": "Renewed {{date}}",
+    "PUBLISHED": "Published {{date}}",
+    "ORIGINALLY_PUBLISHED": "First published {{date}}"
   }
 }

@@ -77,12 +77,13 @@ import { GeoPlaceFilterComponent } from '../../../shared/ui/geo/geo-place-filter
 import { LocationsApiService } from '../../../core/api/locations-api.service';
 import { GeoLocation, geoName } from '../../../core/models/geo-location.model';
 import { ComboBoxComponent, ComboOption } from '../../../shared/ui/combo-box.component';
+import { ListingDateComponent } from '../../../shared/ui/listing-date.component';
 
 @Component({
   selector: 'app-property-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ AreaUnitLabelPipe,
+  imports: [ AreaUnitLabelPipe, ListingDateComponent,
     ListingTitlePipe,
     ListingTitleTranslationBarComponent,
     AdSlotComponent,

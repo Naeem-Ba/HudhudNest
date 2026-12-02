@@ -135,7 +135,11 @@ export interface Property {
   // أوقفته الإدارة بسبب يراه المالك فقط (QA المرحلة 8، P8-D10). غائبان من خادم أقدم فلا يُفترضان.
   isTakenDown?: boolean;
   takenDownReason?: string | null;
+  // التواريخ الثلاثة منفصلة: النشر الأصلي لا يتغير، والتجديد يتغير بالتمديد فقط، وتاريخ التعديل لا يُعرض للمستخدم.
   publishedAt?: string;
+  renewedAt?: string | null;
+  displayDate?: string | null;
+  displayDateKind?: 'renewed' | 'published';
   expiresAt?: string;
   // إعلان مميّز مدفوع. isFeatured هو القيمة الفعّالة وقت الاستجابة لا العمود الخام:
   // كنس إنهاء التمييز يعمل كل ست ساعات، فبين دورتين قد يبقى العمود true لنافذة انقضت.
