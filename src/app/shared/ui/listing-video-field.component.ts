@@ -111,26 +111,26 @@ type Phase = 'idle' | 'uploading' | 'failed' | 'deleting';
   `,
   styles: [`
     .lvf { display: flex; flex-direction: column; gap: .75rem; }
-    .lvf__limits, .lvf__meta, .lvf__hint, .lvf__status { margin: 0; font-size: .8125rem; color: var(--gray-500, #6b7280); }
-    .lvf__card { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 1px solid var(--border, #e2e8f0);
-      border-radius: var(--r-md, 10px); background: var(--surface, #fff); }
-    .lvf__player { width: 100%; max-height: 22rem; border-radius: var(--r-sm, 8px); background: #000; }
+    .lvf__limits, .lvf__meta, .lvf__hint, .lvf__status { margin: 0; font-size: .8125rem; color: var(--gray-500); }
+    .lvf__card { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 1px solid var(--border);
+      border-radius: var(--r-md); background: var(--surface); }
+    .lvf__player { width: 100%; max-height: 22rem; border-radius: var(--r-sm); background: var(--inverse-bg); }
     .lvf__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .lvf__confirm { font-size: .875rem; }
     .lvf__progress { display: flex; align-items: center; gap: .75rem; }
-    .lvf__bar { flex: 1; height: .5rem; border-radius: 999px; background: var(--gray-200, #e5e7eb); overflow: hidden; }
-    .lvf__bar-fill { height: 100%; background: var(--primary, #c9a227); transition: width .15s linear; }
+    .lvf__bar { flex: 1; height: .5rem; border-radius: 999px; background: var(--gray-200); overflow: hidden; }
+    .lvf__bar-fill { height: 100%; background: var(--primary); transition: width .15s linear; }
     .lvf__percent { min-width: 3ch; font-size: .8125rem; font-variant-numeric: tabular-nums; }
-    .lvf__error { margin: 0; padding: .5rem .75rem; border-radius: var(--r-sm, 8px); background: var(--danger-soft, #fef2f2);
-      color: var(--danger, #b91c1c); font-size: .875rem; }
+    .lvf__error { margin: 0; padding: .5rem .75rem; border-radius: var(--r-sm); background: var(--danger-soft);
+      color: var(--danger); font-size: .875rem; }
     .lvf__input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; }
     .lvf__pick { position: relative; align-self: flex-start; }
-    .lvf__btn { min-height: 2.5rem; padding: .5rem 1rem; border: 1px solid var(--border, #cbd5e1); border-radius: var(--r-md, 10px);
-      background: var(--surface, #fff); color: var(--text-strong, #0f172a); font: inherit; font-size: .875rem; cursor: pointer; }
-    .lvf__btn--primary { background: var(--primary, #c9a227); border-color: var(--primary, #c9a227); }
-    .lvf__btn--danger { color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c); }
+    .lvf__btn { min-height: 2.5rem; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: var(--r-md);
+      background: var(--surface); color: var(--text-strong); font: inherit; font-size: .875rem; cursor: pointer; }
+    .lvf__btn--primary { background: var(--primary); border-color: var(--primary); }
+    .lvf__btn--danger { color: var(--danger); border-color: var(--danger); }
     .lvf__btn--pick { display: inline-flex; align-items: center; }
-    .lvf__input:focus-visible + .lvf__btn--pick, .lvf__btn:focus-visible { outline: 2px solid var(--border-focus, #c9a227); outline-offset: 2px; }
+    .lvf__input:focus-visible + .lvf__btn--pick, .lvf__btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
     .lvf__btn:disabled { opacity: .55; cursor: not-allowed; }
   `]
 })

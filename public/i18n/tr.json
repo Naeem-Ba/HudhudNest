@@ -5528,7 +5528,7 @@
     "REPLACE": "Başka bir video seç",
     "PREVIEW_LABEL": "Seçilen videonun önizlemesi",
     "PLAYER_LABEL": "İlan videosu",
-    "META": "{{duration}} · {{mb}} MB",
+    "META": "Süre {{duration}} · {{mb}} MB",
     "WILL_UPLOAD": "Bu video, ilanı kaydettiğinizde yüklenir.",
     "WILL_REPLACE": "Bu video, kaydettiğinizde mevcut olanın yerine geçer. Yenisi kontrol edilene kadar mevcut olan kalır.",
     "PREVIEW_UNAVAILABLE": "Bu tarayıcı dosyayı önizleyemiyor. Yine de yükleyebilirsiniz; sunucu kontrol eder.",
@@ -5556,7 +5556,7 @@
       "VIDEO_NETWORK": "Yükleme sırasında bağlantı koptu. Lütfen tekrar deneyin.",
       "VIDEO_UNSUPPORTED_IPHONE": "Bu bir iPhone videosuna (MOV/HEVC) benziyor. iPhone’da Ayarlar › Kamera › Formatlar’a gidip «En Uyumlu»yu seçin ve yeniden çekin."
     },
-    "BADGE": "Video",
+    "BADGE": "Videolu",
     "SECTION": "İlan videosu",
     "WATCH": "Videoyu izle",
     "PLAY_FAILED": "Bu video oynatılamadı. Lütfen daha sonra tekrar deneyin."

@@ -33,17 +33,17 @@ import { formatVideoDuration } from '../utils/listing-video';
   `,
   styles: [`
     :host { display: block; }
-    .lvp { position: relative; border-radius: var(--r-lg, 14px); overflow: hidden; background: #000; }
+    .lvp { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--inverse-bg); }
     .lvp__poster { position: relative; display: grid; place-items: center; inline-size: 100%; aspect-ratio: 16 / 9; padding: 0;
-      border: 0; background: #0f172a; color: #fff; cursor: pointer; font: inherit; }
+      border: 0; background: var(--inverse-bg); color: var(--inverse-text); cursor: pointer; font: inherit; }
     .lvp__img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; opacity: .85; }
     .lvp__play { position: relative; display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%;
-      background: rgba(0, 0, 0, .6); font-size: 1.5rem; }
+      background: color-mix(in srgb, var(--inverse-bg) 60%, transparent); font-size: 1.5rem; }
     .lvp__label { position: absolute; inset-inline-start: .75rem; inset-block-end: .75rem; padding: .25rem .6rem; border-radius: 999px;
-      background: rgba(0, 0, 0, .6); font-size: .8125rem; }
-    .lvp__poster:focus-visible { outline: 3px solid var(--border-focus, #c9a227); outline-offset: -3px; }
-    .lvp__video { display: block; inline-size: 100%; max-block-size: 70vh; background: #000; }
-    .lvp__error { margin: 0; padding: .75rem; background: var(--danger-soft, #fef2f2); color: var(--danger, #b91c1c); font-size: .875rem; }
+      background: color-mix(in srgb, var(--inverse-bg) 60%, transparent); font-size: .8125rem; }
+    .lvp__poster:focus-visible { outline: 3px solid var(--border-focus); outline-offset: -3px; }
+    .lvp__video { display: block; inline-size: 100%; max-block-size: 70vh; background: var(--inverse-bg); }
+    .lvp__error { margin: 0; padding: .75rem; background: var(--danger-soft); color: var(--danger); font-size: .875rem; }
   `]
 })
 export class ListingVideoPlayerComponent {
