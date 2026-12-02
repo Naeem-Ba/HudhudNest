@@ -51,6 +51,9 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # fetch-depth: 0 already brings every branch and tag. Do not fetch from origin again below: no
+      # credential is persisted (on purpose), so on a private repository that fetch fails with
+      # "could not read Username".
       - name: Checkout full history
         if: steps.token.outputs.present == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,7 +67,6 @@ jobs:
         run: |
           set -u
           git remote add mirror "https://x-access-token:${MIRROR_TOKEN}@github.com/${TARGET}.git"
-          git fetch --no-tags --quiet origin "+refs/heads/*:refs/remotes/origin/*"
           failed=0
           for b in $BRANCHES; do
             if git rev-parse --verify --quiet "refs/remotes/origin/$b" > /dev/null; then
@@ -74,7 +76,6 @@ jobs:
           # Tags: push the ones the mirror lacks. `android-latest` is a floating tag that the Android release
           # moves on purpose, so it alone is moved with a lease on the value the mirror has now. Any other
           # tag that differs is never overwritten: the job reports it and fails.
-          git fetch --tags --quiet origin
           git ls-remote --tags mirror > /tmp/mirror-tags.txt || { echo "::error::could not list tags on $TARGET"; exit 1; }
           for t in $(git tag); do
             local_sha="$(git rev-parse "refs/tags/$t")"
