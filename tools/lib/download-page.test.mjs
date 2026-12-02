@@ -199,7 +199,8 @@ test('an approved release adds the direct-download card, the help block and the 
   assert.equal((html.match(/<details class="help">/g) ?? []).length, 4);
   assert.equal((html.match(/<a class="btn" href="\/download\/android">/g) ?? []).length, 4);
   assert.match(html, /1\.2\.0 \(7\)/);
-  assert.match(html, /<bdi dir="ltr">8\.7 MB<\/bdi>/);
+  // The comments around live values are markers for netlify/edge-functions/download-latest.mjs.
+  assert.match(html.replace(/<!--\/?release:[a-zA-Z-]+-->/g, ''), /<bdi dir="ltr">8\.7 MB<\/bdi>/);
   assert.match(html, /Android <bdi dir="ltr">7\.0<\/bdi> or newer/);
   assert.match(html, /Android <bdi dir="ltr">7\.0<\/bdi> أو أحدث/);
   assert.match(html, /Android <bdi dir="ltr">7\.0<\/bdi> oder neuer/);

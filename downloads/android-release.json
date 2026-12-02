@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "approved": true,
   "packageName": "com.hudhudnest.app",
-  "versionName": "1.4.0",
-  "versionCode": 7,
+  "versionName": "1.4.1",
+  "versionCode": 8,
   "minSdk": 24,
   "targetSdk": 36,
-  "sizeBytes": 16140789,
-  "sha256": "eee1ddd8a9ecdc46854bc9241aff81c983d4b9dcd1117845e20afe85526a9a53",
+  "sizeBytes": 21957196,
+  "sha256": "774bb3252971f3a7454ab1abe6b6dc5fa2b67131c9d789c4ceebd461ac035ebe",
   "signingCertSha256": "7D:30:B4:CB:E7:24:2F:C5:CC:50:2A:FA:B5:87:C7:67:38:3B:3D:0D:4E:D8:7A:6F:B4:F4:8E:2B:9C:64:F7:50",
-  "releasedAt": "2026-11-23",
-  "commit": "8f20fdaaa34df2d06795c57a59e6fcbfc01a5dff",
-  "url": "https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.4.0/HudhudNest-1.4.0.apk"
+  "releasedAt": "2026-12-02",
+  "commit": "a0e7f1bf8377b65e9998c1a00e41c9ed748570d8",
+  "url": "https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.4.1/HudhudNest-1.4.1.apk"
 }
