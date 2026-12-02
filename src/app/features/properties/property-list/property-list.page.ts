@@ -78,6 +78,7 @@ import { LocationsApiService } from '../../../core/api/locations-api.service';
 import { GeoLocation, geoName } from '../../../core/models/geo-location.model';
 import { ComboBoxComponent, ComboOption } from '../../../shared/ui/combo-box.component';
 import { ListingDateComponent } from '../../../shared/ui/listing-date.component';
+import { DateBasis, DatePreset, parseDateBasis, parseDatePreset, parseDayText, toDateFilterQuery, validateDateFilter } from '../../../shared/utils/listing-date-filter';
 
 @Component({
   selector: 'app-property-list',
@@ -262,6 +263,11 @@ export class PropertyListPage implements OnInit {
   minPrice: number | null = null;
   maxPrice: number | null = null;
   sortBy = 'CreatedAt';
+  // Listing date filter: which window, and which date it is read on (see shared/utils/listing-date-filter.ts).
+  datePreset: DatePreset = '';
+  dateBasis: DateBasis = 'activity';
+  dateFromText = '';
+  dateToText = '';
 
   ngOnInit(): void {
     const unregister = this.overlayBackHandlers.register(() => {
@@ -578,6 +584,10 @@ export class PropertyListPage implements OnInit {
     this.selectedListingType = listingType === 'ForRent' || listingType === 'ForSale' ? listingType : '';
     this.selectedAmenityIds = params.getAll('amenityIds');
     this.sortBy = params.get('sort') ?? 'CreatedAt';
+    this.datePreset = parseDatePreset(params.get('datePreset'));
+    this.dateBasis = parseDateBasis(params.get('dateBasis'));
+    this.dateFromText = parseDayText(params.get('dateFrom')) ? params.get('dateFrom')! : '';
+    this.dateToText = parseDayText(params.get('dateTo')) ? params.get('dateTo')! : '';
     // A bookmark or saved search may carry a currency that is no longer searchable (the server
     // answers 422 for it): fall back to the default instead.
     const urlCurrency = (params.get('currency') ?? '').trim().toUpperCase();
@@ -678,6 +688,7 @@ export class PropertyListPage implements OnInit {
       amenityIds: this.selectedAmenityIds.length > 0 ? this.selectedAmenityIds : undefined,
       sortBy: sort.sortBy,
       sortDescending: sort.sortDescending,
+      ...toDateFilterQuery(this.datePreset, this.dateBasis, this.dateFromText, this.dateToText, this.sortBy === 'Oldest'),
       // Only the default order is ranked, and only without a governorate filter (inside one governorate there
       // is nothing to favour); sending it otherwise would only split the shared response cache.
       interestGovernorateIds: sort.sortBy === 'CreatedAt' && !this.governorateId ? this.interestAreas.current() : undefined,
@@ -725,6 +736,10 @@ export class PropertyListPage implements OnInit {
       currency: this.hasPriceFilter && this.currencyCode ? this.currencyCode : null,
       amenityIds: this.selectedAmenityIds.length > 0 ? this.selectedAmenityIds : null,
       sort: this.sortBy && this.sortBy !== 'CreatedAt' ? this.sortBy : null,
+      datePreset: this.datePreset || null,
+      dateBasis: this.datePreset || this.sortBy === 'Oldest' ? this.dateBasis : null,
+      dateFrom: this.datePreset === 'custom' && this.dateFromText ? this.dateFromText : null,
+      dateTo: this.datePreset === 'custom' && this.dateToText ? this.dateToText : null,
       governorateId: this.governorateId ?? null,
       districtId: this.districtId ?? null,
       neighborhoodId: this.neighborhoodId ?? null,
@@ -932,6 +947,7 @@ export class PropertyListPage implements OnInit {
     if (this.maxPrice !== null && this.maxPrice !== undefined) count++;
     if (this.selectedAmenityIds.length > 0) count++;
     if (this.sortBy && this.sortBy !== 'CreatedAt') count++;
+    if (this.datePreset) count++;
     if (this.governorateId) count++;
     if (this.districtId) count++;
     if (this.neighborhoodId) count++;
@@ -1099,6 +1115,12 @@ export class PropertyListPage implements OnInit {
       return;
     }
 
+    const dateProblem = validateDateFilter(this.datePreset, this.dateFromText, this.dateToText);
+    if (dateProblem) {
+      this.filterError.set(dateProblem === 'inverted' ? 'PROPERTY_LIST.DATE_RANGE_INVERTED' : 'PROPERTY_LIST.DATE_RANGE_MISSING');
+      return;
+    }
+
     this.filterError.set('');
     this.commitPlaceDraft();
     this.setFiltersOpen(false);
@@ -1118,6 +1140,10 @@ export class PropertyListPage implements OnInit {
     this.maxPrice = null;
     this.selectedAmenityIds = [];
     this.sortBy = 'CreatedAt';
+    this.datePreset = '';
+    this.dateBasis = 'activity';
+    this.dateFromText = '';
+    this.dateToText = '';
     this.currencyCode = this.defaultCurrencyCode();
     this.filterError.set('');
     this.governorateId = null;
@@ -1273,6 +1299,11 @@ export class PropertyListPage implements OnInit {
         case 'PriceDesc':
           return { sortBy: 'Price', sortDescending: true };
       }
+    }
+
+    // Oldest first is a flat order by the date chosen with "compare by" (the default list keeps featured ads first).
+    if (this.sortBy === 'Oldest') {
+      return { sortBy: 'Date', sortDescending: false };
     }
 
     return { sortBy: 'CreatedAt', sortDescending: true };
