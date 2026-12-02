@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject, of } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -99,6 +100,36 @@ describe('LocationNamesService', () => {
     const service = create('en');
     lookups.getGovernorates.and.returnValue(new Subject<StructuredLocationLookup[]>());
     expect(service.city({ city: 'دمشق' })).toBe('دمشق');
+  });
+
+  // A template may call city()/region() while it renders, and a cached lookup answers inside that same call.
+  // computed() forbids signal writes the same way a template does (NG0600).
+  it('resolves names during rendering when the lookups are already cached', () => {
+    const service = create('en');
+    const city = computed(() => service.city({ city: 'دمشق' }));
+    const region = computed(() => service.region({ governorateId: 1, region: 'المزة' }));
+
+    expect(city()).toBe('Damascus');
+    expect(region()).toBe('Mezzeh');
+  });
+
+  it('re-renders with the translated names once the lookups arrive', async () => {
+    const service = create('en');
+    const governorateRequest = new Subject<StructuredLocationLookup[]>();
+    const districtRequest = new Subject<StructuredLocationLookup[]>();
+    lookups.getGovernorates.and.returnValue(governorateRequest);
+    lookups.getDistricts.and.returnValue(districtRequest);
+    const city = computed(() => service.city({ city: 'دمشق' }));
+    const region = computed(() => service.region({ governorateId: 1, region: 'المزة' }));
+    expect(city()).toBe('دمشق');
+    expect(region()).toBe('المزة');
+
+    governorateRequest.next(governorates);
+    districtRequest.next(districts);
+    await Promise.resolve();
+
+    expect(city()).toBe('Damascus');
+    expect(region()).toBe('Mezzeh');
   });
 
   it('normalizes spelling variants', () => {
