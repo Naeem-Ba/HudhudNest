@@ -506,6 +506,7 @@
               </span>
               <app-listing-view-count class="card-views" [compact]="true" [count]="property.viewCount"></app-listing-view-count>
             </div>
+            <app-listing-date [renewedAt]="property.renewedAt" [publishedAt]="property.publishedAt"></app-listing-date>
             <div class="property-card__footer">
               <span class="property-card__price">
                 {{ getPrice(property) }}

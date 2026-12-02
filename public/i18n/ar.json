@@ -5497,5 +5497,10 @@
     "SUBMIT_ACTION": "إرسال للمراجعة",
     "SUBMIT_SUCCESS": "أُرسل المشروع إلى المشرفين.",
     "SUBMIT_ERROR": "تعذّر إرسال المشروع."
+  },
+  "LISTING_DATE": {
+    "RENEWED": "تاريخ التجديد: {{date}}",
+    "PUBLISHED": "تاريخ النشر: {{date}}",
+    "ORIGINALLY_PUBLISHED": "نُشر أول مرة: {{date}}"
   }
 }

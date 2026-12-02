@@ -74,6 +74,7 @@
               <!-- View counter: information, not an action (a span, no click). First in the group so
                    the action buttons keep their place at the end of the row. -->
               <app-listing-view-count [count]="viewCountOf(p)"></app-listing-view-count>
+              <app-listing-date [renewedAt]="p.renewedAt" [publishedAt]="p.publishedAt" [showOriginal]="true"></app-listing-date>
               <app-favorite-toggle-button
                 *ngIf="p.id"
                 [propertyId]="p.id"

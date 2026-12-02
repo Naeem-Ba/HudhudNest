@@ -5497,5 +5497,10 @@
     "SUBMIT_ACTION": "İnceleme için gönder",
     "SUBMIT_SUCCESS": "Proje yöneticilere gönderildi.",
     "SUBMIT_ERROR": "Proje gönderilemedi."
+  },
+  "LISTING_DATE": {
+    "RENEWED": "Yenilenme tarihi: {{date}}",
+    "PUBLISHED": "Yayın tarihi: {{date}}",
+    "ORIGINALLY_PUBLISHED": "İlk yayın tarihi: {{date}}"
   }
 }
