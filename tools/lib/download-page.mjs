@@ -368,6 +368,11 @@ function iosCard(text, stores) {
   ].join('\n');
 }
 
+/** Marks a value netlify/edge-functions/download-latest.mjs replaces when a newer release is published. */
+function live(name, valueHtml) {
+  return `<!--release:${name}-->${valueHtml}<!--/release:${name}-->`;
+}
+
 function directCard(lang, text, release, recommended) {
   const cls = `card card--android card--direct${recommended ? ' is-rec' : ''}`;
   return [
@@ -375,11 +380,11 @@ function directCard(lang, text, release, recommended) {
     `  <h2>${escapeHtml(text.directTitle)} <span class="rec">${escapeHtml(text.recommended)}</span></h2>`,
     `  <p class="muted">${escapeHtml(text.directLead)}</p>`,
     '  <dl class="facts">',
-    `    ${fact(text.version, `<bdi dir="ltr">${escapeHtml(release.versionName)} (${release.versionCode})</bdi>`)}`,
-    `    ${fact(text.released, escapeHtml(formatReleaseDate(release.releasedAt, lang)))}`,
-    `    ${fact(text.size, `<bdi dir="ltr">${escapeHtml(bytesToHuman(release.sizeBytes))}</bdi>`)}`,
+    `    ${fact(text.version, `<bdi dir="ltr">${live('version', `${escapeHtml(release.versionName)} (${release.versionCode})`)}</bdi>`)}`,
+    `    ${fact(text.released, live(`released-${lang}`, escapeHtml(formatReleaseDate(release.releasedAt, lang))))}`,
+    `    ${fact(text.size, `<bdi dir="ltr">${live('size', escapeHtml(bytesToHuman(release.sizeBytes)))}</bdi>`)}`,
     `    ${fact(text.requires, escapeHtml(text.requiresValue).replace('{v}', `<bdi dir="ltr">${escapeHtml(androidVersionLabel(release.minSdk))}</bdi>`))}`,
-    `    ${fact(text.sha, `<code class="hash" dir="ltr">${escapeHtml(release.sha256)}</code>`)}`,
+    `    ${fact(text.sha, `<code class="hash" dir="ltr">${live('sha', escapeHtml(release.sha256))}</code>`)}`,
     `    ${fact(text.cert, `<code class="hash" dir="ltr">${escapeHtml(release.signingCertSha256)}</code>`)}`,
     '  </dl>',
     `  <a class="btn" href="/download/android">${escapeHtml(text.directButton)}</a>`,
