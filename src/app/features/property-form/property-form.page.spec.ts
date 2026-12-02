@@ -11,6 +11,7 @@
 // كل *ngIf/*disabled بالقالب مربوط مباشرة بنفس الـ getters/الـ form
 // المُختبَرة هنا (isRent/isSale/isLandCategory/form.errors).
 // =====================================================================
+import { ListingVideoApiService } from '../../core/api/listing-video-api.service';
 import { TestBed } from '@angular/core/testing';
 import { AgenciesApiService } from '../../core/api/agencies-api.service';
 import { Agency } from '../../core/models/agency.model';
@@ -90,6 +91,7 @@ describe('PropertyFormPage', () => {
       providers: [
         { provide: PropertyApiService, useValue: propertyApiSpy },
         { provide: AgenciesApiService, useValue: agenciesApi },
+        { provide: ListingVideoApiService, useValue: jasmine.createSpyObj('ListingVideoApiService', ['createUploadSession', 'confirm', 'delete']) },
         { provide: LookupsApiService, useValue: lookupsApiSpy },
         { provide: LocationsApiService, useValue: locationsApiStub() },
         { provide: EnumService, useValue: enumServiceSpy },
@@ -610,6 +612,7 @@ describe('PropertyFormPage amenities loading', () => {
       providers: [
         { provide: PropertyApiService, useValue: jasmine.createSpyObj('PropertyApiService', ['checkDuplicate']) },
         { provide: AgenciesApiService, useValue: agenciesApi },
+        { provide: ListingVideoApiService, useValue: jasmine.createSpyObj('ListingVideoApiService', ['createUploadSession', 'confirm', 'delete']) },
         { provide: LookupsApiService, useValue: lookups },
         { provide: LocationsApiService, useValue: locationsApiStub() },
         { provide: EnumService, useValue: enumSvc },
