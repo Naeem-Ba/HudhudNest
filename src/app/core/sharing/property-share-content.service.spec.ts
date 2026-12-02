@@ -3,6 +3,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PropertyShareContentService } from './property-share-content.service';
 import { Property } from '../models/property.model';
 import { environment } from '../../../environments/environment';
+import { provideLocationNamesStub } from '../api/location-names.service.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
@@ -22,7 +23,7 @@ describe('PropertyShareContentService', () => {
   let service: PropertyShareContentService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideLocationNamesStub()] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ar', {
       COMMON: { area_unit: 'م²', AREA_UNITS: { SquareMeter: 'م²', Dunum: 'دونم' } },
@@ -43,6 +44,19 @@ describe('PropertyShareContentService', () => {
     translate.use('ar');
     service = TestBed.inject(PropertyShareContentService);
     (environment as { siteUrl: string }).siteUrl = 'https://hudhudnest.com';
+  });
+
+  it('names the place in the visitor language, not in the language the owner typed it in', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideLocationNamesStub({ 'دمشق': 'Damaskus', 'المزة': 'Mezzeh' })]
+    });
+    const localized = TestBed.inject(PropertyShareContentService);
+    const preview = localized.buildPreview(makeProperty({ region: 'المزة' }));
+    expect(preview.location).toContain('Damaskus');
+    expect(preview.location).toContain('Mezzeh');
+    expect(preview.location).not.toContain('دمشق');
   });
 
   it('returns null when the property is not shareable', () => {

@@ -4741,6 +4741,7 @@
     "NAME_AR": "Arabic name",
     "NAME_EN": "English name",
     "NAME_DE": "German name",
+    "NAME_TR": "Turkish name",
     "NOTES": "Notes",
     "DUPLICATE_OF": "Existing place id (for duplicates)",
     "APPROVE": "Approve",

@@ -11,6 +11,7 @@ import {
 } from '../../../../core/models/investment.model';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ToastService } from '../../../../shared/services/toast.service';
+import { provideLocationNamesStub } from '../../../../core/api/location-names.service.testing';
 
 function review(status: InvestmentProjectStatus, raisedAmount = 0): InvestmentProjectReview {
   return {
@@ -59,6 +60,7 @@ describe('AdminInvestmentDetailPage (QA phase 10)', () => {
     TestBed.configureTestingModule({
       imports: [AdminInvestmentDetailPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AdminInvestmentApiService, useValue: api },
         { provide: ToastService, useValue: toast },
@@ -187,6 +189,7 @@ describe('AdminInvestmentDetailPage (QA phase 10)', () => {
     TestBed.configureTestingModule({
       imports: [AdminInvestmentDetailPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AdminInvestmentApiService, useValue: api },
         { provide: ToastService, useValue: toast },

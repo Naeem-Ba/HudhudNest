@@ -10,6 +10,7 @@ import { PropertyApiService } from '../../../core/api/property-api.service';
 import { Agency } from '../../../core/models/agency.model';
 import { Property } from '../../../core/models/property.model';
 import { ToastService } from '../../../shared/services/toast.service';
+import { provideLocationNamesStub } from '../../../core/api/location-names.service.testing';
 
 const prop = (id: string, agencyId: string | null): Property => ({ id, title: `T-${id}`, city: 'Damascus', agencyId } as Property);
 
@@ -25,6 +26,7 @@ describe('AgencyInvestmentNewPage', () => {
     TestBed.configureTestingModule({
       imports: [AgencyInvestmentNewPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AgenciesApiService, useValue: agencies },
         { provide: PropertyApiService, useValue: properties },

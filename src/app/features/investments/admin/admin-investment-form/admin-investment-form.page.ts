@@ -26,6 +26,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
 import { FormErrorComponent } from '../../../../shared/ui/form-error.component';
 import { AdminAgencySummary } from '../../../../core/models/agency.model';
 import { AdminOfficePickerComponent } from '../admin-office-picker/admin-office-picker.component';
+import { LocationNamesService } from '../../../../core/api/location-names.service';
 
 const PROJECT_TYPES: InvestmentProjectType[] = [
   'Residential', 'Commercial', 'Mixed', 'Industrial', 'Land', 'Renovation', 'NewConstruction'
@@ -54,7 +55,7 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
           </div>
           <app-form-error [control]="form.controls.propertyId" [submitted]="submitted()"></app-form-error>
           <p class="property-preview" *ngIf="propertyPreview()">
-            ✅ {{ propertyPreview()!.title }} — {{ propertyPreview()!.city }}
+            ✅ {{ propertyPreview()!.title }} — {{ locations.city(propertyPreview()!) }}
           </p>
           <p class="property-preview property-preview--error" *ngIf="propertyLookupError()">
             {{ 'ADMIN_INVESTMENTS.FORM.PROPERTY_NOT_FOUND' | translate }}
@@ -144,6 +145,7 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
   `]
 })
 export class AdminInvestmentFormPage {
+  protected readonly locations = inject(LocationNamesService);
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(AdminInvestmentApiService);
   private readonly propertiesApi = inject(PropertyApiService);

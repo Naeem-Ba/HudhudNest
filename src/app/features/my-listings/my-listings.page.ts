@@ -38,6 +38,7 @@ import { AreaUnitLabelPipe } from '../../shared/pipes/area-unit-label.pipe';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { digitalPurchasesAllowed } from '../../core/native/digital-purchases';
 import { ExtraListingStatus } from '../../core/models/listing-fee.model';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 @Component({
   selector: 'app-my-listings',
@@ -56,6 +57,7 @@ import { ExtraListingStatus } from '../../core/models/listing-fee.model';
   styleUrls: ['./my-listings.page.scss']
 })
 export class MyListingsPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly api = inject(PropertyApiService);
   private readonly agenciesApi = inject(AgenciesApiService);
   private readonly shortStayApi = inject(ShortStayListingApiService);

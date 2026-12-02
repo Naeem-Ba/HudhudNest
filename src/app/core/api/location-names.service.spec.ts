@@ -6,8 +6,10 @@ import { LocationNamesService, normalizePlaceName } from './location-names.servi
 import { LookupsApiService, StructuredLocationLookup, pickLocalizedName } from './lookups-api.service';
 
 const governorates: StructuredLocationLookup[] = [
-  { id: 1, nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus' },
-  { id: 2, nameAr: 'حلب', nameEn: 'Aleppo' }
+  { id: 1, nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus', nameTr: 'Şam' },
+  { id: 2, nameAr: 'حلب', nameEn: 'Aleppo' },
+  // A place with no Latin name yet (English left empty rather than a copy of the Arabic).
+  { id: 3, nameAr: 'جديدة عرطوز', nameEn: '' }
 ];
 const districts: StructuredLocationLookup[] = [
   { id: 10, nameAr: 'المزة', nameEn: 'Mezzeh', parentId: 1 }
@@ -57,6 +59,25 @@ describe('LocationNamesService', () => {
     expect(service.city({ city: 'حلب' })).toBe('Aleppo');
   });
 
+  it('uses the Turkish name where there is one, English where there is not, and matches stored Turkish text', () => {
+    const service = create('tr');
+    service.city({ city: 'حلب' });
+    expect(service.city({ city: 'دمشق' })).toBe('Şam');
+    expect(service.city({ city: 'Şam' })).toBe('Şam');
+    expect(service.city({ city: 'حلب' })).toBe('Aleppo');
+
+    lang.next({ lang: 'en' });
+    expect(service.city({ city: 'Şam' })).toBe('Damascus');
+  });
+
+  it('falls back to the Arabic name, not an empty label, for a place with no Latin name', () => {
+    const service = create('en');
+    service.city({ city: 'x' });
+    expect(service.city({ city: 'x', governorateId: 3 })).toBe('جديدة عرطوز');
+    lang.next({ lang: 'tr' });
+    expect(service.city({ city: 'x', governorateId: 3 })).toBe('جديدة عرطوز');
+  });
+
   it('shows unknown places exactly as stored', () => {
     const service = create('de');
     service.city({ city: 'حلب' });
@@ -93,5 +114,13 @@ describe('pickLocalizedName', () => {
     expect(pickLocalizedName({ nameAr: 'حلب', nameEn: 'Aleppo' }, 'en')).toBe('Aleppo');
     expect(pickLocalizedName({ nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus' }, 'ar')).toBe('دمشق');
     expect(pickLocalizedName({ nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus' }, 'en')).toBe('Damascus');
+  });
+
+  it('covers all four interface languages, with Turkish falling back to English and English to Arabic', () => {
+    const damascus = { nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus', nameTr: 'Şam' };
+    expect(['ar', 'en', 'de', 'tr'].map(l => pickLocalizedName(damascus, l))).toEqual(['دمشق', 'Damascus', 'Damaskus', 'Şam']);
+    expect(pickLocalizedName({ nameAr: 'حلب', nameEn: 'Aleppo', nameTr: null }, 'tr')).toBe('Aleppo');
+    expect(pickLocalizedName({ nameAr: 'جديدة عرطوز', nameEn: '' }, 'tr')).toBe('جديدة عرطوز');
+    expect(pickLocalizedName({ nameAr: 'جديدة عرطوز', nameEn: '' }, 'en')).toBe('جديدة عرطوز');
   });
 });

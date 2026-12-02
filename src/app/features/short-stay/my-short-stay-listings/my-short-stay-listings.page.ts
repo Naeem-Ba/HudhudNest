@@ -10,6 +10,7 @@ import { ShortStayListingSummary, canPublishShortStay } from '../../../core/mode
 import { apiErrorText } from '../../../core/api/api-error-text';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state.component';
 import { ImageFallbackDirective } from '../../../shared/directives/image-fallback.directive';
+import { LocationNamesService } from '../../../core/api/location-names.service';
 
 @Component({
   selector: 'app-my-short-stay-listings-page',
@@ -20,6 +21,7 @@ import { ImageFallbackDirective } from '../../../shared/directives/image-fallbac
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MyShortStayListingsPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly api = inject(ShortStayListingApiService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);

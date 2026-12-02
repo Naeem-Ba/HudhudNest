@@ -15,6 +15,7 @@ import { ImageFallbackDirective } from '../../shared/directives/image-fallback.d
 import { FavoriteToggleButtonComponent } from '../../shared/ui/favorite-toggle-button.component';
 import { ReportListingButtonComponent } from '../../shared/ui/report-listing-button.component';
 import { uiNumberLocale } from '../../core/i18n/ui-language';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 // ✅ FIX #9: Interface محددة بدلاً من any
 export interface FavoriteItem {
@@ -239,6 +240,7 @@ interface FavoritePropertyNested {
   `]
 })
 export class FavoritesPage {
+  private readonly locations = inject(LocationNamesService);
   private readonly favoritesApi = inject(FavoritesApiService);
 
   // ✅ FIX #9: نوع محدد بدلاً من any[]
@@ -294,11 +296,9 @@ export class FavoritesPage {
 
   getSubtitle(item: FavoriteItem): string {
     const prop = item?.property ?? item?.Property;
-    return String(
-      item?.city ?? item?.City ??
-      prop?.city ?? prop?.City ??
-      'الموقع غير محدد'
-    );
+    const city = item?.city ?? item?.City ?? prop?.city ?? prop?.City;
+    // Shown in the visitor's language when the place is in the catalog; free-typed text stays as stored.
+    return city ? this.locations.city({ city: String(city) }) : 'الموقع غير محدد';
   }
 
   getImage(item: FavoriteItem): string {

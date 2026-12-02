@@ -25,6 +25,7 @@ export interface GeoNode {
   nameAr: string;
   nameEn: string;
   nameDe: string | null;
+  nameTr?: string | null;
   legacyGovernorateId: number | null;
   legacyDistrictId: number | null;
   legacyNeighborhoodId: number | null;
@@ -39,6 +40,7 @@ export interface GeoLocation {
   nameAr: string;
   nameEn: string;
   nameDe: string | null;
+  nameTr?: string | null;
   latitude: number | null;
   longitude: number | null;
   path: GeoNode[];
@@ -94,6 +96,7 @@ export interface GeoRequestInput {
   nameAr?: string | null;
   nameEn?: string | null;
   nameDe?: string | null;
+  nameTr?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   proof?: string | null;
@@ -148,6 +151,7 @@ export interface GeoAdminLocation {
   nameAr: string;
   nameEn: string;
   nameDe: string | null;
+  nameTr?: string | null;
   latitude: number | null;
   longitude: number | null;
   source: string;
@@ -192,6 +196,7 @@ export interface GeoImportRow {
   nameAr: string;
   nameEn?: string | null;
   nameDe?: string | null;
+  nameTr?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   aliases?: string[] | null;
@@ -214,10 +219,11 @@ export interface GeoMergeResult {
   aliasesAdded: number;
 }
 
-/** Name in the current UI language; German falls back to English, anything unknown to English. */
-export function geoName(item: { nameAr: string; nameEn: string; nameDe?: string | null }, lang: string): string {
+/** Name in the current UI language; German and Turkish fall back to English, anything unknown to English. */
+export function geoName(item: { nameAr: string; nameEn: string; nameDe?: string | null; nameTr?: string | null }, lang: string): string {
   if (lang === 'ar') return item.nameAr || item.nameEn;
   if (lang === 'de' && item.nameDe) return item.nameDe;
+  if (lang === 'tr' && item.nameTr) return item.nameTr;
   return item.nameEn || item.nameAr;
 }
 

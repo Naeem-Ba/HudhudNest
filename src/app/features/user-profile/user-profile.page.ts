@@ -35,6 +35,7 @@ import {
 } from '../../core/models/user-profile.model';
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 /** تعليق اختياري — لكن إن كُتب فلا يكون مسافات فقط. */
 function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
@@ -282,7 +283,7 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
               />
               <div class="listing-card__body">
                 <p class="listing-card__title">{{ listing.title }}</p>
-                <p class="listing-card__city">{{ listing.city }}</p>
+                <p class="listing-card__city">{{ locations.city(listing) }}</p>
                 <p class="listing-card__price">{{ listingPrice(listing) }}</p>
               </div>
             </a>
@@ -381,6 +382,7 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
   `]
 })
 export class UserProfilePage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(UserProfileApiService);
   private readonly propertyApi = inject(PropertyApiService);

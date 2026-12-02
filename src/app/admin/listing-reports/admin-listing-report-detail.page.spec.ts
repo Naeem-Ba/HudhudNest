@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { AdminListingReportDetailPage } from './admin-listing-report-detail.page';
 import { AdminListingReportsService } from '../../core/api/admin-listing-reports.service';
 import { AdminListingReportDetailDto } from '../../core/models/listing-report.model';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 function detail(overrides: Partial<AdminListingReportDetailDto> = {}): AdminListingReportDetailDto {
   return {
@@ -37,6 +38,7 @@ describe('AdminListingReportDetailPage', () => {
     TestBed.configureTestingModule({
       imports: [AdminListingReportDetailPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: AdminListingReportsService, useValue: api },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'r1' } } } }

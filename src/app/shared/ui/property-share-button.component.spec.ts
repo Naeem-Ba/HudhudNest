@@ -8,6 +8,7 @@ import { ToastService } from '../services/toast.service';
 import { OverlayBackHandlerService } from '../../core/services/overlay-back-handler.service';
 import { ScrollLockService } from '../../core/services/scroll-lock.service';
 import { PropertyPrintService } from '../../core/print/property-print.service';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { id: 'p1', title: 'شقة للبيع', city: 'دمشق', isPublished: true, ...overrides } as Property;
@@ -41,6 +42,7 @@ describe('PropertyShareButtonComponent', () => {
     TestBed.configureTestingModule({
       imports: [PropertyShareButtonComponent, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         { provide: SocialShareService, useValue: socialShare },
         { provide: PropertyPrintService, useValue: printer },
         { provide: ToastService, useValue: toast }
@@ -249,6 +251,7 @@ describe('PropertyShareButtonComponent overlay behaviour', () => {
     TestBed.configureTestingModule({
       imports: [PropertyShareButtonComponent, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         { provide: SocialShareService, useValue: socialShare },
         { provide: ScrollLockService, useValue: scrollLock },
         { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error']) }

@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 
 import { FavoritesApiService } from '../../core/api/favorites-api.service';
 import { FavoritesPage } from './favorites.page';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 describe('FavoritesPage', () => {
   function create() {
@@ -20,7 +21,7 @@ describe('FavoritesPage', () => {
 
     TestBed.configureTestingModule({
       imports: [FavoritesPage, TranslateModule.forRoot()],
-      providers: [provideRouter([]), { provide: FavoritesApiService, useValue: favoritesApi }]
+      providers: [provideLocationNamesStub(),provideRouter([]), { provide: FavoritesApiService, useValue: favoritesApi }]
     });
     return TestBed.createComponent(FavoritesPage).componentInstance;
   }

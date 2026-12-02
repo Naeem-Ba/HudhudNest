@@ -14,6 +14,7 @@ import { Property } from '../../core/models/property.model';
 import { ExtraListingStatus } from '../../core/models/listing-fee.model';
 import { ToastService } from '../../shared/services/toast.service';
 import { MyListingsPage } from './my-listings.page';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 // The publisher's office (branch picker / "add to my office"); none by default.
 let agenciesApi: { getMine: () => Observable<Partial<Agency> | null> } = { getMine: () => of(null) };
@@ -61,6 +62,7 @@ describe('MyListingsPage — featuring', () => {
     TestBed.configureTestingModule({
       imports: [MyListingsPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: ListingFeesApiService, useValue: feesApi },
         { provide: PropertyApiService, useValue: propertyApi },
@@ -190,6 +192,7 @@ describe('MyListingsPage — listing status (QA Phase 7, P7-D08)', () => {
     TestBed.configureTestingModule({
       imports: [MyListingsPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: ListingFeesApiService, useValue: feesApi },
         { provide: PropertyApiService, useValue: propertyApi },
@@ -334,6 +337,7 @@ describe('MyListingsPage — hide / show (P8-D06a)', () => {
     TestBed.configureTestingModule({
       imports: [MyListingsPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: ListingFeesApiService, useValue: feesApi },
         { provide: PropertyApiService, useValue: propertyApi },
@@ -408,6 +412,7 @@ describe('MyListingsPage — adding older listings to my office (offices P4)', (
     TestBed.configureTestingModule({
       imports: [MyListingsPage, TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: ListingFeesApiService, useValue: feesApi },
         { provide: PropertyApiService, useValue: propertyApi },

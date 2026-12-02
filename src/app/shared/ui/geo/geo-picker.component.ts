@@ -497,7 +497,7 @@ export class GeoPickerComponent implements OnInit, OnChanges {
   private matchesAnyName(text: string, place: GeoLocation | null): boolean {
     if (!place) return false;
     const t = text.trim().toLowerCase();
-    return [place.nameAr, place.nameEn, place.nameDe ?? '', place.officialName].some(n => n.trim().toLowerCase() === t);
+    return [place.nameAr, place.nameEn, place.nameDe ?? '', place.nameTr ?? '', place.officialName].some(n => n.trim().toLowerCase() === t);
   }
 
   private applyLegacyInitial(init: GeoPickerInitial): void {

@@ -39,7 +39,7 @@
         <a class="title" [routerLink]="['/short-stay', l.id]" target="_blank">{{ l.title }}</a>
         <div class="badges">
           <span class="badge">{{ l.accommodationTypeNameAr }}</span>
-          <span class="badge" *ngIf="l.city">{{ l.city }}</span>
+          <span class="badge" *ngIf="l.city">{{ locations.city(l) }}</span>
           <span class="badge" [class.badge--published]="l.isPublished">
             {{ (l.isPublished ? 'ADMIN_SHORT_STAY.PUBLISHED' : 'ADMIN_SHORT_STAY.NOT_PUBLISHED') | translate }}
           </span>

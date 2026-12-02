@@ -21,6 +21,7 @@ import { InvestmentProjectType } from '../../../core/models/investment.model';
 import { Property } from '../../../core/models/property.model';
 import { ToastService } from '../../../shared/services/toast.service';
 import { FormErrorComponent } from '../../../shared/ui/form-error.component';
+import { LocationNamesService } from '../../../core/api/location-names.service';
 
 const PROJECT_TYPES: InvestmentProjectType[] = [
   'Residential', 'Commercial', 'Mixed', 'Industrial', 'Land', 'Renovation', 'NewConstruction'
@@ -54,7 +55,7 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
           <label for="propertyId">{{ 'OFFICE_INVESTMENTS.LISTING' | translate }}</label>
           <select id="propertyId" formControlName="propertyId">
             <option value="" disabled>{{ 'OFFICE_INVESTMENTS.LISTING_PLACEHOLDER' | translate }}</option>
-            <option *ngFor="let property of listings()" [value]="property.id">{{ property.title }} — {{ property.city }}</option>
+            <option *ngFor="let property of listings()" [value]="property.id">{{ property.title }} — {{ locations.city(property) }}</option>
           </select>
           <app-form-error [control]="form.controls.propertyId" [submitted]="submitted()"></app-form-error>
           <p class="field-hint">{{ 'OFFICE_INVESTMENTS.LISTING_HINT' | translate }}</p>
@@ -117,6 +118,7 @@ const PROJECT_TYPES: InvestmentProjectType[] = [
   `]
 })
 export class AgencyInvestmentNewPage implements OnInit {
+  protected readonly locations = inject(LocationNamesService);
   private readonly fb = inject(FormBuilder);
   private readonly agencies = inject(AgenciesApiService);
   private readonly propertiesApi = inject(PropertyApiService);

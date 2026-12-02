@@ -6,6 +6,7 @@ import { SavedSearchApiService } from '../../core/api/saved-search-api.service';
 import { SavedSearch } from '../../core/models/saved-search.model';
 import { ToastService } from '../../shared/services/toast.service';
 import { SavedSearchesPage } from './saved-searches.page';
+import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
 
 const search = (over: Partial<SavedSearch> = {}): SavedSearch => ({
   id: 's1', name: 'Mezzeh', governorateId: 1, districtId: 4, listingType: 'ForRent', propertyTypeId: 2,
@@ -23,6 +24,7 @@ describe('SavedSearchesPage (growth engine P3)', () => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
+        provideLocationNamesStub(),
         provideRouter([]),
         { provide: SavedSearchApiService, useValue: api },
         { provide: ToastService, useValue: toast }

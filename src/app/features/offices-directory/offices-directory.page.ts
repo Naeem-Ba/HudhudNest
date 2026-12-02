@@ -40,6 +40,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { SkeletonCardGridComponent } from '../../shared/ui/skeleton-card-grid.component';
 import { ImageFallbackDirective } from '../../shared/directives/image-fallback.directive';
 import { OfficeMapBounds, OfficeMapPoint, OfficesMapComponent } from '../../shared/ui/offices-map.component';
+import { LocationNamesService } from '../../core/api/location-names.service';
 
 export const OFFICES_PAGE_SIZE = 12;
 
@@ -113,6 +114,7 @@ export function filterFromParams(params: ParamMap): AgencyDirectoryFilter {
   styleUrls: ['./offices-directory.page.scss']
 })
 export class OfficesDirectoryPage implements OnInit {
+  private readonly locations = inject(LocationNamesService);
   private readonly api = inject(AgenciesApiService);
   private readonly lookups = inject(LookupsApiService);
   private readonly lang = inject(LanguageService);
@@ -395,7 +397,7 @@ export class OfficesDirectoryPage implements OnInit {
     const gov = this.governorateNames().find(g => g.id === item.governorateId);
     const district = this.districtNames().find(d => d.id === item.districtId);
     const parts = [district, gov].filter((p): p is StructuredLocationLookup => !!p).map(p => this.name(p));
-    return parts.length ? parts.join(this.currentLang() === 'ar' ? '، ' : ', ') : (item.city || null);
+    return parts.length ? parts.join(this.currentLang() === 'ar' ? '، ' : ', ') : (item.city ? this.locations.city({ city: item.city }) : null);
   }
 
   /** tel: link for the contact button; digits and a leading + only. */

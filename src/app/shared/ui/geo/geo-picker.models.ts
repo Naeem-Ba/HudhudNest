@@ -75,6 +75,7 @@ export function nodeToLocation(node: GeoNode, path: GeoNode[]): GeoLocation {
     nameAr: node.nameAr,
     nameEn: node.nameEn,
     nameDe: node.nameDe,
+    nameTr: node.nameTr ?? null,
     latitude: null,
     longitude: null,
     path: upTo,
