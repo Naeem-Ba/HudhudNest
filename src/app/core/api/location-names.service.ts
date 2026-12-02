@@ -41,8 +41,15 @@ export class LocationNamesService {
 
   /** Read by city()/region() so OnPush templates re-render when the visitor switches language. */
   private readonly lang = signal(this.translate.currentLang || this.translate.defaultLang || 'ar');
-  private readonly governorates = signal<StructuredLocationLookup[]>([]);
-  private readonly districts = signal<Record<number, StructuredLocationLookup[]>>({});
+  /**
+   * The loaded lists are plain fields, and listsVersion tells templates that they changed. city()/region() run
+   * while a template renders, and a cached lookup answers inside that same call, where Angular forbids signal
+   * writes (NG0600). So the list is usable at once and the signal is bumped just after.
+   */
+  private governorates: StructuredLocationLookup[] = [];
+  private readonly districts = new Map<number, StructuredLocationLookup[]>();
+  private readonly listsVersion = signal(0);
+
   constructor() {
     this.translate.onLangChange.subscribe(event => this.lang.set(event.lang));
   }
@@ -52,8 +59,9 @@ export class LocationNamesService {
 
   /** The governorate name to show for a listing. */
   city(fields: ListingLocationFields): string {
+    this.listsVersion();
     this.ensureGovernorates();
-    const list = this.governorates();
+    const list = this.governorates;
     const match =
       (fields.governorateId != null ? list.find(g => g.id === fields.governorateId) : undefined) ??
       this.byText(list, fields.city);
@@ -62,10 +70,11 @@ export class LocationNamesService {
 
   /** The district name to show for a listing. */
   region(fields: ListingLocationFields): string {
+    this.listsVersion();
     const governorateId = this.governorateIdOf(fields);
     if (governorateId == null) return fields.region ?? '';
     this.ensureDistricts(governorateId);
-    const list = this.districts()[governorateId] ?? [];
+    const list = this.districts.get(governorateId) ?? [];
     const match =
       (fields.districtId != null ? list.find(d => d.id === fields.districtId) : undefined) ??
       this.byText(list, fields.region);
@@ -75,7 +84,7 @@ export class LocationNamesService {
   private governorateIdOf(fields: ListingLocationFields): number | null {
     if (fields.governorateId != null) return fields.governorateId;
     this.ensureGovernorates();
-    return this.byText(this.governorates(), fields.city)?.id ?? null;
+    return this.byText(this.governorates, fields.city)?.id ?? null;
   }
 
   private byText(list: StructuredLocationLookup[], text: string | null | undefined): StructuredLocationLookup | undefined {
@@ -96,7 +105,10 @@ export class LocationNamesService {
     if (this.governoratesRequested) return;
     this.governoratesRequested = true;
     this.lookups.getGovernorates().subscribe({
-      next: items => this.governorates.set(items),
+      next: items => {
+        this.governorates = items;
+        this.notifyListsChanged();
+      },
       error: () => { this.governoratesRequested = false; }
     });
   }
@@ -105,8 +117,15 @@ export class LocationNamesService {
     if (this.districtsRequested.has(governorateId)) return;
     this.districtsRequested.add(governorateId);
     this.lookups.getDistricts(governorateId).subscribe({
-      next: items => this.districts.update(all => ({ ...all, [governorateId]: items })),
+      next: items => {
+        this.districts.set(governorateId, items);
+        this.notifyListsChanged();
+      },
       error: () => this.districtsRequested.delete(governorateId)
     });
+  }
+
+  private notifyListsChanged(): void {
+    queueMicrotask(() => this.listsVersion.update(version => version + 1));
   }
 }
