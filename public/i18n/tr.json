@@ -1753,6 +1753,7 @@
     "TEAM": "Ekip",
     "LISTINGS": "Ofis ilanları",
     "STAYS": "Kısa süreli konaklama",
+    "INVESTMENTS": "Yatırım projeleri",
     "STAY_PER_NIGHT": "{{price}} {{currency}} / gece",
     "NO_LISTINGS": "Bu ofisin şu anda yayında ilanı yok.",
     "LOAD_MORE": "Daha fazla göster",
@@ -5070,6 +5071,12 @@
     "RATING": "{{value}} ({{count}} değerlendirme)",
     "NOT_RATED": "Henüz puanlanmadı",
     "ACTIVE_LISTINGS": "{{count}} aktif ilan",
+    "COUNT": {
+      "SALE": "{{count}} satılık",
+      "RENT": "{{count}} kiralık",
+      "SHORT_STAY": "{{count}} kısa süreli",
+      "INVESTMENT": "{{count}} yatırım"
+    },
     "VIEW_PROFILE": "Ofis sayfası",
     "CONTACT": "İletişim",
     "PAGINATION": "Ofis sayfaları",

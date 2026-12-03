@@ -176,6 +176,8 @@ export interface InvestmentProjectFilter {
   maxTargetAmount?: number;
   minExpectedReturn?: number;
   city?: string;
+  /** Only the projects this office offers (the office page's investment list). */
+  agencyId?: string;
   page?: number;
   pageSize?: number;
 }

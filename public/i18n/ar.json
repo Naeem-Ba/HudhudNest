@@ -1753,6 +1753,7 @@
     "TEAM": "فريق المكتب",
     "LISTINGS": "إعلانات المكتب",
     "STAYS": "الإقامة القصيرة",
+    "INVESTMENTS": "مشاريع الاستثمار",
     "STAY_PER_NIGHT": "{{price}} {{currency}} / الليلة",
     "NO_LISTINGS": "لا توجد إعلانات منشورة لهذا المكتب حاليًا.",
     "LOAD_MORE": "عرض المزيد",
@@ -5070,6 +5071,12 @@
     "RATING": "{{value}} ({{count}} تقييم)",
     "NOT_RATED": "لم يُقيَّم بعد",
     "ACTIVE_LISTINGS": "{{count}} إعلان فعّال",
+    "COUNT": {
+      "SALE": "{{count}} للبيع",
+      "RENT": "{{count}} للإيجار",
+      "SHORT_STAY": "{{count}} إيجار قصير",
+      "INVESTMENT": "{{count}} استثمار"
+    },
     "VIEW_PROFILE": "صفحة المكتب",
     "CONTACT": "تواصل",
     "PAGINATION": "صفحات المكاتب",

@@ -1753,6 +1753,7 @@
     "TEAM": "Team",
     "LISTINGS": "Agency listings",
     "STAYS": "Short stays",
+    "INVESTMENTS": "Investment projects",
     "STAY_PER_NIGHT": "{{price}} {{currency}} / night",
     "NO_LISTINGS": "This agency has no published listings right now.",
     "LOAD_MORE": "Show more",
@@ -5070,6 +5071,12 @@
     "RATING": "{{value}} ({{count}} ratings)",
     "NOT_RATED": "Not rated yet",
     "ACTIVE_LISTINGS": "{{count}} active listings",
+    "COUNT": {
+      "SALE": "{{count}} for sale",
+      "RENT": "{{count}} for rent",
+      "SHORT_STAY": "{{count}} short stay",
+      "INVESTMENT": "{{count}} investment"
+    },
     "VIEW_PROFILE": "View agency",
     "CONTACT": "Contact",
     "PAGINATION": "Agency pages",

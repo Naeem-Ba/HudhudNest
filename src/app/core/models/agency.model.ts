@@ -48,6 +48,8 @@ export interface Agency {
   verifiedAt?: string | null;
   /** الإعلانات النشطة المنسوبة إلى المكتب؛ تأتي من الصفحة العامة فقط. */
   activeListingCount?: number | null;
+  /** تفصيل activeListingCount حسب النوع؛ غائب من خادم أقدم. */
+  listingCounts?: OfficeListingCounts | null;
   /** فروع المكتب، الرئيسي أولًا. تأتي من الصفحة العامة ومن /me؛ غائبة من خادم أقدم. */
   branches?: AgencyBranch[] | null;
 
@@ -176,6 +178,19 @@ export interface AgencyDirectoryFilter {
   radiusKm?: number | null;
 }
 
+/**
+ * إعلانات المكتب الفعالة موزّعة حسب النوع — يقابل OfficeListingCountsDto. كل إعلان في خانة واحدة فقط،
+ * والمجموع (total) هو مجموع الخانات؛ العقار المعروض للبيع والإيجار معًا في saleAndRent لا يُعدّ مرتين.
+ */
+export interface OfficeListingCounts {
+  sale: number;
+  rent: number;
+  saleAndRent: number;
+  shortStay: number;
+  investment: number;
+  total: number;
+}
+
 /** بطاقة مكتب في الدليل — يقابل AgencyDirectoryItemDto. */
 export interface AgencyDirectoryItem {
   id: string;
@@ -191,6 +206,8 @@ export interface AgencyDirectoryItem {
   neighborhoodId?: number | null;
   verificationStatus: AgencyVerificationStatus;
   activeListingCount: number;
+  /** التفصيل حسب النوع؛ غائب من خادم أقدم (يُعرض الإجمالي وحده). */
+  listingCounts?: OfficeListingCounts | null;
   ratingAverage: number;
   ratingCount: number;
   createdAt: string;
