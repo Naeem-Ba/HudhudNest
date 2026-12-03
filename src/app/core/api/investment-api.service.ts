@@ -53,6 +53,7 @@ export class InvestmentApiService {
       maxTargetAmount: filter.maxTargetAmount,
       minExpectedReturn: filter.minExpectedReturn,
       city: filter.city,
+      agencyId: filter.agencyId,
       page,
       pageSize
     };

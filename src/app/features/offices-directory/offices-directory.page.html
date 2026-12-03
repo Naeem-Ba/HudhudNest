@@ -182,7 +182,10 @@
               </ng-container>
               <ng-template #notRated>{{ 'OFFICES.NOT_RATED' | translate }}</ng-template>
             </li>
-            <li>{{ 'OFFICES.ACTIVE_LISTINGS' | translate: { count: o.activeListingCount } }}</li>
+            <li data-testid="office-active-count">{{ 'OFFICES.ACTIVE_LISTINGS' | translate: { count: o.activeListingCount } }}</li>
+          </ul>
+          <ul class="office-card__kinds" *ngIf="breakdown(o.listingCounts).length > 0" data-testid="office-count-kinds">
+            <li *ngFor="let kind of breakdown(o.listingCounts)" [attr.data-kind]="kind.kind">{{ kind.labelKey | translate: { count: kind.count } }}</li>
           </ul>
 
           <div class="office-card__actions">

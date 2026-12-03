@@ -172,6 +172,22 @@
 .office-card__distance { font-weight: 700; color: var(--text-strong); }
 
 .office-card__star { color: var(--rating-star); }
+.office-card__kinds {
+  list-style: none;
+  margin: .25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.office-card__kinds li {
+  font-size: .75rem;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  background: var(--gray-50);
+  border: 1px solid var(--border);
+  color: var(--gray-700);
+}
 
 .office-card__actions {
   margin-top: auto; display: flex; gap: .5rem; flex-wrap: wrap;

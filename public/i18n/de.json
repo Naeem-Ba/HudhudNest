@@ -1753,6 +1753,7 @@
     "TEAM": "Team",
     "LISTINGS": "Anzeigen des Büros",
     "STAYS": "Kurzzeitmiete",
+    "INVESTMENTS": "Investitionsprojekte",
     "STAY_PER_NIGHT": "{{price}} {{currency}} / Nacht",
     "NO_LISTINGS": "Dieses Büro hat derzeit keine veröffentlichten Anzeigen.",
     "LOAD_MORE": "Mehr anzeigen",
@@ -5070,6 +5071,12 @@
     "RATING": "{{value}} ({{count}} Bewertungen)",
     "NOT_RATED": "Noch nicht bewertet",
     "ACTIVE_LISTINGS": "{{count}} aktive Anzeigen",
+    "COUNT": {
+      "SALE": "{{count}} zum Verkauf",
+      "RENT": "{{count}} zur Miete",
+      "SHORT_STAY": "{{count}} Kurzzeitmiete",
+      "INVESTMENT": "{{count}} Investment"
+    },
     "VIEW_PROFILE": "Zum Büro",
     "CONTACT": "Kontakt",
     "PAGINATION": "Seiten der Büros",
