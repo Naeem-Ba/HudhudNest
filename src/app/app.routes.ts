@@ -143,6 +143,13 @@ export const routes: Routes = [
             .then(m => m.KontaktComponent)
       },
       {
+        // Public buy/rent request: anonymous by design (no AuthGuard). ?kind=buy|rent&property=<listing id>.
+        path: 'request',
+        loadComponent: () =>
+          import('./features/public-request/public-request.page')
+            .then(m => m.PublicRequestPage)
+      },
+      {
         // Valuation module (Stage 7) — anonymous by design, same reasoning as kontakt above:
         // ValuationInquiry.RequesterId is nullable for a guest visitor on the backend, so this
         // route carries no AuthGuard.
@@ -175,6 +182,21 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/agency-form/agency-form.page')
             .then(m => m.AgencyFormPage)
+      },
+      {
+        // Inbox of public buy/rent requests assigned to the caller's office. 'leads' before ':id' by construction.
+        path: 'my-agency/leads',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/leads/office/office-leads.page')
+            .then(m => m.OfficeLeadsPage)
+      },
+      {
+        path: 'my-agency/leads/:id',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/leads/office/office-lead-detail.page')
+            .then(m => m.OfficeLeadDetailPage)
       },
       {
         // The office's investment workbench (audit 2026-12-01, D-02). 'new' before ':id' so it is never taken as an id.
@@ -696,6 +718,29 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./admin/short-stay/admin-short-stay.page')
             .then(m => m.AdminShortStayPage)
+      },
+      {
+        // Public buy/rent requests: list, offices' response statistics, redistribution, blocking. Role Admin on the server.
+        path: 'admin/leads',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('./admin/leads/admin-leads.page')
+            .then(m => m.AdminLeadsPage)
+      },
+      {
+        path: 'admin/leads/:id',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('./admin/leads/admin-lead-detail.page')
+            .then(m => m.AdminLeadDetailPage)
+      },
+      {
+        // Footer social links (admin-entered, nothing hard-coded).
+        path: 'admin/social-links',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('./admin/leads/admin-social-links.page')
+            .then(m => m.AdminSocialLinksPage)
       },
       {
         // توثيق المكاتب العقارية: تغيير الحالة بسبب إلزامي وسجل. Role Admin على الخادم لكل نقطة.

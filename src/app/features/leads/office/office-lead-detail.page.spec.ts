@@ -1,0 +1,94 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { of } from 'rxjs';
+
+import { LocationNamesService } from '../../../core/api/location-names.service';
+import { OfficeLeadsService } from '../../../core/api/office-leads.service';
+import { OfficeLeadDetail } from '../../../core/models/public-lead.model';
+import { ToastService } from '../../../shared/services/toast.service';
+import { OfficeLeadDetailPage, whatsappUrl } from './office-lead-detail.page';
+
+const detail = (o: Partial<OfficeLeadDetail> = {}): OfficeLeadDetail => ({
+  assignmentId: 'a1', referenceCode: 'HN-ABCD2345', kind: 'Rent', customerName: 'Rana', phone: '+963944123456', preferredContact: 'WhatsApp', email: null,
+  contactTime: 'Evening', governorateId: 1, districtId: null, neighborhoodId: null, propertyTypeId: null, budgetMin: null, budgetMax: 500, currencyCode: 'USD',
+  details: 'Two rooms', personsCount: 3, rentMonths: 12, status: 'Viewed', lastOutcome: 'None', receivedAt: '2026-12-05T10:00:00Z', viewedAt: '2026-12-05T10:05:00Z',
+  firstContactedAt: null, property: { id: 'p1', title: 'Flat' }, otherOfficesCount: 2, isAccountRequest: false, notes: [], history: [], ...o
+});
+
+describe('OfficeLeadDetailPage', () => {
+  let api: jasmine.SpyObj<OfficeLeadsService>;
+
+  function create() {
+    TestBed.configureTestingModule({
+      imports: [OfficeLeadDetailPage, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'a1' } } } },
+        { provide: OfficeLeadsService, useValue: api },
+        { provide: LocationNamesService, useValue: { city: () => 'Damascus', region: () => '' } },
+        { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['error', 'success', 'info']) }
+      ]
+    });
+    const f = TestBed.createComponent(OfficeLeadDetailPage);
+    f.detectChanges();
+    return f;
+  }
+  const q = (f: { nativeElement: unknown }, sel: string) => (f.nativeElement as HTMLElement).querySelector(sel);
+
+  beforeEach(() => {
+    api = jasmine.createSpyObj('OfficeLeadsService', ['open', 'changeStatus', 'addNote']);
+    api.open.and.returnValue(of(detail()));
+  });
+
+  it('opens the request (which marks it as viewed on the server) and shows who to call', () => {
+    const f = create();
+    expect(api.open).toHaveBeenCalledWith('a1');
+    expect(q(f, '[data-testid="lead-phone"]')?.textContent).toContain('+963944123456');
+  });
+
+  it('offers call, WhatsApp, copy and the listing', () => {
+    const f = create();
+    expect(q(f, '[data-testid="lead-call"]')?.getAttribute('href')).toBe('tel:+963944123456');
+    const wa = q(f, '[data-testid="lead-whatsapp"]');
+    expect(wa?.getAttribute('href')).toBe('https://wa.me/963944123456');
+    expect(wa?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(q(f, '[data-testid="lead-copy"]')).not.toBeNull();
+    expect(q(f, '[data-testid="lead-property"]')?.getAttribute('href')).toBe('/properties/p1');
+  });
+
+  it('shows the number of competing offices but never their names', () => {
+    const f = create();
+    expect((f.nativeElement as HTMLElement).textContent).toContain('LEADS.DETAIL.COMPETING_COUNT');
+  });
+
+  it('applies a status with the contact outcome', () => {
+    api.changeStatus.and.returnValue(of(detail({ status: 'Contacted', lastOutcome: 'Reached' })));
+    const f = create();
+    f.componentInstance.newStatus.set('Contacted');
+    f.componentInstance.outcome.set('Reached');
+    f.componentInstance.applyStatus();
+    expect(api.changeStatus).toHaveBeenCalledWith('a1', 'Contacted', 'Reached');
+    expect(f.componentInstance.lead()?.status).toBe('Contacted');
+    expect(f.componentInstance.outcome()).toBe('None');
+  });
+
+  it('saves a private note and clears the box', () => {
+    api.addNote.and.returnValue(of(detail({ notes: [{ id: 'n1', text: ' called ', outcome: 'NoAnswer', createdAt: '2026-12-05T11:00:00Z', isMine: true }] })));
+    const f = create();
+    f.componentInstance.note.set(' called ');
+    f.componentInstance.outcome.set('NoAnswer');
+    f.componentInstance.saveNote();
+    expect(api.addNote).toHaveBeenCalledWith('a1', 'called', 'NoAnswer');
+    expect(f.componentInstance.note()).toBe('');
+  });
+
+  it('only lets an office set the statuses it may set by hand', () => {
+    const f = create();
+    expect(f.componentInstance.settable).toEqual(['Contacted', 'InProgress', 'Completed', 'ClosedNoResult']);
+  });
+
+  it('builds a wa.me link from digits only', () => {
+    expect(whatsappUrl('+49 171-2345678')).toBe('https://wa.me/491712345678');
+  });
+});

@@ -15,6 +15,10 @@
       <a class="valuations-link" *ngIf="!loading() && agency()" routerLink="/my-agency/valuations" data-testid="agency-valuations-link">
         🏷️ {{ 'VALUATION.OFFICE_INBOX.LINK' | translate }}
       </a>
+      <!-- Public buy/rent requests assigned to this office, with its coverage areas and preferences. -->
+      <a class="valuations-link" *ngIf="!loading() && agency()" routerLink="/my-agency/leads" data-testid="agency-leads-link">
+        📨 {{ 'LEADS.OFFICE.LINK' | translate }}
+      </a>
       <!-- Investment projects the office prepares for the administrators (audit 2026-12-01, D-02). -->
       <a class="valuations-link" *ngIf="!loading() && agency()" routerLink="/my-agency/investments" data-testid="agency-investments-link">
         📈 {{ 'OFFICE_INVESTMENTS.LINK' | translate }}

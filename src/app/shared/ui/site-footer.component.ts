@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { FooterSocialLinksComponent } from './footer-social-links.component';
+
 /**
  * Site footer of the main app layout. The legal links (privacy policy, terms, imprint) are public pages and must be
  * reachable from every page without signing in (store review, Syrian/EU transparency rules); the layout had no footer
@@ -10,7 +12,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-site-footer',
   standalone: true,
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink, TranslateModule, FooterSocialLinksComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="site-footer" data-testid="site-footer">
@@ -18,6 +20,11 @@ import { TranslateModule } from '@ngx-translate/core';
         <div class="site-footer__brand">
           <a routerLink="/home" class="site-footer__logo">HudhudNest</a>
           <p>{{ 'FOOTER.TAGLINE' | translate }}</p>
+
+          <!-- Loaded after the page is idle: the footer is below the fold and the icons are not needed to read anything. -->
+          @defer (on idle) {
+            <app-footer-social-links />
+          }
         </div>
 
         <nav class="site-footer__group" [attr.aria-label]="'FOOTER.EXPLORE' | translate">
@@ -34,6 +41,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <nav class="site-footer__group" [attr.aria-label]="'FOOTER.SUPPORT' | translate">
           <h2>{{ 'FOOTER.SUPPORT' | translate }}</h2>
           <ul>
+            <li><a routerLink="/request" data-testid="footer-request">{{ 'FOOTER.REQUEST' | translate }}</a></li>
             <li><a routerLink="/kontakt">{{ 'NAVBAR.CONTACT' | translate }}</a></li>
             <li><a routerLink="/pricing">{{ 'NAVBAR.PRICING' | translate }}</a></li>
           </ul>
