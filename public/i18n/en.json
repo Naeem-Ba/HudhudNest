@@ -5692,5 +5692,22 @@
     "SECTION": "Listing video",
     "WATCH": "Watch the video",
     "PLAY_FAILED": "This video could not be played. Please try again later."
+  },
+  "ADMIN_MFA": {
+    "TITLE": "Administrator verification",
+    "SETUP_INTRO": "Admins must use a second factor. Set up an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...).",
+    "SETUP_START": "Create secret",
+    "SETUP_KEY": "Add this key manually in your authenticator app, then enter the 6-digit code it shows.",
+    "CODE_LABEL": "Code",
+    "CONFIRM": "Confirm",
+    "RECOVERY_INTRO": "Save these recovery codes somewhere safe. Each works once and they are shown only now.",
+    "RECOVERY_SAVED": "I saved them",
+    "VERIFY_INTRO": "Enter the code from your authenticator app (or a recovery code).",
+    "VERIFY": "Verify",
+    "ERRORS": {
+      "INVALID": "The code is wrong or expired.",
+      "LOCKED": "The account is temporarily locked. Try again later.",
+      "GENERIC": "Something went wrong. Try again."
+    }
   }
 }

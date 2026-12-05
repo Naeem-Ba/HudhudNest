@@ -5692,5 +5692,22 @@
     "SECTION": "Inseratsvideo",
     "WATCH": "Video ansehen",
     "PLAY_FAILED": "Dieses Video konnte nicht abgespielt werden. Bitte später erneut versuchen."
+  },
+  "ADMIN_MFA": {
+    "TITLE": "Administrator-Verifizierung",
+    "SETUP_INTRO": "Administratoren benötigen einen zweiten Faktor. Richten Sie eine Authenticator-App ein (Google Authenticator, Microsoft Authenticator, 1Password...).",
+    "SETUP_START": "Schlüssel erstellen",
+    "SETUP_KEY": "Fügen Sie diesen Schlüssel manuell in Ihrer Authenticator-App hinzu und geben Sie den angezeigten 6-stelligen Code ein.",
+    "CODE_LABEL": "Code",
+    "CONFIRM": "Bestätigen",
+    "RECOVERY_INTRO": "Bewahren Sie diese Wiederherstellungscodes sicher auf. Jeder gilt nur einmal und wird nur jetzt angezeigt.",
+    "RECOVERY_SAVED": "Gespeichert",
+    "VERIFY_INTRO": "Geben Sie den Code Ihrer Authenticator-App (oder einen Wiederherstellungscode) ein.",
+    "VERIFY": "Prüfen",
+    "ERRORS": {
+      "INVALID": "Der Code ist falsch oder abgelaufen.",
+      "LOCKED": "Das Konto ist vorübergehend gesperrt. Versuchen Sie es später erneut.",
+      "GENERIC": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+    }
   }
 }
