@@ -166,6 +166,7 @@
               <span class="office-card__verified" *ngIf="o.verificationStatus === 'Verified'" data-testid="verified-badge">
                 ✓ {{ 'OFFICES.VERIFICATION.VERIFIED' | translate }}
               </span>
+              <app-founding-office-badge *ngIf="o.isFoundingOffice" data-testid="founding-badge-card"></app-founding-office-badge>
             </div>
           </a>
 

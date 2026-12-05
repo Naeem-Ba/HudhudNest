@@ -43,6 +43,8 @@ export interface Agency {
   ownerPlanStatus?: string | null;
   ownerPlanExpiresAt?: string | null;
 
+  /** شارة «مكتب مؤسس»: علم بسيط فقط (تفاصيل المنح للإدارة وحدها). غائب من خادم أقدم = لا شارة. */
+  isFoundingOffice?: boolean | null;
   /** التوثيق الإداري (دليل المكاتب). الشارة لـ Verified فقط؛ غائب من خادم أقدم = غير موثّق. */
   verificationStatus?: AgencyVerificationStatus | null;
   verifiedAt?: string | null;
@@ -146,6 +148,9 @@ export interface AgencyMapResult {
   isTruncated: boolean;
 }
 
+/** حالة شارة «مكتب مؤسس» (يقابل FoundingOfficeBadgeStatus). */
+export type FoundingOfficeBadgeStatus = 'Active' | 'Revoked';
+
 /** يقابل HudhudNestApi.Domain.Agencies.Enums.AgencyVerificationStatus (يُسلسَل نصًّا). */
 export type AgencyVerificationStatus = 'Unverified' | 'Pending' | 'Verified' | 'Rejected' | 'Revoked';
 
@@ -211,6 +216,8 @@ export interface AgencyDirectoryItem {
   ratingAverage: number;
   ratingCount: number;
   createdAt: string;
+  /** شارة «مكتب مؤسس» (علم فقط)؛ غائب من خادم أقدم. */
+  isFoundingOffice?: boolean | null;
   /** «القريبة مني» فقط: المسافة بالأمتار إلى أقرب فرع، واسم ذلك الفرع. */
   distanceMeters?: number | null;
   nearestBranchName?: string | null;
@@ -257,6 +264,8 @@ export interface AdminAgencySummary {
   memberCount: number;
   activeListingCount: number;
   createdAt: string;
+  /** حالة شارة «مكتب مؤسس»؛ null/غائب = لم يُمنحها قط. */
+  foundingStatus?: FoundingOfficeBadgeStatus | null;
 }
 
 export interface AgencyVerificationEvent {
