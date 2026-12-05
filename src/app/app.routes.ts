@@ -698,6 +698,14 @@ export const routes: Routes = [
             .then(m => m.AdminAgenciesPage)
       },
       {
+        // المكاتب المؤسسة: إحصائيات، توزيع حسب المحافظة، منح/سحب الشارة، سجل وأهداف استرشادية. Role Admin على الخادم لكل نقطة.
+        path: 'admin/founding-offices',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('./admin/founding-offices/admin-founding-offices.page')
+            .then(m => m.AdminFoundingOfficesPage)
+      },
+      {
         // إدارة مزوّدي الخدمات: طلبات الانضمام ثم المزوّدون المعتمدون. Role Admin على الخادم لكل نقطة.
         path: 'admin/service-providers',
         canActivate: [AdminGuard],

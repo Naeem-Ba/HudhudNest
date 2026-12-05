@@ -10,6 +10,7 @@
 // الفروع (P2): قائمة بالمحافظة/المنطقة والعنوان والهاتف، وخريطة صغيرة لما له إحداثيات فقط (لا موقع افتراضي).
 //
 // نفس نمط الملف الواحد المستخدم في user-profile.page.ts.
+import { FoundingOfficeBadgeComponent } from '../../shared/ui/founding-office-badge.component';
 import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -84,7 +85,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
   selector: 'app-agency-public-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ StarRatingInputComponent, LocalizedDatePipe,ListingViewCountComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective, OfficesMapComponent],
+  imports: [ FoundingOfficeBadgeComponent, StarRatingInputComponent, LocalizedDatePipe,ListingViewCountComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective, OfficesMapComponent],
   template: `
     <section class="container agency-page" *ngIf="!loading(); else loadingTpl">
       <app-empty-state
@@ -105,6 +106,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
                   [attr.title]="'AGENCY_PUBLIC.VERIFIED_HINT' | translate">
               ✓ {{ 'OFFICES.VERIFICATION.VERIFIED' | translate }}
             </span>
+            <app-founding-office-badge *ngIf="a.isFoundingOffice" class="founding-slot" data-testid="office-founding-badge"></app-founding-office-badge>
             <p class="agency-header__meta" *ngIf="a.city">📍 {{ locations.city({ city: a.city }) }}</p>
             <p class="agency-header__meta" *ngIf="a.activeListingCount != null" data-testid="active-listing-count">
               {{ 'OFFICES.ACTIVE_LISTINGS' | translate: { count: a.activeListingCount } }}
@@ -463,6 +465,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
     .agency-contact { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: 1.5rem 0 .75rem; }
     .section-head .section-title { margin: 0; }
+    .founding-slot { margin-inline-start: .4rem; margin-bottom: .3rem; vertical-align: middle; }
     .verified-badge { display: inline-flex; align-items: center; gap: .25rem; margin-bottom: .3rem; padding: .15rem .6rem; border-radius: 999px; background: var(--success-soft); color: var(--success-text); font-size: .78rem; font-weight: 700; }
     .section-title { font-size: 1.05rem; font-weight: 700; color: var(--gray-900); margin: 1.5rem 0 .75rem; }
     .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }

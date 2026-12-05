@@ -10,6 +10,7 @@
 // «القريبة مني» (P2): موقع الزائر يُطلب بضغطة زر، يُقرَّب إلى 3 منازل (نحو 100 م) ويبقى في الذاكرة فقط، فلا يدخل
 // الرابط ولا السجلات. الخادم يحسب المسافة إلى أقرب فرع له إحداثيات؛ مكتب بلا فرع على الخريطة لا يظهر فيها.
 // عرض الخريطة (?view=map) يجلب فروع المكاتب داخل حدود الخريطة، ويطبّق فلتر «الموثّقة فقط» وحده.
+import { FoundingOfficeBadgeComponent } from '../../shared/ui/founding-office-badge.component';
 import { officeListingBreakdown } from '../../shared/utils/office-listing-counts';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -108,6 +109,7 @@ export function filterFromParams(params: ParamMap): AgencyDirectoryFilter {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoundingOfficeBadgeComponent,
     CommonModule, FormsModule, RouterLink, TranslateModule, EmptyStateComponent, SkeletonCardGridComponent,
     ImageFallbackDirective, OfficesMapComponent
   ],

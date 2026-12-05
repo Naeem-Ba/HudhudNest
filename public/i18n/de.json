@@ -157,6 +157,7 @@
     "ADMIN_GEO": "Standortkatalog",
     "OFFICES": "Makler",
     "ADMIN_AGENCIES": "Makler-Verifizierung",
+    "ADMIN_FOUNDING_OFFICES": "Gründungsbüros",
     "ADMIN_LEGAL_HOLDS": "Rechtliche Sperren",
     "VALUATION_REQUESTS": "Bewertungsanfragen",
     "INFO_SUPPORT": "Infos und Support"
@@ -5137,6 +5138,130 @@
     "HISTORY_EMPTY": "Keine früheren Änderungen.",
     "SAVED": "Verifizierungsstatus gespeichert.",
     "SAVE_ERROR": "Der Status konnte nicht gespeichert werden."
+  },
+  "FOUNDING": {
+    "BADGE": "Gründungsbüro",
+    "HINT": "Kennzeichnet Büros, die HudhudNest in der Gründungsphase beigetreten sind. Es ist weder eine Qualitätsbewertung noch eine rechtliche Garantie.",
+    "GRANT": "Abzeichen „Gründungsbüro“ verleihen",
+    "REVOKE": "Abzeichen „Gründungsbüro“ entziehen",
+    "GRANT_TITLE": "Abzeichen „Gründungsbüro“ verleihen",
+    "GRANT_CONFIRM": "Verleihung bestätigen",
+    "ELIGIBILITY_ERROR": "Die Bürodaten konnten nicht geladen werden.",
+    "PROVINCE": "Gouvernement",
+    "UNCLASSIFIED": "Geografisch nicht zugeordnet",
+    "DISTRICT": "Bezirk",
+    "CITY_TEXT": "Stadt (vom Büro eingegebener Text)",
+    "VERIFICATION": "Verifizierungsstatus",
+    "BLOCKER": {
+      "AGENCY_NOT_ACTIVE": "Das Büro ist nicht aktiv.",
+      "AGENCY_NOT_VERIFIED": "Das Büro ist noch nicht verifiziert. Verifizieren Sie es zuerst auf der Verifizierungsseite."
+    },
+    "UNCLASSIFIED_WARNING": "Für dieses Büro ist kein Gouvernement hinterlegt. Es kann das Abzeichen trotzdem erhalten, wird aber als „nicht zugeordnet“ gezählt und nie einem geratenen Gouvernement zugewiesen.",
+    "TARGET_WARNING": "Hinweis: In diesem Gouvernement gibt es {{current}} Gründungsbüros bei einem Ziel von {{target}}; diese Verleihung überschreitet das Ziel. Nur ein Hinweis, die Verleihung wird nicht blockiert.",
+    "GRANT_HINT": "Das Abzeichen erscheint neben dem Büronamen auf Seite, Karten und Anzeigen; das Büro wird benachrichtigt. Es kann später mit protokolliertem Grund entzogen werden.",
+    "REVOKE_TITLE": "Abzeichen „Gründungsbüro“ entziehen",
+    "REVOKE_CONFIRM": "Entzug bestätigen",
+    "REVOKE_HINT": "Der Entzug löscht weder das Büro noch seine Anzeigen oder Bewertungen. Der Grund ist Pflicht und bleibt nur für Administratoren im Protokoll.",
+    "REASON": "Grund für den Entzug (Pflicht)",
+    "GRANTED": "Das Abzeichen wurde verliehen.",
+    "EXCEEDS_NOTICE": "Dieses Gouvernement liegt jetzt über seinem Richtwert an Gründungsbüros.",
+    "REVOKED": "Das Abzeichen wurde entzogen.",
+    "SAVE_ERROR": "Die Aktion konnte nicht ausgeführt werden.",
+    "PAGE": {
+      "TITLE": "Gründungsbüros",
+      "SUBTITLE": "Nur die Administratoren verleihen, entziehen und verteilen das Abzeichen. Es gibt keine feste Obergrenze, Ziele sind nur Richtwerte."
+    },
+    "SECTION": {
+      "STATS": "Überblick",
+      "PROVINCES": "Verteilung nach Gouvernement",
+      "OFFICES": "Gründungsbüros",
+      "HISTORY": "Vorgangsprotokoll",
+      "TARGETS": "Regionale Ziele"
+    },
+    "LOAD_ERROR": "Die Daten konnten nicht geladen werden.",
+    "STATS": {
+      "CURRENT": "Büros mit Abzeichen aktuell",
+      "HISTORICAL": "Büros, die es je hatten",
+      "REVOCATIONS": "Entzüge",
+      "PROVINCES": "Gouvernements mit Gründungsbüros",
+      "LAST_30": "In den letzten 30 Tagen verliehen",
+      "UNCLASSIFIED": "Davon haben {{count}} kein hinterlegtes Gouvernement."
+    },
+    "PROVINCE_SEARCH": "Gouvernement suchen",
+    "PROVINCES_EMPTY": "Kein Gouvernement passt.",
+    "COL": {
+      "PROVINCE": "Gouvernement",
+      "CURRENT": "Aktuell",
+      "GRANTED": "Je verliehen",
+      "REVOKED": "Entzogen",
+      "PERCENT": "Anteil am Gesamt",
+      "OFFICE": "Büro",
+      "CITY": "Stadt",
+      "DISTRICT": "Bezirk",
+      "GRANTED_AT": "Verliehen am",
+      "GRANTED_BY": "Verliehen von",
+      "OFFICE_STATUS": "Büro-Status",
+      "BADGE_STATUS": "Abzeichen-Status",
+      "TARGET": "Ziel",
+      "TARGET_STATE": "Status"
+    },
+    "OPEN": "Details",
+    "CLOSE": "Schließen",
+    "NO_DISTRICT": "Bezirk nicht festgelegt",
+    "DETAIL": {
+      "SUMMARY": "Aktuell {{current}} · je verliehen {{granted}} · entzogen {{revoked}}",
+      "TARGET": "Ziel {{target}}"
+    },
+    "TARGET_STATE": {
+      "NOTARGET": "Kein Ziel",
+      "BELOW": "Unter Ziel",
+      "MET": "Ziel erreicht",
+      "EXCEEDED": "Ziel überschritten"
+    },
+    "OFFICES_HINT": "Um einem neuen Büro das Abzeichen zu geben, nutzen Sie die Verifizierungsseite; hier prüfen und entziehen Sie Abzeichen.",
+    "OFFICE_SEARCH": "Nach Büroname suchen",
+    "FILTER": {
+      "PROVINCE": "Nach Gouvernement filtern",
+      "ALL_PROVINCES": "Alle Gouvernements",
+      "DISTRICT": "Nach Bezirk filtern",
+      "ALL_DISTRICTS": "Alle Bezirke",
+      "STATUS": "Abzeichen-Status",
+      "ALL_STATUSES": "Alle Status",
+      "SORT": "Sortierung",
+      "EVENT": "Vorgangsart",
+      "ALL_EVENTS": "Alle Vorgänge"
+    },
+    "STATUS": {
+      "ACTIVE": "Aktiv",
+      "REVOKED": "Entzogen"
+    },
+    "SORT": {
+      "GRANTEDATDESC": "Zuletzt verliehen zuerst",
+      "GRANTEDATASC": "Zuerst verliehen zuerst",
+      "NAMEASC": "Nach Name"
+    },
+    "OFFICES_EMPTY_TITLE": "Keine Gründungsbüros",
+    "OFFICES_EMPTY_MESSAGE": "Kein Büro passt zu den aktuellen Filtern.",
+    "OFFICE_INACTIVE": "Deaktiviert",
+    "OFFICE_ACTIVE": "Aktiv",
+    "NOT_VERIFIED_NOW": "Derzeit nicht verifiziert",
+    "EVENT": {
+      "GRANTED": "Abzeichen verliehen",
+      "REVOKED": "Abzeichen entzogen"
+    },
+    "HISTORY_EMPTY": "Noch keine Vorgänge protokolliert.",
+    "PROVINCE_AT_TIME": "Gouvernement zu diesem Zeitpunkt",
+    "REASON_LABEL": "Grund",
+    "TARGETS_HINT": "Ein Ziel ist ein Richtwert je Gouvernement, keine Obergrenze: Nach Erreichen kann ein weiteres Büro verliehen werden, und für keine Verleihung ist ein Ziel nötig.",
+    "TARGET_CHOOSE": "Gouvernement wählen",
+    "TARGET_VALUE": "Zielanzahl",
+    "TARGET_SAVE": "Ziel speichern",
+    "NEED_RECRUITMENT": "{{count}} Gouvernements liegen noch unter ihrem Ziel und brauchen neue Büros.",
+    "REMAINING": "noch {{count}}",
+    "TARGET_EDIT": "Bearbeiten",
+    "TARGET_CANCEL": "Ziel entfernen",
+    "TARGET_SAVED": "Ziel gespeichert.",
+    "TARGET_CANCELLED": "Ziel entfernt."
   },
   "AGENCY_BRANCHES": {
     "TITLE": "Filialen und Kartenstandort",
