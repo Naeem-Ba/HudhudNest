@@ -5692,5 +5692,22 @@
     "SECTION": "İlan videosu",
     "WATCH": "Videoyu izle",
     "PLAY_FAILED": "Bu video oynatılamadı. Lütfen daha sonra tekrar deneyin."
+  },
+  "ADMIN_MFA": {
+    "TITLE": "Yönetici doğrulaması",
+    "SETUP_INTRO": "Yöneticilerin ikinci bir doğrulama faktörü kullanması gerekir. Bir kimlik doğrulayıcı uygulaması kurun (Google Authenticator, Microsoft Authenticator, 1Password...).",
+    "SETUP_START": "Anahtar oluştur",
+    "SETUP_KEY": "Bu anahtarı kimlik doğrulayıcı uygulamanıza elle ekleyin, ardından gösterdiği 6 haneli kodu girin.",
+    "CODE_LABEL": "Kod",
+    "CONFIRM": "Onayla",
+    "RECOVERY_INTRO": "Bu kurtarma kodlarını güvenli bir yere kaydedin. Her biri bir kez çalışır ve yalnızca şimdi gösterilir.",
+    "RECOVERY_SAVED": "Kaydettim",
+    "VERIFY_INTRO": "Kimlik doğrulayıcı uygulamanızdaki kodu (veya bir kurtarma kodunu) girin.",
+    "VERIFY": "Doğrula",
+    "ERRORS": {
+      "INVALID": "Kod yanlış veya süresi dolmuş.",
+      "LOCKED": "Hesap geçici olarak kilitlendi. Daha sonra tekrar deneyin.",
+      "GENERIC": "Bir şey ters gitti. Tekrar deneyin."
+    }
   }
 }
