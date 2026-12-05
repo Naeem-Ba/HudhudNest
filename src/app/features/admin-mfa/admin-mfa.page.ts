@@ -66,7 +66,7 @@ type Step = 'loading' | 'setup' | 'recovery' | 'verify';
     .mfa { min-height: 60vh; display: grid; place-items: center; padding: clamp(1rem, 3vw, 2rem); }
     .mfa__card { width: min(480px, 100%); display: grid; gap: var(--space-4); padding: var(--space-8) var(--space-6);
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
-    .mfa__secret { word-break: break-all; padding: var(--space-3); background: var(--surface-2, #f4f4f4); border-radius: var(--r-md, 8px); }
+    .mfa__secret { word-break: break-all; padding: var(--space-3); background: var(--surface-elevated); border-radius: var(--r-md, 8px); }
     .mfa__codes { columns: 2; padding-inline-start: var(--space-5); font-family: monospace; }
     .mfa input { width: 100%; }
     .mfa__error { color: var(--danger, #b00020); }
