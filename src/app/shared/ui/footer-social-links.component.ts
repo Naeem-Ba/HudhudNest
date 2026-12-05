@@ -1,0 +1,76 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslateModule } from '@ngx-translate/core';
+
+import { SiteSocialLinksService } from '../../core/api/site-social-links.service';
+import { PublicSocialLink } from '../../core/models/public-lead.model';
+
+/**
+ * Footer social icons. Only links an administrator entered and enabled reach this list (the code ships none), and
+ * nothing is rendered, not even a heading, when there are none. Icons are simple inline glyphs drawn with
+ * currentColor (not official brand artwork), so they follow the theme and need no extra request.
+ */
+@Component({
+  selector: 'app-footer-social-links',
+  standalone: true,
+  imports: [TranslateModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+          @if (socialLinks().length > 0) {
+            <ul class="site-footer__social" [attr.aria-label]="'FOOTER.SOCIAL' | translate" data-testid="footer-social">
+              @for (link of socialLinks(); track link.platform) {
+                <li>
+                  <a
+                    class="site-footer__social-link"
+                    [class]="'site-footer__social-link site-footer__social-link--' + link.platform.toLowerCase()"
+                    [href]="link.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [attr.aria-label]="'FOOTER.SOCIAL_FOLLOW' | translate: { platform: link.platform }"
+                    [attr.title]="link.platform"
+                    [attr.data-testid]="'footer-social-' + link.platform.toLowerCase()"
+                  >
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                      @switch (link.platform) {
+                        @case ('Facebook') {
+                          <path fill="currentColor" d="M14 8h2.2V5h-2.6A3.6 3.6 0 0 0 10 8.6V11H8v3h2v6h3v-6h2.3l.5-3H13V8.8c0-.5.3-.8 1-.8z" />
+                        }
+                        @case ('Instagram') {
+                          <rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                          <circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" />
+                          <circle cx="16.7" cy="7.3" r="1.1" fill="currentColor" />
+                        }
+                        @case ('TikTok') {
+                          <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M14 4v10.2a3.4 3.4 0 1 1-3.4-3.4M14 4c.3 2.3 1.8 3.9 4.2 4.2" />
+                        }
+                        @case ('YouTube') {
+                          <rect x="3" y="6" width="18" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.8" />
+                          <path fill="currentColor" d="M10.2 9.4v5.2l4.6-2.6z" />
+                        }
+                      }
+                    </svg>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+  `,
+  styles: [`
+    :host { display: block; }
+    ul.site-footer__social { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 0; padding: 0; }
+    .site-footer__social-link {
+      display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+      border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--gray-600);
+      text-decoration: none; transition: transform .18s ease, color .18s ease, border-color .18s ease, background-color .18s ease;
+    }
+    a.site-footer__social-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .site-footer__social-link:hover, .site-footer__social-link:focus-visible {
+      color: var(--text-strong); border-color: var(--gold); background: var(--gold-soft, var(--surface)); transform: translateY(-2px); text-decoration: none;
+    }
+    @media (prefers-reduced-motion: reduce) { .site-footer__social-link { transition: none; } .site-footer__social-link:hover { transform: none; } }
+    @media (max-width: 480px) { a.site-footer__social-link { min-height: 44px; width: 44px; height: 44px; } }
+  `]
+})
+export class FooterSocialLinksComponent {
+  readonly socialLinks = toSignal(inject(SiteSocialLinksService).getPublic(), { initialValue: [] as PublicSocialLink[] });
+}

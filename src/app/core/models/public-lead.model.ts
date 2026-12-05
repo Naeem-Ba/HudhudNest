@@ -1,0 +1,134 @@
+// Contracts of the public buy/rent request system (API: PublicLeadsController, OfficeLeadsController,
+// AdminLeadsController, SiteSocialLinksController). Enums travel as strings (JsonStringEnumConverter).
+
+export type LeadKind = 'Buy' | 'Rent';
+export type LeadPreferredContact = 'Phone' | 'WhatsApp';
+export type LeadContactTime = 'Anytime' | 'Morning' | 'Afternoon' | 'Evening';
+export type LeadStatus = 'Received' | 'Distributed' | 'NoEligibleOffice';
+export type LeadAssignmentStatus = 'New' | 'Viewed' | 'Contacted' | 'InProgress' | 'Completed' | 'ClosedNoResult';
+export type LeadContactOutcome = 'None' | 'Reached' | 'NoAnswer' | 'CallBackLater' | 'NotInterested' | 'WrongNumber' | 'ViewingArranged';
+export type LeadMatchLevel = 'ListingOffice' | 'Neighborhood' | 'District' | 'Governorate' | 'NeighboringGovernorate' | 'Manual';
+export type SiteSocialPlatform = 'Facebook' | 'Instagram' | 'TikTok' | 'YouTube';
+
+export const LEAD_CONTACT_TIMES: readonly LeadContactTime[] = ['Anytime', 'Morning', 'Afternoon', 'Evening'];
+export const LEAD_ASSIGNMENT_STATUSES: readonly LeadAssignmentStatus[] = ['New', 'Viewed', 'Contacted', 'InProgress', 'Completed', 'ClosedNoResult'];
+/** What an office may set by hand: New is only the starting state and Viewed is set by opening the lead. */
+export const LEAD_SETTABLE_STATUSES: readonly LeadAssignmentStatus[] = ['Contacted', 'InProgress', 'Completed', 'ClosedNoResult'];
+export const LEAD_OUTCOMES: readonly LeadContactOutcome[] = ['None', 'Reached', 'NoAnswer', 'CallBackLater', 'NotInterested', 'WrongNumber', 'ViewingArranged'];
+export const SOCIAL_PLATFORMS: readonly SiteSocialPlatform[] = ['Facebook', 'Instagram', 'TikTok', 'YouTube'];
+
+export interface SubmitPublicLeadBody {
+  idempotencyKey: string;
+  kind: LeadKind;
+  fullName: string;
+  phoneCountryCode: string;
+  phone: string;
+  preferredContact: LeadPreferredContact;
+  email?: string;
+  contactTime: LeadContactTime;
+  governorateId?: number;
+  districtId?: number;
+  neighborhoodId?: number;
+  propertyId?: string;
+  propertyTypeId?: number;
+  budgetMin?: number;
+  budgetMax?: number;
+  currencyCode?: string;
+  details?: string;
+  personsCount?: number;
+  rentMonths?: number;
+  language?: string;
+  privacyConsent: boolean;
+  marketingConsent: boolean;
+  /** Hidden trap field; always empty for a person. */
+  website?: string;
+  fillMilliseconds?: number;
+  challengeToken?: string;
+}
+
+export interface PublicLeadResult {
+  referenceCode: string;
+  duplicate: boolean;
+}
+
+export interface PublicSocialLink { platform: SiteSocialPlatform; url: string; }
+export interface AdminSocialLink { platform: SiteSocialPlatform; url: string | null; isActive: boolean; sortOrder: number; isConfigured: boolean; }
+
+export interface OfficeLeadFilter {
+  status?: LeadAssignmentStatus | '';
+  kind?: LeadKind | '';
+  governorateId?: number | null;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface OfficeLeadListItem {
+  assignmentId: string; referenceCode: string; kind: LeadKind; customerName: string; preferredContact: LeadPreferredContact;
+  governorateId: number | null; districtId: number | null; neighborhoodId: number | null;
+  budgetMin: number | null; budgetMax: number | null; currencyCode: string | null;
+  status: LeadAssignmentStatus; receivedAt: string; propertyId: string | null;
+}
+
+export interface OfficeLeadStats { total: number; new: number; viewed: number; contacted: number; inProgress: number; completed: number; closedNoResult: number; }
+
+export interface LeadPropertyRef { id: string; title: string; }
+export interface OfficeLeadNote { id: string; text: string; outcome: LeadContactOutcome; createdAt: string; isMine: boolean; }
+export interface OfficeLeadHistory { from: LeadAssignmentStatus; to: LeadAssignmentStatus; outcome: LeadContactOutcome; at: string; }
+
+export interface OfficeLeadDetail {
+  assignmentId: string; referenceCode: string; kind: LeadKind; customerName: string; phone: string;
+  preferredContact: LeadPreferredContact; email: string | null; contactTime: LeadContactTime;
+  governorateId: number | null; districtId: number | null; neighborhoodId: number | null; propertyTypeId: number | null;
+  budgetMin: number | null; budgetMax: number | null; currencyCode: string | null; details: string | null;
+  personsCount: number | null; rentMonths: number | null;
+  status: LeadAssignmentStatus; lastOutcome: LeadContactOutcome; receivedAt: string; viewedAt: string | null; firstContactedAt: string | null;
+  property: LeadPropertyRef | null; otherOfficesCount: number; isAccountRequest: boolean;
+  notes: OfficeLeadNote[]; history: OfficeLeadHistory[];
+}
+
+export interface CoverageArea { id: string; governorateId: number; districtId: number | null; }
+export interface OfficeLeadSettings { acceptsBuy: boolean; acceptsRent: boolean; blocked: boolean; coverage: CoverageArea[]; }
+
+export interface AdminLeadFilter {
+  reference?: string; kind?: LeadKind | ''; status?: LeadStatus | ''; governorateId?: number | null;
+  accountOnly?: boolean | null; unhandled?: boolean; page?: number; pageSize?: number;
+}
+
+export interface AdminLeadListItem {
+  leadId: string; referenceCode: string; kind: LeadKind; customerName: string; phone: string;
+  governorateId: number | null; districtId: number | null; neighborhoodId: number | null;
+  status: LeadStatus; isAccountRequest: boolean; createdAt: string;
+  officesCount: number; viewedCount: number; contactedCount: number; rounds: number; isUnhandled: boolean;
+}
+
+export interface AdminLeadOffice {
+  assignmentId: string; agencyId: string; agencyName: string; status: LeadAssignmentStatus; matchLevel: LeadMatchLevel;
+  rank: number; round: number; assignedAt: string; viewedAt: string | null; firstContactedAt: string | null;
+  notifiedAt: string | null; notifyAttempts: number; notifyLastError: string | null;
+}
+
+export interface AdminLeadDetail {
+  leadId: string; referenceCode: string; kind: LeadKind; customerName: string; phone: string;
+  preferredContact: LeadPreferredContact; email: string | null; contactTime: LeadContactTime;
+  governorateId: number | null; districtId: number | null; neighborhoodId: number | null; propertyTypeId: number | null;
+  budgetMin: number | null; budgetMax: number | null; currencyCode: string | null; details: string | null;
+  personsCount: number | null; rentMonths: number | null;
+  status: LeadStatus; isAccountRequest: boolean; marketingConsent: boolean; createdAt: string; distributedAt: string | null; rounds: number;
+  property: LeadPropertyRef | null; offices: AdminLeadOffice[];
+}
+
+export interface AdminLeadStats {
+  days: number; totalLeads: number; buyLeads: number; rentLeads: number; accountLeads: number; anonymousLeads: number;
+  noEligibleOffice: number; unhandled: number; assignments: number; viewed: number; contacted: number; completed: number;
+  viewRate: number; contactRate: number; avgFirstContactMinutes: number | null;
+  byGovernorate: { governorateId: number | null; count: number }[];
+}
+
+export interface AdminOfficeLeadPerformance {
+  agencyId: string; agencyName: string; governorateId: number | null; assigned: number; viewed: number; contacted: number; completed: number;
+  contactRate: number; avgFirstContactMinutes: number | null; blocked: boolean; blockedReason: string | null; blockedAt: string | null;
+  acceptsBuy: boolean; acceptsRent: boolean;
+}
+
+export interface RedistributeLeadResult { leadId: string; added: number; status: LeadStatus; }
