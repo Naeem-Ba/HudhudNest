@@ -1,0 +1,235 @@
+<div class="request-page" data-testid="public-request-page">
+  <div class="container">
+    @if (submitted()) {
+      <section class="request-card request-success" role="status" aria-live="polite" data-testid="request-success">
+        <div class="request-success__icon" aria-hidden="true">✓</div>
+        <h1>{{ 'PUBLIC_REQUEST.SUCCESS_TITLE' | translate }}</h1>
+        <p class="request-success__lead">
+          {{ (duplicate() ? 'PUBLIC_REQUEST.SUCCESS_DUPLICATE' : 'PUBLIC_REQUEST.SUCCESS_TEXT') | translate }}
+        </p>
+
+        <div class="request-success__ref">
+          <span class="request-success__ref-label">{{ 'PUBLIC_REQUEST.SUCCESS_REFERENCE' | translate }}</span>
+          <strong class="request-success__ref-code" dir="ltr" data-testid="request-reference">{{ reference() }}</strong>
+          <button type="button" class="btn btn--outline btn--sm" (click)="copyReference()">
+            {{ (copied() ? 'PUBLIC_REQUEST.SUCCESS_COPIED' : 'PUBLIC_REQUEST.SUCCESS_COPY') | translate }}
+          </button>
+        </div>
+        <p class="request-success__hint">{{ 'PUBLIC_REQUEST.SUCCESS_NEXT' | translate }}</p>
+
+        <div class="request-success__actions">
+          <a class="btn btn--primary" routerLink="/properties">{{ 'PUBLIC_REQUEST.SUCCESS_BROWSE' | translate }}</a>
+          <button type="button" class="btn btn--outline" (click)="another()">{{ 'PUBLIC_REQUEST.SUCCESS_ANOTHER' | translate }}</button>
+        </div>
+      </section>
+    } @else {
+      <header class="page-header request-header">
+        <h1>{{ 'PUBLIC_REQUEST.TITLE' | translate }}</h1>
+        <p>{{ 'PUBLIC_REQUEST.SUBTITLE' | translate }}</p>
+      </header>
+
+      <section class="request-card">
+        @if (propertyId() && propertyTitle()) {
+          <div class="alert alert--info" role="note" data-testid="request-property">
+            <span aria-hidden="true">🏠</span>
+            <span>{{ 'PUBLIC_REQUEST.PROPERTY_CONTEXT' | translate: { title: propertyTitle() } }}<br /><small>{{ 'PUBLIC_REQUEST.PROPERTY_PLACE_FIXED' | translate }}</small></span>
+          </div>
+        }
+        @if (propertyUnavailable()) {
+          <div class="alert alert--warning" role="alert">
+            <span aria-hidden="true">⚠️</span><span>{{ 'PUBLIC_REQUEST.ERR.PROPERTY' | translate }}</span>
+          </div>
+        }
+
+        @if (failure(); as f) {
+          <div class="alert alert--danger" role="alert" data-testid="request-error">
+            <span aria-hidden="true">⚠️</span>
+            <span>
+              @switch (f.kind) {
+                @case ('limit') { {{ 'PUBLIC_REQUEST.ERR.LIMIT' | translate }} }
+                @case ('network') { {{ 'PUBLIC_REQUEST.ERR.NETWORK' | translate }} }
+                @case ('property') { {{ 'PUBLIC_REQUEST.ERR.PROPERTY' | translate }} }
+                @case ('challenge') { {{ 'PUBLIC_REQUEST.ERR.CHALLENGE' | translate }} }
+                @case ('fields') {
+                  {{ 'PUBLIC_REQUEST.ERR.FIX_FIELDS' | translate }}
+                  <ul>
+                    @for (key of serverFieldKeys(); track key) { <li>{{ 'PUBLIC_REQUEST.ERR.' + key | translate }}</li> }
+                  </ul>
+                }
+                @default { {{ 'PUBLIC_REQUEST.ERR.UNKNOWN' | translate }} }
+              }
+              @if (f.kind !== 'limit' && f.kind !== 'challenge') { <br /><small>{{ 'PUBLIC_REQUEST.ERR.KEPT' | translate }}</small> }
+            </span>
+          </div>
+        }
+
+        @if (challengeSiteKey()) {
+          <div class="request-challenge" data-testid="request-challenge">
+            <p>{{ 'PUBLIC_REQUEST.CHALLENGE_TITLE' | translate }}</p>
+            <div #challengeHost></div>
+            @if (challengeFailed()) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.CHALLENGE_FAILED' | translate }}</p> }
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="request-form" data-testid="request-form">
+          <!-- Kind -->
+          <fieldset class="request-kind">
+            <legend>{{ 'PUBLIC_REQUEST.KIND_LABEL' | translate }}</legend>
+            <label class="request-kind__option" [class.is-active]="kind() === 'Buy'">
+              <input type="radio" name="kind" value="Buy" [checked]="kind() === 'Buy'" (change)="setKind('Buy')" data-testid="kind-buy" />
+              <span>{{ 'PUBLIC_REQUEST.KIND_BUY' | translate }}</span>
+            </label>
+            <label class="request-kind__option" [class.is-active]="kind() === 'Rent'">
+              <input type="radio" name="kind" value="Rent" [checked]="kind() === 'Rent'" (change)="setKind('Rent')" data-testid="kind-rent" />
+              <span>{{ 'PUBLIC_REQUEST.KIND_RENT' | translate }}</span>
+            </label>
+          </fieldset>
+
+          <!-- Contact -->
+          <div class="form-group">
+            <label for="lead-name">{{ 'PUBLIC_REQUEST.FULL_NAME' | translate }} *</label>
+            <input id="lead-name" formControlName="fullName" autocomplete="name" [maxlength]="nameMax" [class.is-invalid]="show('fullName')"
+                   [attr.aria-invalid]="show('fullName')" [placeholder]="'PUBLIC_REQUEST.FULL_NAME_PH' | translate" />
+            @if (show('fullName')) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.NAME' | translate }}</p> }
+          </div>
+
+          <div class="form-row form-row--phone">
+            <div class="form-group form-group--code">
+              <label for="lead-code">{{ 'PUBLIC_REQUEST.COUNTRY_CODE' | translate }}</label>
+              <select id="lead-code" formControlName="phoneCountryCode" dir="ltr">
+                @for (d of dialCodes; track d.code) { <option [value]="d.code">{{ d.label }}</option> }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="lead-phone">{{ 'PUBLIC_REQUEST.PHONE' | translate }} *</label>
+              <input id="lead-phone" formControlName="phone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr"
+                     [class.is-invalid]="(form.controls.phone.touched || attempted()) && phoneInvalid()"
+                     [attr.aria-invalid]="(form.controls.phone.touched || attempted()) && phoneInvalid()"
+                     [placeholder]="'PUBLIC_REQUEST.PHONE_PH' | translate" />
+              @if ((form.controls.phone.touched || attempted()) && phoneInvalid()) {
+                <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.PHONE' | translate }}</p>
+              }
+            </div>
+          </div>
+
+          <fieldset class="request-choice">
+            <legend>{{ 'PUBLIC_REQUEST.PREFERRED_CONTACT' | translate }}</legend>
+            <label><input type="radio" formControlName="preferredContact" value="Phone" data-testid="contact-phone" /> {{ 'PUBLIC_REQUEST.CONTACT_PHONE' | translate }}</label>
+            <label><input type="radio" formControlName="preferredContact" value="WhatsApp" data-testid="contact-whatsapp" /> {{ 'PUBLIC_REQUEST.CONTACT_WHATSAPP' | translate }}</label>
+          </fieldset>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="lead-email">{{ 'PUBLIC_REQUEST.EMAIL' | translate }}</label>
+              <input id="lead-email" formControlName="email" type="email" autocomplete="email" dir="ltr" [class.is-invalid]="show('email')"
+                     [attr.aria-invalid]="show('email')" />
+              @if (show('email')) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.EMAIL' | translate }}</p> }
+            </div>
+            <div class="form-group">
+              <label for="lead-time">{{ 'PUBLIC_REQUEST.CONTACT_TIME' | translate }}</label>
+              <select id="lead-time" formControlName="contactTime">
+                @for (t of contactTimes; track t) { <option [value]="t">{{ 'PUBLIC_REQUEST.TIME.' + t | translate }}</option> }
+              </select>
+            </div>
+          </div>
+
+          <!-- What they look for -->
+          @if (!placeFixedByProperty()) {
+            <div class="form-row">
+              <div class="form-group">
+                <label for="lead-gov">{{ 'PUBLIC_REQUEST.GOVERNORATE' | translate }} *</label>
+                <select id="lead-gov" formControlName="governorateId" [class.is-invalid]="attempted() && governorateMissing()"
+                        [attr.aria-invalid]="attempted() && governorateMissing()" data-testid="lead-governorate">
+                  <option [ngValue]="null">{{ 'PUBLIC_REQUEST.SELECT_GOVERNORATE' | translate }}</option>
+                  @for (g of governorates(); track g.id) { <option [ngValue]="g.id">{{ placeName(g) }}</option> }
+                </select>
+                @if (attempted() && governorateMissing()) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.GOVERNORATE' | translate }}</p> }
+              </div>
+              <div class="form-group">
+                <label for="lead-district">{{ 'PUBLIC_REQUEST.DISTRICT' | translate }}</label>
+                <select id="lead-district" formControlName="districtId" [attr.disabled]="districts().length === 0 ? '' : null">
+                  <option [ngValue]="null">{{ 'PUBLIC_REQUEST.ANY_DISTRICT' | translate }}</option>
+                  @for (d of districts(); track d.id) { <option [ngValue]="d.id">{{ placeName(d) }}</option> }
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="lead-type">{{ 'PUBLIC_REQUEST.PROPERTY_TYPE' | translate }}</label>
+              <select id="lead-type" formControlName="propertyTypeId">
+                <option [ngValue]="null">{{ 'PUBLIC_REQUEST.ANY_TYPE' | translate }}</option>
+                @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ placeName(t) }}</option> }
+              </select>
+            </div>
+          }
+
+          <div class="form-row form-row--budget">
+              <div class="form-group">
+                <label for="lead-bmin">{{ 'PUBLIC_REQUEST.BUDGET_MIN' | translate }}</label>
+                <input id="lead-bmin" formControlName="budgetMin" type="number" inputmode="decimal" min="0" dir="ltr" [class.is-invalid]="show('budgetMin')" />
+              </div>
+              <div class="form-group">
+                <label for="lead-bmax">{{ 'PUBLIC_REQUEST.BUDGET_MAX' | translate }}</label>
+                <input id="lead-bmax" formControlName="budgetMax" type="number" inputmode="decimal" min="0" dir="ltr" [class.is-invalid]="show('budgetMax') || budgetRangeInvalid()" />
+              </div>
+              <div class="form-group form-group--code">
+                <label for="lead-currency">{{ 'PUBLIC_REQUEST.CURRENCY' | translate }}</label>
+                <select id="lead-currency" formControlName="currencyCode" [class.is-invalid]="attempted() && currencyMissing()">
+                  @for (c of currencies(); track c.code) { <option [value]="c.code">{{ c.code }}</option> }
+                </select>
+              </div>
+            </div>
+          @if (budgetRangeInvalid()) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.BUDGET_RANGE' | translate }}</p> }
+          @if (attempted() && currencyMissing()) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.CURRENCY' | translate }}</p> }
+
+          @if (isRent()) {
+            <div class="form-row">
+              <div class="form-group">
+                <label for="lead-persons">{{ 'PUBLIC_REQUEST.PERSONS' | translate }}</label>
+                <input id="lead-persons" formControlName="personsCount" type="number" inputmode="numeric" min="1" max="50" dir="ltr" [class.is-invalid]="show('personsCount')" />
+                @if (show('personsCount')) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.PERSONS' | translate }}</p> }
+              </div>
+              <div class="form-group">
+                <label for="lead-months">{{ 'PUBLIC_REQUEST.RENT_MONTHS' | translate }}</label>
+                <input id="lead-months" formControlName="rentMonths" type="number" inputmode="numeric" min="1" max="120" dir="ltr" [class.is-invalid]="show('rentMonths')" />
+                @if (show('rentMonths')) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.MONTHS' | translate }}</p> }
+              </div>
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="lead-details">{{ 'PUBLIC_REQUEST.DETAILS' | translate }}</label>
+            <textarea id="lead-details" formControlName="details" rows="4" [maxlength]="detailsMax" [placeholder]="'PUBLIC_REQUEST.DETAILS_PH' | translate"></textarea>
+          </div>
+
+          <!-- Honeypot: invisible and unreachable for a person; a bot that fills every field gives itself away. -->
+          <div class="request-hp" aria-hidden="true">
+            <label for="lead-website">Website</label>
+            <input id="lead-website" formControlName="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <!-- Consent -->
+          <div class="request-consent">
+            <label class="request-check" [class.is-invalid]="show('privacyConsent')">
+              <input type="checkbox" formControlName="privacyConsent" data-testid="consent-privacy" />
+              <span>
+                {{ 'PUBLIC_REQUEST.CONSENT_PRIVACY' | translate }}
+                <a routerLink="/privacy-policy" target="_blank" rel="noopener">{{ 'PUBLIC_REQUEST.CONSENT_PRIVACY_LINK' | translate }}</a> *
+              </span>
+            </label>
+            @if (show('privacyConsent')) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.CONSENT' | translate }}</p> }
+            <label class="request-check">
+              <input type="checkbox" formControlName="marketingConsent" data-testid="consent-marketing" />
+              <span>{{ 'PUBLIC_REQUEST.CONSENT_MARKETING' | translate }}</span>
+            </label>
+            <p class="request-note">{{ 'PUBLIC_REQUEST.PRIVACY_NOTE' | translate }}</p>
+          </div>
+
+          <button type="submit" class="btn btn--primary request-submit" [disabled]="submitting()" data-testid="request-submit">
+            {{ (submitting() ? 'PUBLIC_REQUEST.SENDING' : 'PUBLIC_REQUEST.SUBMIT') | translate }}
+          </button>
+        </form>
+      </section>
+    }
+  </div>
+</div>

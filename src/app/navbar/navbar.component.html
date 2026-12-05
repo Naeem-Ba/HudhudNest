@@ -960,6 +960,7 @@
       <ng-container *ngIf="showMyAgency$ | async">
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/my-agency', label: 'NAVBAR.MY_AGENCY', icon: '🏢' }"></ng-container>
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/my-agency/valuations', label: 'NAVBAR.VALUATION_REQUESTS', icon: '🏷️' }"></ng-container>
+        <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/my-agency/leads', label: 'NAVBAR.OFFICE_LEADS', icon: '📨' }"></ng-container>
       </ng-container>
 
       <ng-container *ngIf="isProvider$ | async">
@@ -978,6 +979,8 @@
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/short-stay', label: 'NAVBAR.ADMIN_SHORT_STAY', icon: '🏡' }"></ng-container>
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/service-providers', label: 'NAVBAR.ADMIN_SERVICE_PROVIDERS', icon: '🧰' }"></ng-container>
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/agencies', label: 'NAVBAR.ADMIN_AGENCIES', icon: '🏢' }"></ng-container>
+        <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/leads', label: 'NAVBAR.ADMIN_LEADS', icon: '📨' }"></ng-container>
+        <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/social-links', label: 'NAVBAR.ADMIN_SOCIAL_LINKS', icon: '🔗' }"></ng-container>
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/founding-offices', label: 'NAVBAR.ADMIN_FOUNDING_OFFICES', icon: '🏅' }"></ng-container>
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/listing-reports', label: 'NAVBAR.ADMIN_LISTING_REPORTS', icon: '🚩' }"></ng-container>
         <ng-container *ngTemplateOutlet="managementLinkTpl; context: { $implicit: variant, link: '/admin/payment-requests', label: 'NAVBAR.ADMIN_PAYMENT_REQUESTS', icon: '💳' }"></ng-container>

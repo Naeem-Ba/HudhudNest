@@ -216,6 +216,19 @@
               </svg>
               {{ 'VISIT.REQUEST' | translate }}
             </button>
+            <!-- Buy / rent request without an account: one request goes to the matching offices (server decides which). -->
+            <a class="btn btn--outline"
+              *ngIf="!isOwner() && isSaleListing()"
+              [routerLink]="['/request']" [queryParams]="{ kind: 'buy', property: p.id }"
+              data-testid="request-buy">
+              <span aria-hidden="true">🏠</span> {{ 'PUBLIC_REQUEST.CTA_BUY' | translate }}
+            </a>
+            <a class="btn btn--outline"
+              *ngIf="!isOwner() && isRentListing()"
+              [routerLink]="['/request']" [queryParams]="{ kind: 'rent', property: p.id }"
+              data-testid="request-rent">
+              <span aria-hidden="true">🔑</span> {{ 'PUBLIC_REQUEST.CTA_RENT' | translate }}
+            </a>
             <button type="button" class="btn btn--outline"
               *ngIf="isLoggedIn()"
               (click)="toggleServiceForm()">
