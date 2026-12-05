@@ -10,6 +10,7 @@
 // الفروع (P2): قائمة بالمحافظة/المنطقة والعنوان والهاتف، وخريطة صغيرة لما له إحداثيات فقط (لا موقع افتراضي).
 //
 // نفس نمط الملف الواحد المستخدم في user-profile.page.ts.
+import { FoundingOfficeBadgeComponent } from '../../shared/ui/founding-office-badge.component';
 import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -23,6 +24,9 @@ import { AgenciesApiService } from '../../core/api/agencies-api.service';
 import { PropertyApiService } from '../../core/api/property-api.service';
 import { ShortStayListingApiService } from '../../core/api/short-stay-listing-api.service';
 import { ShortStayListingSummary } from '../../core/models/short-stay.model';
+import { InvestmentApiService } from '../../core/api/investment-api.service';
+import { InvestmentProjectSummary } from '../../core/models/investment.model';
+import { officeListingBreakdown } from '../../shared/utils/office-listing-counts';
 import {
   AGENCY_RATING_COMMENT_MAX_LENGTH,
   AGENCY_RATING_CRITERIA,
@@ -81,7 +85,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
   selector: 'app-agency-public-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ StarRatingInputComponent, LocalizedDatePipe,ListingViewCountComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective, OfficesMapComponent],
+  imports: [ FoundingOfficeBadgeComponent, StarRatingInputComponent, LocalizedDatePipe,ListingViewCountComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, EmptyStateComponent, ImageFallbackDirective, OfficesMapComponent],
   template: `
     <section class="container agency-page" *ngIf="!loading(); else loadingTpl">
       <app-empty-state
@@ -102,10 +106,14 @@ const OFFICE_JSON_LD_ID = 'ld-office';
                   [attr.title]="'AGENCY_PUBLIC.VERIFIED_HINT' | translate">
               ✓ {{ 'OFFICES.VERIFICATION.VERIFIED' | translate }}
             </span>
+            <app-founding-office-badge *ngIf="a.isFoundingOffice" class="founding-slot" data-testid="office-founding-badge"></app-founding-office-badge>
             <p class="agency-header__meta" *ngIf="a.city">📍 {{ locations.city({ city: a.city }) }}</p>
             <p class="agency-header__meta" *ngIf="a.activeListingCount != null" data-testid="active-listing-count">
               {{ 'OFFICES.ACTIVE_LISTINGS' | translate: { count: a.activeListingCount } }}
             </p>
+            <ul class="agency-header__kinds" *ngIf="breakdown(a.listingCounts).length > 0" data-testid="office-count-kinds">
+              <li *ngFor="let kind of breakdown(a.listingCounts)" [attr.data-kind]="kind.kind">{{ kind.labelKey | translate: { count: kind.count } }}</li>
+            </ul>
             <p class="agency-header__meta">
               {{ 'AGENCY_PUBLIC.MEMBERS_COUNT' | translate: { count: a.memberCount } }}
             </p>
@@ -342,7 +350,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
         <p class="muted" *ngIf="activeTab() !== 'active'">{{ 'AGENCY_PUBLIC.CLOSED_NOTE' | translate }}</p>
 
         <p class="muted" *ngIf="listingsLoading()">{{ 'COMMON.LOADING' | translate }}</p>
-        <p class="muted" *ngIf="!listingsLoading() && listings().length === 0 && !(activeTab() === 'active' && stays().length > 0)">{{ emptyListingsKey() | translate }}</p>
+        <p class="muted" *ngIf="!listingsLoading() && listings().length === 0 && !(activeTab() === 'active' && (stays().length > 0 || investments().length > 0))">{{ emptyListingsKey() | translate }}</p>
         <div class="listing-grid" *ngIf="listings().length > 0">
           <a class="listing-card" *ngFor="let listing of listings()" [routerLink]="['/properties', listing.id]"
             (click)="track({ type: 'ListingClick' })"
@@ -390,6 +398,32 @@ const OFFICE_JSON_LD_ID = 'ld-office';
               </div>
             </a>
           </div>
+          <button *ngIf="staysHasMore()" type="button" class="btn btn--outline btn--sm more-link" data-testid="more-stays"
+            [disabled]="staysLoading()" (click)="loadMoreStays()">
+            {{ 'AGENCY_PUBLIC.LOAD_MORE' | translate }}
+          </button>
+        </div>
+
+        <!-- Investment projects the office offers (published). The count in the header includes them. -->
+        <div *ngIf="activeTab() === 'active' && investments().length > 0" data-testid="office-investments">
+          <h3 class="section-title section-title--sub">{{ 'AGENCY_PUBLIC.INVESTMENTS' | translate }}</h3>
+          <div class="listing-grid">
+            <a class="listing-card" *ngFor="let project of investments()" [routerLink]="['/investments', project.id]" data-testid="office-investment-card"
+              (click)="track({ type: 'ListingClick' })">
+              <div class="listing-card__media">
+                <img class="listing-card__image" [src]="project.propertyMainImageUrl || '/images/no-image.svg'" appImageFallback="/images/no-image.svg" alt="" />
+              </div>
+              <div class="listing-card__body">
+                <p class="listing-card__title">{{ project.title }}</p>
+                <p class="listing-card__city">{{ ('INVESTMENTS.PROJECT_TYPE.' + project.projectType.toUpperCase()) | translate }} · {{ locations.city({ city: project.propertyCity }) }}</p>
+                <p class="listing-card__price">{{ project.targetAmount }} {{ project.currency }}</p>
+              </div>
+            </a>
+          </div>
+          <button *ngIf="investmentsHasMore()" type="button" class="btn btn--outline btn--sm more-link" data-testid="more-investments"
+            [disabled]="investmentsLoading()" (click)="loadMoreInvestments()">
+            {{ 'AGENCY_PUBLIC.LOAD_MORE' | translate }}
+          </button>
         </div>
       </ng-container>
     </section>
@@ -418,6 +452,8 @@ const OFFICE_JSON_LD_ID = 'ld-office';
     .agency-header__info { min-width: 0; }
     .agency-header h1 { margin: 0 0 .25rem; font-size: clamp(1.3rem, 2.5vw, 1.75rem); font-weight: 800; color: var(--gray-900); overflow-wrap: anywhere; }
     .agency-header__meta { margin: 0; font-size: .85rem; color: var(--gray-500); }
+    .agency-header__kinds { list-style: none; margin: .35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+    .agency-header__kinds li { font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; background: var(--gray-50); border: 1px solid var(--border); color: var(--gray-700); }
     .agency-description { white-space: pre-line; line-height: 1.8; color: var(--gray-700); margin: 0 0 1rem; }
     .branches app-offices-map { margin-bottom: .75rem; }
     .branches__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; }
@@ -429,6 +465,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
     .agency-contact { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: 1.5rem 0 .75rem; }
     .section-head .section-title { margin: 0; }
+    .founding-slot { margin-inline-start: .4rem; margin-bottom: .3rem; vertical-align: middle; }
     .verified-badge { display: inline-flex; align-items: center; gap: .25rem; margin-bottom: .3rem; padding: .15rem .6rem; border-radius: 999px; background: var(--success-soft); color: var(--success-text); font-size: .78rem; font-weight: 700; }
     .section-title { font-size: 1.05rem; font-weight: 700; color: var(--gray-900); margin: 1.5rem 0 .75rem; }
     .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -497,6 +534,7 @@ export class AgencyPublicPage implements OnInit {
   private readonly agenciesApi = inject(AgenciesApiService);
   private readonly propertyApi = inject(PropertyApiService);
   private readonly shortStayApi = inject(ShortStayListingApiService);
+  private readonly investmentApi = inject(InvestmentApiService);
   private readonly pageMeta = inject(PageMetaService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
@@ -508,6 +546,9 @@ export class AgencyPublicPage implements OnInit {
   private readonly nativeShare = inject(NativeShareProvider);
   private readonly lang = inject(LanguageService);
   private readonly structuredData = inject(StructuredDataService);
+
+  /** Sale / rent / short-stay / investment split of the live-listing count (non-empty kinds only). */
+  protected readonly breakdown = officeListingBreakdown;
 
   readonly criteria = AGENCY_RATING_CRITERIA;
   readonly starsFn = starsFor;
@@ -622,6 +663,13 @@ export class AgencyPublicPage implements OnInit {
   readonly listings = signal<Property[]>([]);
   /** The office's published short-stay listings (the sale/rent ones are in `listings`). */
   readonly stays = signal<ShortStayListingSummary[]>([]);
+  readonly staysHasMore = signal(false);
+  readonly staysLoading = signal(false);
+  private staysPage = 1;
+  readonly investments = signal<InvestmentProjectSummary[]>([]);
+  readonly investmentsHasMore = signal(false);
+  readonly investmentsLoading = signal(false);
+  private investmentsPage = 1;
   readonly listingsLoading = signal(false);
   readonly hasMore = signal(false);
   private listingsPage = 1;
@@ -752,6 +800,9 @@ export class AgencyPublicPage implements OnInit {
           this.agency.set(null);
           this.listings.set([]);
           this.stays.set([]);
+          this.staysHasMore.set(false);
+          this.investments.set([]);
+          this.investmentsHasMore.set(false);
           this.hasMore.set(false);
           this.activeTab.set('active');
           this.soldCount.set(0);
@@ -781,7 +832,8 @@ export class AgencyPublicPage implements OnInit {
           this.loadBranchPlaces(agency.branches ?? [], agency);
           this.track({ type: 'ProfileView', source: visitSource() }, agency.id);
           this.loadListings(agency.id, 1);
-          this.loadStays(agency.id);
+          this.loadStays(agency.id, 1);
+          this.loadInvestments(agency.id, 1);
           this.loadClosedDealCounts(agency.id);
           this.loadRatings(agency.id);
           if (this.isLoggedIn()) {
@@ -950,14 +1002,55 @@ export class AgencyPublicPage implements OnInit {
   }
 
   /** Short stays published under this office; a failure leaves the page as it was (the sale/rent list is independent). */
-  private loadStays(agencyId: string): void {
+  private loadStays(agencyId: string, page: number): void {
+    this.staysLoading.set(true);
     this.shortStayApi
-      .search({ agencyId, page: 1, pageSize: LISTINGS_PAGE_SIZE })
+      .search({ agencyId, page, pageSize: LISTINGS_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: result => { if (this.agency()?.id === agencyId) this.stays.set(result.items); },
-        error: () => this.stays.set([])
+        next: result => {
+          if (this.agency()?.id !== agencyId) return;
+          this.staysPage = page;
+          this.stays.update(current => (page === 1 ? result.items : [...current, ...result.items]));
+          this.staysHasMore.set(result.hasNext);
+          this.staysLoading.set(false);
+        },
+        error: () => {
+          if (page === 1) this.stays.set([]);
+          this.staysLoading.set(false);
+        }
       });
+  }
+
+  loadMoreStays(): void {
+    const agency = this.agency();
+    if (agency) this.loadStays(agency.id, this.staysPage + 1);
+  }
+
+  /** Published investment projects this office offers (the same attribution as the investment part of the count). */
+  private loadInvestments(agencyId: string, page: number): void {
+    this.investmentsLoading.set(true);
+    this.investmentApi
+      .getProjects({ agencyId, page, pageSize: LISTINGS_PAGE_SIZE })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: result => {
+          if (this.agency()?.id !== agencyId) return;
+          this.investmentsPage = page;
+          this.investments.update(current => (page === 1 ? result.items : [...current, ...result.items]));
+          this.investmentsHasMore.set(result.hasNext);
+          this.investmentsLoading.set(false);
+        },
+        error: () => {
+          if (page === 1) this.investments.set([]);
+          this.investmentsLoading.set(false);
+        }
+      });
+  }
+
+  loadMoreInvestments(): void {
+    const agency = this.agency();
+    if (agency) this.loadInvestments(agency.id, this.investmentsPage + 1);
   }
 
   private loadListings(agencyId: string, page: number): void {

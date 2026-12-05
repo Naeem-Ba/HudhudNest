@@ -270,6 +270,7 @@
             <span class="agency-card__verified" *ngIf="property()!.agencyIsVerified" data-testid="agency-verified">
               ✓ {{ 'OFFICES.VERIFICATION.VERIFIED' | translate }}
             </span>
+            <app-founding-office-badge *ngIf="property()!.agencyIsFoundingOffice" data-testid="agency-founding"></app-founding-office-badge>
             <div class="agency-card__branch" *ngIf="property()!.agencyBranchName" data-testid="agency-branch">
               {{ 'PROPERTY_DETAIL.AGENCY.BRANCH' | translate }}: <bdi>{{ property()!.agencyBranchName }}</bdi>
               <ng-container *ngIf="property()!.agencyBranchAddress"> · <bdi>{{ property()!.agencyBranchAddress }}</bdi></ng-container>

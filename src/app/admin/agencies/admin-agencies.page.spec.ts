@@ -7,6 +7,8 @@ import { of, throwError } from 'rxjs';
 import { AdminAgenciesPage } from './admin-agencies.page';
 import { AdminAgenciesService } from '../../core/api/admin-agencies.service';
 import { AdminAgencySummary } from '../../core/models/agency.model';
+import { AdminFoundingOfficesService } from '../../core/api/admin-founding-offices.service';
+import { LocationNamesService } from '../../core/api/location-names.service';
 import { ToastService } from '../../shared/services/toast.service';
 
 function agency(overrides: Partial<AdminAgencySummary> = {}): AdminAgencySummary {
@@ -30,6 +32,8 @@ describe('AdminAgenciesPage', () => {
       providers: [
         provideRouter([]),
         { provide: AdminAgenciesService, useValue: api },
+        { provide: AdminFoundingOfficesService, useValue: jasmine.createSpyObj('AdminFoundingOfficesService', ['eligibility', 'grant', 'revoke']) },
+        { provide: LocationNamesService, useValue: { city: () => '', region: () => '' } },
         { provide: ToastService, useValue: toast }
       ]
     });

@@ -157,6 +157,7 @@
     "ADMIN_GEO": "Location catalog",
     "OFFICES": "Agencies",
     "ADMIN_AGENCIES": "Agency verification",
+    "ADMIN_FOUNDING_OFFICES": "Founding offices",
     "ADMIN_LEGAL_HOLDS": "Legal holds",
     "VALUATION_REQUESTS": "Valuation requests",
     "INFO_SUPPORT": "Info and support"
@@ -1753,6 +1754,7 @@
     "TEAM": "Team",
     "LISTINGS": "Agency listings",
     "STAYS": "Short stays",
+    "INVESTMENTS": "Investment projects",
     "STAY_PER_NIGHT": "{{price}} {{currency}} / night",
     "NO_LISTINGS": "This agency has no published listings right now.",
     "LOAD_MORE": "Show more",
@@ -5070,6 +5072,12 @@
     "RATING": "{{value}} ({{count}} ratings)",
     "NOT_RATED": "Not rated yet",
     "ACTIVE_LISTINGS": "{{count}} active listings",
+    "COUNT": {
+      "SALE": "{{count}} for sale",
+      "RENT": "{{count}} for rent",
+      "SHORT_STAY": "{{count}} short stay",
+      "INVESTMENT": "{{count}} investment"
+    },
     "VIEW_PROFILE": "View agency",
     "CONTACT": "Contact",
     "PAGINATION": "Agency pages",
@@ -5130,6 +5138,130 @@
     "HISTORY_EMPTY": "No earlier changes.",
     "SAVED": "Verification status saved.",
     "SAVE_ERROR": "The status could not be saved."
+  },
+  "FOUNDING": {
+    "BADGE": "Founding Office",
+    "HINT": "Marks offices that joined HudhudNest in its founding stage. It is not a quality rating or a legal guarantee.",
+    "GRANT": "Grant Founding Office badge",
+    "REVOKE": "Withdraw Founding Office badge",
+    "GRANT_TITLE": "Grant the Founding Office badge",
+    "GRANT_CONFIRM": "Confirm grant",
+    "ELIGIBILITY_ERROR": "The office details could not be loaded.",
+    "PROVINCE": "Governorate",
+    "UNCLASSIFIED": "Not placed geographically",
+    "DISTRICT": "District",
+    "CITY_TEXT": "City (text typed by the office)",
+    "VERIFICATION": "Verification status",
+    "BLOCKER": {
+      "AGENCY_NOT_ACTIVE": "The office is not active.",
+      "AGENCY_NOT_VERIFIED": "The office is not verified yet. Verify it first on the agency verification page."
+    },
+    "UNCLASSIFIED_WARNING": "This office has no governorate on record. It can still be granted the badge, but it is counted as \"not placed\" and is never assigned a guessed governorate.",
+    "TARGET_WARNING": "Notice: this governorate has {{current}} founding offices and a target of {{target}}; this grant goes past the target. It is advisory only and does not block the grant.",
+    "GRANT_HINT": "The badge appears next to the office name on its page, cards and listings, and the office is notified. It can be withdrawn later with a recorded reason.",
+    "REVOKE_TITLE": "Withdraw the Founding Office badge",
+    "REVOKE_CONFIRM": "Confirm withdrawal",
+    "REVOKE_HINT": "Withdrawing the badge does not delete the office, its listings or its ratings. The reason is required and stays in the log for administrators only.",
+    "REASON": "Reason for withdrawal (required)",
+    "GRANTED": "The badge was granted.",
+    "EXCEEDS_NOTICE": "This governorate is now past its advisory target of founding offices.",
+    "REVOKED": "The badge was withdrawn.",
+    "SAVE_ERROR": "The action could not be completed.",
+    "PAGE": {
+      "TITLE": "Founding Offices",
+      "SUBTITLE": "Only the administrators grant, withdraw and distribute the badge. There is no fixed cap and targets are advisory."
+    },
+    "SECTION": {
+      "STATS": "Overview",
+      "PROVINCES": "Distribution by governorate",
+      "OFFICES": "Founding offices",
+      "HISTORY": "Operations log",
+      "TARGETS": "Regional targets"
+    },
+    "LOAD_ERROR": "The data could not be loaded.",
+    "STATS": {
+      "CURRENT": "Offices holding the badge now",
+      "HISTORICAL": "Offices that ever held it",
+      "REVOCATIONS": "Withdrawals",
+      "PROVINCES": "Governorates with founding offices",
+      "LAST_30": "Granted in the last 30 days",
+      "UNCLASSIFIED": "Of these, {{count}} have no governorate on record."
+    },
+    "PROVINCE_SEARCH": "Search a governorate",
+    "PROVINCES_EMPTY": "No governorate matches.",
+    "COL": {
+      "PROVINCE": "Governorate",
+      "CURRENT": "Founding now",
+      "GRANTED": "Granted ever",
+      "REVOKED": "Withdrawn",
+      "PERCENT": "Share of total",
+      "OFFICE": "Office",
+      "CITY": "City",
+      "DISTRICT": "District",
+      "GRANTED_AT": "Granted on",
+      "GRANTED_BY": "Granted by",
+      "OFFICE_STATUS": "Office status",
+      "BADGE_STATUS": "Badge status",
+      "TARGET": "Target",
+      "TARGET_STATE": "Status"
+    },
+    "OPEN": "Details",
+    "CLOSE": "Close",
+    "NO_DISTRICT": "District not set",
+    "DETAIL": {
+      "SUMMARY": "Now {{current}} · granted ever {{granted}} · withdrawn {{revoked}}",
+      "TARGET": "Target {{target}}"
+    },
+    "TARGET_STATE": {
+      "NOTARGET": "No target",
+      "BELOW": "Below target",
+      "MET": "Target met",
+      "EXCEEDED": "Over target"
+    },
+    "OFFICES_HINT": "To grant the badge to a new office use the agency verification page; here you review and withdraw badges.",
+    "OFFICE_SEARCH": "Search by office name",
+    "FILTER": {
+      "PROVINCE": "Filter by governorate",
+      "ALL_PROVINCES": "All governorates",
+      "DISTRICT": "Filter by district",
+      "ALL_DISTRICTS": "All districts",
+      "STATUS": "Badge status",
+      "ALL_STATUSES": "All statuses",
+      "SORT": "Sort",
+      "EVENT": "Operation type",
+      "ALL_EVENTS": "All operations"
+    },
+    "STATUS": {
+      "ACTIVE": "Active",
+      "REVOKED": "Withdrawn"
+    },
+    "SORT": {
+      "GRANTEDATDESC": "Newest grant first",
+      "GRANTEDATASC": "Oldest grant first",
+      "NAMEASC": "By name"
+    },
+    "OFFICES_EMPTY_TITLE": "No founding offices",
+    "OFFICES_EMPTY_MESSAGE": "No office matches the current filters.",
+    "OFFICE_INACTIVE": "Deactivated",
+    "OFFICE_ACTIVE": "Active",
+    "NOT_VERIFIED_NOW": "Not verified now",
+    "EVENT": {
+      "GRANTED": "Badge granted",
+      "REVOKED": "Badge withdrawn"
+    },
+    "HISTORY_EMPTY": "No operations recorded yet.",
+    "PROVINCE_AT_TIME": "Governorate at that time",
+    "REASON_LABEL": "Reason",
+    "TARGETS_HINT": "A target is guidance per governorate, not a cap: another office can be granted after it is reached, and no target is needed to grant any office.",
+    "TARGET_CHOOSE": "Choose a governorate",
+    "TARGET_VALUE": "Target number",
+    "TARGET_SAVE": "Save target",
+    "NEED_RECRUITMENT": "{{count}} governorates are still below their target and need new offices.",
+    "REMAINING": "{{count}} to go",
+    "TARGET_EDIT": "Edit",
+    "TARGET_CANCEL": "Remove target",
+    "TARGET_SAVED": "Target saved.",
+    "TARGET_CANCELLED": "Target removed."
   },
   "AGENCY_BRANCHES": {
     "TITLE": "Branches and map location",
@@ -5560,5 +5692,22 @@
     "SECTION": "Listing video",
     "WATCH": "Watch the video",
     "PLAY_FAILED": "This video could not be played. Please try again later."
+  },
+  "ADMIN_MFA": {
+    "TITLE": "Administrator verification",
+    "SETUP_INTRO": "Admins must use a second factor. Set up an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...).",
+    "SETUP_START": "Create secret",
+    "SETUP_KEY": "Add this key manually in your authenticator app, then enter the 6-digit code it shows.",
+    "CODE_LABEL": "Code",
+    "CONFIRM": "Confirm",
+    "RECOVERY_INTRO": "Save these recovery codes somewhere safe. Each works once and they are shown only now.",
+    "RECOVERY_SAVED": "I saved them",
+    "VERIFY_INTRO": "Enter the code from your authenticator app (or a recovery code).",
+    "VERIFY": "Verify",
+    "ERRORS": {
+      "INVALID": "The code is wrong or expired.",
+      "LOCKED": "The account is temporarily locked. Try again later.",
+      "GENERIC": "Something went wrong. Try again."
+    }
   }
 }

@@ -14,6 +14,7 @@
 //   ✅ RTL-aware gallery navigation
 // =============================================================
 
+import { FoundingOfficeBadgeComponent } from '../../shared/ui/founding-office-badge.component';
 import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import {
   ChangeDetectionStrategy,
@@ -94,7 +95,7 @@ const LISTING_JSON_LD_ID = 'ld-real-estate-listing';
   selector: 'app-property-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ StarRatingInputComponent, ListingDateComponent, ListingVideoPlayerComponent, AreaUnitLabelPipe, LocalizedDatePipe, LocalizedNumberPipe,
+  imports: [ FoundingOfficeBadgeComponent, StarRatingInputComponent, ListingDateComponent, ListingVideoPlayerComponent, AreaUnitLabelPipe, LocalizedDatePipe, LocalizedNumberPipe,
     AdSlotComponent,
     PriceHistoryComponent,
     ListingStatusPanelComponent,

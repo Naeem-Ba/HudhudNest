@@ -403,6 +403,12 @@ function isPhoneReverificationRequired(error: HttpErrorResponse): boolean {
   return error.status === 403 && (body?.code ?? body?.Code) === PHONE_REVERIFICATION_REQUIRED_CODE;
 }
 
+const ADMIN_MFA_ROUTE = '/admin-mfa';
+
+export function isAdminMfaRequired(error: HttpErrorResponse): boolean {
+  return error.status === 403 && (error.error as { code?: string } | null)?.code === 'ADMIN_MFA_REQUIRED';
+}
+
 export const ApiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);
   const router = inject(Router);
@@ -411,6 +417,14 @@ export const ApiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
+        if (isAdminMfaRequired(error)) {
+          // Security audit B-01: the API wants a TOTP step-up for this administrator action.
+          if (!router.url.startsWith(ADMIN_MFA_ROUTE)) {
+            void router.navigate([ADMIN_MFA_ROUTE], { queryParams: { returnUrl: router.url } });
+          }
+          return throwError(() => error);
+        }
+
         if (isPhoneReverificationRequired(error)) {
           // A restricted account can only recover through the re-verification page, so take the
           // person there instead of leaving them with an unexplained failing action. The API's own

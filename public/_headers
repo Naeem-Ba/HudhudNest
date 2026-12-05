@@ -96,6 +96,12 @@
 /admin/*
   X-Robots-Tag: noindex, nofollow
 
+/admin-mfa
+  X-Robots-Tag: noindex, nofollow
+
+/admin-mfa/*
+  X-Robots-Tag: noindex, nofollow
+
 /provider/*
   X-Robots-Tag: noindex, nofollow
 

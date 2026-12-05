@@ -507,6 +507,14 @@ export const routes: Routes = [
             .then(m => m.AccountDeletionPage)
       },
       {
+        // Security audit B-01: administrator TOTP enrolment / step-up (see AdminMfaEnforcementMiddleware in the API).
+        path: 'admin-mfa',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/admin-mfa/admin-mfa.page')
+            .then(m => m.AdminMfaPage)
+      },
+      {
         // AdminGuard has redirected here since it was written (admin-guard.ts:26)
         // without this route ever being registered, so the '**' wildcard silently
         // bounced non-admins to /home. Registering it makes the refusal visible.
@@ -696,6 +704,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./admin/agencies/admin-agencies.page')
             .then(m => m.AdminAgenciesPage)
+      },
+      {
+        // المكاتب المؤسسة: إحصائيات، توزيع حسب المحافظة، منح/سحب الشارة، سجل وأهداف استرشادية. Role Admin على الخادم لكل نقطة.
+        path: 'admin/founding-offices',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('./admin/founding-offices/admin-founding-offices.page')
+            .then(m => m.AdminFoundingOfficesPage)
       },
       {
         // إدارة مزوّدي الخدمات: طلبات الانضمام ثم المزوّدون المعتمدون. Role Admin على الخادم لكل نقطة.

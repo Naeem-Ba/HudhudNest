@@ -43,6 +43,8 @@
             {{ statusKey(a.verificationStatus) | translate }}
           </span>
           <span class="badge" *ngIf="!a.isActive">{{ 'ADMIN_AGENCIES.INACTIVE' | translate }}</span>
+          <span class="badge badge--verified" *ngIf="a.foundingStatus === 'Active'" data-testid="founding-status">{{ 'FOUNDING.BADGE' | translate }}</span>
+          <span class="badge" *ngIf="a.foundingStatus === 'Revoked'" data-testid="founding-status">{{ 'FOUNDING.STATUS.REVOKED' | translate }}</span>
         </div>
         <div class="meta">
           <span>{{ 'ADMIN_AGENCIES.OWNER' | translate }}: {{ a.ownerName }}</span>
@@ -57,6 +59,7 @@
         <button type="button" class="btn btn--outline" data-testid="change-status" (click)="open(a)">
           {{ 'ADMIN_AGENCIES.CHANGE_STATUS' | translate }}
         </button>
+        <app-founding-office-actions [agencyId]="a.id" [agencyName]="a.name" [status]="a.foundingStatus" (changed)="load()"></app-founding-office-actions>
       </div>
     </article>
   </div>

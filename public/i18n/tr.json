@@ -157,6 +157,7 @@
     "ADMIN_GEO": "Konum kataloğu",
     "OFFICES": "Emlak ofisleri",
     "ADMIN_AGENCIES": "Ofis doğrulama",
+    "ADMIN_FOUNDING_OFFICES": "Kurucu ofisler",
     "ADMIN_LEGAL_HOLDS": "Yasal bekletmeler",
     "VALUATION_REQUESTS": "Değerleme talepleri",
     "INFO_SUPPORT": "Bilgi ve destek"
@@ -1753,6 +1754,7 @@
     "TEAM": "Ekip",
     "LISTINGS": "Ofis ilanları",
     "STAYS": "Kısa süreli konaklama",
+    "INVESTMENTS": "Yatırım projeleri",
     "STAY_PER_NIGHT": "{{price}} {{currency}} / gece",
     "NO_LISTINGS": "Bu ofisin şu anda yayında ilanı yok.",
     "LOAD_MORE": "Daha fazla göster",
@@ -5070,6 +5072,12 @@
     "RATING": "{{value}} ({{count}} değerlendirme)",
     "NOT_RATED": "Henüz puanlanmadı",
     "ACTIVE_LISTINGS": "{{count}} aktif ilan",
+    "COUNT": {
+      "SALE": "{{count}} satılık",
+      "RENT": "{{count}} kiralık",
+      "SHORT_STAY": "{{count}} kısa süreli",
+      "INVESTMENT": "{{count}} yatırım"
+    },
     "VIEW_PROFILE": "Ofis sayfası",
     "CONTACT": "İletişim",
     "PAGINATION": "Ofis sayfaları",
@@ -5130,6 +5138,130 @@
     "HISTORY_EMPTY": "Önceki değişiklik yok.",
     "SAVED": "Doğrulama durumu kaydedildi.",
     "SAVE_ERROR": "Durum kaydedilemedi."
+  },
+  "FOUNDING": {
+    "BADGE": "Kurucu Ofis",
+    "HINT": "HudhudNest'e kuruluş aşamasında katılan ofisleri belirtir. Bir kalite derecelendirmesi veya hukuki garanti değildir.",
+    "GRANT": "Kurucu Ofis rozeti ver",
+    "REVOKE": "Kurucu Ofis rozetini geri al",
+    "GRANT_TITLE": "\"Kurucu Ofis\" rozetini ver",
+    "GRANT_CONFIRM": "Vermeyi onayla",
+    "ELIGIBILITY_ERROR": "Ofis bilgileri yüklenemedi.",
+    "PROVINCE": "Vilayet",
+    "UNCLASSIFIED": "Coğrafi olarak sınıflandırılmamış",
+    "DISTRICT": "İlçe",
+    "CITY_TEXT": "Şehir (ofisin yazdığı metin)",
+    "VERIFICATION": "Doğrulama durumu",
+    "BLOCKER": {
+      "AGENCY_NOT_ACTIVE": "Ofis etkin değil.",
+      "AGENCY_NOT_VERIFIED": "Ofis henüz doğrulanmadı. Önce ofis doğrulama sayfasında doğrulayın."
+    },
+    "UNCLASSIFIED_WARNING": "Bu ofis için kayıtlı vilayet yok. Rozet yine de verilebilir, ancak \"sınıflandırılmamış\" sayılır ve tahmini bir vilayete atanmaz.",
+    "TARGET_WARNING": "Uyarı: Bu vilayette {{current}} kurucu ofis var, hedef {{target}}; bu verme hedefi aşıyor. Yalnızca yönetim uyarısıdır ve vermeyi engellemez.",
+    "GRANT_HINT": "Rozet, ofis adının yanında sayfasında, kartlarında ve ilanlarında görünür ve ofise bildirim gider. Daha sonra kayıtlı bir gerekçeyle geri alınabilir.",
+    "REVOKE_TITLE": "\"Kurucu Ofis\" rozetini geri al",
+    "REVOKE_CONFIRM": "Geri almayı onayla",
+    "REVOKE_HINT": "Rozeti geri almak ofisi, ilanlarını veya değerlendirmelerini silmez. Gerekçe zorunludur ve yalnızca yöneticiler için kayıtta kalır.",
+    "REASON": "Geri alma gerekçesi (zorunlu)",
+    "GRANTED": "Rozet verildi.",
+    "EXCEEDS_NOTICE": "Bu vilayet artık kurucu ofis için yönlendirici hedefini aştı.",
+    "REVOKED": "Rozet geri alındı.",
+    "SAVE_ERROR": "İşlem tamamlanamadı.",
+    "PAGE": {
+      "TITLE": "Kurucu Ofisler",
+      "SUBTITLE": "Rozeti yalnızca yönetim verir, geri alır ve coğrafi olarak dağıtır. Sabit bir üst sınır yoktur, hedefler yönlendiricidir."
+    },
+    "SECTION": {
+      "STATS": "Genel istatistikler",
+      "PROVINCES": "Vilayete göre dağılım",
+      "OFFICES": "Kurucu ofisler",
+      "HISTORY": "İşlem kayıtları",
+      "TARGETS": "Bölgesel hedefler"
+    },
+    "LOAD_ERROR": "Veriler yüklenemedi.",
+    "STATS": {
+      "CURRENT": "Şu an rozeti taşıyan ofisler",
+      "HISTORICAL": "Rozeti hiç alan ofisler",
+      "REVOCATIONS": "Geri alma işlemleri",
+      "PROVINCES": "Kurucu ofisi olan vilayetler",
+      "LAST_30": "Son 30 günde verilen",
+      "UNCLASSIFIED": "Bunlardan {{count}} tanesinin kayıtlı vilayeti yok."
+    },
+    "PROVINCE_SEARCH": "Vilayet ara",
+    "PROVINCES_EMPTY": "Eşleşen vilayet yok.",
+    "COL": {
+      "PROVINCE": "Vilayet",
+      "CURRENT": "Şu an kurucu",
+      "GRANTED": "Tarihsel olarak verilen",
+      "REVOKED": "Geri alınan",
+      "PERCENT": "Toplamdaki oran",
+      "OFFICE": "Ofis",
+      "CITY": "Şehir",
+      "DISTRICT": "İlçe",
+      "GRANTED_AT": "Verilme tarihi",
+      "GRANTED_BY": "Veren",
+      "OFFICE_STATUS": "Ofis durumu",
+      "BADGE_STATUS": "Rozet durumu",
+      "TARGET": "Hedef",
+      "TARGET_STATE": "Durum"
+    },
+    "OPEN": "Ayrıntılar",
+    "CLOSE": "Kapat",
+    "NO_DISTRICT": "İlçe belirtilmemiş",
+    "DETAIL": {
+      "SUMMARY": "Şu an {{current}} · tarihsel olarak verilen {{granted}} · geri alınan {{revoked}}",
+      "TARGET": "Hedef {{target}}"
+    },
+    "TARGET_STATE": {
+      "NOTARGET": "Hedef yok",
+      "BELOW": "Hedefin altında",
+      "MET": "Hedefe ulaşıldı",
+      "EXCEEDED": "Hedef aşıldı"
+    },
+    "OFFICES_HINT": "Yeni bir ofise rozet vermek için ofis doğrulama sayfasını kullanın; burada rozetleri inceler ve geri alırsınız.",
+    "OFFICE_SEARCH": "Ofis adına göre ara",
+    "FILTER": {
+      "PROVINCE": "Vilayete göre filtrele",
+      "ALL_PROVINCES": "Tüm vilayetler",
+      "DISTRICT": "İlçeye göre filtrele",
+      "ALL_DISTRICTS": "Tüm ilçeler",
+      "STATUS": "Rozet durumu",
+      "ALL_STATUSES": "Tüm durumlar",
+      "SORT": "Sıralama",
+      "EVENT": "İşlem türü",
+      "ALL_EVENTS": "Tüm işlemler"
+    },
+    "STATUS": {
+      "ACTIVE": "Etkin",
+      "REVOKED": "Geri alındı"
+    },
+    "SORT": {
+      "GRANTEDATDESC": "Önce en yeni verilen",
+      "GRANTEDATASC": "Önce en eski verilen",
+      "NAMEASC": "Ada göre"
+    },
+    "OFFICES_EMPTY_TITLE": "Kurucu ofis yok",
+    "OFFICES_EMPTY_MESSAGE": "Mevcut filtrelerle eşleşen ofis yok.",
+    "OFFICE_INACTIVE": "Devre dışı",
+    "OFFICE_ACTIVE": "Etkin",
+    "NOT_VERIFIED_NOW": "Şu an doğrulanmamış",
+    "EVENT": {
+      "GRANTED": "Rozet verildi",
+      "REVOKED": "Rozet geri alındı"
+    },
+    "HISTORY_EMPTY": "Henüz kayıtlı işlem yok.",
+    "PROVINCE_AT_TIME": "İşlem anındaki vilayet",
+    "REASON_LABEL": "Gerekçe",
+    "TARGETS_HINT": "Hedef, her vilayet için yönlendirici bir sayıdır, üst sınır değildir: hedefe ulaşıldıktan sonra yeni ofise verilebilir ve herhangi bir ofise vermek için hedef gerekmez.",
+    "TARGET_CHOOSE": "Vilayet seçin",
+    "TARGET_VALUE": "Hedef sayı",
+    "TARGET_SAVE": "Hedefi kaydet",
+    "NEED_RECRUITMENT": "{{count}} vilayet hâlâ hedefinin altında ve yeni ofislere ihtiyaç duyuyor.",
+    "REMAINING": "{{count}} eksik",
+    "TARGET_EDIT": "Düzenle",
+    "TARGET_CANCEL": "Hedefi kaldır",
+    "TARGET_SAVED": "Hedef kaydedildi.",
+    "TARGET_CANCELLED": "Hedef kaldırıldı."
   },
   "AGENCY_BRANCHES": {
     "TITLE": "Şubeler ve harita konumu",
@@ -5560,5 +5692,22 @@
     "SECTION": "İlan videosu",
     "WATCH": "Videoyu izle",
     "PLAY_FAILED": "Bu video oynatılamadı. Lütfen daha sonra tekrar deneyin."
+  },
+  "ADMIN_MFA": {
+    "TITLE": "Yönetici doğrulaması",
+    "SETUP_INTRO": "Yöneticilerin ikinci bir doğrulama faktörü kullanması gerekir. Bir kimlik doğrulayıcı uygulaması kurun (Google Authenticator, Microsoft Authenticator, 1Password...).",
+    "SETUP_START": "Anahtar oluştur",
+    "SETUP_KEY": "Bu anahtarı kimlik doğrulayıcı uygulamanıza elle ekleyin, ardından gösterdiği 6 haneli kodu girin.",
+    "CODE_LABEL": "Kod",
+    "CONFIRM": "Onayla",
+    "RECOVERY_INTRO": "Bu kurtarma kodlarını güvenli bir yere kaydedin. Her biri bir kez çalışır ve yalnızca şimdi gösterilir.",
+    "RECOVERY_SAVED": "Kaydettim",
+    "VERIFY_INTRO": "Kimlik doğrulayıcı uygulamanızdaki kodu (veya bir kurtarma kodunu) girin.",
+    "VERIFY": "Doğrula",
+    "ERRORS": {
+      "INVALID": "Kod yanlış veya süresi dolmuş.",
+      "LOCKED": "Hesap geçici olarak kilitlendi. Daha sonra tekrar deneyin.",
+      "GENERIC": "Bir şey ters gitti. Tekrar deneyin."
+    }
   }
 }

@@ -35,6 +35,7 @@ export const PRIVATE_PATHS = [
   '/messages',
   '/analytics',
   '/admin/',
+  '/admin-mfa',
   '/provider/',
   '/short-stay/bookings',
   '/short-stay/manage',

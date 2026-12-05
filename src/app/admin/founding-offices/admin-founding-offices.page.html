@@ -1,0 +1,268 @@
+<section class="page">
+  <header class="page-header">
+    <h1>{{ 'FOUNDING.PAGE.TITLE' | translate }}</h1>
+    <p>{{ 'FOUNDING.PAGE.SUBTITLE' | translate }}</p>
+    <nav class="anchors" [attr.aria-label]="'FOUNDING.PAGE.TITLE' | translate">
+      <a href="#fo-stats">{{ 'FOUNDING.SECTION.STATS' | translate }}</a>
+      <a href="#fo-provinces">{{ 'FOUNDING.SECTION.PROVINCES' | translate }}</a>
+      <a href="#fo-offices">{{ 'FOUNDING.SECTION.OFFICES' | translate }}</a>
+      <a href="#fo-history">{{ 'FOUNDING.SECTION.HISTORY' | translate }}</a>
+      <a href="#fo-targets">{{ 'FOUNDING.SECTION.TARGETS' | translate }}</a>
+    </nav>
+  </header>
+
+  <!-- 1. statistics -->
+  <section id="fo-stats" class="block" data-testid="stats">
+    <h2>{{ 'FOUNDING.SECTION.STATS' | translate }}</h2>
+    <app-loading-spinner *ngIf="statsLoading() && !stats()" [label]="'COMMON.LOADING' | translate"></app-loading-spinner>
+    <p class="error" role="alert" *ngIf="statsFailed()">
+      {{ 'FOUNDING.LOAD_ERROR' | translate }}
+      <button type="button" class="link-btn" (click)="loadStats()">{{ 'COMMON.RETRY' | translate }}</button>
+    </p>
+    <div class="cards" *ngIf="stats() as s">
+      <div class="card" data-testid="stat-current"><span class="card__n">{{ s.currentCount }}</span><span class="card__l">{{ 'FOUNDING.STATS.CURRENT' | translate }}</span></div>
+      <div class="card" data-testid="stat-historical"><span class="card__n">{{ s.historicalCount }}</span><span class="card__l">{{ 'FOUNDING.STATS.HISTORICAL' | translate }}</span></div>
+      <div class="card" data-testid="stat-revocations"><span class="card__n">{{ s.revocationCount }}</span><span class="card__l">{{ 'FOUNDING.STATS.REVOCATIONS' | translate }}</span></div>
+      <div class="card" data-testid="stat-provinces"><span class="card__n">{{ s.provincesWithOffices }}</span><span class="card__l">{{ 'FOUNDING.STATS.PROVINCES' | translate }}</span></div>
+      <div class="card" data-testid="stat-last30"><span class="card__n">{{ s.grantedLast30Days }}</span><span class="card__l">{{ 'FOUNDING.STATS.LAST_30' | translate }}</span></div>
+    </div>
+    <p class="muted" *ngIf="stats()?.unclassifiedCurrentCount" data-testid="stat-unclassified">
+      {{ 'FOUNDING.STATS.UNCLASSIFIED' | translate: { count: stats()!.unclassifiedCurrentCount } }}
+    </p>
+  </section>
+
+  <!-- 2. provinces -->
+  <section id="fo-provinces" class="block" data-testid="provinces">
+    <h2>{{ 'FOUNDING.SECTION.PROVINCES' | translate }}</h2>
+    <div class="filters">
+      <input type="search" class="search-input" data-testid="province-search" [ngModel]="provinceSearch"
+             (ngModelChange)="onProvinceSearch($event)" [placeholder]="'FOUNDING.PROVINCE_SEARCH' | translate" />
+    </div>
+    <app-loading-spinner *ngIf="provincesLoading() && provinces().length === 0" [label]="'COMMON.LOADING' | translate"></app-loading-spinner>
+    <p class="error" role="alert" *ngIf="provincesFailed()">
+      {{ 'FOUNDING.LOAD_ERROR' | translate }}
+      <button type="button" class="link-btn" (click)="loadProvinces()">{{ 'COMMON.RETRY' | translate }}</button>
+    </p>
+    <app-empty-state *ngIf="!provincesLoading() && !provincesFailed() && provinces().length === 0" icon="🗺️"
+      [title]="'FOUNDING.PROVINCES_EMPTY' | translate" [message]="''"></app-empty-state>
+
+    <div class="table-wrap" *ngIf="provinces().length > 0">
+      <table class="table" data-testid="province-table">
+        <thead>
+          <tr>
+            <th><button type="button" class="th-btn" data-testid="sort-name" (click)="sortProvinces('name')">{{ 'FOUNDING.COL.PROVINCE' | translate }} {{ sortMark('name') }}</button></th>
+            <th class="num"><button type="button" class="th-btn" data-testid="sort-count" (click)="sortProvinces('count')">{{ 'FOUNDING.COL.CURRENT' | translate }} {{ sortMark('count') }}</button></th>
+            <th class="num"><button type="button" class="th-btn" data-testid="sort-granted" (click)="sortProvinces('granted')">{{ 'FOUNDING.COL.GRANTED' | translate }} {{ sortMark('granted') }}</button></th>
+            <th class="num"><button type="button" class="th-btn" data-testid="sort-revoked" (click)="sortProvinces('revoked')">{{ 'FOUNDING.COL.REVOKED' | translate }} {{ sortMark('revoked') }}</button></th>
+            <th class="num">{{ 'FOUNDING.COL.PERCENT' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of provinces(); trackBy: trackByProvince" data-testid="province-row">
+            <td><bdi>{{ provinceName(p) }}</bdi></td>
+            <td class="num">{{ p.currentCount }}</td>
+            <td class="num">{{ p.grantedHistoricalCount }}</td>
+            <td class="num">{{ p.revokedCount }}</td>
+            <td class="num">{{ p.percentOfTotal }}%</td>
+            <td><button type="button" class="btn btn--outline" data-testid="open-province" (click)="openProvince(p)">{{ 'FOUNDING.OPEN' | translate }}</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="detail" *ngIf="detail() as d" data-testid="province-detail">
+      <div class="detail__head">
+        <h3><bdi>{{ provinceName(d.province) }}</bdi></h3>
+        <button type="button" class="link-btn" (click)="closeDetail()">{{ 'FOUNDING.CLOSE' | translate }}</button>
+      </div>
+      <p class="muted">
+        {{ 'FOUNDING.DETAIL.SUMMARY' | translate: { current: d.province.currentCount, granted: d.province.grantedHistoricalCount, revoked: d.province.revokedCount } }}
+        <ng-container *ngIf="d.province.targetCount != null"> · {{ 'FOUNDING.DETAIL.TARGET' | translate: { target: d.province.targetCount } }} ({{ targetStateKey(d.province.targetState) | translate }})</ng-container>
+      </p>
+      <ul class="chips" data-testid="district-list">
+        <li *ngFor="let x of d.districts">
+          <button type="button" class="chip" [disabled]="x.districtId == null || x.currentCount === 0" (click)="filterByDistrict(x.districtId)">
+            <bdi>{{ districtName(x) }}</bdi> <strong>{{ x.currentCount }}</strong>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. offices -->
+  <section id="fo-offices" class="block" data-testid="offices">
+    <h2>{{ 'FOUNDING.SECTION.OFFICES' | translate }}</h2>
+    <p class="muted">{{ 'FOUNDING.OFFICES_HINT' | translate }}</p>
+    <div class="filters">
+      <input type="search" class="search-input" data-testid="office-search" [ngModel]="officeSearch"
+             (ngModelChange)="onOfficeSearch($event)" [placeholder]="'FOUNDING.OFFICE_SEARCH' | translate" />
+      <select data-testid="filter-province" [ngModel]="provinceFilter" (ngModelChange)="onProvinceFilterChange($event)"
+              [attr.aria-label]="'FOUNDING.FILTER.PROVINCE' | translate">
+        <option value="">{{ 'FOUNDING.FILTER.ALL_PROVINCES' | translate }}</option>
+        <option [value]="unclassifiedFilter">{{ 'FOUNDING.UNCLASSIFIED' | translate }}</option>
+        <option *ngFor="let p of allProvinces()" [value]="p.governorateId">{{ provinceName(p) }}</option>
+      </select>
+      <select data-testid="filter-district" [(ngModel)]="districtFilter" (ngModelChange)="onOfficeFilterChange()"
+              [disabled]="!detail()" [attr.aria-label]="'FOUNDING.FILTER.DISTRICT' | translate">
+        <option value="">{{ 'FOUNDING.FILTER.ALL_DISTRICTS' | translate }}</option>
+        <ng-container *ngIf="detail() as d">
+          <option *ngFor="let x of d.districts" [value]="x.districtId" [disabled]="x.districtId == null">{{ districtName(x) }}</option>
+        </ng-container>
+      </select>
+      <select data-testid="filter-status" [(ngModel)]="statusFilter" (ngModelChange)="onOfficeFilterChange()"
+              [attr.aria-label]="'FOUNDING.FILTER.STATUS' | translate">
+        <option value="">{{ 'FOUNDING.FILTER.ALL_STATUSES' | translate }}</option>
+        <option value="Active">{{ 'FOUNDING.STATUS.ACTIVE' | translate }}</option>
+        <option value="Revoked">{{ 'FOUNDING.STATUS.REVOKED' | translate }}</option>
+      </select>
+      <select data-testid="filter-sort" [(ngModel)]="officeSort" (ngModelChange)="onOfficeFilterChange()"
+              [attr.aria-label]="'FOUNDING.FILTER.SORT' | translate">
+        <option *ngFor="let s of sortOptions" [value]="s">{{ 'FOUNDING.SORT.' + s.toUpperCase() | translate }}</option>
+      </select>
+    </div>
+
+    <app-loading-spinner *ngIf="officesLoading()" [label]="'COMMON.LOADING' | translate"></app-loading-spinner>
+    <p class="error" role="alert" *ngIf="officesFailed()">
+      {{ 'FOUNDING.LOAD_ERROR' | translate }}
+      <button type="button" class="link-btn" (click)="loadOffices()">{{ 'COMMON.RETRY' | translate }}</button>
+    </p>
+    <app-empty-state *ngIf="!officesLoading() && !officesFailed() && offices().length === 0" icon="🏅"
+      [title]="'FOUNDING.OFFICES_EMPTY_TITLE' | translate" [message]="'FOUNDING.OFFICES_EMPTY_MESSAGE' | translate"></app-empty-state>
+
+    <div class="table-wrap" *ngIf="offices().length > 0">
+      <table class="table" data-testid="office-table">
+        <thead>
+          <tr>
+            <th>{{ 'FOUNDING.COL.OFFICE' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.PROVINCE' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.CITY' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.DISTRICT' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.GRANTED_AT' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.GRANTED_BY' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.OFFICE_STATUS' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.BADGE_STATUS' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of offices(); trackBy: trackByAgency" data-testid="office-row">
+            <td><a [routerLink]="['/offices', o.slug]" target="_blank" data-testid="office-link"><bdi>{{ o.name }}</bdi></a></td>
+            <td>
+              <ng-container *ngIf="o.governorateId != null; else noProvince"><bdi>{{ locations.city({ governorateId: o.governorateId }) }}</bdi></ng-container>
+              <ng-template #noProvince><em>{{ 'FOUNDING.UNCLASSIFIED' | translate }}</em></ng-template>
+            </td>
+            <td><bdi *ngIf="o.city">{{ o.city }}</bdi><span *ngIf="!o.city">—</span></td>
+            <td><bdi *ngIf="o.districtId != null">{{ locations.region({ governorateId: o.governorateId, districtId: o.districtId }) }}</bdi><span *ngIf="o.districtId == null">—</span></td>
+            <td>{{ o.grantedAt | localDate:'mediumDate' }}</td>
+            <td><bdi>{{ o.grantedByName }}</bdi></td>
+            <td>
+              <span class="badge" *ngIf="!o.officeIsActive">{{ 'FOUNDING.OFFICE_INACTIVE' | translate }}</span>
+              <span class="badge badge--ok" *ngIf="o.officeIsActive">{{ 'FOUNDING.OFFICE_ACTIVE' | translate }}</span>
+              <span class="badge badge--warn" *ngIf="o.verificationStatus !== 'Verified'">{{ 'FOUNDING.NOT_VERIFIED_NOW' | translate }}</span>
+            </td>
+            <td>
+              <span class="badge" [class.badge--gold]="o.badgeStatus === 'Active'" [class.badge--bad]="o.badgeStatus === 'Revoked'" data-testid="badge-status">
+                {{ 'FOUNDING.STATUS.' + o.badgeStatus.toUpperCase() | translate }}
+              </span>
+              <div class="muted small" *ngIf="o.badgeStatus === 'Revoked' && o.revokedAt">{{ o.revokedAt | localDate:'mediumDate' }} · <bdi>{{ o.revokedByName }}</bdi></div>
+            </td>
+            <td>
+              <app-founding-office-actions [agencyId]="o.agencyId" [agencyName]="o.name" [status]="o.badgeStatus" (changed)="refreshAll()"></app-founding-office-actions>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="!officesLoading() && officesTotalPages() > 1">
+      <button type="button" data-testid="offices-prev" [disabled]="officesPage() <= 1" (click)="goToOfficesPage(officesPage() - 1)">‹</button>
+      <span>{{ officesPage() }} / {{ officesTotalPages() }}</span>
+      <button type="button" data-testid="offices-next" [disabled]="officesPage() >= officesTotalPages()" (click)="goToOfficesPage(officesPage() + 1)">›</button>
+    </div>
+  </section>
+
+  <!-- 4. history -->
+  <section id="fo-history" class="block" data-testid="history">
+    <h2>{{ 'FOUNDING.SECTION.HISTORY' | translate }}</h2>
+    <div class="filters">
+      <select data-testid="history-type" [(ngModel)]="historyType" (ngModelChange)="loadHistory(true)" [attr.aria-label]="'FOUNDING.FILTER.EVENT' | translate">
+        <option value="">{{ 'FOUNDING.FILTER.ALL_EVENTS' | translate }}</option>
+        <option value="Granted">{{ 'FOUNDING.EVENT.GRANTED' | translate }}</option>
+        <option value="Revoked">{{ 'FOUNDING.EVENT.REVOKED' | translate }}</option>
+      </select>
+    </div>
+    <app-loading-spinner *ngIf="historyLoading() && history().length === 0" [label]="'COMMON.LOADING' | translate"></app-loading-spinner>
+    <p class="error" role="alert" *ngIf="historyFailed()">
+      {{ 'FOUNDING.LOAD_ERROR' | translate }}
+      <button type="button" class="link-btn" (click)="loadHistory()">{{ 'COMMON.RETRY' | translate }}</button>
+    </p>
+    <p class="muted" *ngIf="!historyLoading() && !historyFailed() && history().length === 0" data-testid="history-empty">{{ 'FOUNDING.HISTORY_EMPTY' | translate }}</p>
+    <ol class="log" *ngIf="history().length > 0" data-testid="history-list">
+      <li *ngFor="let h of history(); trackBy: trackById">
+        <strong>{{ 'FOUNDING.EVENT.' + h.type.toUpperCase() | translate }}</strong>
+        · <a [routerLink]="['/offices']" [queryParams]="{ search: h.officeName }"><bdi>{{ h.officeName }}</bdi></a>
+        <span class="muted"> · <bdi>{{ h.actorName }}</bdi> · {{ h.createdAt | localDate:'medium' }}</span>
+        <div class="muted small" *ngIf="h.governorateIdAtTime != null">{{ 'FOUNDING.PROVINCE_AT_TIME' | translate }}: {{ locations.city({ governorateId: h.governorateIdAtTime }) }}</div>
+        <div class="muted small" *ngIf="h.governorateIdAtTime == null">{{ 'FOUNDING.PROVINCE_AT_TIME' | translate }}: {{ 'FOUNDING.UNCLASSIFIED' | translate }}</div>
+        <div class="reason" *ngIf="h.reason">{{ 'FOUNDING.REASON_LABEL' | translate }}: {{ h.reason }}</div>
+      </li>
+    </ol>
+    <div class="pagination" *ngIf="!historyLoading() && historyTotalPages() > 1">
+      <button type="button" [disabled]="historyPage() <= 1" (click)="goToHistoryPage(historyPage() - 1)">‹</button>
+      <span>{{ historyPage() }} / {{ historyTotalPages() }}</span>
+      <button type="button" [disabled]="historyPage() >= historyTotalPages()" (click)="goToHistoryPage(historyPage() + 1)">›</button>
+    </div>
+  </section>
+
+  <!-- 5. regional targets -->
+  <section id="fo-targets" class="block" data-testid="targets">
+    <h2>{{ 'FOUNDING.SECTION.TARGETS' | translate }}</h2>
+    <p class="muted">{{ 'FOUNDING.TARGETS_HINT' | translate }}</p>
+
+    <form class="target-form" (ngSubmit)="saveTarget()">
+      <select name="targetProvince" data-testid="target-province" [(ngModel)]="targetProvinceId" [attr.aria-label]="'FOUNDING.COL.PROVINCE' | translate">
+        <option value="" disabled>{{ 'FOUNDING.TARGET_CHOOSE' | translate }}</option>
+        <option *ngFor="let p of allProvinces()" [value]="p.governorateId">{{ provinceName(p) }}</option>
+      </select>
+      <input type="number" min="1" name="targetValue" data-testid="target-value" [(ngModel)]="targetValue" [placeholder]="'FOUNDING.TARGET_VALUE' | translate" />
+      <button type="submit" class="btn btn--outline" data-testid="target-save" [disabled]="!canSaveTarget()">{{ 'FOUNDING.TARGET_SAVE' | translate }}</button>
+    </form>
+
+    <p class="muted" *ngIf="needRecruitment().length > 0" data-testid="recruitment-note">
+      {{ 'FOUNDING.NEED_RECRUITMENT' | translate: { count: needRecruitment().length } }}
+    </p>
+
+    <app-loading-spinner *ngIf="targetsLoading() && targets().length === 0" [label]="'COMMON.LOADING' | translate"></app-loading-spinner>
+    <div class="table-wrap" *ngIf="targets().length > 0">
+      <table class="table" data-testid="target-table">
+        <thead>
+          <tr>
+            <th>{{ 'FOUNDING.COL.PROVINCE' | translate }}</th>
+            <th class="num">{{ 'FOUNDING.COL.CURRENT' | translate }}</th>
+            <th class="num">{{ 'FOUNDING.COL.TARGET' | translate }}</th>
+            <th>{{ 'FOUNDING.COL.TARGET_STATE' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of targets(); trackBy: trackByProvince" data-testid="target-row">
+            <td><bdi>{{ provinceName(t) }}</bdi></td>
+            <td class="num">{{ t.currentCount }}</td>
+            <td class="num">{{ t.targetCount ?? '—' }}</td>
+            <td>
+              <span class="badge" [class.badge--warn]="t.targetState === 'Below'" [class.badge--ok]="t.targetState === 'Met'" [class.badge--gold]="t.targetState === 'Exceeded'">
+                {{ targetStateKey(t.targetState) | translate }}
+              </span>
+              <span class="muted small" *ngIf="t.remaining"> · {{ 'FOUNDING.REMAINING' | translate: { count: t.remaining } }}</span>
+            </td>
+            <td class="actions">
+              <button type="button" class="btn btn--outline" (click)="editTarget(t)">{{ 'FOUNDING.TARGET_EDIT' | translate }}</button>
+              <button type="button" class="btn btn--outline" *ngIf="t.targetCount != null" data-testid="target-cancel" (click)="cancelTarget(t)">{{ 'FOUNDING.TARGET_CANCEL' | translate }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

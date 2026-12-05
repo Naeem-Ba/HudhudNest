@@ -19,6 +19,7 @@ import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { FoundingOfficeActionsComponent } from '../../shared/ui/founding-office-actions.component';
 
 /**
  * «توثيق المكاتب العقارية»: قائمة المكاتب بحالة التوثيق (المعلّقة أولًا)، وتغيير الحالة بسبب إلزامي، وسجل
@@ -31,7 +32,7 @@ import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LocalizedDatePipe, CommonModule, FormsModule, RouterLink, TranslateModule,
-    ConfirmModalComponent, EmptyStateComponent, LoadingSpinnerComponent
+    ConfirmModalComponent, EmptyStateComponent, LoadingSpinnerComponent, FoundingOfficeActionsComponent
   ],
   templateUrl: './admin-agencies.page.html',
   styleUrls: ['./admin-agencies.page.scss']

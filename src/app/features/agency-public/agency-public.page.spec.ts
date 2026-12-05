@@ -19,6 +19,7 @@ import { NativeShareProvider } from '../../core/sharing/providers/native-share.p
 import { SharePlatform } from '../../core/sharing/share.model';
 import { Agency, AgencyRatingEligibilityDto, AgencyRatingSummaryDto } from '../../core/models/agency.model';
 import { ShortStayListingApiService } from '../../core/api/short-stay-listing-api.service';
+import { InvestmentApiService } from '../../core/api/investment-api.service';
 import { LookupsApiService } from '../../core/api/lookups-api.service';
 import { LanguageService } from '../../core/services/language.service';
 import { provideLocationNamesStub } from '../../core/api/location-names.service.testing';
@@ -57,6 +58,7 @@ describe('AgencyPublicPage', () => {
   let toast: jasmine.SpyObj<ToastService>;
   let lookups: jasmine.SpyObj<LookupsApiService>;
   let stays: jasmine.SpyObj<ShortStayListingApiService>;
+  let investments: jasmine.SpyObj<InvestmentApiService>;
 
   function create(opts: { slug?: string; userId?: string | null } = {}): AgencyPublicPage {
     TestBed.configureTestingModule({
@@ -68,6 +70,7 @@ describe('AgencyPublicPage', () => {
         { provide: AgenciesApiService, useValue: agencies },
         { provide: PropertyApiService, useValue: properties },
         { provide: ShortStayListingApiService, useValue: stays },
+        { provide: InvestmentApiService, useValue: investments },
         { provide: AuthService, useValue: { getCurrentUserId: () => (opts.userId === undefined ? 'user-1' : opts.userId) } },
         { provide: ToastService, useValue: toast },
         { provide: TranslateService, useValue: { instant: (k: string, p?: Record<string, string>) => (p ? `${k}|${p['name']}|${p['place']}` : k), stream: () => of('') } },
@@ -83,6 +86,8 @@ describe('AgencyPublicPage', () => {
     properties = jasmine.createSpyObj<PropertyApiService>('PropertyApiService', ['getPropertiesPaged']);
     stays = jasmine.createSpyObj<ShortStayListingApiService>('ShortStayListingApiService', ['search']);
     stays.search.and.returnValue(of({ items: [], page: 1, pageSize: 12, totalCount: 0, totalPages: 0, hasNext: false, hasPrevious: false } as never));
+    investments = jasmine.createSpyObj<InvestmentApiService>('InvestmentApiService', ['getProjects']);
+    investments.getProjects.and.returnValue(of({ items: [], page: 1, pageSize: 12, totalCount: 0, totalPages: 0, hasNext: false, hasPrevious: false } as never));
     toast = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
     lookups = jasmine.createSpyObj<LookupsApiService>('LookupsApiService', ['getGovernorates', 'getDistricts']);
     lookups.getGovernorates.and.returnValue(of([{ id: 1, nameAr: 'دمشق', nameEn: 'Damascus' }] as never));
@@ -101,6 +106,44 @@ describe('AgencyPublicPage', () => {
     page.ngOnInit();
     expect(stays.search).toHaveBeenCalledWith({ agencyId: 'agency-1', page: 1, pageSize: 12 });
     expect(page.stays().length).toBe(1);
+  });
+
+  it('asks for the investment projects THIS office offers and shows them', () => {
+    investments.getProjects.and.returnValue(of({ items: [{ id: 'i1', title: 'Tower' }], page: 1, pageSize: 12, totalCount: 1, totalPages: 1, hasNext: false, hasPrevious: false } as never));
+    const page = create();
+    page.ngOnInit();
+    expect(investments.getProjects).toHaveBeenCalledWith({ agencyId: 'agency-1', page: 1, pageSize: 12 });
+    expect(page.investments().length).toBe(1);
+    expect(page.investmentsHasMore()).toBeFalse();
+  });
+
+  it('a failing investment lookup leaves the rest of the page intact', () => {
+    investments.getProjects.and.returnValue(throwError(() => new Error('boom')));
+    const page = create();
+    page.ngOnInit();
+    expect(page.investments()).toEqual([]);
+    expect(page.agency()?.name).toBe('XYZ Real Estate');
+  });
+
+  it('shows more short stays and more investment projects instead of stopping at the first page', () => {
+    const first = (id: string) => ({ items: [{ id }], page: 1, pageSize: 12, totalCount: 2, totalPages: 2, hasNext: true, hasPrevious: false } as never);
+    const second = (id: string) => ({ items: [{ id }], page: 2, pageSize: 12, totalCount: 2, totalPages: 2, hasNext: false, hasPrevious: true } as never);
+    stays.search.and.returnValues(of(first('s1')), of(second('s2')));
+    investments.getProjects.and.returnValues(of(first('i1')), of(second('i2')));
+    const page = create();
+    page.ngOnInit();
+    expect(page.staysHasMore()).toBeTrue();
+    expect(page.investmentsHasMore()).toBeTrue();
+
+    page.loadMoreStays();
+    page.loadMoreInvestments();
+
+    expect(stays.search).toHaveBeenCalledWith({ agencyId: 'agency-1', page: 2, pageSize: 12 });
+    expect(investments.getProjects).toHaveBeenCalledWith({ agencyId: 'agency-1', page: 2, pageSize: 12 });
+    expect(page.stays().map(x => x.id)).toEqual(['s1', 's2']);
+    expect(page.investments().map(x => x.id)).toEqual(['i1', 'i2']);
+    expect(page.staysHasMore()).toBeFalse();
+    expect(page.investmentsHasMore()).toBeFalse();
   });
 
   it('a failing short-stay lookup leaves the sale/rent listings and the page intact', () => {
