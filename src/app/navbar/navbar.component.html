@@ -142,10 +142,11 @@
     <!-- Actions -->
     <div class="navbar__actions" #actionsRef>
 
-      <!-- Theme Toggle (Dark/Light) -->
+      <!-- Theme Toggle (Dark/Light). Where the menu button replaces the link row (compact layout, <= 980px) this
+           control lives in the drawer only (.navbar__drawer-only is hidden there, see navbar.component.scss). -->
       <button
         type="button"
-        class="theme-toggle"
+        class="theme-toggle navbar__drawer-only"
         (click)="toggleTheme()"
         [attr.aria-pressed]="themeService.theme() === 'dark'"
         [attr.aria-label]="(themeService.theme() === 'dark' ? 'NAVBAR.LIGHT_MODE' : 'NAVBAR.DARK_MODE') | translate"
@@ -494,7 +495,7 @@
       <ng-template #loginButton>
         <a
           routerLink="/auth/login"
-          class="btn btn--primary btn--sm"
+          class="btn btn--primary btn--sm navbar__drawer-only"
         >
           {{ 'NAVBAR.LOGIN' | translate }}
         </a>
@@ -583,6 +584,61 @@
       role="navigation"
       [attr.aria-label]="'NAVBAR.MAIN_NAV' | translate"
     >
+      <!--
+        Account and appearance live here, at the top, so they are visible without scrolling the long link list:
+        sign in (signed out) or the account header (signed in), then the light/dark switch with its current state.
+        Where the menu button replaces the link row the top bar no longer shows them (navbar__drawer-only).
+      -->
+      <div class="mobile-drawer__top" data-testid="drawer-account">
+        <ng-container *ngIf="isLoggedIn$ | async; else drawerLoginTpl">
+          <!-- Same avatar + sign-in identifier as the desktop account menu. -->
+          <div class="mobile-drawer__user">
+            <ng-container *ngTemplateOutlet="avatarTpl; context: { $implicit: 'lg' }"></ng-container>
+
+            <p
+              *ngIf="loginIdentifier as identifier"
+              class="mobile-drawer__identifier"
+              [attr.dir]="identifier.kind === 'phone' ? 'ltr' : null"
+            >
+              <span class="navbar-sr-only">
+                {{ (identifier.kind === 'phone' ? 'NAVBAR.SIGNED_IN_WITH_PHONE' : 'NAVBAR.SIGNED_IN_WITH_EMAIL') | translate }}
+              </span>
+              {{ identifier.value }}
+            </p>
+          </div>
+        </ng-container>
+
+        <ng-template #drawerLoginTpl>
+          <a
+            routerLink="/auth/login"
+            class="btn btn--primary btn--full mobile-drawer__login"
+            data-testid="drawer-login"
+            (click)="closeMobileMenu()"
+          >
+            {{ 'NAVBAR.LOGIN' | translate }}
+          </a>
+        </ng-template>
+
+        <!-- Light / dark: the label names the setting and its current state, the icon follows the active theme. -->
+        <button
+          type="button"
+          class="mobile-drawer__link mobile-theme-toggle"
+          data-testid="drawer-theme-toggle"
+          role="switch"
+          [attr.aria-checked]="themeService.theme() === 'dark'"
+          [attr.aria-label]="(themeService.theme() === 'dark' ? 'NAVBAR.LIGHT_MODE' : 'NAVBAR.DARK_MODE') | translate"
+          (click)="toggleTheme()"
+        >
+          <span aria-hidden="true">{{ themeService.theme() === 'dark' ? '🌙' : '☀️' }}</span>
+          <span class="mobile-theme-toggle__label">{{ 'NAVBAR.APPEARANCE' | translate }}</span>
+          <span class="mobile-theme-toggle__state" data-testid="drawer-theme-state">
+            {{ (themeService.theme() === 'dark' ? 'NAVBAR.THEME_STATE_DARK' : 'NAVBAR.THEME_STATE_LIGHT') | translate }}
+          </span>
+        </button>
+      </div>
+
+      <div class="mobile-drawer__divider"></div>
+
       <a
         routerLink="/home"
         class="mobile-drawer__link"
@@ -698,24 +754,8 @@
       </a>
 
       <!-- Mobile User Section -->
-      <ng-container *ngIf="isLoggedIn$ | async; else mobileLoginBtn">
+      <ng-container *ngIf="isLoggedIn$ | async">
         <div class="mobile-drawer__divider"></div>
-
-        <!-- Same avatar + sign-in identifier as the desktop account menu. -->
-        <div class="mobile-drawer__user">
-          <ng-container *ngTemplateOutlet="avatarTpl; context: { $implicit: 'lg' }"></ng-container>
-
-          <p
-            *ngIf="loginIdentifier as identifier"
-            class="mobile-drawer__identifier"
-            [attr.dir]="identifier.kind === 'phone' ? 'ltr' : null"
-          >
-            <span class="navbar-sr-only">
-              {{ (identifier.kind === 'phone' ? 'NAVBAR.SIGNED_IN_WITH_PHONE' : 'NAVBAR.SIGNED_IN_WITH_EMAIL') | translate }}
-            </span>
-            {{ identifier.value }}
-          </p>
-        </div>
 
         <a
           routerLink="/profile"
@@ -792,30 +832,6 @@
           {{ 'NAVBAR.LOGOUT' | translate }}
         </button>
       </ng-container>
-
-      <ng-template #mobileLoginBtn>
-        <div class="mobile-drawer__divider"></div>
-
-        <a
-          routerLink="/auth/login"
-          class="btn btn--primary btn--full"
-          (click)="closeMobileMenu()"
-        >
-          {{ 'NAVBAR.LOGIN' | translate }}
-        </a>
-      </ng-template>
-
-      <!-- Mobile Theme Toggle -->
-      <div class="mobile-drawer__divider"></div>
-
-      <button
-        type="button"
-        class="mobile-drawer__link mobile-theme-toggle"
-        (click)="toggleTheme()"
-      >
-        <span aria-hidden="true">{{ themeService.theme() === 'dark' ? '☀️' : '🌙' }}</span>
-        {{ (themeService.theme() === 'dark' ? 'NAVBAR.LIGHT_MODE' : 'NAVBAR.DARK_MODE') | translate }}
-      </button>
 
       <!-- Mobile Language Selector -->
       <div class="mobile-drawer__divider"></div>

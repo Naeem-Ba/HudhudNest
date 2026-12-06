@@ -440,6 +440,92 @@ describe('NavbarComponent (Phase 6)', () => {
     });
   });
 
+  describe('sign-in and light/dark live in the drawer (smart homepage, phase 1)', () => {
+    const drawer = () => el().querySelector<HTMLElement>('#mobile-navigation-drawer')!;
+    const topBar = () => el().querySelector<HTMLElement>('.navbar__actions')!;
+
+    afterEach(() => {
+      document.documentElement.removeAttribute('data-theme');
+    });
+
+    it('signed out: one clear sign-in button at the top of the drawer, before the link list', () => {
+      const login = drawer().querySelector<HTMLAnchorElement>('[data-testid="drawer-login"]');
+      expect(login).not.toBeNull();
+      expect(login!.getAttribute('href')).toBe('/auth/login');
+      expect(drawer().querySelectorAll('a[href="/auth/login"]').length).toBe(1);
+
+      const firstLink = drawer().querySelector<HTMLAnchorElement>('nav > a[href="/home"]')!;
+      expect(login!.compareDocumentPosition(firstLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('signed in: the drawer header shows who is signed in instead of the sign-in button', () => {
+      auth.loginMethod = 'email';
+      auth.signIn({ email: 'sara@example.com', Email: 'sara@example.com' });
+      fixture.detectChanges();
+
+      expect(drawer().querySelector('[data-testid="drawer-login"]')).toBeNull();
+      const header = drawer().querySelector<HTMLElement>('[data-testid="drawer-account"]')!;
+      expect(header.querySelector('.mobile-drawer__user')).not.toBeNull();
+      // The account options (profile, favourites, ...) stay in the drawer.
+      expect(drawer().querySelector('a[href="/profile"]')).not.toBeNull();
+      expect(drawer().querySelector('a[href="/favorites"]')).not.toBeNull();
+    });
+
+    it('the top bar controls for sign-in and theme are the ones hidden where the menu button replaces the links', () => {
+      // Signed out: the top bar has exactly one sign-in link and one theme button, both drawer-only.
+      const login = topBar().querySelector<HTMLAnchorElement>('a[href="/auth/login"]')!;
+      const theme = topBar().querySelector<HTMLButtonElement>('.theme-toggle')!;
+      expect(login.classList).toContain('navbar__drawer-only');
+      expect(theme.classList).toContain('navbar__drawer-only');
+
+      const header = el().querySelector<HTMLElement>('header.navbar')!;
+      const component = fixture.componentInstance;
+      component.compactNav = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(header.classList).toContain('navbar--compact');
+      expect(getComputedStyle(login).visibility).toBe('hidden');
+      expect(getComputedStyle(theme).visibility).toBe('hidden');
+      // The logo, language menu and menu button of the bar stay.
+      expect(getComputedStyle(topBar().querySelector('.mobile-toggle')!).visibility).toBe('visible');
+      expect(getComputedStyle(el().querySelector('.navbar__brand')!).visibility).toBe('visible');
+    });
+
+    it('hidden controls still count towards the measured width, so the layout cannot flip back and forth', () => {
+      fixture.componentInstance.compactNav = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      const measure = (fixture.componentInstance as unknown as { hiddenDrawerOnlyWidth(a: HTMLElement, g: number): number })
+        .hiddenDrawerOnlyWidth(topBar(), 10);
+      const theme = topBar().querySelector<HTMLElement>('.theme-toggle')!;
+      const login = topBar().querySelector<HTMLElement>('a[href="/auth/login"]')!;
+      expect(measure).toBe(theme.offsetWidth + 10 + login.offsetWidth + 10);
+      expect(measure).toBeGreaterThan(0);
+    });
+
+    it('the drawer theme switch flips light/dark, names the current state and follows the active theme', () => {
+      document.documentElement.setAttribute('data-theme', 'light');
+      const button = () => drawer().querySelector<HTMLButtonElement>('[data-testid="drawer-theme-toggle"]')!;
+      const state = () => drawer().querySelector('[data-testid="drawer-theme-state"]')!.textContent!.trim();
+
+      const startDark = button().getAttribute('aria-checked') === 'true';
+      const startState = state();
+      expect(startState).toBe(startDark ? 'NAVBAR.THEME_STATE_DARK' : 'NAVBAR.THEME_STATE_LIGHT');
+
+      button().click();
+      fixture.detectChanges();
+
+      expect(button().getAttribute('aria-checked')).toBe(String(!startDark));
+      expect(state()).toBe(startDark ? 'NAVBAR.THEME_STATE_LIGHT' : 'NAVBAR.THEME_STATE_DARK');
+      expect(button().getAttribute('aria-label')).toBe(startDark ? 'NAVBAR.DARK_MODE' : 'NAVBAR.LIGHT_MODE');
+      expect(document.documentElement.getAttribute('data-theme')).toBe(startDark ? 'light' : 'dark');
+      // The icon follows the active theme.
+      const icon = button().querySelector('span[aria-hidden="true"]')!.textContent!.trim();
+      expect(icon).toBe(startDark ? '☀️' : '🌙');
+    });
+  });
+
   describe('mobile drawer (P15-D05)', () => {
     const drawer = () => el().querySelector<HTMLElement>('#mobile-navigation-drawer')!;
 

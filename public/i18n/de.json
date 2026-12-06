@@ -115,6 +115,9 @@
     "SAVED_SEARCHES": "Gespeicherte Suchen",
     "DARK_MODE": "Dunkler Modus",
     "LIGHT_MODE": "Heller Modus",
+    "APPEARANCE": "Darstellung",
+    "THEME_STATE_DARK": "Dunkel",
+    "THEME_STATE_LIGHT": "Hell",
     "NOTIFICATIONS": "Benachrichtigungen",
     "SHORT_STAY": "Kurzaufenthalte",
     "SHORT_STAY_BOOKINGS": "Kurzaufenthalt-Buchungen",
@@ -514,6 +517,53 @@
       "SERVICES": "Immobilienservices von Anbietern",
       "OFFICES": "Immobilienbüros und ihre Angaben",
       "VALUATION": "Ein Richtwert für Ihre Immobilie"
+    },
+    "cards": {
+      "REGION": "Empfohlene Immobilien und Angebote",
+      "PREV": "Vorherige Karte",
+      "NEXT": "Nächste Karte",
+      "PAUSE": "Automatischen Wechsel anhalten",
+      "PLAY": "Automatischen Wechsel fortsetzen",
+      "GO_TO": "Karte {{n}} von {{total}} anzeigen",
+      "POSITION": "Karte {{n}} von {{total}}",
+      "LOADING": "Vorschläge werden geladen …",
+      "FEATURED": "Empfohlen",
+      "PER_MONTH": "/ Monat",
+      "ROOMS": "{{n}} Zimmer",
+      "AREA": "{{n}} m²",
+      "VIEW_LISTING": "Anzeige ansehen",
+      "TYPE": {
+        "ForSale": "Zu verkaufen",
+        "ForRent": "Zu vermieten",
+        "ForRentAndSale": "Miete oder Kauf"
+      },
+      "BADGE": {
+        "New": "Neu",
+        "Service": "Service",
+        "Feature": "Funktion",
+        "Campaign": "Aktion",
+        "Offer": "Angebot",
+        "Invitation": "Einladung"
+      },
+      "REASON": {
+        "featured_in_area": "Empfohlen in Ihrer Gegend",
+        "featured": "Empfohlen",
+        "match_search": "Passt zu Ihrer Suche",
+        "match_saved_search": "Passt zu Ihrer gespeicherten Suche",
+        "match_last_area": "In der zuletzt gesuchten Gegend",
+        "near_you": "In Ihrer Nähe",
+        "match_area": "In Ihrer Gegend",
+        "latest": "Neueste",
+        "campaign": "Von HudhudNest"
+      },
+      "FALLBACK": {
+        "TITLE": "Finden Sie Ihr nächstes Zuhause",
+        "TEXT": "Stöbern Sie in den neuesten Anzeigen zur Miete und zum Kauf.",
+        "CTA": "Immobilien ansehen"
+      },
+      "NEAR_ME": "Anzeigen in meiner Nähe zeigen",
+      "NEAR_ME_BUSY": "Standort wird ermittelt …",
+      "NEAR_ME_UNAVAILABLE": "Ihr Standort ist nicht verfügbar."
     }
   },
   "KONTAKT": {

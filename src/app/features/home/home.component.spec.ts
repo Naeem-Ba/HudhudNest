@@ -16,6 +16,7 @@ import { UrlService } from '../../core/services/url.service';
 import { ListingTitleTranslationService } from '../../core/api/listing-title-translation.service';
 import { FavoritesApiService } from '../../core/api/favorites-api.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { HomeCardsApiService } from '../../core/api/home-cards-api.service';
 import { HomeComponent } from './home.component';
 
 function listing(id: string, createdAt: string, extra: Partial<Property> = {}): Property {
@@ -42,6 +43,7 @@ describe('HomeComponent — latest listings', () => {
         // The card heart (shared favorites set) is rendered for real; its services are stubbed here.
         { provide: FavoritesApiService, useValue: { favoriteIds: signal(new Set<string>()), loadState: signal('ready'), toggleFavorite: () => of(true) } },
         { provide: AuthService, useValue: { getAccessToken: () => null } },
+        { provide: HomeCardsApiService, useValue: { get: () => of({ slides: [], rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '' }), track: () => of({ counted: false }) } },
         { provide: PropertyApiService, useValue: api },
         { provide: InterestAreasService, useValue: { param$: interest$.asObservable() } },
         {
@@ -89,6 +91,17 @@ describe('HomeComponent — latest listings', () => {
     fixture.componentInstance.ngOnInit();
 
     expect(fixture.componentInstance.properties.map(p => p.id)).toEqual(['ad', 'new-1', 'new-2', 'old-3', 'old-4', 'old-5']);
+  });
+
+  it('puts the smart card area in the hero instead of the old static phrase', () => {
+    const fixture = create();
+    api.getProperties.and.returnValue(of([]));
+    fixture.detectChanges();
+
+    const hero = fixture.nativeElement as HTMLElement;
+    expect(hero.querySelector('app-home-smart-cards')).not.toBeNull();
+    expect(hero.querySelector('.home-hero__eyebrow')).toBeNull();
+    expect(hero.textContent).not.toContain('HOME.hero_subtitle');
   });
 
   it('asks the server for the six to show, with the visitor\'s areas', () => {

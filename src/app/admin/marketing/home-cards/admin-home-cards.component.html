@@ -1,0 +1,286 @@
+<section class="hca" dir="rtl" data-testid="admin-home-cards">
+  <div class="hca__toolbar">
+    <button type="button" class="btn btn--primary" data-testid="hc-new" (click)="startNew()">+ بطاقة جديدة</button>
+    <label class="check">
+      <input type="checkbox" [checked]="includeArchived()" (change)="toggleArchived($any($event.target).checked)" />
+      إظهار المؤرشفة
+    </label>
+    <p class="hint">تظهر البطاقات الترويجية بين عقارات الصفحة الرئيسية. لا تُنشر بطاقة إلا بعد اكتمال نصها العربي.</p>
+  </div>
+
+  @if (serverProblems().length > 0) {
+    <div class="problems problems--error" role="alert" data-testid="hc-server-problems">
+      <strong>تعذّر تنفيذ العملية:</strong>
+      <ul>@for (p of serverProblems(); track p) { <li>{{ p }}</li> }</ul>
+    </div>
+  }
+
+  @if (editing() === null) {
+    <!-- ───────────── القائمة ───────────── -->
+    @if (loading()) {
+      <app-loading-spinner />
+    } @else if (visibleCards().length === 0) {
+      <p class="empty" data-testid="hc-empty">لا توجد بطاقات بعد. أنشئ أول بطاقة ترويجية.</p>
+    } @else {
+      <ul class="list" data-testid="hc-list">
+        @for (card of visibleCards(); track card.id) {
+          <li class="item" [attr.data-testid]="'hc-item-' + card.id">
+            <div class="item__main">
+              <h3>{{ titleOf(card) }}</h3>
+              <div class="item__meta">
+                <span class="chip" [ngClass]="'chip--' + card.effectiveStatus.toLowerCase()" data-testid="hc-status">{{ statusLabels[card.effectiveStatus] }}</span>
+                <span>أولوية {{ card.priority }}</span>
+                <span>اللغات: {{ languagesOf(card).join('، ') }}</span>
+                @if (card.startsAtUtc) { <span>من {{ card.startsAtUtc | localDate:'short' }}</span> }
+                @if (card.endsAtUtc) { <span>حتى {{ card.endsAtUtc | localDate:'short' }}</span> }
+              </div>
+              <div class="item__meta">
+                <span>مرات الظهور: {{ card.totals.impressions }}</span>
+                <span>النقرات: {{ card.totals.clicks }}</span>
+                <span>نسبة النقر: {{ ctr(card.totals.ctr) }}</span>
+              </div>
+              @if (card.publishProblems.length > 0 && canPublish(card)) {
+                <p class="item__warn">ناقصة للنشر: {{ card.publishProblems.length }} ملاحظة</p>
+              }
+            </div>
+            <div class="item__actions">
+              <button type="button" class="btn btn--outline btn--sm" (click)="edit(card)">تحرير</button>
+              @if (canPublish(card)) {
+                <button type="button" class="btn btn--success btn--sm" [disabled]="busyId() !== null" (click)="transition(card, 'publish')">نشر</button>
+              }
+              @if (card.status === 'Published') {
+                <button type="button" class="btn btn--outline btn--sm" [disabled]="busyId() !== null" (click)="transition(card, 'pause')">إيقاف</button>
+              }
+              @if (card.status !== 'Archived') {
+                <button type="button" class="btn btn--danger btn--sm" [disabled]="busyId() !== null" (click)="transition(card, 'archive')">أرشفة</button>
+              } @else {
+                <button type="button" class="btn btn--outline btn--sm" [disabled]="busyId() !== null" (click)="transition(card, 'unarchive')">استعادة</button>
+                <button type="button" class="btn btn--danger btn--sm" [disabled]="busyId() !== null" (click)="delete(card)">حذف</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <!-- ───────────── المحرّر + المعاينة ───────────── -->
+    <div class="editor-grid">
+      <form class="editor" (ngSubmit)="save()" data-testid="hc-editor">
+        <div class="editor__head">
+          <h3>{{ editing() === 'new' ? 'بطاقة جديدة' : 'تحرير البطاقة' }}</h3>
+          @if (current(); as c) {
+            <span class="chip" [ngClass]="'chip--' + c.effectiveStatus.toLowerCase()">{{ statusLabels[c.effectiveStatus] }}</span>
+          }
+          <button type="button" class="btn btn--outline btn--sm" (click)="closeEditor()">رجوع للقائمة</button>
+        </div>
+
+        <fieldset class="group">
+          <legend>النص حسب اللغة</legend>
+          <div class="tabs" role="tablist" aria-label="لغة النص">
+            @for (lang of languages; track lang) {
+              <button type="button" role="tab" class="tab" [class.tab--active]="editorLanguage() === lang"
+                      [attr.aria-selected]="editorLanguage() === lang" [attr.data-testid]="'hc-lang-' + lang"
+                      (click)="editorLanguage.set(lang)">
+                {{ languageLabels[lang] }}@if (model().languages[lang].enabled) { ✓ }
+              </button>
+            }
+          </div>
+
+          @for (lang of languages; track lang) {
+            @if (editorLanguage() === lang) {
+              <div class="lang-panel" [attr.dir]="lang === 'ar' ? 'rtl' : 'ltr'">
+                @if (lang !== 'ar') {
+                  <label class="check">
+                    <input type="checkbox" [checked]="model().languages[lang].enabled" [attr.data-testid]="'hc-enable-' + lang"
+                           (change)="patchLanguage(lang, { enabled: $any($event.target).checked })" />
+                    تفعيل هذه اللغة (بدونها يرى أصحاب هذه اللغة النص العربي)
+                  </label>
+                } @else {
+                  <p class="hint">العربية إلزامية.</p>
+                }
+                @if (model().languages[lang].enabled) {
+                  <label class="field">العنوان ({{ model().languages[lang].title.length }}/{{ limits.title }})
+                    <input type="text" name="title-{{ lang }}" [maxLength]="limits.title" [attr.data-testid]="'hc-title-' + lang"
+                           [ngModel]="model().languages[lang].title" (ngModelChange)="patchLanguage(lang, { title: $event })" />
+                  </label>
+                  <label class="field">الوصف ({{ model().languages[lang].description.length }}/{{ limits.description }})
+                    <textarea rows="3" name="desc-{{ lang }}" [maxLength]="limits.description" [attr.data-testid]="'hc-desc-' + lang"
+                              [ngModel]="model().languages[lang].description" (ngModelChange)="patchLanguage(lang, { description: $event })"></textarea>
+                  </label>
+                  @if (model().showCta) {
+                    <label class="field">نص الزر ({{ model().languages[lang].ctaLabel.length }}/{{ limits.cta }})
+                      <input type="text" name="cta-{{ lang }}" [maxLength]="limits.cta" [attr.data-testid]="'hc-cta-' + lang"
+                             [ngModel]="model().languages[lang].ctaLabel" (ngModelChange)="patchLanguage(lang, { ctaLabel: $event })" />
+                    </label>
+                  }
+                }
+              </div>
+            }
+          }
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>الرابط والزر</legend>
+          <label class="field">الرابط (مسار داخلي يبدأ بـ / أو https لموقع مسموح)
+            <input type="text" name="link" dir="ltr" placeholder="/search" data-testid="hc-link"
+                   [ngModel]="model().linkUrl" (ngModelChange)="patch({ linkUrl: $event })" />
+          </label>
+          @if (linkState() === 'invalid') { <p class="hint hint--error" data-testid="hc-link-invalid">الرابط غير مسموح.</p> }
+          @if (linkState() === 'external') { <p class="hint">رابط خارجي: يقرّر الخادم عند الحفظ إن كان موقعه ضمن المواقع المسموحة.</p> }
+          <label class="check">
+            <input type="checkbox" name="showCta" [ngModel]="model().showCta" (ngModelChange)="patch({ showCta: $event })" data-testid="hc-show-cta" />
+            إظهار زر (يحتاج رابطًا ونص زر في كل لغة مفعّلة)
+          </label>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>الجمهور والمواقع</legend>
+          <div class="form-grid">
+            <label class="field">الجمهور
+              <select name="audience" [ngModel]="model().accountAudience" (ngModelChange)="patch({ accountAudience: $event })">
+                @for (o of audienceOptions; track o[0]) { <option [value]="o[0]">{{ o[1] }}</option> }
+              </select>
+            </label>
+            <label class="field">الشارة
+              <select name="badge" [ngModel]="model().badge" (ngModelChange)="patch({ badge: $event })">
+                @for (o of badgeOptions; track o[0]) { <option [value]="o[0]">{{ o[1] }}</option> }
+              </select>
+            </label>
+            <label class="field">الأولوية (0–100)
+              <input type="number" name="priority" min="0" max="100" [ngModel]="model().priority" (ngModelChange)="patch({ priority: $event })" />
+            </label>
+          </div>
+          <div class="chooser">
+            <span class="chooser__label">نوع الباحث (فارغ = الجميع)</span>
+            @for (o of intentOptions; track o[0]) {
+              <label class="check"><input type="checkbox" [checked]="model().intents.includes(o[0])" (change)="toggleIntent(o[0], $any($event.target).checked)" /> {{ o[1] }}</label>
+            }
+          </div>
+          <div class="chooser">
+            <span class="chooser__label">المحافظات المستهدفة (فارغ = كل المحافظات)</span>
+            @for (g of governorates(); track g.id) {
+              <label class="check"><input type="checkbox" [checked]="model().targetGovernorateIds.includes(g.id)" (change)="toggleGovernorate(g.id, $any($event.target).checked)" /> {{ g.nameAr }}</label>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>الجدولة</legend>
+          <div class="form-grid">
+            <label class="field">المنطقة الزمنية
+              <select name="tz" [ngModel]="model().timeZoneId" (ngModelChange)="patch({ timeZoneId: $event })" data-testid="hc-tz">
+                @for (z of timeZones; track z.id) { <option [value]="z.id">{{ z.label }}</option> }
+              </select>
+            </label>
+            <label class="field">البداية (اختياري)
+              <input type="datetime-local" name="starts" [ngModel]="model().startsAtLocal" (ngModelChange)="patch({ startsAtLocal: $event })" data-testid="hc-starts" />
+            </label>
+            <label class="field">النهاية (اختياري)
+              <input type="datetime-local" name="ends" [ngModel]="model().endsAtLocal" (ngModelChange)="patch({ endsAtLocal: $event })" data-testid="hc-ends" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>الصورة</legend>
+          @if (current(); as c) {
+            @if (c.imageUrl) {
+              <div class="image-row">
+                <img [src]="c.imageUrl" alt="" class="image-row__img" />
+                <button type="button" class="btn btn--danger btn--sm" [disabled]="saving()" (click)="removeImage()">إزالة الصورة</button>
+              </div>
+            }
+            <label class="field">رفع صورة (JPEG أو PNG أو WebP، حتى 3 ميغابايت)
+              <input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="saving()" (change)="onImagePicked($event)" data-testid="hc-image" />
+            </label>
+          } @else {
+            <p class="hint">احفظ البطاقة كمسودة أولًا ثم أضف الصورة.</p>
+          }
+        </fieldset>
+
+        <div class="problems" [class.problems--ok]="problems().length === 0" data-testid="hc-completeness">
+          @if (problems().length === 0) {
+            <strong>البطاقة مكتملة وجاهزة للنشر.</strong>
+          } @else {
+            <strong>ما ينقص قبل النشر:</strong>
+            <ul>@for (code of problems(); track code) { <li>{{ problemText(code) }}</li> }</ul>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" [disabled]="saving()" data-testid="hc-save">حفظ كمسودة</button>
+          <button type="button" class="btn btn--success" [disabled]="saving() || problems().length > 0" (click)="saveAndPublish()" data-testid="hc-save-publish">حفظ ونشر</button>
+          @if (current(); as c) {
+            @if (c.status === 'Published') {
+              <button type="button" class="btn btn--outline" [disabled]="busyId() !== null" (click)="transition(c, 'pause')">إيقاف مؤقت</button>
+            }
+          }
+        </div>
+      </form>
+
+      <aside class="preview" aria-label="المعاينة" data-testid="hc-preview">
+        <h3>المعاينة الحية</h3>
+        <p class="hint">المكوّن الحقيقي نفسه الذي يراه الزائر، بالنص المكتوب الآن (قبل الحفظ).</p>
+        <div class="preview__controls">
+          <div class="seg" role="group" aria-label="الجهاز">
+            @for (d of deviceOptions; track d[0]) {
+              <button type="button" class="seg__btn" [class.seg__btn--on]="previewDevice() === d[0]" [attr.aria-pressed]="previewDevice() === d[0]"
+                      [attr.data-testid]="'hc-device-' + d[0]" (click)="previewDevice.set(d[0])">{{ d[1] }}</button>
+            }
+          </div>
+          <div class="seg" role="group" aria-label="لغة المعاينة">
+            @for (lang of enabledLanguages(); track lang) {
+              <button type="button" class="seg__btn" [class.seg__btn--on]="previewLanguage() === lang" [attr.aria-pressed]="previewLanguage() === lang"
+                      [attr.data-testid]="'hc-preview-lang-' + lang" (click)="previewLanguage.set(lang)">{{ languageLabels[lang] }}</button>
+            }
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" (click)="theme.toggle()" data-testid="hc-theme">
+            الوضع الحالي: {{ theme.theme() === 'dark' ? 'داكن' : 'فاتح' }} (اضغط للتبديل)
+          </button>
+        </div>
+        <div class="preview__scroll">
+          <div class="preview__frame" [style.width.px]="previewWidths[previewDevice()]" [attr.data-device]="previewDevice()" data-testid="hc-preview-frame">
+            @if (previewSlides().length > 0) {
+              <app-home-carousel [slides]="previewSlides()" [language]="previewLanguage()" [autoplay]="false" />
+            } @else {
+              <p class="empty">لا يوجد نص بهذه اللغة.</p>
+            }
+          </div>
+        </div>
+
+        @if (editing() !== 'new') {
+          <div class="stats" data-testid="hc-stats">
+            <h3>الإحصاءات (آخر 30 يومًا)</h3>
+            @if (statsLoading()) {
+              <app-loading-spinner />
+            } @else if (stats(); as s) {
+              <div class="stats__totals">
+                <div><strong>{{ s.totals.impressions }}</strong><span>مرات الظهور</span></div>
+                <div><strong>{{ s.totals.clicks }}</strong><span>النقرات</span></div>
+                <div><strong>{{ ctr(s.totals.ctr) }}</strong><span>نسبة النقر</span></div>
+              </div>
+              <p class="hint">يُحتسب الظهور والنقر مرة واحدة لكل زائر في اليوم.</p>
+              <div class="stats__tables">
+                <div>
+                  <h4>حسب اللغة</h4>
+                  @for (r of s.byLanguage; track r.key) { <div class="srow"><span>{{ languageLabels[$any(r.key)] || r.key }}</span><span>{{ r.impressions }} / {{ r.clicks }} / {{ ctr(r.ctr) }}</span></div> }
+                </div>
+                <div>
+                  <h4>حسب الجهاز</h4>
+                  @for (r of s.byDevice; track r.key) { <div class="srow"><span>{{ r.key }}</span><span>{{ r.impressions }} / {{ r.clicks }} / {{ ctr(r.ctr) }}</span></div> }
+                </div>
+                <div>
+                  <h4>حسب المحافظة</h4>
+                  @for (r of s.byGovernorate; track r.key) { <div class="srow"><span>{{ governorateLabel(r.key) }}</span><span>{{ r.impressions }} / {{ r.clicks }} / {{ ctr(r.ctr) }}</span></div> }
+                </div>
+              </div>
+              <p class="hint">الأعمدة: ظهور / نقرات / نسبة النقر.</p>
+            } @else {
+              <p class="hint">لا إحصاءات بعد.</p>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</section>
