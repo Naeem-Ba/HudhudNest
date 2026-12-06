@@ -29,6 +29,7 @@ import { FavoriteToggleButtonComponent } from '../../shared/ui/favorite-toggle-b
 import { ListingViewCountComponent } from '../../shared/ui/listing-view-count.component';
 import { ComboBoxComponent, ComboOption } from '../../shared/ui/combo-box.component';
 import { ListingDateComponent } from '../../shared/ui/listing-date.component';
+import { HomeSmartCardsComponent } from './home-smart-cards.component';
 
 /** خيارات سقف السعر بحقل البحث — تُرسَل كـ maxPrice لصفحة النتائج. */
 interface HeroPriceOption {
@@ -45,6 +46,7 @@ interface HeroPriceOption {
     ListingViewCountComponent,
     FavoriteToggleButtonComponent,
     ComboBoxComponent,
+    HomeSmartCardsComponent,
     CommonModule,
     RouterLink,
     FormsModule,

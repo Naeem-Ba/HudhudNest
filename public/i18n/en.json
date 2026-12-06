@@ -111,6 +111,9 @@
     "SAVED_SEARCHES": "Saved Searches",
     "DARK_MODE": "Dark Mode",
     "LIGHT_MODE": "Light Mode",
+    "APPEARANCE": "Appearance",
+    "THEME_STATE_DARK": "Dark",
+    "THEME_STATE_LIGHT": "Light",
     "NOTIFICATIONS": "Notifications",
     "SHORT_STAY": "Short Stays",
     "SHORT_STAY_BOOKINGS": "Short-Stay Bookings",
@@ -514,6 +517,53 @@
       "SERVICES": "Property services from providers",
       "OFFICES": "Real estate agencies and their details",
       "VALUATION": "An indicative value for your property"
+    },
+    "cards": {
+      "REGION": "Featured properties and offers",
+      "PREV": "Previous card",
+      "NEXT": "Next card",
+      "PAUSE": "Pause automatic rotation",
+      "PLAY": "Resume automatic rotation",
+      "GO_TO": "Show card {{n}} of {{total}}",
+      "POSITION": "Card {{n}} of {{total}}",
+      "LOADING": "Loading suggestions…",
+      "FEATURED": "Featured",
+      "PER_MONTH": "/ month",
+      "ROOMS": "{{n}} rooms",
+      "AREA": "{{n}} m²",
+      "VIEW_LISTING": "View listing",
+      "TYPE": {
+        "ForSale": "For sale",
+        "ForRent": "For rent",
+        "ForRentAndSale": "Rent or buy"
+      },
+      "BADGE": {
+        "New": "New",
+        "Service": "Service",
+        "Feature": "Feature",
+        "Campaign": "Campaign",
+        "Offer": "Offer",
+        "Invitation": "Invitation"
+      },
+      "REASON": {
+        "featured_in_area": "Featured in your area",
+        "featured": "Featured",
+        "match_search": "Matches your search",
+        "match_saved_search": "Matches your saved search",
+        "match_last_area": "In the area you searched last",
+        "near_you": "Near you",
+        "match_area": "In your area",
+        "latest": "Newest",
+        "campaign": "From HudhudNest"
+      },
+      "FALLBACK": {
+        "TITLE": "Find your next home",
+        "TEXT": "Browse the newest listings for rent and for sale.",
+        "CTA": "Browse properties"
+      },
+      "NEAR_ME": "Show listings near me",
+      "NEAR_ME_BUSY": "Locating…",
+      "NEAR_ME_UNAVAILABLE": "Your location is not available."
     }
   },
   "KONTAKT": {

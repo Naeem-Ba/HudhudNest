@@ -561,7 +561,7 @@ export class NavbarComponent implements OnInit, AfterViewInit {
       brand: brand.offsetWidth,
       nav: rowWidth(links),
       navPrimary: rowWidth(links.filter(link => !link.classList.contains('navbar__link--secondary'))),
-      actions: actions.offsetWidth - (toggleShown ? this.menuButtonWidth : 0),
+      actions: actions.offsetWidth - (toggleShown ? this.menuButtonWidth : 0) + this.hiddenDrawerOnlyWidth(actions, actionsGap),
       menuButton: this.menuButtonWidth,
       gap
     };
@@ -579,6 +579,18 @@ export class NavbarComponent implements OnInit, AfterViewInit {
       this.condensedNav = condensed;
       this.cd.markForCheck();
     }
+  }
+
+  /**
+   * The sign-in button and the light/dark switch are hidden (out of the layout, still measurable) while the menu
+   * button replaces the link row; their natural width, plus the gap in front of each, still counts as part of the
+   * button group. Without it the compact layout would measure narrower than the layouts that show them, "condensed"
+   * would look possible, showing them again would not fit, and the navbar would flip back and forth.
+   */
+  private hiddenDrawerOnlyWidth(actions: HTMLElement, actionsGap: number): number {
+    return Array.from(actions.querySelectorAll<HTMLElement>('.navbar__drawer-only'))
+      .filter(control => getComputedStyle(control).position === 'absolute')
+      .reduce((sum, control) => sum + control.offsetWidth + actionsGap, 0);
   }
 
   /** Width of the menu button plus the gap in front of it (42px button + 10.4px gap until it is measured). */

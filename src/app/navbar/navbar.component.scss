@@ -171,6 +171,34 @@
   color: var(--gold-text) !important;
 }
 
+/* Drawer header: sign in / account header, then the light-dark switch. */
+.mobile-drawer__top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mobile-drawer__login {
+  justify-content: center;
+}
+
+.mobile-theme-toggle__label {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.mobile-theme-toggle__state {
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface);
+  color: var(--gold-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* ================================================================
    ✅ إضافة: جرس الإشعارات (Bell) — نفس مقاس/نمط theme-toggle
    ================================================================ */
@@ -936,7 +964,21 @@
    المصدر فقط أصبح موحّداً في _breakpoints.scss
    ================================================================ */
 
+/* Sign-in button and light/dark switch: shown in the top bar only while the link row is. Where the menu button takes
+   the row's place (compact layout; every width up to $bp-tablet) they are reached through the drawer. They stay in
+   the layout, invisible and out of the tab order, like the hidden links, so the navbar can still measure their
+   natural width and never flips between layouts (navbar.component.ts, updateCompactNav). */
+@mixin drawer-only-hidden {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @include bp.tablet {
+  .navbar__drawer-only {
+    @include drawer-only-hidden;
+  }
+
   .navbar__nav {
     display: none;
   }
@@ -954,6 +996,10 @@
    sign-in state change the width): same look as the tablet layout, but the link row stays in the layout,
    invisible and out of the tab order, so it can still be measured. */
 .navbar--compact {
+  .navbar__drawer-only {
+    @include drawer-only-hidden;
+  }
+
   .navbar__nav {
     position: absolute;
     visibility: hidden;

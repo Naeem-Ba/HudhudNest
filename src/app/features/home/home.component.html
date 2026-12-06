@@ -6,7 +6,13 @@
       <div class="home-hero__overlay"></div>
     </div>
     <div class="container home-hero__content">
-      <span class="home-hero__eyebrow">🏠 {{ 'HOME.hero_subtitle' | translate }}</span>
+      <!-- Smart cards: listings matched to what the visitor is looking for, and campaigns (replaces the static eyebrow phrase). -->
+      <app-home-smart-cards
+        class="home-hero__cards"
+        [governorateId]="searchGovernorateId"
+        [propertyTypeId]="searchPropertyTypeId"
+        [listingType]="searchListingType"
+        [maxPrice]="searchMaxPrice" />
       <h1 class="home-hero__title">{{ 'HOME.hero_title' | translate }}</h1>
       <p class="home-hero__desc">{{ 'HOME.hero_desc' | translate }}</p>
 
