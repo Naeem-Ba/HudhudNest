@@ -111,7 +111,7 @@ export function linkProblem(raw: string | null | undefined): 'ok' | 'external' |
   if (value.length > 300 || /[\u0000-\u001f\u007f\\ ]/.test(value)) return 'invalid';
   if (value.startsWith('/')) {
     if (value.startsWith('//') || !/^\/[A-Za-z0-9\-._~%/?=&#+@:,;]*$/.test(value)) return 'invalid';
-    const path = value.split(/[?#]/)[0];
+    const path = value.split(/[?#]/)[0] ?? '';
     if (path.includes('/../') || path.endsWith('/..')) return 'invalid';
     return /^\/(api|admin|auth|assets)(\/|$)/i.test(path) ? 'invalid' : 'ok';
   }
@@ -134,7 +134,7 @@ function zoneOffsetMinutes(utcMs: number, timeZone: string): number {
 export function zonedLocalToUtcIso(local: string | null | undefined, timeZone: string): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec((local ?? '').trim());
   if (!match) return null;
-  const [y, mo, d, h, mi] = match.slice(1).map(Number);
+  const [y = 0, mo = 1, d = 1, h = 0, mi = 0] = match.slice(1).map(Number);
   const wall = Date.UTC(y, mo - 1, d, h, mi);
   try {
     // Two passes settle the offset across a daylight-saving change.
