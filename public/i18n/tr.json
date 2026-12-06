@@ -517,6 +517,53 @@
       "SERVICES": "Sağlayıcılardan emlak hizmetleri",
       "OFFICES": "Emlak ofisleri ve bilgileri",
       "VALUATION": "Mülkünüz için gösterge niteliğinde değer"
+    },
+    "cards": {
+      "REGION": "Öne çıkan emlaklar ve fırsatlar",
+      "PREV": "Önceki kart",
+      "NEXT": "Sonraki kart",
+      "PAUSE": "Otomatik geçişi durdur",
+      "PLAY": "Otomatik geçişi sürdür",
+      "GO_TO": "{{total}} karttan {{n}}. kartı göster",
+      "POSITION": "Kart {{n}} / {{total}}",
+      "LOADING": "Öneriler yükleniyor…",
+      "FEATURED": "Öne çıkan",
+      "PER_MONTH": "/ ay",
+      "ROOMS": "{{n}} oda",
+      "AREA": "{{n}} m²",
+      "VIEW_LISTING": "İlanı gör",
+      "TYPE": {
+        "ForSale": "Satılık",
+        "ForRent": "Kiralık",
+        "ForRentAndSale": "Kiralık veya satılık"
+      },
+      "BADGE": {
+        "New": "Yeni",
+        "Service": "Hizmet",
+        "Feature": "Özellik",
+        "Campaign": "Kampanya",
+        "Offer": "Fırsat",
+        "Invitation": "Davet"
+      },
+      "REASON": {
+        "featured_in_area": "Bölgenizde öne çıkan",
+        "featured": "Öne çıkan",
+        "match_search": "Aramanıza uyuyor",
+        "match_saved_search": "Kayıtlı aramanıza uyuyor",
+        "match_last_area": "Son aradığınız bölgede",
+        "near_you": "Yakınınızda",
+        "match_area": "Bölgenizde",
+        "latest": "En yeni",
+        "campaign": "HudhudNest'ten"
+      },
+      "FALLBACK": {
+        "TITLE": "Bir sonraki evinizi bulun",
+        "TEXT": "Kiralık ve satılık en yeni ilanlara göz atın.",
+        "CTA": "Emlaklara göz at"
+      },
+      "NEAR_ME": "Yakınımdaki ilanları göster",
+      "NEAR_ME_BUSY": "Konum bulunuyor…",
+      "NEAR_ME_UNAVAILABLE": "Konumunuz kullanılamıyor."
     }
   },
   "KONTAKT": {

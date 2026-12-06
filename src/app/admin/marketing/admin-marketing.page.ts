@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OfferSharePanelComponent } from './offer-share-panel.component';
+import { AdminHomeCardsComponent } from './home-cards/admin-home-cards.component';
 import { Observable } from 'rxjs';
 
 import {
@@ -31,7 +32,7 @@ import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
 import { csvRow } from '../../shared/utils/csv';
 
-type Tab = 'offers' | 'leads' | 'surveys' | 'analytics';
+type Tab = 'offers' | 'leads' | 'surveys' | 'analytics' | 'cards';
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   PageView: 'مشاهدات الصفحة',
@@ -90,7 +91,7 @@ const PAYMENT_MODEL_LABELS: Record<string, string> = {
   selector: 'app-admin-marketing',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ LocalizedDatePipe, LocalizedNumberPipe,CommonModule, FormsModule, ReactiveFormsModule, LoadingSpinnerComponent, EmptyStateComponent, OfferSharePanelComponent],
+  imports: [ LocalizedDatePipe, LocalizedNumberPipe,CommonModule, FormsModule, ReactiveFormsModule, LoadingSpinnerComponent, EmptyStateComponent, OfferSharePanelComponent, AdminHomeCardsComponent],
   templateUrl: './admin-marketing.page.html',
   styleUrls: ['./admin-marketing.page.scss'],
 })

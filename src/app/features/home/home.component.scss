@@ -58,20 +58,6 @@
     align-items: center;
   }
 
-  &__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    background: rgba(214,168,79,.15);
-    border: 1px solid rgba(214,168,79,.35);
-    color: var(--gold-text);
-    font-size: .8rem;
-    font-weight: 600;
-    padding: .3rem .9rem;
-    border-radius: var(--r-pill);
-    margin-bottom: 1.5rem;
-  }
-
   &__title {
     font-size: clamp(2.1rem, 5.5vw, 3.6rem);
     font-weight: 900;

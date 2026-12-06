@@ -19,7 +19,15 @@
     <button type="button" role="tab" class="tab" [class.tab--active]="activeTab() === 'analytics'" (click)="selectTab('analytics')">
       التحويل
     </button>
+    <button type="button" role="tab" class="tab" data-testid="tab-cards" [class.tab--active]="activeTab() === 'cards'" (click)="selectTab('cards')">
+      بطاقات الصفحة الرئيسية
+    </button>
   </nav>
+
+  <!-- ══════════════════ تبويب بطاقات الصفحة الرئيسية ══════════════════ -->
+  @if (activeTab() === 'cards') {
+    <app-admin-home-cards />
+  }
 
   <!-- ══════════════════ تبويب العروض ══════════════════ -->
   <div *ngIf="activeTab() === 'offers'" class="tab-panel">

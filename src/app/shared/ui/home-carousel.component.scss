@@ -1,0 +1,103 @@
+@use '../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.hc {
+  position: relative;
+  outline: none;
+  border-radius: var(--r-lg);
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+}
+
+.hc__slide {
+  display: block;
+  animation: hc-in .35s ease both;
+}
+
+.hc__skeleton {
+  min-height: 168px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, var(--gray-100), var(--gray-50), var(--gray-100));
+  background-size: 200% 100%;
+  animation: hc-shimmer 1.4s linear infinite;
+
+  @include bp.mobile { min-height: 148px; }
+}
+
+.hc__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin-top: .6rem;
+}
+
+.hc__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-strong);
+  cursor: pointer;
+  padding: 0;
+
+  &:hover { background: var(--gray-100); }
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* Chevrons point the way the reading direction goes. */
+  :host([dir='rtl']) &--prev svg,
+  :host([dir='rtl']) &--next svg { transform: scaleX(-1); }
+}
+
+.hc__dots {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+/* The dot is small to the eye but its hit area is large enough for a thumb. */
+.hc__dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--gray-300);
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+
+  &--active { background: var(--primary); transform: scale(1.25); }
+  &:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+}
+
+@keyframes hc-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hc-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc__slide, .hc__skeleton { animation: none; }
+}
