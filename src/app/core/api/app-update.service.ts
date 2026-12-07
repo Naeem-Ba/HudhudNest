@@ -43,13 +43,17 @@ export function normalizeAppVersion(raw: string | null | undefined): string {
  * client checks again because it is the one that opens the link. */
 const TRUSTED_STORE_HOSTS = ['play.google.com', 'apps.apple.com', 'itunes.apple.com'];
 
+/** Our own download page, for Android copies that did not come from Google Play (direct APK, other stores).
+ * Only this exact address, never the rest of the site. */
+export const OWN_DOWNLOAD_PAGE = 'https://hudhudnest.com/download';
+
 export function isTrustedStoreUrl(raw: string | null | undefined): raw is string {
   if (!raw) {
     return false;
   }
   try {
     const url = new URL(raw);
-    return url.protocol === 'https:' && TRUSTED_STORE_HOSTS.includes(url.hostname);
+    return url.href === OWN_DOWNLOAD_PAGE || (url.protocol === 'https:' && TRUSTED_STORE_HOSTS.includes(url.hostname));
   } catch {
     return false;
   }

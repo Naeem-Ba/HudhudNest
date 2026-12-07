@@ -413,6 +413,21 @@ describe('isTrustedStoreUrl', () => {
     expect(isTrustedStoreUrl('https://apps.apple.com/app/id123456789')).toBeTrue();
   });
 
+  it('✅ يقبل صفحة التنزيل الرسمية بعنوانها الدقيق فقط', () => {
+    expect(isTrustedStoreUrl('https://hudhudnest.com/download')).toBeTrue();
+    for (const url of [
+      'http://hudhudnest.com/download',
+      'https://hudhudnest.com/',
+      'https://hudhudnest.com/download/android',
+      'https://hudhudnest.com/download?next=https://evil.example',
+      'https://hudhudnest.com.evil.example/download',
+      'https://user@hudhudnest.com/download',
+      'https://hudhudnest.com:8443/download'
+    ]) {
+      expect(isTrustedStoreUrl(url)).withContext(url).toBeFalse();
+    }
+  });
+
   it('✅ يرفض http ونطاقات أخرى ونطاقات تحتوي اسم المتجر كجزء من نطاق آخر وغير الروابط', () => {
     expect(isTrustedStoreUrl('http://play.google.com/x')).toBeFalse();
     expect(isTrustedStoreUrl('https://play.google.com.evil.example/x')).toBeFalse();
