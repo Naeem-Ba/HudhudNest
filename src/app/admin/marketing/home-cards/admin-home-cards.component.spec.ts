@@ -10,7 +10,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { AdminHomeCard } from '../../../core/models/home-cards.model';
-import { AdminHomeCardsComponent } from './admin-home-cards.component';
+import { AdminHomeCardsComponent, TARGET_LANGUAGES_STORAGE_KEY } from './admin-home-cards.component';
 
 const card = (extra: Partial<AdminHomeCard> = {}): AdminHomeCard => ({
   id: 'c1', status: 'Draft', effectiveStatus: 'Draft', priority: 50, startsAtUtc: null, endsAtUtc: null, timeZoneId: 'Asia/Damascus',
@@ -149,8 +149,99 @@ describe('AdminHomeCardsComponent', () => {
       q('hc-enable-de')!.click();
       fixture.detectChanges();
       expect(c.enabledLanguages()).toEqual(['ar', 'de']);
+      // Automatic by default: nothing to type, the hint says it will be translated on save.
+      expect(q('hc-auto-pending')).not.toBeNull();
+      expect(q('hc-title-de')).toBeNull();
+      q('hc-mode-manual-de')!.click();
+      fixture.detectChanges();
+      expect(q('hc-title-de')).not.toBeNull();
       expect(q('hc-completeness')!.textContent).toContain('Deutsch');
       expect(q('hc-preview-lang-de')).not.toBeNull();
+    });
+
+    describe('audience and automatic translation', () => {
+      beforeEach(() => localStorage.removeItem(TARGET_LANGUAGES_STORAGE_KEY));
+      afterEach(() => localStorage.removeItem(TARGET_LANGUAGES_STORAGE_KEY));
+
+      it('offers the office-only and agent-only audiences', async () => {
+        setup();
+        await open();
+        const values = Array.from(el().querySelectorAll<HTMLOptionElement>('select[name="audience"] option')).map(o => o.value);
+        expect(values).toEqual(jasmine.arrayContaining(['Offices', 'Agents']));
+      });
+
+      it('sends an automatic language to the server without text and shows the stored translation afterwards', async () => {
+        const c = setup();
+        api['create'].and.callFake((b: { translations: unknown[] }) => of(card({
+          id: 'a1',
+          translations: [
+            { language: 'ar', title: 'عنوان', description: 'وصف', ctaLabel: null },
+            { language: 'en', title: 'Title', description: 'Text', ctaLabel: null, isAuto: true }
+          ]
+        })));
+        await open();
+        await type('hc-title-ar', 'عنوان');
+        await type('hc-desc-ar', 'وصف');
+        q('hc-lang-en')!.click();
+        fixture.detectChanges();
+        q('hc-enable-en')!.click();
+        fixture.detectChanges();
+        expect(c.willTranslateOnSave('en')).toBeTrue();
+        await c.save();
+        fixture.detectChanges();
+        const body = api['create'].calls.mostRecent().args[0];
+        expect(body.translations[1]).toEqual({ language: 'en', title: '', description: '', ctaLabel: null, isAuto: true });
+        expect(c.willTranslateOnSave('en')).toBeFalse();
+        expect(q('hc-auto-text-en')!.textContent).toContain('Title');
+        expect(q('hc-mode-auto-en')!.getAttribute('aria-pressed')).toBe('true');
+      });
+
+      it('remembers the saved target languages for the next new card', async () => {
+        const c = setup();
+        api['create'].and.returnValue(of(card({
+          id: 'a2',
+          translations: [
+            { language: 'ar', title: 'ع', description: 'و', ctaLabel: null },
+            { language: 'tr', title: 'T', description: 'D', ctaLabel: null, isAuto: true }
+          ]
+        })));
+        await open();
+        await c.save();
+        expect(JSON.parse(localStorage.getItem(TARGET_LANGUAGES_STORAGE_KEY)!)).toEqual(['tr']);
+        c.startNew();
+        expect(c.enabledLanguages()).toEqual(['ar', 'tr']);
+        expect(c.model().languages.tr.auto).toBeTrue();
+      });
+
+      it('ignores a corrupt remembered value', () => {
+        localStorage.setItem(TARGET_LANGUAGES_STORAGE_KEY, '{oops');
+        const c = setup();
+        c.startNew();
+        expect(c.enabledLanguages()).toEqual(['ar']);
+      });
+
+      it('switching back to automatic drops the hand-typed text; switching to manual keeps it', () => {
+        const c = setup();
+        c.startNew();
+        c.patchLanguage('de', { enabled: true });
+        c.setAuto('de', false);
+        c.patchLanguage('de', { title: 'Hallo', description: 'Text' });
+        c.setAuto('de', true);
+        expect(c.model().languages.de.title).toBe('');
+        c.setAuto('de', false);
+        expect(c.model().languages.de.auto).toBeFalse();
+        c.setAuto('ar', true);
+        expect(c.model().languages.ar.auto).toBeFalse();
+      });
+
+      it('shows a server refusal for a missing translation provider in Arabic', async () => {
+        const c = setup();
+        api['create'].and.returnValue(throwError(() => ({ error: { errorCodes: { translations: ['TRANSLATION_UNAVAILABLE:en'] } } })));
+        await open();
+        await c.save();
+        fixture.detectChanges();
+        expect(q('hc-server-problems')!.textContent).toContain('الترجمة التلقائية غير مفعّلة');
+      });
     });
 
     it('saves a new card as a draft through the API with the body built from the editor, and keeps editing it', async () => {
@@ -163,7 +254,7 @@ describe('AdminHomeCardsComponent', () => {
       fixture.detectChanges();
       expect(api['create']).toHaveBeenCalledTimes(1);
       const body = api['create'].calls.mostRecent().args[0];
-      expect(body.translations).toEqual([{ language: 'ar', title: 'عنوان', description: 'وصف', ctaLabel: null }]);
+      expect(body.translations).toEqual([{ language: 'ar', title: 'عنوان', description: 'وصف', ctaLabel: null, isAuto: false }]);
       expect(body.timeZoneId).toBe('Asia/Damascus');
       expect(api['transition']).not.toHaveBeenCalled();
       expect(c.editing()).toBe('new1');
