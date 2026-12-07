@@ -14,6 +14,7 @@ API `appsettings.json`; the jobs take a PostgreSQL advisory lock so only one ins
 | Notifications | Per notification retention job | existing | Implemented |
 | Listing view events | 90 days | existing | Implemented |
 | Contact form messages | 12 months after read (`DataRetention:ContactMessageDays` 365), at most 24 months after arrival (`ContactMessageMaxDays` 730) | `ComplianceRetentionHostedService` | Implemented |
+| Public buy/rent requests (`PublicLeads`) | **Proposed, not approved:** personal data (name, phone, e-mail, notes, address hash) erased 90 days after every office closed the request (`DataRetention:PublicLeadClosedDays`), and at most 365 days after it was sent (`DataRetention:PublicLeadMaxDays`); both are 0 = off by default. Never touches a request an office still works on before the maximum, nor an account under a legal hold. The row stays for statistics (kind, area, budget, status, dates, consent proof) | `ComplianceRetentionHostedService` | Implemented, switched off until the owner approves the periods |
 | Old interest form (Leads) | 12 months after arrival (`LeadDays` 365) | `ComplianceRetentionHostedService` | Implemented |
 | Launch-page waitlist (Supabase) | Delete after the launch notice, at the latest 12 months after sign-up | SQL below, run by the owner in Supabase | Planned (owner action) |
 | Newsletter: unconfirmed request | 30 days after the confirmation link expired (`UnconfirmedNewsletterDays` 30) | `ComplianceRetentionHostedService` | Implemented |

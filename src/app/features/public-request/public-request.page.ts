@@ -8,6 +8,7 @@ import { LookupsApiService, CurrencyLookup, PropertyTypeLookup, StructuredLocati
 import { PropertyApiService } from '../../core/api/property-api.service';
 import { LeadSubmitFailure, PublicLeadsService, classifyLeadFailure } from '../../core/api/public-leads.service';
 import { PHONE_E164_PATTERN, toAsciiDigits } from '../../core/auth/phone-number';
+import { PRIVACY_POLICY_VERSION } from '../../core/models/consent-versions';
 import { LEAD_CONTACT_TIMES, LeadKind, SubmitPublicLeadBody } from '../../core/models/public-lead.model';
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { TurnstileHandle, renderTurnstile } from './turnstile';
@@ -245,6 +246,7 @@ export class PublicRequestPage implements OnInit {
       language: this.lang(),
       privacyConsent: v.privacyConsent,
       marketingConsent: v.marketingConsent,
+      policyVersion: PRIVACY_POLICY_VERSION,
       website: v.website,
       fillMilliseconds: Date.now() - this.openedAt,
       challengeToken: this.challengeToken ?? undefined

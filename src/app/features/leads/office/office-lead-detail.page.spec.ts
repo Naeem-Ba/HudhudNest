@@ -57,6 +57,15 @@ describe('OfficeLeadDetailPage', () => {
     expect(q(f, '[data-testid="lead-property"]')?.getAttribute('href')).toBe('/properties/p1');
   });
 
+  it('after the retention job removed the personal data there is nobody to call, and the page says so', () => {
+    api.open.and.returnValue(of(detail({ customerName: '—', phone: 'erased', personalDataErased: true })));
+    const f = create();
+    expect(q(f, '[data-testid="lead-erased"]')).not.toBeNull();
+    expect(q(f, '[data-testid="lead-call"]')).toBeNull();
+    expect(q(f, '[data-testid="lead-whatsapp"]')).toBeNull();
+    expect(q(f, '[data-testid="lead-copy"]')).toBeNull();
+  });
+
   it('shows the number of competing offices but never their names', () => {
     const f = create();
     expect((f.nativeElement as HTMLElement).textContent).toContain('LEADS.DETAIL.COMPETING_COUNT');

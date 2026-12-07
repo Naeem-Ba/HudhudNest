@@ -1,10 +1,18 @@
-# Privacy policy: structure and change log (version 2026-11-29)
+# Privacy policy: structure and change log (version 2026-12-07)
+
+Version 2026-12-07 (material, replaces 2026-11-29, which was never published): new section 26 "Buy and rent requests
+without an account" (what the public request form collects, purpose and legal basis, who receives a request and what
+they see, the two separate consents, retention and erasure, rights) plus one bullet each in sections 4, 12 and 15.
+Sections 1-25 keep their numbers; the new section is last so no cross-reference moved. **The retention figures in it
+(90 days after closing, 365 days at most) are a proposal that the owner has not approved yet: the text must not be
+published, and the API retention job stays off, until he approves or changes them.** Offices that receive a request are
+described as independent parties bound by the Terms: whether the office terms really bind them is for the lawyer.
 
 Version 2026-11-29 (material, replaces 2026-11-13): section 13 only. Nominatim disclosed in its own entry, and the
 hosting entry corrected (Hostinger instead of Render for the API, Upstash added for caching). Signed-in users are asked
 to accept again. The table lists the changes of 2026-11-13 plus these edits.
 
-Source texts: `public/i18n/legal/{ar,en,de,tr}/privacy.json` (25 sections, same structure in every language, checked by
+Source texts: `public/i18n/legal/{ar,en,de,tr}/privacy.json` (26 sections, same structure in every language, checked by
 `scripts/check-legal-parity.mjs` and `tools/lib/legal-content.test.mjs`). Rendered at `/privacy-policy` (`?lang=de|en|tr|ar`
 shows that language for the visit only). Identity values come from `controller-identity.ts` through `{{TOKENS}}`.
 
@@ -28,6 +36,7 @@ shows that language for the visit only). Identity values come from `controller-i
 | 19 | Newsletter and marketing: separate, unticked, double opt-in, service mail vs marketing, unsubscribe without login, evidence, waitlist separate, no marketing to users by default. |
 | 24 | Changes: version and dates shown, material changes notified in advance, explicit consent where required, editorial changes. |
 | 25 | Contact and complaints to a supervisory authority (Turkish text names the KVKK Board). |
+| 26 | New in 2026-12-07: buy/rent requests without an account (data, purpose and basis, recipients, marketing vs processing consent, retention, rights). |
 
 Turkish adds KVKK references (Art. 5, 9, 11) where they apply. German uses DSGVO article numbering and § 25 TDDDG.
 
