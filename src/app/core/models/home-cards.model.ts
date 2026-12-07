@@ -90,7 +90,7 @@ export type HomeCardEventKind = 'impression' | 'click';
 
 export type HomeCardStatus = 'Draft' | 'Published' | 'Paused' | 'Archived';
 export type HomeCardEffectiveStatus = 'Draft' | 'Scheduled' | 'Published' | 'Paused' | 'Expired' | 'Archived';
-export type HomeCardAudience = 'Everyone' | 'SignedIn' | 'Guests';
+export type HomeCardAudience = 'Everyone' | 'SignedIn' | 'Guests' | 'Offices' | 'Agents';
 export type HomeCardIntent = 'Sale' | 'Rent' | 'ShortStay';
 
 export interface HomeCardTranslation {
@@ -98,6 +98,11 @@ export interface HomeCardTranslation {
   title: string;
   description: string;
   ctaLabel: string | null;
+  /**
+   * Request: true asks the server to translate this language from the Arabic text (the text sent is ignored).
+   * Response: true says the stored text was machine-translated (false = typed by a person).
+   */
+  isAuto?: boolean;
 }
 
 export interface HomeCardTotals {

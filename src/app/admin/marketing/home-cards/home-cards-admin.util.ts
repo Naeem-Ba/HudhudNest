@@ -22,7 +22,8 @@ export const STATUS_LABELS: Record<HomeCardEffectiveStatus, string> = {
 };
 
 export const AUDIENCE_LABELS: Record<HomeCardAudience, string> = {
-  Everyone: 'كل الزوار', SignedIn: 'المسجّلون فقط', Guests: 'الزوار غير المسجّلين فقط'
+  Everyone: 'كل الزوار', SignedIn: 'المسجّلون فقط', Guests: 'الزوار غير المسجّلين فقط',
+  Offices: 'المكاتب العقارية فقط', Agents: 'الوكلاء فقط'
 };
 
 export const INTENT_LABELS: Record<HomeCardIntent, string> = { Sale: 'باحث عن شراء', Rent: 'باحث عن إيجار', ShortStay: 'باحث عن إقامة قصيرة' };
@@ -60,6 +61,10 @@ export function problemMessage(code: string): string {
     case 'LANGUAGE_INVALID': return 'لغة غير معروفة أو مكررة.';
     case 'TEXT_TOO_LONG': return 'نص أطول من الحد المسموح.';
     case 'LANGUAGE_NOT_ENABLED': return 'هذه اللغة غير مفعّلة في البطاقة.';
+    case 'TRANSLATION_NEEDS_ARABIC': return 'الترجمة التلقائية تحتاج نصًا عربيًا مكتملًا (العنوان والوصف).';
+    case 'TRANSLATION_UNAVAILABLE': return `الترجمة التلقائية غير مفعّلة على الخادم (${language}): اكتب النص يدويًا أو فعّل مزوّد الترجمة.`;
+    case 'TRANSLATION_FAILED': return `تعذّرت الترجمة التلقائية إلى ${language}: أعد المحاولة أو اكتب النص يدويًا.`;
+    case 'TRANSLATION_TOO_LONG': return `الترجمة إلى ${language} أطول من المسموح: اختصر النص العربي أو اكتب هذه اللغة يدويًا.`;
     case 'CARD_MUST_BE_ARCHIVED': return 'لا يُحذف إلا ما كان مؤرشفًا: أرشف البطاقة أولًا.';
     default: return 'تعذّر تنفيذ الطلب: راجع الحقول.';
   }
@@ -92,6 +97,12 @@ export function completenessProblems(input: {
   if (!input.translations.some(t => t.language === 'ar')) problems.push('ARABIC_REQUIRED');
 
   for (const t of [...input.translations].sort((a, b) => a.language.localeCompare(b.language))) {
+    // A language marked automatic is filled by the server from the Arabic text: the text is not typed here.
+    if (t.isAuto && t.language !== 'ar') {
+      const arabic = input.translations.find(x => x.language === 'ar');
+      if (!arabic || !arabic.title.trim() || !arabic.description.trim()) problems.push('TRANSLATION_NEEDS_ARABIC');
+      continue;
+    }
     if (!t.title.trim() || !t.description.trim()) problems.push(`LANGUAGE_INCOMPLETE:${t.language}`);
     else if (input.showCta && !(t.ctaLabel ?? '').trim()) problems.push(`CTA_LABEL_MISSING:${t.language}`);
   }
@@ -160,7 +171,8 @@ export function utcIsoToZonedLocal(iso: string | null | undefined, timeZone: str
 
 // ── Editor model <-> API ────────────────────────────────────────────────────────────
 
-export interface EditorLanguage { enabled: boolean; title: string; description: string; ctaLabel: string }
+/** `auto` = the server translates this language from the Arabic text on save (the typed fields are then ignored and shown read-only). */
+export interface EditorLanguage { enabled: boolean; auto: boolean; title: string; description: string; ctaLabel: string }
 
 export interface EditorModel {
   priority: number;
@@ -176,12 +188,14 @@ export interface EditorModel {
   languages: Record<HomeCardLanguage, EditorLanguage>;
 }
 
-export function emptyEditorModel(): EditorModel {
-  const empty = (enabled: boolean): EditorLanguage => ({ enabled, title: '', description: '', ctaLabel: '' });
+/** Languages other than Arabic start as automatic: the common case is "write Arabic once, translate the rest". */
+export function emptyEditorModel(targetLanguages: readonly HomeCardLanguage[] = []): EditorModel {
+  const empty = (enabled: boolean, auto: boolean): EditorLanguage => ({ enabled, auto, title: '', description: '', ctaLabel: '' });
+  const target = (lang: HomeCardLanguage) => targetLanguages.includes(lang);
   return {
     priority: 50, accountAudience: 'Everyone', badge: 'Offer', intents: [], targetGovernorateIds: [], linkUrl: '', showCta: false,
     timeZoneId: 'Asia/Damascus', startsAtLocal: '', endsAtLocal: '',
-    languages: { ar: empty(true), en: empty(false), de: empty(false), tr: empty(false) }
+    languages: { ar: empty(true, false), en: empty(target('en'), true), de: empty(target('de'), true), tr: empty(target('tr'), true) }
   };
 }
 
@@ -190,7 +204,8 @@ export function translationsOf(model: EditorModel): HomeCardTranslation[] {
     .filter(lang => model.languages[lang].enabled)
     .map(lang => {
       const l = model.languages[lang];
-      return { language: lang, title: l.title.trim(), description: l.description.trim(), ctaLabel: l.ctaLabel.trim() || null };
+      if (lang !== 'ar' && l.auto) return { language: lang, title: '', description: '', ctaLabel: null, isAuto: true };
+      return { language: lang, title: l.title.trim(), description: l.description.trim(), ctaLabel: l.ctaLabel.trim() || null, isAuto: false };
     });
 }
 
@@ -214,6 +229,8 @@ export function toUpsert(model: EditorModel): HomeCardUpsert {
 export function previewSlide(model: EditorModel, language: HomeCardLanguage, imageUrl: string | null): HomeSlide | null {
   const l = model.languages[language];
   if (!l?.enabled) return null;
+  // An automatic language has no text until the server has translated it (the first save): nothing to preview before that.
+  if (language !== 'ar' && l.auto && !l.title.trim()) return null;
   const link = model.linkUrl.trim();
   return {
     kind: 'promo', id: 'preview', reason: 'campaign', property: null,

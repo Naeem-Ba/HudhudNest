@@ -1,6 +1,6 @@
 import { HomeCardTranslation } from '../../../core/models/home-cards.model';
 import {
-  completenessProblems, emptyEditorModel, extractErrorCodes, linkProblem, previewSlide, problemMessage, toUpsert, translationsOf,
+  AUDIENCE_LABELS, completenessProblems, emptyEditorModel, extractErrorCodes, linkProblem, previewSlide, problemMessage, toUpsert, translationsOf,
   utcIsoToZonedLocal, zonedLocalToUtcIso
 } from './home-cards-admin.util';
 
@@ -117,12 +117,12 @@ describe('home-cards admin util', () => {
 
     it('sends only enabled languages, trimmed, with an empty button label as null', () => {
       const m = emptyEditorModel();
-      m.languages.ar = { enabled: true, title: '  مرحبا ', description: ' نص ', ctaLabel: '  ' };
-      m.languages.en = { enabled: true, title: 'Hi', description: 'Text', ctaLabel: 'Go' };
-      m.languages.de = { enabled: false, title: 'ignored', description: 'ignored', ctaLabel: 'ignored' };
+      m.languages.ar = { enabled: true, auto: false, title: '  مرحبا ', description: ' نص ', ctaLabel: '  ' };
+      m.languages.en = { enabled: true, auto: false, title: 'Hi', description: 'Text', ctaLabel: 'Go' };
+      m.languages.de = { enabled: false, auto: false, title: 'ignored', description: 'ignored', ctaLabel: 'ignored' };
       expect(translationsOf(m)).toEqual([
-        { language: 'ar', title: 'مرحبا', description: 'نص', ctaLabel: null },
-        { language: 'en', title: 'Hi', description: 'Text', ctaLabel: 'Go' }
+        { language: 'ar', title: 'مرحبا', description: 'نص', ctaLabel: null, isAuto: false },
+        { language: 'en', title: 'Hi', description: 'Text', ctaLabel: 'Go', isAuto: false }
       ]);
     });
 
@@ -142,7 +142,7 @@ describe('home-cards admin util', () => {
 
     it('previews exactly what a visitor would get, per language, and nothing for a disabled language', () => {
       const m = emptyEditorModel();
-      m.languages.ar = { enabled: true, title: 'عرض', description: 'وصف', ctaLabel: 'افتح' };
+      m.languages.ar = { enabled: true, auto: false, title: 'عرض', description: 'وصف', ctaLabel: 'افتح' };
       m.showCta = true;
       m.linkUrl = 'https://example.com';
       const slide = previewSlide(m, 'ar', '/img.png')!;
@@ -150,6 +150,64 @@ describe('home-cards admin util', () => {
       expect(slide.promo).toEqual(jasmine.objectContaining({ title: 'عرض', ctaLabel: 'افتح', linkIsExternal: true, imageUrl: '/img.png', language: 'ar' }));
       expect(previewSlide(m, 'de', null)).toBeNull();
       expect(previewSlide({ ...m, showCta: false }, 'ar', null)!.promo!.ctaLabel).toBeNull();
+    });
+  });
+
+  describe('audiences and automatic translation', () => {
+    it('labels the office-only and agent-only audiences', () => {
+      expect(AUDIENCE_LABELS.Offices).toContain('المكاتب');
+      expect(AUDIENCE_LABELS.Agents).toContain('الوكلاء');
+    });
+
+    it('starts other languages as automatic, enabled only when remembered as target languages', () => {
+      const none = emptyEditorModel();
+      expect(none.languages.en).toEqual(jasmine.objectContaining({ enabled: false, auto: true }));
+      expect(none.languages.ar.auto).toBeFalse();
+      const remembered = emptyEditorModel(['en', 'tr']);
+      expect(translationsOf(remembered).map(t => t.language)).toEqual(['ar', 'en', 'tr']);
+      expect(remembered.languages.de.enabled).toBeFalse();
+    });
+
+    it('asks the server to translate an automatic language and sends no text for it', () => {
+      const m = emptyEditorModel(['en']);
+      m.languages.ar = { ...m.languages.ar, title: 'عرض', description: 'وصف' };
+      m.languages.en = { ...m.languages.en, title: 'stale', description: 'stale' };
+      expect(translationsOf(m)).toEqual([
+        { language: 'ar', title: 'عرض', description: 'وصف', ctaLabel: null, isAuto: false },
+        { language: 'en', title: '', description: '', ctaLabel: null, isAuto: true }
+      ]);
+    });
+
+    it('Arabic can never be automatic', () => {
+      const m = emptyEditorModel();
+      m.languages.ar.auto = true;
+      expect(translationsOf(m)[0].isAuto).toBeFalse();
+    });
+
+    it('an automatic language only needs complete Arabic, not its own text or button label', () => {
+      const ar = { language: 'ar', title: 'عرض', description: 'وصف', ctaLabel: 'افتح' };
+      const en = { language: 'en', title: '', description: '', ctaLabel: null, isAuto: true };
+      const base: Parameters<typeof completenessProblems>[0] = { translations: [ar, en], showCta: true, linkUrl: '/search', startsAtUtc: null, endsAtUtc: null, now: NOW };
+      expect(completenessProblems(base)).toEqual([]);
+      const noArabic = { ...base, translations: [{ ...ar, title: '' }, en] };
+      expect(completenessProblems(noArabic)).toContain('TRANSLATION_NEEDS_ARABIC');
+      const manual = { ...base, translations: [ar, { ...en, isAuto: false }] };
+      expect(completenessProblems(manual)).toContain('LANGUAGE_INCOMPLETE:en');
+    });
+
+    it('shows nothing to preview for an automatic language until it has been translated', () => {
+      const m = emptyEditorModel(['en']);
+      m.languages.ar = { ...m.languages.ar, title: 'عرض', description: 'وصف' };
+      expect(previewSlide(m, 'en', null)).toBeNull();
+      m.languages.en = { ...m.languages.en, title: 'Offer', description: 'Text' };
+      expect(previewSlide(m, 'en', null)!.promo!.title).toBe('Offer');
+    });
+
+    it('explains the translation errors in Arabic with the language name', () => {
+      expect(problemMessage('TRANSLATION_UNAVAILABLE:en')).toContain('English');
+      expect(problemMessage('TRANSLATION_FAILED:de')).toContain('Deutsch');
+      expect(problemMessage('TRANSLATION_TOO_LONG:tr')).toContain('Türkçe');
+      expect(problemMessage('TRANSLATION_NEEDS_ARABIC')).toContain('عربيًا');
     });
   });
 });
