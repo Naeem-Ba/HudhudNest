@@ -20,7 +20,11 @@
   "stores": {
     "_comment": "Used only by the /download page (tools/generate-download-page.mjs). Set published to true ONLY once the app is live in that store; until then the page says 'coming soon' and never redirects. The Google Play address is derived from android.package, the App Store address from appStoreId (digits only, no 'id' prefix). No other address is ever accepted. See docs/DEEP-LINKS.md.",
     "android": { "published": false },
-    "ios": { "published": false, "appStoreId": "" }
+    "ios": { "published": false, "appStoreId": "" },
+    "_otherStores": "status: hidden (nothing shown) | in-review (only after a real submission) | published (only after the listing was opened and checked) | unavailable. Huawei needs appId (C + digits), Uptodown needs slug (<slug>.en.uptodown.com); Palm Store has no link.",
+    "huawei": { "status": "hidden", "appId": "" },
+    "palm": { "status": "hidden" },
+    "uptodown": { "status": "hidden", "slug": "" }
   },
   "downloads": {
     "_comment": "Direct Android download offered on /download (tools/lib/android-release.mjs). urlPrefix is the ONLY place a download address may live: the public releases repository. The offered file is described by downloads/android-release.json (set approved:true there, in a reviewed PR, only after the APK is uploaded and checked). See docs/ANDROID-DIRECT-DOWNLOAD-AR.md.",

@@ -19,6 +19,7 @@ import {
   buildQrSvg,
   downloadPageUrl,
   renderRedirectsBlock,
+  resolveAltStores,
   resolveStores
 } from './download-page.mjs';
 import { expectedApkUrl, resolveAllowedPrefix, selectOfferedRelease } from './android-release.mjs';
@@ -246,6 +247,63 @@ test('selectOfferedRelease: no file, a draft or an approved manifest', () => {
   assert.equal(selectOfferedRelease({ ...RELEASE, approved: false }, config), null);
   assert.equal(selectOfferedRelease(RELEASE, config).versionName, '1.2.0');
   assert.throws(() => selectOfferedRelease({ ...RELEASE, url: 'https://evil.example/x.apk' }, config), /url must be exactly/);
+});
+
+// ---- the other Android stores ---------------------------------------------------------------------------------
+
+const withAlt = alt => ({ ...config, stores: { ...config.stores, ...alt } });
+
+test('other stores: hidden by default, so the committed page names none of them in a card', () => {
+  assert.deepEqual(resolveAltStores(config), []);
+  assert.doesNotMatch(bodyOf(buildDownloadPage(config).html), /card--huawei|card--palm|card--uptodown/);
+});
+
+test('other stores: in review or unavailable says so and links nowhere', () => {
+  const html = bodyOf(buildDownloadPage(withAlt({ huawei: { status: 'in-review', appId: 'C101234567' }, uptodown: { status: 'unavailable' } })).html);
+  assert.equal((html.match(/card--huawei/g) ?? []).length, 4);
+  assert.match(html, /We submitted the app to Huawei AppGallery/);
+  assert.match(html, /Downloading from Uptodown is temporarily unavailable/);
+  assert.doesNotMatch(html, /appgallery\.huawei|uptodown\.com/);
+});
+
+test('other stores: published links are built from the validated id; Palm Store gets instructions, not a link', () => {
+  const html = bodyOf(buildDownloadPage(withAlt({
+    huawei: { status: 'published', appId: 'C101234567' },
+    palm: { status: 'published' },
+    uptodown: { status: 'published', slug: 'hudhudnest' }
+  })).html);
+  assert.equal(html.split('<a class="btn" href="https://appgallery.huawei.com/app/C101234567">').length - 1, 4);
+  assert.equal(html.split('<a class="btn" href="https://hudhudnest.en.uptodown.com/android">').length - 1, 4);
+  assert.match(html, /in the Palm Store app on your Infinix, TECNO or itel phone/);
+  assert.equal((html.match(/<a class="btn"/g) ?? []).length, 8);
+});
+
+test('other stores: a bad status or id fails the build, and published needs its id', () => {
+  assert.throws(() => resolveAltStores(withAlt({ palm: { status: 'live' } })), /must be one of/);
+  assert.throws(() => resolveAltStores(withAlt({ huawei: { status: 'published' } })), /appId is empty/);
+  for (const appId of ['101234567', 'C1', 'C101234567/../x', 'https://evil.example']) {
+    assert.throws(() => resolveAltStores(withAlt({ huawei: { status: 'hidden', appId } })), /Invalid stores.huawei.appId/, appId);
+  }
+  for (const slug of ['evil.example', 'a/b', 'x?y', '-a', 'A']) {
+    assert.throws(() => resolveAltStores(withAlt({ uptodown: { status: 'hidden', slug } })), /Invalid stores.uptodown.slug/, slug);
+  }
+});
+
+test('every language the page ships has a style rule that shows it (Turkish was once invisible)', () => {
+  const { html } = buildDownloadPage(config);
+  const languages = [...html.matchAll(/data-set-lang="([a-z]{2})"/g)].map(match => match[1]);
+  assert.equal(languages.length, 4);
+  for (const lang of languages) {
+    assert.ok(html.includes(`html[data-lang="${lang}"] [data-l="${lang}"]`), lang);
+  }
+});
+
+test('the direct card links the version history and says what does not work without Google services', () => {
+  const html = bodyOf(pageWith(RELEASE).html);
+  assert.equal(html.split('href="/download/releases"').length - 1, 4);
+  assert.match(html, /On phones without Google services/);
+  assert.match(html, /3 Kasım 2026/);
+  assert.match(read('public/_redirects'), /^\/download\/releases\s+https:\/\/github\.com\/Naeem-Ba\/HudhudNest-Releases\/releases\s+302!/m);
 });
 
 // ---- the page itself ---------------------------------------------------------------------------------------

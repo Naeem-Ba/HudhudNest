@@ -12,6 +12,9 @@
 //     is read anywhere in the page's script.
 //   * While a store is not published (stores.<os>.published !== true) no store address is emitted at all; the
 //     card says it is not available yet and offers the website. No disabled-looking link ever points anywhere.
+//   * The other Android stores (stores.huawei / stores.palm / stores.uptodown) are shown only after a real
+//     submission: status "hidden" (default) emits nothing, "in-review" and "unavailable" say so without any link,
+//     and only "published" emits a link, built here from a validated id (never a free-form address).
 //   * The QR code encodes exactly https://<host>/download, with <host> taken from the same config.
 //   * No analytics, no third-party script, no web font. The CSP is still report-only (netlify.toml), so inline
 //     script/style are allowed, but nothing here loads from another origin.
@@ -23,6 +26,10 @@ import { androidVersionLabel, bytesToHuman } from './android-release.mjs';
 const HOST = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i;
 const ANDROID_PACKAGE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/i;
 const APP_STORE_ID = /^\d{6,12}$/;
+const HUAWEI_APP_ID = /^C\d{6,12}$/;
+const UPTODOWN_SLUG = /^[a-z0-9]([a-z0-9-]{0,60}[a-z0-9])?$/;
+
+const STORE_STATUSES = ['hidden', 'in-review', 'published', 'unavailable'];
 
 const LANGS = ['ar', 'en', 'de', 'tr'];
 
@@ -61,6 +68,14 @@ const TEXT = {
       'إن انقطع التنزيل أو لم يكتمل فاحذف الملف وأعد التنزيل، فالملف الناقص لا يُثبَّت.'
     ],
     switchNote: 'لا تخلط المصدرين: النسخة المنزَّلة مباشرة لا تتحدّث عبر Google Play، والانتقال إلى نسخة المتجر لاحقًا يتطلب حذف التطبيق أولًا (تُحذف بياناته المحلية على الهاتف، ويبقى حسابك محفوظًا).',
+    inReview: 'قيد المراجعة',
+    down: 'متوقف مؤقتًا',
+    inReviewText: 'أرسلنا التطبيق إلى {store} وننتظر الموافقة.',
+    downText: 'التنزيل من {store} متوقف مؤقتًا. استخدم طريقة أخرى من هذه الصفحة.',
+    open: 'فتح في {store}',
+    palmFind: 'ابحث عن «HudhudNest» داخل تطبيق Palm Store على هاتف Infinix أو TECNO أو itel.',
+    previous: 'الإصدارات السابقة',
+    noGms: 'على الهواتف التي لا تحتوي خدمات Google (مثل هواتف Huawei الحديثة): سجّل الدخول بالبريد أو برقم الهاتف، أما الدخول بحساب Google وإشعارات الهاتف فلا يعملان.',
     iosNote: 'لا يوجد ملف تثبيت مباشر لـ iPhone. الطريقة الوحيدة هي App Store عند نشر التطبيق فيه.',
     desktopNote: 'أنت تتصفح من حاسوب. امسح الرمز بكاميرا هاتفك لفتح هذه الصفحة عليه.',
     web: 'افتح الموقع',
@@ -105,6 +120,14 @@ const TEXT = {
       'If the download was interrupted or incomplete, delete the file and download it again. An incomplete file will not install.'
     ],
     switchNote: 'Do not mix the two sources: a directly downloaded copy is not updated through Google Play, and switching to the store version later means uninstalling first (the local data on the phone is removed; your account stays saved).',
+    inReview: 'In review',
+    down: 'Temporarily unavailable',
+    inReviewText: 'We submitted the app to {store} and are waiting for approval.',
+    downText: 'Downloading from {store} is temporarily unavailable. Use another option on this page.',
+    open: 'Open in {store}',
+    palmFind: 'Search for “HudhudNest” in the Palm Store app on your Infinix, TECNO or itel phone.',
+    previous: 'Previous versions',
+    noGms: 'On phones without Google services (such as recent Huawei models): sign in with your email or phone number. Google sign-in and phone notifications do not work there.',
     iosNote: 'There is no direct install file for iPhone. The App Store is the only way, once the app is published there.',
     desktopNote: 'You are browsing from a computer. Scan the code with your phone camera to open this page on it.',
     web: 'Open the website',
@@ -149,6 +172,14 @@ const TEXT = {
       'Wurde der Download unterbrochen oder ist er unvollständig, löschen Sie die Datei und laden Sie sie erneut herunter. Eine unvollständige Datei lässt sich nicht installieren.'
     ],
     switchNote: 'Mischen Sie die beiden Quellen nicht: Eine direkt heruntergeladene Version wird nicht über Google Play aktualisiert, und der spätere Wechsel zur Store-Version erfordert zuerst das Deinstallieren (die lokalen Daten auf dem Handy werden entfernt, Ihr Konto bleibt erhalten).',
+    inReview: 'In Prüfung',
+    down: 'Vorübergehend nicht verfügbar',
+    inReviewText: 'Wir haben die App bei {store} eingereicht und warten auf die Freigabe.',
+    downText: 'Der Download über {store} ist vorübergehend nicht verfügbar. Nutzen Sie eine andere Möglichkeit auf dieser Seite.',
+    open: 'In {store} öffnen',
+    palmFind: 'Suchen Sie in der Palm-Store-App auf Ihrem Infinix-, TECNO- oder itel-Handy nach „HudhudNest“.',
+    previous: 'Frühere Versionen',
+    noGms: 'Auf Handys ohne Google-Dienste (z. B. neuere Huawei-Modelle): Melden Sie sich mit E-Mail oder Telefonnummer an. Die Google-Anmeldung und Handy-Benachrichtigungen funktionieren dort nicht.',
     iosNote: 'Für das iPhone gibt es keine direkte Installationsdatei. Der App Store ist der einzige Weg, sobald die App dort veröffentlicht ist.',
     desktopNote: 'Sie surfen am Computer. Scannen Sie den Code mit der Handykamera, um diese Seite auf dem Handy zu öffnen.',
     web: 'Website öffnen',
@@ -193,6 +224,14 @@ const TEXT = {
       'İndirme yarıda kesildiyse veya tamamlanmadıysa dosyayı silip yeniden indirin. Eksik bir dosya kurulmaz.'
     ],
     switchNote: 'İki kaynağı karıştırmayın: doğrudan indirilen kopya Google Play üzerinden güncellenmez ve daha sonra mağaza sürümüne geçmek önce kaldırmayı gerektirir (telefondaki yerel veriler silinir; hesabınız kayıtlı kalır).',
+    inReview: 'İncelemede',
+    down: 'Geçici olarak kullanılamıyor',
+    inReviewText: 'Uygulamayı {store} mağazasına gönderdik, onay bekliyoruz.',
+    downText: '{store} üzerinden indirme geçici olarak kullanılamıyor. Bu sayfadaki başka bir seçeneği kullanın.',
+    open: '{store} içinde aç',
+    palmFind: 'Infinix, TECNO veya itel telefonunuzdaki Palm Store uygulamasında “HudhudNest” araması yapın.',
+    previous: 'Önceki sürümler',
+    noGms: 'Google hizmetleri olmayan telefonlarda (örneğin yeni Huawei modelleri): e-posta veya telefon numarasıyla giriş yapın. Google ile giriş ve telefon bildirimleri bu cihazlarda çalışmaz.',
     iosNote: 'iPhone için doğrudan kurulum dosyası yoktur. Uygulama yayınlandığında tek yol App Store\'dur.',
     desktopNote: 'Bir bilgisayardan göz atıyorsunuz. Bu sayfayı telefonunuzda açmak için kodu telefon kameranızla tarayın.',
     web: 'Web sitesini aç',
@@ -281,6 +320,47 @@ export function resolveStores(config) {
   };
 }
 
+/** The other Android stores, in the order the page lists them. url() is the only way an address is built. */
+const ALT_STORES = [
+  {
+    key: 'huawei',
+    name: 'Huawei AppGallery',
+    idField: 'appId',
+    pattern: HUAWEI_APP_ID,
+    hint: 'C followed by digits, e.g. C101234567',
+    url: id => `https://appgallery.huawei.com/app/${id}`
+  },
+  // Palm Store has no confirmed public web address: the card tells people to search inside the store app.
+  { key: 'palm', name: 'Palm Store' },
+  {
+    key: 'uptodown',
+    name: 'Uptodown',
+    idField: 'slug',
+    pattern: UPTODOWN_SLUG,
+    hint: 'the sub-domain of the app page, e.g. hudhudnest for hudhudnest.en.uptodown.com',
+    url: id => `https://${id}.en.uptodown.com/android`
+  }
+];
+
+/** The other stores that must appear on the page (status other than "hidden"). A malformed value fails the build. */
+export function resolveAltStores(config) {
+  return ALT_STORES.flatMap(store => {
+    const entry = config?.stores?.[store.key];
+    const status = entry?.status ?? 'hidden';
+    if (!STORE_STATUSES.includes(status)) {
+      throw new Error(`stores.${store.key}.status in deep-links.config.json must be one of ${STORE_STATUSES.join(', ')}, got ${JSON.stringify(status)}.`);
+    }
+    const id = store.idField ? String(entry?.[store.idField] ?? '').trim() : '';
+    if (id && !store.pattern.test(id)) {
+      throw new Error(`Invalid stores.${store.key}.${store.idField} in deep-links.config.json: "${id}" (${store.hint}).`);
+    }
+    if (status === 'published' && store.idField && !id) {
+      throw new Error(`stores.${store.key}.status is "published" but stores.${store.key}.${store.idField} is empty in deep-links.config.json.`);
+    }
+    return status === 'hidden' ? [] : [{ key: store.key, name: store.name, status, url: status === 'published' && id ? store.url(id) : '' }];
+  });
+}
+
 /**
  * The QR code as a compact, deterministic SVG: one path of merged horizontal runs, black on a white square
  * with the 4-module quiet zone the standard asks for. White stays white in dark mode, or phones cannot read it.
@@ -331,7 +411,7 @@ function fact(label, valueHtml) {
 }
 
 function formatReleaseDate(isoDate, lang) {
-  const locale = { ar: 'ar-u-nu-latn', en: 'en-GB', de: 'de-DE' }[lang];
+  const locale = { ar: 'ar-u-nu-latn', en: 'en-GB', de: 'de-DE', tr: 'tr-TR' }[lang];
   return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${isoDate}T00:00:00Z`));
 }
 
@@ -368,6 +448,20 @@ function iosCard(text, stores) {
   ].join('\n');
 }
 
+function altStoreCard(text, store) {
+  const withName = value => escapeHtml(value.replace('{store}', store.name));
+  let body;
+  if (store.status === 'published') {
+    body = store.url
+      ? `<a class="btn" href="${escapeHtml(store.url)}">${withName(text.open)}</a>`
+      : `<p class="muted">${escapeHtml(text.palmFind)}</p>`;
+  } else {
+    const [tag, line] = store.status === 'in-review' ? [text.inReview, text.inReviewText] : [text.down, text.downText];
+    body = `<p class="muted"><span class="tag">${escapeHtml(tag)}</span> ${withName(line)}</p>`;
+  }
+  return [`<article class="card card--android card--${store.key}">`, `  <h2>${escapeHtml(store.name)}</h2>`, `  ${body}`, '</article>'].join('\n');
+}
+
 /** Marks a value netlify/edge-functions/download-latest.mjs replaces when a newer release is published. */
 function live(name, valueHtml) {
   return `<!--release:${name}-->${valueHtml}<!--/release:${name}-->`;
@@ -389,6 +483,7 @@ function directCard(lang, text, release, recommended) {
     '  </dl>',
     `  <a class="btn" href="/download/android">${escapeHtml(text.directButton)}</a>`,
     `  <p class="muted small">${escapeHtml(text.directWarning)}</p>`,
+    `  <p class="small"><a class="more" href="/download/releases">${escapeHtml(text.previous)}</a></p>`,
     '</article>'
   ].join('\n');
 }
@@ -401,6 +496,7 @@ function helpBlock(text, release) {
     '  <ol>',
     ...text.helpSteps.map(step => `    <li>${stepHtml(step, fileName)}</li>`),
     '  </ol>',
+    `  <p class="muted small">${escapeHtml(text.noGms)}</p>`,
     `  <p class="muted small">${escapeHtml(text.switchNote)}</p>`,
     '</details>'
   ].join('\n');
@@ -410,7 +506,7 @@ function apkFileNameFor(release) {
   return `HudhudNest-${release.versionName}.apk`;
 }
 
-function copyBlock(lang, stores, release) {
+function copyBlock(lang, stores, altStores, release) {
   const text = TEXT[lang];
   const recommended = androidRecommendation(stores, release);
 
@@ -421,6 +517,7 @@ function copyBlock(lang, stores, release) {
     '  <div class="cards">',
     playCard(text, stores, recommended === 'play').replace(/^/gm, '    '),
     ...(release ? [directCard(lang, text, release, recommended === 'direct').replace(/^/gm, '    ')] : []),
+    ...altStores.map(store => altStoreCard(text, store).replace(/^/gm, '    ')),
     iosCard(text, stores).replace(/^/gm, '    '),
     '  </div>',
     ...(release ? [helpBlock(text, release).replace(/^/gm, '  ')] : []),
@@ -505,7 +602,8 @@ main > header { display: flex; justify-content: space-between; align-items: cent
 .lang button[aria-pressed="true"] { border-color: var(--gold-dark); box-shadow: inset 0 0 0 1px var(--gold-dark); }
 [data-l] { display: none; }
 html:not([data-lang]) [data-l="ar"], html[data-lang="ar"] [data-l="ar"],
-html[data-lang="en"] [data-l="en"], html[data-lang="de"] [data-l="de"] { display: block; }
+html[data-lang="en"] [data-l="en"], html[data-lang="de"] [data-l="de"],
+html[data-lang="tr"] [data-l="tr"] { display: block; }
 h1 { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.3; }
 h2 { margin: 0 0 8px; font-size: 1.125rem; line-height: 1.4; }
 .lead { margin: 0 0 20px; color: var(--muted); }
@@ -526,6 +624,7 @@ html[data-os="ios"] .card--ios { order: -1; }
   background: var(--tag-bg); color: var(--tag-text); }
 .muted { margin: 0 0 12px; color: var(--muted); }
 .small { font-size: 0.875rem; }
+.more { color: var(--text); text-underline-offset: 3px; }
 .facts { display: grid; gap: 8px; margin: 0 0 16px; }
 .facts > div { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 8px; }
 .facts dt { color: var(--muted); font-size: 0.9375rem; }
@@ -588,6 +687,7 @@ export function applyRedirectsBlock(text, release) {
 export function buildDownloadPage(config, { release = null, indexable = false } = {}) {
   const url = downloadPageUrl(config);
   const stores = resolveStores(config);
+  const altStores = resolveAltStores(config);
   const qrSvg = buildQrSvg(url, { label: TEXT.en.qrAlt });
   const origin = url.slice(0, -'/download'.length);
 
@@ -620,6 +720,7 @@ export function buildDownloadPage(config, { release = null, indexable = false } 
     '<meta property="og:locale" content="ar_AR">',
     '<meta property="og:locale:alternate" content="en_US">',
     '<meta property="og:locale:alternate" content="de_DE">',
+    '<meta property="og:locale:alternate" content="tr_TR">',
     '<meta name="twitter:card" content="summary_large_image">',
     `<style>\n${STYLE}\n</style>`,
     '</head>',
@@ -635,7 +736,7 @@ export function buildDownloadPage(config, { release = null, indexable = false } 
     '    </ul>',
     '  </header>',
     '  <section>',
-    ...LANGS.map(lang => copyBlock(lang, stores, release).replace(/^/gm, '    ')),
+    ...LANGS.map(lang => copyBlock(lang, stores, altStores, release).replace(/^/gm, '    ')),
     '  </section>',
     '  <figure class="qr">',
     `    ${qrSvg.trim()}`,
