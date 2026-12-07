@@ -64,6 +64,9 @@ export function routeForNotification(item: Pick<NotificationItem, 'type' | 'targ
       return ['/pricing'];
     case 'billing':
       return ['/payments'];
+    case 'admin-lead':
+      // Addressed to an administrator: a request that found no office (the id is the lead id).
+      return entityId ? ['/admin/leads', entityId] : ['/admin/leads'];
     case 'admin-contact':
       return entityId ? ['/admin/messages', entityId] : ['/admin/messages'];
     case 'notifications':

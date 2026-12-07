@@ -40,6 +40,8 @@ export interface SubmitPublicLeadBody {
   language?: string;
   privacyConsent: boolean;
   marketingConsent: boolean;
+  /** The privacy-policy version shown to the visitor; the API keeps it as consent evidence. */
+  policyVersion?: string;
   /** Hidden trap field; always empty for a person. */
   website?: string;
   fillMilliseconds?: number;
@@ -85,6 +87,8 @@ export interface OfficeLeadDetail {
   status: LeadAssignmentStatus; lastOutcome: LeadContactOutcome; receivedAt: string; viewedAt: string | null; firstContactedAt: string | null;
   property: LeadPropertyRef | null; otherOfficesCount: number; isAccountRequest: boolean;
   notes: OfficeLeadNote[]; history: OfficeLeadHistory[];
+  /** True once the retention job removed the personal data: nobody can be contacted any more. */
+  personalDataErased?: boolean;
 }
 
 export interface CoverageArea { id: string; governorateId: number; districtId: number | null; }
@@ -116,6 +120,8 @@ export interface AdminLeadDetail {
   personsCount: number | null; rentMonths: number | null;
   status: LeadStatus; isAccountRequest: boolean; marketingConsent: boolean; createdAt: string; distributedAt: string | null; rounds: number;
   property: LeadPropertyRef | null; offices: AdminLeadOffice[];
+  /** True once the retention job removed the personal data; name and phone are then placeholders. */
+  personalDataErased?: boolean; privacyPolicyVersion?: string | null; marketingConsentWithdrawnAt?: string | null;
 }
 
 export interface AdminLeadStats {

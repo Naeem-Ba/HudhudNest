@@ -38,6 +38,8 @@ export async function renderTurnstile(
     const api = await loadScript();
     const id = api.render(container, {
       sitekey: siteKey,
+      // The API refuses a token solved for any other action.
+      action: 'public-lead',
       callback: (token: string) => onToken(token),
       'error-callback': () => onFail(),
       'expired-callback': () => onFail()

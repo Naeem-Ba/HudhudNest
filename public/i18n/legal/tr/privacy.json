@@ -62,7 +62,8 @@
             "İletişim formu: ad, e-posta adresi, konu ve mesaj metni.",
             "Açılış sayfasındaki bekleme listesi: e-posta adresiniz veya WhatsApp numaranız, isteğe bağlı ilginiz (satın alma, kiralama veya kısa süreli konaklama), sayfanın dili ve onayınızın zamanı. Bunları yalnızca Platform'un açıldığını size bildirmek için kullanırız. Daha önce eski ilgi formu üzerinden kaydolduysanız, gönderdiğiniz ad, telefon numarası, şehir, kullanıcı türü ve notları saklıyor olabiliriz.",
             "Bülten (isteğe bağlı): e-posta adresiniz, diliniz ve abonelik talebinizin, onayınızın ve iptalinizin kaydı (bkz. bölüm 19).",
-            "Plan seçimi: seçtiğiniz abonelik planı ve durumu. Şu anda Platform'da ödeme kartı bilgilerini toplamıyoruz."
+            "Plan seçimi: seçtiğiniz abonelik planı ve durumu. Şu anda Platform'da ödeme kartı bilgilerini toplamıyoruz.",
+            "Hesapsız satın alma ve kiralama talepleri: ad, telefon, isteğe bağlı e-posta, talep ayrıntıları ve onay kanıtı (bölüm 26)."
           ]
         }
       ]
@@ -218,6 +219,7 @@
             "Adımıza veri işleyen hizmet sağlayıcılarla (13. bölüm).",
             "Birlikte çalışmayı seçtiğiniz ofisler veya değerleme ofisleriyle, talebiniz ve rızanız kapsamında.",
             "Yasaların gerektirdiği hâllerde veya hakları, güvenliği ve emniyeti korumak için makamlar, mahkemeler veya diğer taraflarla.",
+            "Hesapsız gönderdiğiniz satın alma veya kiralama talebinin dağıtıldığı emlak ofisleriyle, bölüm 26'daki kurallara göre.",
             "Bir birleşme, devralma veya yeniden yapılandırma kapsamında, bu Politika'ya tabi olarak veya size bildirim yapılarak."
           ]
         }
@@ -284,6 +286,7 @@
             "Bülten: aboneliğiniz devam ettiği sürece. Onaylanmamış bir talep, onay bağlantısının süresi dolduktan 30 gün sonra silinir. Abonelikten çıktıktan sonra onay ve iptal kanıtını üç yıl saklarız; ardından e-posta adresini siler ve ona bir daha pazarlama iletisi göndermemek için yalnızca kriptografik özetini tutarız.",
             "Koşulları ve bu Politikayı kabul ettiğinize ilişkin kayıtlar: hesap var olduğu sürece, sonrasında ise geçerli zamanaşımı süreleri dolana kadar hak ve yükümlülükleri ispat etmek için gerektiği kadar.",
             "Anlık bildirim belirteçleri: bildirimleri kapatana veya hesabınızı silene kadar.",
+            "Hesapsız satın alma ve kiralama talepleri: kişisel veriler kapatıldıktan 90 gün sonra ve gönderilmesinden en geç 365 gün sonra kaldırılır; kişisel veri içermeyen istatistiksel bir kayıt kalır (bölüm 26).",
             "Yedekler: şifrelenir ve bir plana göre döndürülür (her 48 saatte bir, ardından 30 gün boyunca günlük, 12 hafta boyunca haftalık ve 12 ay boyunca aylık). Canlı sistemlerimizden silinen veriler, süreleri dolana kadar eski yedeklerde kalır ve silme işlemini yeniden uygulamadan bunlardan canlı sistemlere veri geri yüklemeyiz."
           ]
         },
@@ -422,6 +425,57 @@
         },
         {
           "p": "Böyle bir makamın bulunduğu ve hukukun size bu hakkı tanıdığı durumlarda, yaşadığınız veya çalıştığınız ya da iddia edilen ihlalin gerçekleştiği ülkedeki veri koruma denetim makamına (Türkiye'de Kişisel Verileri Koruma Kurulu) şikâyette bulunma hakkınız vardır. Konuyu çözmeye çalışabilmemiz için önce bizimle iletişime geçmenizi rica ederiz."
+        }
+      ]
+    },
+    {
+      "heading": "Hesapsız satın alma ve kiralama talepleri",
+      "blocks": [
+        {
+          "p": "Hesap oluşturmadan, «Satın alma veya kiralama talebi» formu aracılığıyla satın alma ya da uzun dönemli kiralama talebi gönderebilirsiniz. Bu bölüm, özellikle bu formun verileriyle ne yaptığımızı açıklar ve bu Politika'nın diğer bölümleriyle birlikte okunmalıdır. Kısa süreli konaklamanın ayrı bir rezervasyon akışı vardır ve bu bölümün kapsamında değildir."
+        },
+        {
+          "p": "Form aracılığıyla topladıklarımız:"
+        },
+        {
+          "ul": [
+            "Adınız, ülke kodlu telefon numaranız, tercih ettiğiniz iletişim şekli (arama veya WhatsApp) ve size uygun olan gün saati.",
+            "E-posta adresiniz: isteğe bağlı.",
+            "Talebin kendisi: türü (satın alma veya kiralama), il, ilçe ve mahalle, varsa başladığınız ilan, mülk türü, bütçe ve para birimi, kiralama talebinde kişi sayısı ve kiralama süresi ve kendinizin yazdığı notlar. Notlara, talebin gerektirmediği hassas veriler yazmayın.",
+            "Gönderirken oturum açmışsanız talep hesabınıza bağlanır; aksi halde hesapsız kalır.",
+            "Kötüye kullanımı ve tekrarı önlemek için: IP adresinizin, adrese geri çevrilemeyen anahtarlı (HMAC) bir karması; yalnızca tekrarlanan talepleri saymak için kullanılır. IP adresinin kendisini talebin yanında saklamayız, ancak 5. bölümde açıklandığı gibi istek sınırlarını uygulamak için kısa süreyle işlenir.",
+            "Onayınızın kanıtı: ne zaman onay verdiğiniz, size bu Politika'nın hangi sürümünün gösterildiği ve isteğe bağlı pazarlama onayını seçip seçmediğiniz ve ne zaman seçtiğiniz."
+          ]
+        },
+        {
+          "p": "Amaç ve hukuki dayanak: Bu verileri tek bir amaçla kullanırız: talebinizi uygun emlak ofislerine ulaştırmak, böylece bunlardan birinin sizinle iletişime geçmesini sağlamak, talebin ilerleyişini izlemek ve kötüye kullanımı önlemek. Dayanak, talebiniz ve bu talep üzerine atılan adımlar (uygulanabildiği ölçüde GDPR m. 6(1)(b)), zorunlu onay kutusunu işaretleyerek verdiğiniz onay ve kötüye kullanımın önlenmesi bakımından meşru menfaatimizdir (m. 6(1)(f)). Talep göndermek için hesap gerekmez."
+        },
+        {
+          "p": "Talebinizi kimler alır:"
+        },
+        {
+          "ul": [
+            "Talebinizi yalnızca sınırlı sayıda uygun emlak ofisine göndeririz (şu anda en fazla beş). Bir ofise ait bir ilandan başladıysanız talebi yalnızca o ofis alır. Aksi halde ofisleri, istenen il, ilçe ve mahalleye ve ofisin kapsadığını bildirdiği bölgelere göre seçeriz; ofisin etkin, dizinde listelenmiş, bu tür talepleri kabul eden ve talep almaktan askıya alınmamış olması şarttır. Talepleri, tek bir ofisin hepsini almaması için adil dağıtırız.",
+            "Adınızı, iletişim bilgilerinizi ve talebinizi yalnızca atanan ofis görür. Diğer ofisler bu verileri görmez, bir ofis diğer ofislerin adlarını görmez (yalnızca sayısını görür) ve hiçbir şey kamuya açık yayımlanmaz.",
+            "Bir ofis talebinizi aldıktan sonra sizinle iletişime geçer ve verilerinizi bağımsız bir taraf olarak yalnızca talebinizi yanıtlamak amacıyla işler; Kullanım Şartları'na bağlıdır. Bir ofisin Platform dışında neyi sakladığını biz denetlemeyiz; ona karşı haklarınızı kullanmak isterseniz doğrudan ofisle iletişime geçin, verilerinizi kötüye kullanırsa bize bildirebilirsiniz.",
+            "HudhudNest yönetiminin rolü: Talebi alır, dağıtır ve usulüne uygun ele alınmasını izleriz; tarafımızdaki sınırlı sayıda yetkili kişi, ofis bulamayan bir talebi yeniden dağıtmak veya bir şikâyeti ya da kötüye kullanımı ele almak için talepleri görebilir.",
+            "Uygun bir ofis bulamazsak talebi saklar ve uygun bir ofis ortaya çıktığında yeniden dağıtırız; uygun olmayan bir ofise göndermeyiz."
+          ]
+        },
+        {
+          "p": "İki onay: Formda iki ayrı kutu vardır."
+        },
+        {
+          "ul": [
+            "Talebin işlenmesine onay (göndermek için zorunlu): iletişim verilerinizin talebi ele almak ve yukarıda açıklandığı gibi ofislere göndermek için kullanılması anlamına gelir. Geri çekmek için talebinizin silinmesini isteyin (bölüm 17); bir ofis talebi çoktan almış olabilir.",
+            "Pazarlama onayı (isteğe bağlı, önceden işaretli değil ve talebi göndermenin koşulu değil): HudhudNest'in kendisinden teklif ve güncelleme almak istediğiniz anlamına gelir. Ofislerin hizmetlerini pazarlaması için onlara iletilmez. Yalnızca tercihinizi kaydederiz ve olası pazarlama iletileri 19. bölümde açıklandığı gibi ve vazgeçme yolu ile gönderilir. Talebiniz etkilenmeden istediğiniz zaman, referans numarasını belirterek {{PRIVACY_EMAIL}} adresine yazarak geri çekebilirsiniz."
+          ]
+        },
+        {
+          "p": "Saklama süresi: Kişisel verileriniz (ad, telefon, e-posta, notlarınız ve adres karması), talebinizi alan tüm ofislerde talebiniz kapatıldıktan 90 gün sonra, her halükârda hiç kimse ele almamış olsa bile gönderilmesinden en geç 365 gün sonra kaldırılır. Hâlâ ele alınmakta olan bir talebin verilerini bu azami süreden önce kaldırmayız; yasal saklama kararı altındaki bir hesaba bağlı talebin verilerini de kaldırmayız (bölüm 15). Kaldırmadan sonra ad, telefon ve e-posta içermeyen istatistiksel bir kayıt kalır: talebin türü, bölge, bütçe aralığı, durum, tarihler ve onayınızın kanıtı (zamanı ve politika sürümü). Denetim kayıtları verilerinizi taşımaz. Yedekler 15. bölümü izler. Talebinizi almış bir ofisin sakladıkları yukarıda belirtildiği gibi kendi politikasına tabidir. Süre dolmadan silinmesini isteyebilirsiniz."
+        },
+        {
+          "p": "Haklarınız: Talebinizin verilerine erişmeyi, düzeltilmesini veya silinmesini, işlenmesine itiraz etmeyi ya da onayınızı geri çekmeyi, gönderdikten sonra size gösterilen referans numarasını belirterek {{PRIVACY_EMAIL}} adresinden talep edebilirsiniz. İşlemden önce talebin size ait olduğuna dair kanıt (örneğin referans numarası ve kullanılan telefon numarası) isteyebiliriz. Bölüm 17 ve 25'e de bakın."
         }
       ]
     }

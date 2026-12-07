@@ -58,11 +58,14 @@ export function whatsappUrl(phone: string): string {
             <div><dt>{{ 'LEADS.DETAIL.TIME' | translate }}</dt><dd>{{ 'LEADS.TIME.' + l.contactTime | translate }}</dd></div>
             @if (l.email) { <div><dt>{{ 'LEADS.DETAIL.EMAIL' | translate }}</dt><dd dir="ltr">{{ l.email }}</dd></div> }
           </dl>
+          @if (l.personalDataErased) { <p class="meta" role="note" data-testid="lead-erased">🗑️ {{ 'LEADS.ERASED_NOTE' | translate }}</p> }
+          @else {
           <div class="actions" style="margin-top:.9rem">
             <a class="btn btn--primary" [href]="'tel:' + l.phone" data-testid="lead-call">📞 {{ 'LEADS.DETAIL.CALL' | translate }}</a>
             <a class="btn btn--outline" [href]="whatsapp(l.phone)" target="_blank" rel="noopener noreferrer" data-testid="lead-whatsapp">💬 WhatsApp</a>
             <button type="button" class="btn btn--outline" (click)="copyPhone(l.phone)" data-testid="lead-copy">{{ (copied() ? 'LEADS.DETAIL.COPIED' : 'LEADS.DETAIL.COPY') | translate }}</button>
           </div>
+          }
         </div>
 
         <div class="card">
