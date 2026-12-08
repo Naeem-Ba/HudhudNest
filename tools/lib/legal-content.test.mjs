@@ -91,7 +91,8 @@ test('the operator identity has no invented values: the unknown legal fields are
   assert.match(source, /displayName: 'HudhudNest \(هدهد نيست\)'/);
   assert.match(source, /privacy: 'privacy@hudhudnest\.com'/);
   // While these are open the production gate (check:legal) must fail; this pins the reader below to the real file.
-  assert.deepEqual(missingOperatorFieldsFromSource(source), ['operatorLegalName', 'legalForm', 'authorisedRepresentative', 'streetAddress', 'postalCode']);
+  assert.match(source, /operatorLegalName: 'Naeem Bazzazeh'/);
+  assert.deepEqual(missingOperatorFieldsFromSource(source), ['legalForm','authorisedRepresentative', 'streetAddress', 'postalCode']);
   assert.deepEqual(missingOperatorFieldsFromSource("\n  operatorLegalName: 'X',\n  legalForm: 'Y',\n  authorisedRepresentative: 'Z',\n  streetAddress: 'S',\n  postalCode: '1'\n"), []);
 });
 
