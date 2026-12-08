@@ -50,7 +50,7 @@ export const TERMS_OF_SERVICE_META: LegalDocumentMeta = {
 
 /** Impressum metadata (not a consent document; shown on the page). */
 export const IMPRESSUM_META = {
-  lastUpdated: '2026-11-13'
+  lastUpdated: '2026-12-08'
 } as const;
 
 export const PRIVACY_POLICY_VERSION = PRIVACY_POLICY_META.version;
