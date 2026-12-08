@@ -3,8 +3,8 @@
  * they carry tokens such as {{PRIVACY_EMAIL}} that the legal page replaces from here (interpolateLegalText), and the
  * Impressum page and the newsletter screens read the same object. Change a value here and every language follows.
  *
- * Only facts the owner has confirmed are filled in (decision of 2026-11-13). The legal person or entity that
- * operates the platform, its legal form, representative, full street address and any register or tax number are
+ * Only facts the owner has confirmed are filled in (decision of 2026-11-13; operator's legal name added on
+ * 2026-12-08). The legal form, representative, full street address and any register or tax number are
  * NOT known yet and are deliberately null: nothing here may be invented. While any of them is missing,
  * missingOperatorFields() is not empty, the Impressum shows the gap openly, and `npm run check:legal` fails, so the
  * legal pages cannot be declared complete for a production launch.
@@ -60,7 +60,7 @@ export const CONTROLLER_IDENTITY: ControllerIdentity = {
     legal: 'legal@hudhudnest.com',
     security: 'security@hudhudnest.com'
   },
-  operatorLegalName: null,
+  operatorLegalName: 'Naeem Bazzazeh',
   legalForm: null,
   authorisedRepresentative: null,
   streetAddress: null,
