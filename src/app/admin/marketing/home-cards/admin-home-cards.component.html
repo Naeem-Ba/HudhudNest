@@ -75,7 +75,7 @@
         </div>
 
         <fieldset class="group">
-          <legend>النص حسب اللغة</legend>
+          <legend>اللغات المستهدفة والنص</legend>
           <div class="tabs" role="tablist" aria-label="لغة النص">
             @for (lang of languages; track lang) {
               <button type="button" role="tab" class="tab" [class.tab--active]="editorLanguage() === lang"
@@ -93,25 +93,46 @@
                   <label class="check">
                     <input type="checkbox" [checked]="model().languages[lang].enabled" [attr.data-testid]="'hc-enable-' + lang"
                            (change)="patchLanguage(lang, { enabled: $any($event.target).checked })" />
-                    تفعيل هذه اللغة (بدونها يرى أصحاب هذه اللغة النص العربي)
+                    تفعيل هذه اللغة كلغة مستهدفة (الزوار بلغة غير مفعّلة لا يرون البطاقة)
                   </label>
                 } @else {
-                  <p class="hint">العربية إلزامية.</p>
+                  <p class="hint">العربية إلزامية وهي مصدر الترجمة التلقائية.</p>
                 }
                 @if (model().languages[lang].enabled) {
-                  <label class="field">العنوان ({{ model().languages[lang].title.length }}/{{ limits.title }})
-                    <input type="text" name="title-{{ lang }}" [maxLength]="limits.title" [attr.data-testid]="'hc-title-' + lang"
-                           [ngModel]="model().languages[lang].title" (ngModelChange)="patchLanguage(lang, { title: $event })" />
-                  </label>
-                  <label class="field">الوصف ({{ model().languages[lang].description.length }}/{{ limits.description }})
-                    <textarea rows="3" name="desc-{{ lang }}" [maxLength]="limits.description" [attr.data-testid]="'hc-desc-' + lang"
-                              [ngModel]="model().languages[lang].description" (ngModelChange)="patchLanguage(lang, { description: $event })"></textarea>
-                  </label>
-                  @if (model().showCta) {
-                    <label class="field">نص الزر ({{ model().languages[lang].ctaLabel.length }}/{{ limits.cta }})
-                      <input type="text" name="cta-{{ lang }}" [maxLength]="limits.cta" [attr.data-testid]="'hc-cta-' + lang"
-                             [ngModel]="model().languages[lang].ctaLabel" (ngModelChange)="patchLanguage(lang, { ctaLabel: $event })" />
+                  @if (lang !== 'ar') {
+                    <div class="seg" role="group" aria-label="طريقة كتابة النص">
+                      <button type="button" class="seg__btn" [class.seg__btn--on]="model().languages[lang].auto" [attr.aria-pressed]="model().languages[lang].auto"
+                              [attr.data-testid]="'hc-mode-auto-' + lang" (click)="setAuto(lang, true)">ترجمة تلقائية من العربية</button>
+                      <button type="button" class="seg__btn" [class.seg__btn--on]="!model().languages[lang].auto" [attr.aria-pressed]="!model().languages[lang].auto"
+                              [attr.data-testid]="'hc-mode-manual-' + lang" (click)="setAuto(lang, false)">كتابة يدوية</button>
+                    </div>
+                  }
+                  @if (lang !== 'ar' && model().languages[lang].auto) {
+                    @if (willTranslateOnSave(lang)) {
+                      <p class="hint" data-testid="hc-auto-pending">ستُترجم هذه اللغة تلقائيًا من النص العربي عند الحفظ.</p>
+                    } @else {
+                      <div class="auto-text" [attr.data-testid]="'hc-auto-text-' + lang">
+                        <strong>{{ model().languages[lang].title }}</strong>
+                        <span>{{ model().languages[lang].description }}</span>
+                        @if (model().showCta && model().languages[lang].ctaLabel) { <span class="auto-text__cta">{{ model().languages[lang].ctaLabel }}</span> }
+                      </div>
+                      <p class="hint">ترجمة آلية محفوظة. تُعاد ترجمتها تلقائيًا إذا تغيّر النص العربي، وللتعديل بحرّية اختر «كتابة يدوية».</p>
+                    }
+                  } @else {
+                    <label class="field">العنوان ({{ model().languages[lang].title.length }}/{{ limits.title }})
+                      <input type="text" name="title-{{ lang }}" [maxLength]="limits.title" [attr.data-testid]="'hc-title-' + lang"
+                             [ngModel]="model().languages[lang].title" (ngModelChange)="patchLanguage(lang, { title: $event })" />
                     </label>
+                    <label class="field">الوصف ({{ model().languages[lang].description.length }}/{{ limits.description }})
+                      <textarea rows="3" name="desc-{{ lang }}" [maxLength]="limits.description" [attr.data-testid]="'hc-desc-' + lang"
+                                [ngModel]="model().languages[lang].description" (ngModelChange)="patchLanguage(lang, { description: $event })"></textarea>
+                    </label>
+                    @if (model().showCta) {
+                      <label class="field">نص الزر ({{ model().languages[lang].ctaLabel.length }}/{{ limits.cta }})
+                        <input type="text" name="cta-{{ lang }}" [maxLength]="limits.cta" [attr.data-testid]="'hc-cta-' + lang"
+                               [ngModel]="model().languages[lang].ctaLabel" (ngModelChange)="patchLanguage(lang, { ctaLabel: $event })" />
+                      </label>
+                    }
                   }
                 }
               </div>

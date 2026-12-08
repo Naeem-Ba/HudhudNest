@@ -48,7 +48,12 @@ import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.compone
             <div><dt>{{ 'LEADS.DETAIL.RECEIVED' | translate }}</dt><dd>{{ l.createdAt | localDate: 'medium' }}</dd></div>
             <div><dt>{{ 'LEADS.ADMIN.ROUNDS' | translate }}</dt><dd>{{ l.rounds }}</dd></div>
             <div><dt>{{ 'LEADS.ADMIN.MARKETING' | translate }}</dt><dd>{{ (l.marketingConsent ? 'LEADS.YES' : 'LEADS.NO') | translate }}</dd></div>
+            @if (l.privacyPolicyVersion) { <div><dt>{{ 'LEADS.ADMIN.POLICY_VERSION' | translate }}</dt><dd dir="ltr">{{ l.privacyPolicyVersion }}</dd></div> }
           </dl>
+          @if (l.personalDataErased) { <p class="meta" role="note" data-testid="lead-erased">🗑️ {{ 'LEADS.ERASED_NOTE' | translate }}</p> }
+          @if (l.marketingConsent) {
+            <p style="margin:.9rem 0 0"><button type="button" class="btn btn--outline" [disabled]="busy()" (click)="withdrawMarketing()" data-testid="withdraw-marketing">{{ 'LEADS.ADMIN.WITHDRAW_MARKETING' | translate }}</button></p>
+          }
           @if (l.details) { <p style="margin:.9rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere">{{ l.details }}</p> }
           @if (l.property) { <p style="margin:.9rem 0 0"><a class="btn btn--outline" [routerLink]="['/properties', l.property.id]" target="_blank">🏠 {{ l.property.title }}</a></p> }
         </div>
@@ -122,6 +127,14 @@ export class AdminLeadDetailPage implements OnInit {
 
   place(l: AdminLeadDetail): string {
     return [this.names.region({ districtId: l.districtId, governorateId: l.governorateId }), this.names.city({ governorateId: l.governorateId })].filter(Boolean).join('، ');
+  }
+
+  withdrawMarketing(): void {
+    this.busy.set(true);
+    this.api.withdrawMarketing(this.id).subscribe({
+      next: () => { this.busy.set(false); this.toast.success(this.translate.instant('LEADS.ADMIN.MARKETING_WITHDRAWN_DONE')); this.load(); },
+      error: err => { this.busy.set(false); this.toast.error(apiErrorText(err) ?? this.translate.instant('LEADS.SAVE_ERROR')); }
+    });
   }
 
   redistribute(): void {

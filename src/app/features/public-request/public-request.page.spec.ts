@@ -9,6 +9,7 @@ import { PropertyApiService } from '../../core/api/property-api.service';
 import { PublicLeadsService } from '../../core/api/public-leads.service';
 import { PublicLeadResult, SubmitPublicLeadBody } from '../../core/models/public-lead.model';
 import { PageMetaService } from '../../core/services/page-meta.service';
+import { PRIVACY_POLICY_VERSION } from '../../core/models/consent-versions';
 import { PublicRequestPage } from './public-request.page';
 
 const PROPERTY_ID = '0b1f3a7e-5c1d-4b0a-9a55-7f3d5c2a1e10';
@@ -121,6 +122,8 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
       kind: 'Buy', fullName: 'Rana Test', phoneCountryCode: '+963', phone: '0944 123 456', preferredContact: 'WhatsApp', email: 'a@b.co',
       contactTime: 'Evening', governorateId: 1, details: 'two rooms', privacyConsent: true, website: ''
     }));
+    // The version of the privacy policy on screen travels with the request as consent evidence.
+    expect(body.policyVersion).toBe(PRIVACY_POLICY_VERSION);
     expect(body.idempotencyKey.length).toBeGreaterThanOrEqual(16);
     expect(body.fillMilliseconds).toBeGreaterThanOrEqual(0);
     expect(body.personsCount).toBeUndefined();

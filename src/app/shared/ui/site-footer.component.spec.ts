@@ -53,12 +53,13 @@ describe('SiteFooterComponent', () => {
   describe('with social links entered by an administrator', () => {
     beforeEach(() => setup([
       { platform: 'Facebook', url: 'https://www.facebook.com/example' },
-      { platform: 'YouTube', url: 'https://www.youtube.com/@example' }
+      { platform: 'YouTube', url: 'https://www.youtube.com/@example' },
+      { platform: 'X', url: 'https://x.com/example' }
     ]));
 
     it('renders exactly the configured links in the given order', () => {
       const anchors = Array.from(root().querySelectorAll<HTMLAnchorElement>('[data-testid="footer-social"] a'));
-      expect(anchors.map(a => a.getAttribute('href'))).toEqual(['https://www.facebook.com/example', 'https://www.youtube.com/@example']);
+      expect(anchors.map(a => a.getAttribute('href'))).toEqual(['https://www.facebook.com/example', 'https://www.youtube.com/@example', 'https://x.com/example']);
     });
 
     it('opens every external link in a new tab with noopener noreferrer', () => {
@@ -71,6 +72,11 @@ describe('SiteFooterComponent', () => {
     it('gives each icon an accessible name', () => {
       const a = root().querySelector<HTMLAnchorElement>('[data-testid="footer-social-facebook"]');
       expect(a?.getAttribute('aria-label')).toBeTruthy();
+    });
+
+    it('draws an icon for X', () => {
+      const a = root().querySelector<HTMLAnchorElement>('[data-testid="footer-social-x"]');
+      expect(a?.querySelector('svg path')).not.toBeNull();
     });
 
     it('does not render platforms that were not configured', () => {

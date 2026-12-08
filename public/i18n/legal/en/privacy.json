@@ -61,7 +61,8 @@
             "Contact form: name, email address, subject and message text.",
             "Launch-page waitlist: your email address or WhatsApp number, your optional interest (buying, renting or short stays), the page language and the time of your consent. We use it only to tell you when the Platform launches. If you registered earlier through the old interest form, we may hold the name, phone number, city, type of user and notes you sent.",
             "Newsletter (optional): your email address, your language and the record of your subscription request, confirmation and withdrawal (see section 19).",
-            "Plan selection: the subscription plan you choose and its status. We do not collect payment-card details in the Platform at this time."
+            "Plan selection: the subscription plan you choose and its status. We do not collect payment-card details in the Platform at this time.",
+            "Buy and rent requests without an account: name, phone, optional email, the request details and proof of consent (section 26)."
           ]
         }
       ]
@@ -217,6 +218,7 @@
             "With service providers that process data on our behalf (section 13).",
             "With agencies or valuation offices you choose to engage, within the scope of your request and consent.",
             "With authorities, courts or other parties where required by law or to protect rights, safety and security.",
+            "with the real-estate offices a buy or rent request you send without an account is distributed to, under the rules in section 26.",
             "In connection with a merger, acquisition or restructuring, subject to this Policy or notice to you."
           ]
         }
@@ -283,6 +285,7 @@
             "Newsletter: as long as your subscription is active. An unconfirmed request is deleted 30 days after the confirmation link expires. After you unsubscribe we keep the evidence of consent and withdrawal for three years, then delete the email address and keep only a cryptographic hash of it so that we never send it marketing again.",
             "Records of your acceptance of the Terms and this Policy: for as long as the account exists, then as long as needed to prove rights and obligations until the applicable limitation periods end.",
             "Push notification tokens: until you turn notifications off or delete your account.",
+            "Buy and rent requests without an account: personal data removed 90 days after they are closed and at most 365 days after they were sent; a statistical record without personal data remains (section 26).",
             "Backups: encrypted and rotated on a schedule (every 48 hours, then daily for 30 days, weekly for 12 weeks and monthly for 12 months). Data deleted from our live systems remains in older backups until they expire, and we do not restore data from them to live systems without applying the deletion again."
           ]
         },
@@ -421,6 +424,57 @@
         },
         {
           "p": "You have the right to lodge a complaint with the data protection supervisory authority in the country where you live or work or where the alleged infringement took place, where such an authority exists and the law gives you that right. We ask that you contact us first so that we can try to resolve the matter."
+        }
+      ]
+    },
+    {
+      "heading": "Buy and rent requests without an account",
+      "blocks": [
+        {
+          "p": "You can send a request to buy or to rent long-term through the \"Buy or rent request\" form without creating an account. This section explains what we do with the data of that form in particular and is read together with the rest of this Policy. Short stays have their own booking flow and are not covered by this section."
+        },
+        {
+          "p": "What we collect through the form:"
+        },
+        {
+          "ul": [
+            "Your name, your phone number with its country code, your preferred way of being contacted (call or WhatsApp) and the time of day that suits you.",
+            "Your email address: optional.",
+            "The request itself: its kind (buy or rent), the governorate, district and neighbourhood, the listing you started from if any, the property type, the budget and its currency, the number of people and the rental period for a rental request, and any notes you write yourself. Do not put sensitive data the request does not need in the notes.",
+            "If you are signed in when you send it, the request is linked to your account; otherwise it stays without an account.",
+            "To prevent abuse and repetition: a keyed (HMAC) hash of your IP address that cannot be turned back into the address, used only to count repeated requests. We do not store the IP address itself with the request, but it is processed briefly to apply rate limits, as described in section 5.",
+            "Proof of your consent: when you consented, which version of this Policy was shown to you, and whether and when you chose the optional marketing consent."
+          ]
+        },
+        {
+          "p": "Purpose and legal basis: we use this data for one purpose, to deliver your request to suitable real-estate offices so that one of them can contact you about it, to follow the progress of the request, and to prevent abuse. The basis is your request and the steps taken at it (Art. 6(1)(b) GDPR where it applies), your consent given by ticking the mandatory consent box, and, for abuse prevention, our legitimate interest (Art. 6(1)(f)). Sending a request does not require an account."
+        },
+        {
+          "p": "Who receives your request:"
+        },
+        {
+          "ul": [
+            "We send your request to a limited number of suitable real-estate offices only (currently five at most). If you started from a listing that belongs to an office, that office alone receives it. Otherwise we choose offices by the governorate, district and neighbourhood requested and by the areas the office declared it covers, provided the office is active, listed in the directory, accepts this kind of request and is not suspended from receiving requests. We distribute requests fairly so that no single office takes them all.",
+            "Only the assigned office sees your name, your contact details and your request. Other offices do not see this data, an office does not see the names of the other offices (only how many there are), and nothing is published.",
+            "Once an office has received your request it contacts you and handles your data as an independent party, only to answer your request, and it is bound by the Terms of Service. We do not control what an office keeps outside the Platform; if you want to exercise your rights against it, contact it directly, and you can tell us if it misuses your data.",
+            "The role of HudhudNest's administration: we receive and distribute the request and monitor that it is handled properly, and a limited number of authorised people on our side can see requests in order to redistribute a request that found no office, or to deal with a complaint or abuse.",
+            "If we find no suitable office we keep the request and redistribute it when a suitable office becomes available; we do not send it to an unsuitable one."
+          ]
+        },
+        {
+          "p": "The two consents: the form has two separate boxes."
+        },
+        {
+          "ul": [
+            "Consent to process the request (mandatory to send it): it means using your contact data to handle the request and send it to the offices as described above. To withdraw it, ask us to delete your request (section 17); an office may already have received it.",
+            "Marketing consent (optional, not pre-ticked, and not a condition of sending the request): it means you would like to receive offers and updates from HudhudNest itself. It is not passed on to offices to market their services. We only record your choice, and any marketing messages will be sent as described in section 19 and with a way to opt out. You can withdraw it at any time without affecting your request, by writing to {{PRIVACY_EMAIL}} and quoting the reference number."
+          ]
+        },
+        {
+          "p": "Retention: your personal data (name, phone, email, your notes and the address hash) is removed 90 days after your request was closed by every office that received it, and in any case at most 365 days after it was sent, even if nobody handled it. We do not remove the data of a request that is still being handled before that maximum, nor the data of a request linked to an account under a legal hold (section 15). After removal a statistical record remains without name, phone or email: the kind of request, the area, the budget range, the status, the dates and the proof of your consent (its time and the policy version). Audit logs do not carry your data. Backups follow section 15. What an office that received your request keeps is governed by its own policy, as stated above. You can ask for deletion before the period ends."
+        },
+        {
+          "p": "Your rights: you can ask to see, correct or delete the data of your request, to object to its processing or to withdraw your consent, at {{PRIVACY_EMAIL}}, quoting the reference number you were shown after sending. We may ask for proof that the request is yours (such as the reference number and the phone number used) before acting. See also sections 17 and 25."
         }
       ]
     }

@@ -44,6 +44,9 @@ export class AdminLeadsService {
     return this.api.post<RedistributeLeadResult>(`${this.endpoint}/${leadId}/redistribute`, body);
   }
 
+  /** The request itself is untouched; only the optional marketing consent is withdrawn. */
+  withdrawMarketing(leadId: string): Observable<void> { return this.api.post<void>(`${this.endpoint}/${leadId}/withdraw-marketing`, {}); }
+
   blockOffice(agencyId: string, reason: string): Observable<void> { return this.api.post<void>(`${this.endpoint}/offices/${agencyId}/block`, { reason }); }
 
   unblockOffice(agencyId: string): Observable<void> { return this.api.post<void>(`${this.endpoint}/offices/${agencyId}/unblock`, {}); }

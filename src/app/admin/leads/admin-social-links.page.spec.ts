@@ -30,7 +30,7 @@ describe('AdminSocialLinksPage', () => {
   it('shows all four platforms, empty and disabled unless configured (nothing is hard-coded)', () => {
     const f = create();
     const rows = f.componentInstance.rows();
-    expect(rows.map(r => r.platform)).toEqual(['Facebook', 'Instagram', 'TikTok', 'YouTube']);
+    expect(rows.map(r => r.platform)).toEqual(['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X']);
     expect(rows.find(r => r.platform === 'Instagram')).toEqual(jasmine.objectContaining({ url: '', isActive: false }));
     expect(rows.find(r => r.platform === 'Facebook')?.isActive).toBeTrue();
   });

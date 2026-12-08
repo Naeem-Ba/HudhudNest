@@ -18,6 +18,7 @@ import { Agency } from '../core/models/agency.model';
 import { ServiceProviderService } from '../core/api/service-provider.service';
 import { NotificationsApiService } from '../core/api/notifications-api.service';
 import { LanguageService } from '../core/services/language.service';
+import { THEME_STORAGE_KEY } from '../core/services/theme.service';
 import { PreferencesService } from '../core/services/preferences.service';
 import { PushRegistrationService } from '../core/push/push-registration.service';
 import { UrlService } from '../core/services/url.service';
@@ -445,6 +446,8 @@ describe('NavbarComponent (Phase 6)', () => {
     const topBar = () => el().querySelector<HTMLElement>('.navbar__actions')!;
 
     afterEach(() => {
+      // The theme switch below saves a real choice; left behind, it changes where later specs start.
+      localStorage.removeItem(THEME_STORAGE_KEY);
       document.documentElement.removeAttribute('data-theme');
     });
 

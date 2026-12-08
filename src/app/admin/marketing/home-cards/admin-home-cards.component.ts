@@ -21,6 +21,7 @@ import {
   AdminHomeCard, HOME_CARD_LANGUAGES, HomeCardAudience, HomeCardBadge, HomeCardIntent, HomeCardLanguage, HomeCardStats,
   HomeCardTransition
 } from '../../../core/models/home-cards.model';
+import { safeGetItem, safeSetItem } from '../../../core/services/safe-storage';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { HomeCarouselComponent } from '../../../shared/ui/home-carousel.component';
@@ -31,6 +32,9 @@ import {
   STATUS_LABELS, TIME_ZONES, TITLE_MAX, completenessProblems, emptyEditorModel, extractErrorCodes, linkProblem, previewSlide,
   problemMessage, toUpsert, translationsOf, utcIsoToZonedLocal, zonedLocalToUtcIso
 } from './home-cards-admin.util';
+
+/** The languages used on the last saved card: the next card starts with them (as automatic translations). */
+export const TARGET_LANGUAGES_STORAGE_KEY = 'hn.homeCards.targetLanguages';
 
 export type PreviewDevice = 'phone' | 'tablet' | 'desktop';
 export const PREVIEW_WIDTHS: Record<PreviewDevice, number> = { phone: 375, tablet: 768, desktop: 1100 };
@@ -157,7 +161,7 @@ export class AdminHomeCardsComponent implements OnInit {
 
   startNew(): void {
     this.current.set(null);
-    this.model.set(emptyEditorModel());
+    this.model.set(emptyEditorModel(this.rememberedLanguages()));
     this.editorLanguage.set('ar');
     this.previewLanguage.set('ar');
     this.serverProblems.set([]);
@@ -192,6 +196,19 @@ export class AdminHomeCardsComponent implements OnInit {
     if (changes.enabled === false && this.previewLanguage() === lang) this.previewLanguage.set('ar');
   }
 
+  /** Automatic (the server translates from Arabic on save) or manual. Switching to manual keeps the text so it can be edited; switching back clears it. */
+  setAuto(lang: HomeCardLanguage, auto: boolean): void {
+    if (lang === 'ar' || this.model().languages[lang].auto === auto) return;
+    // Back to automatic: the typed text is dropped, the server translates from Arabic again on the next save.
+    this.patchLanguage(lang, auto ? { auto, title: '', description: '', ctaLabel: '' } : { auto });
+  }
+
+  /** True when an automatic language will be (re)translated by the next save: nothing stored yet for it. */
+  willTranslateOnSave(lang: HomeCardLanguage): boolean {
+    const l = this.model().languages[lang];
+    return lang !== 'ar' && l.enabled && l.auto && !l.title.trim();
+  }
+
   toggleIntent(intent: HomeCardIntent, on: boolean): void {
     this.patch({ intents: on ? [...new Set([...this.model().intents, intent])] : this.model().intents.filter(i => i !== intent) });
   }
@@ -215,6 +232,9 @@ export class AdminHomeCardsComponent implements OnInit {
           this.saving.set(false);
           this.current.set(saved);
           this.editing.set(saved.id);
+          // The server may have translated automatic languages: show what it stored, and remember the languages for the next card.
+          this.model.set(this.modelOf(saved));
+          this.rememberLanguages(saved);
           this.upsertInList(saved);
           this.toast.success(id ? 'تم حفظ التعديلات.' : 'تم إنشاء البطاقة كمسودة. أضف صورة ثم انشرها عندما تكتمل.');
           resolve(saved);
@@ -327,6 +347,19 @@ export class AdminHomeCardsComponent implements OnInit {
 
   // ── helpers ────────────────────────────────────────────────────────────────
 
+  private rememberedLanguages(): HomeCardLanguage[] {
+    try {
+      const parsed = JSON.parse(safeGetItem(TARGET_LANGUAGES_STORAGE_KEY) ?? '[]') as unknown;
+      return Array.isArray(parsed) ? parsed.filter((l): l is HomeCardLanguage => (HOME_CARD_LANGUAGES as readonly string[]).includes(l) && l !== 'ar') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private rememberLanguages(card: AdminHomeCard): void {
+    safeSetItem(TARGET_LANGUAGES_STORAGE_KEY, JSON.stringify(card.translations.map(t => t.language).filter(l => l !== 'ar')));
+  }
+
   private upsertInList(card: AdminHomeCard): void {
     this.cards.update(list => list.some(c => c.id === card.id) ? list.map(c => (c.id === card.id ? card : c)) : [card, ...list]);
   }
@@ -336,7 +369,9 @@ export class AdminHomeCardsComponent implements OnInit {
     for (const lang of HOME_CARD_LANGUAGES) model.languages[lang].enabled = false;
     for (const t of card.translations) {
       const lang = t.language as HomeCardLanguage;
-      if (model.languages[lang]) model.languages[lang] = { enabled: true, title: t.title, description: t.description, ctaLabel: t.ctaLabel ?? '' };
+      if (model.languages[lang]) {
+        model.languages[lang] = { enabled: true, auto: lang !== 'ar' && t.isAuto === true, title: t.title, description: t.description, ctaLabel: t.ctaLabel ?? '' };
+      }
     }
     return {
       ...model,

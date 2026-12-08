@@ -61,7 +61,8 @@
             "Kontaktformular: Name, E-Mail-Adresse, Betreff und Nachrichtentext.",
             "Warteliste auf der Startseite: Ihre E-Mail-Adresse oder WhatsApp-Nummer, Ihr optionales Interesse (Kauf, Miete oder Kurzaufenthalt), die Sprache der Seite und der Zeitpunkt Ihrer Einwilligung. Wir verwenden sie nur, um Sie über den Start der Plattform zu informieren. Wenn Sie sich früher über das alte Interessenformular angemeldet haben, können wir den Namen, die Telefonnummer, die Stadt, die Nutzerart und die Notizen gespeichert haben, die Sie gesendet haben.",
             "Newsletter (freiwillig): Ihre E-Mail-Adresse, Ihre Sprache und der Nachweis Ihrer Anmeldung, Bestätigung und Abmeldung (siehe Abschnitt 19).",
-            "Tarifauswahl: der von Ihnen gewählte Tarif und sein Status. Zahlungskartendaten erheben wir derzeit nicht in der Plattform."
+            "Tarifauswahl: der von Ihnen gewählte Tarif und sein Status. Zahlungskartendaten erheben wir derzeit nicht in der Plattform.",
+            "Kauf- und Mietanfragen ohne Konto: Name, Telefon, freiwillig E-Mail, die Anfragedaten und der Einwilligungsnachweis (Abschnitt 26)."
           ]
         }
       ]
@@ -217,6 +218,7 @@
             "an Dienstleister, die in unserem Auftrag Daten verarbeiten (Abschnitt 13);",
             "an Agenturen oder Bewertungsbüros, die Sie beauftragen, im Rahmen Ihrer Anfrage und Einwilligung;",
             "an Behörden, Gerichte oder andere Stellen, soweit dies gesetzlich vorgeschrieben oder zum Schutz von Rechten, Sicherheit und Integrität erforderlich ist;",
+            "an die Immobilienbüros, an die eine ohne Konto gesendete Kauf- oder Mietanfrage verteilt wird, nach den Regeln in Abschnitt 26.",
             "im Zusammenhang mit einer Fusion, einer Übernahme oder Umstrukturierung, vorbehaltlich dieser Erklärung bzw. einer Benachrichtigung an Sie."
           ]
         }
@@ -283,6 +285,7 @@
             "Newsletter: solange Ihr Abonnement besteht. Eine nicht bestätigte Anmeldung wird 30 Tage nach Ablauf des Bestätigungslinks gelöscht. Nach der Abmeldung bewahren wir den Nachweis der Einwilligung und des Widerrufs drei Jahre auf, löschen danach die E-Mail-Adresse und behalten nur einen kryptografischen Hash davon, damit wir an sie nie wieder Werbung senden.",
             "Nachweise Ihrer Zustimmung zu den Nutzungsbedingungen und dieser Erklärung: solange das Konto besteht, danach so lange, wie zum Nachweis von Rechten und Pflichten bis zum Ablauf der geltenden Verjährungsfristen erforderlich.",
             "Token für Push-Benachrichtigungen: bis Sie die Benachrichtigungen deaktivieren oder Ihr Konto löschen.",
+            "Kauf- und Mietanfragen ohne Konto: personenbezogene Daten werden 90 Tage nach Abschluss und spätestens 365 Tage nach dem Senden entfernt; ein statistischer Datensatz ohne personenbezogene Daten bleibt (Abschnitt 26).",
             "Sicherungen: verschlüsselt und nach einem Plan rotiert (alle 48 Stunden, dann täglich für 30 Tage, wöchentlich für 12 Wochen und monatlich für 12 Monate). In unseren Live-Systemen gelöschte Daten verbleiben in älteren Sicherungen bis zu deren Ablauf; wir stellen daraus keine Daten in Live-Systeme wieder her, ohne die Löschung erneut anzuwenden."
           ]
         },
@@ -421,6 +424,57 @@
         },
         {
           "p": "Sie haben das Recht, sich bei der Datenschutzaufsichtsbehörde des Landes zu beschweren, in dem Sie wohnen oder arbeiten oder in dem der mutmaßliche Verstoß stattgefunden hat, soweit eine solche Behörde besteht und das Gesetz Ihnen dieses Recht einräumt. Wir bitten Sie, sich zunächst an uns zu wenden, damit wir versuchen können, die Angelegenheit zu klären."
+        }
+      ]
+    },
+    {
+      "heading": "Kauf- und Mietanfragen ohne Konto",
+      "blocks": [
+        {
+          "p": "Sie können über das Formular „Kauf- oder Mietanfrage“ eine Anfrage zum Kauf oder zur langfristigen Miete senden, ohne ein Konto anzulegen. Dieser Abschnitt erklärt, was wir speziell mit den Daten dieses Formulars tun, und ist zusammen mit den übrigen Abschnitten dieser Erklärung zu lesen. Kurzzeitaufenthalte haben einen eigenen Buchungsablauf und sind von diesem Abschnitt nicht erfasst."
+        },
+        {
+          "p": "Was wir über das Formular erheben:"
+        },
+        {
+          "ul": [
+            "Ihren Namen, Ihre Telefonnummer mit Ländervorwahl, Ihre bevorzugte Kontaktart (Anruf oder WhatsApp) und die für Sie passende Tageszeit.",
+            "Ihre E-Mail-Adresse: freiwillig.",
+            "Die Anfrage selbst: ihre Art (Kauf oder Miete), Gouvernorat, Bezirk und Stadtviertel, ggf. die Anzeige, von der Sie ausgegangen sind, die Immobilienart, das Budget und seine Währung, bei einer Mietanfrage die Personenzahl und die Mietdauer sowie alle Hinweise, die Sie selbst schreiben. Schreiben Sie keine sensiblen Daten in die Hinweise, die die Anfrage nicht benötigt.",
+            "Sind Sie beim Senden angemeldet, wird die Anfrage mit Ihrem Konto verknüpft; andernfalls bleibt sie ohne Konto.",
+            "Zur Verhinderung von Missbrauch und Wiederholungen: ein geschlüsselter (HMAC) Hashwert Ihrer IP-Adresse, der sich nicht in die Adresse zurückrechnen lässt und nur zum Zählen wiederholter Anfragen dient. Die IP-Adresse selbst speichern wir nicht bei der Anfrage, sie wird jedoch kurzzeitig zur Anwendung von Ratenbegrenzungen verarbeitet, wie in Abschnitt 5 beschrieben.",
+            "Nachweis Ihrer Einwilligung: wann Sie eingewilligt haben, welche Fassung dieser Erklärung Ihnen angezeigt wurde und ob und wann Sie die freiwillige Marketing-Einwilligung gewählt haben."
+          ]
+        },
+        {
+          "p": "Zweck und Rechtsgrundlage: Wir verwenden diese Daten für einen einzigen Zweck: Ihre Anfrage an geeignete Immobilienbüros weiterzuleiten, damit sich eines davon dazu bei Ihnen meldet, den Fortgang der Anfrage zu verfolgen und Missbrauch zu verhindern. Grundlage sind Ihre Anfrage und die auf sie hin ergriffenen Schritte (Art. 6 Abs. 1 lit. b DSGVO, soweit anwendbar), Ihre Einwilligung durch Ankreuzen des verpflichtenden Einwilligungsfelds und, für die Missbrauchsabwehr, unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f). Das Senden einer Anfrage setzt kein Konto voraus."
+        },
+        {
+          "p": "Wer Ihre Anfrage erhält:"
+        },
+        {
+          "ul": [
+            "Wir senden Ihre Anfrage nur an eine begrenzte Zahl geeigneter Immobilienbüros (derzeit höchstens fünf). Sind Sie von einer Anzeige ausgegangen, die einem Büro gehört, erhält allein dieses Büro die Anfrage. Andernfalls wählen wir Büros nach dem gewünschten Gouvernorat, Bezirk und Stadtviertel und nach den Gebieten, die das Büro als abgedeckt angegeben hat, sofern das Büro aktiv und im Verzeichnis gelistet ist, diese Art von Anfragen annimmt und nicht vom Empfang gesperrt ist. Wir verteilen Anfragen fair, damit nicht ein einzelnes Büro alle erhält.",
+            "Nur das zugewiesene Büro sieht Ihren Namen, Ihre Kontaktdaten und Ihre Anfrage. Andere Büros sehen diese Daten nicht, ein Büro sieht nicht die Namen der anderen Büros (nur deren Anzahl), und nichts wird veröffentlicht.",
+            "Sobald ein Büro Ihre Anfrage erhalten hat, meldet es sich bei Ihnen und verarbeitet Ihre Daten als eigenständige Stelle ausschließlich zur Beantwortung Ihrer Anfrage; es ist an die Nutzungsbedingungen gebunden. Wir kontrollieren nicht, was ein Büro außerhalb der Plattform aufbewahrt; möchten Sie Ihre Rechte ihm gegenüber ausüben, wenden Sie sich direkt an das Büro, und Sie können uns mitteilen, wenn es Ihre Daten missbraucht.",
+            "Rolle der Verwaltung von HudhudNest: Wir nehmen die Anfrage entgegen, verteilen sie und überwachen die ordnungsgemäße Bearbeitung; eine begrenzte Zahl befugter Personen auf unserer Seite kann Anfragen einsehen, um eine Anfrage ohne passendes Büro neu zu verteilen oder eine Beschwerde oder einen Missbrauch zu bearbeiten.",
+            "Finden wir kein geeignetes Büro, behalten wir die Anfrage und verteilen sie neu, sobald ein geeignetes Büro verfügbar ist; an ein ungeeignetes Büro senden wir sie nicht."
+          ]
+        },
+        {
+          "p": "Die zwei Einwilligungen: Das Formular enthält zwei getrennte Felder."
+        },
+        {
+          "ul": [
+            "Einwilligung in die Bearbeitung der Anfrage (zum Senden verpflichtend): Sie bedeutet, dass Ihre Kontaktdaten zur Bearbeitung der Anfrage und zur Weiterleitung an die Büros wie oben beschrieben verwendet werden. Zum Widerruf bitten Sie um Löschung Ihrer Anfrage (Abschnitt 17); ein Büro kann sie bereits erhalten haben.",
+            "Marketing-Einwilligung (freiwillig, nicht vorangekreuzt und keine Voraussetzung für das Senden): Sie bedeutet, dass Sie Angebote und Neuigkeiten von HudhudNest selbst erhalten möchten. Sie wird nicht an Büros weitergegeben, damit diese ihre Leistungen bewerben. Wir halten nur Ihre Wahl fest, und etwaige Marketing-Nachrichten werden wie in Abschnitt 19 beschrieben und mit einer Abmeldemöglichkeit versendet. Sie können sie jederzeit widerrufen, ohne dass Ihre Anfrage betroffen ist, durch eine Nachricht an {{PRIVACY_EMAIL}} unter Angabe der Referenznummer."
+          ]
+        },
+        {
+          "p": "Speicherdauer: Ihre personenbezogenen Daten (Name, Telefon, E-Mail, Ihre Hinweise und der Adress-Hash) werden 90 Tage nach dem Abschluss Ihrer Anfrage bei allen Büros, die sie erhalten haben, entfernt, in jedem Fall spätestens 365 Tage nach dem Senden, auch wenn niemand sie bearbeitet hat. Die Daten einer Anfrage, die noch bearbeitet wird, entfernen wir nicht vor diesem Höchstwert, ebenso wenig die Daten einer Anfrage, die mit einem Konto unter rechtlicher Aufbewahrungspflicht verknüpft ist (Abschnitt 15). Nach der Entfernung bleibt ein statistischer Datensatz ohne Name, Telefon und E-Mail: die Art der Anfrage, das Gebiet, die Budgetspanne, der Status, die Daten und der Nachweis Ihrer Einwilligung (Zeitpunkt und Fassung der Erklärung). Prüfprotokolle enthalten Ihre Daten nicht. Sicherungen folgen Abschnitt 15. Was ein Büro, das Ihre Anfrage erhalten hat, aufbewahrt, richtet sich nach dessen eigener Richtlinie, wie oben angegeben. Sie können die Löschung vor Ablauf der Frist verlangen."
+        },
+        {
+          "p": "Ihre Rechte: Sie können unter {{PRIVACY_EMAIL}} Auskunft über die Daten Ihrer Anfrage, ihre Berichtigung oder Löschung, den Widerspruch gegen die Verarbeitung oder den Widerruf Ihrer Einwilligung verlangen und dabei die Referenznummer nennen, die Ihnen nach dem Senden angezeigt wurde. Wir können vor der Umsetzung einen Nachweis verlangen, dass die Anfrage von Ihnen stammt (etwa die Referenznummer und die verwendete Telefonnummer). Siehe auch die Abschnitte 17 und 25."
         }
       ]
     }

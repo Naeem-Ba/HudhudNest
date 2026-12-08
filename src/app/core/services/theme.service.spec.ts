@@ -26,9 +26,16 @@ function stubMatchMedia(prefersDark: boolean): void {
 }
 
 describe('ThemeService', () => {
-  afterEach(() => {
+  function clearStoredTheme(): void {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(LEGACY_STORAGE_KEY);
+  }
+
+  // localStorage is shared by every spec in the run and the order is random: start from "nothing chosen".
+  beforeEach(clearStoredTheme);
+
+  afterEach(() => {
+    clearStoredTheme();
     document.documentElement.removeAttribute('data-theme');
     TestBed.resetTestingModule();
   });

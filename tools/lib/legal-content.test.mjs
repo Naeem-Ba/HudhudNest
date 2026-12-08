@@ -26,8 +26,24 @@ test('every language has both documents, with the same number of sections', () =
     const counts = LANGUAGES.map(lang => loadLegal(root, lang, doc).sections.length);
     assert.equal(new Set(counts).size, 1, `${doc}: ${counts.join('/')}`);
   }
-  assert.equal(loadLegal(root, 'en', 'privacy').sections.length, 25);
+  assert.equal(loadLegal(root, 'en', 'privacy').sections.length, 26);
   assert.equal(loadLegal(root, 'en', 'terms').sections.length, 29);
+});
+
+test('privacy section 26 (public buy/rent requests) states the same retention periods in every language and in the retention list', () => {
+  for (const lang of LANGUAGES) {
+    const doc = loadLegal(root, lang, 'privacy');
+    const text = JSON.stringify(doc.sections[25]);
+    // 90 days after closing, 365 days at most: the proposal the owner must approve (docs/compliance/data-retention-policy.md).
+    assert.match(text, /\b90\b/, `${lang}: 90 days missing in section 26`);
+    assert.match(text, /\b365\b/, `${lang}: 365 days missing in section 26`);
+    assert.match(text, /\{\{PRIVACY_EMAIL\}\}/, `${lang}: privacy contact token missing in section 26`);
+    // The retention section (15) and the collected/shared lists (4, 12) point to section 26 instead of repeating different numbers.
+    for (const index of [3, 11, 14]) assert.match(JSON.stringify(doc.sections[index]), /\b26\b/, `${lang}: section ${index + 1} does not point to section 26`);
+    const retention = JSON.stringify(doc.sections[14]);
+    assert.match(retention, /\b90\b/, `${lang}: retention list lacks 90`);
+    assert.match(retention, /\b365\b/, `${lang}: retention list lacks 365`);
+  }
 });
 
 test('no placeholder, TODO or "not decided yet" wording in any legal text', () => {

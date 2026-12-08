@@ -29,14 +29,15 @@ export interface LegalDocumentMeta {
 }
 
 /**
- * Superseded versions: 2026-11-08 / 2026-10-01 (both documents) and 2026-11-13 (privacy policy: Nominatim disclosure).
+ * Superseded versions: 2026-11-08 / 2026-10-01 (both documents), 2026-11-13 (privacy policy: Nominatim disclosure) and
+ * 2026-11-29 (privacy policy: hosting entry; never published). 2026-12-07 adds section 26 (buy/rent requests without an account).
  * Their texts stay in git history for proof of past consent.
  */
 export const PRIVACY_POLICY_META: LegalDocumentMeta = {
-  version: '2026-11-29',
+  version: '2026-12-07',
   publishedDate: null,
   effectiveDate: null,
-  lastUpdated: '2026-11-29',
+  lastUpdated: '2026-12-07',
   changeType: 'material'
 };
 
