@@ -43,6 +43,9 @@ import { PublicSocialLink } from '../../core/models/public-lead.model';
                         @case ('TikTok') {
                           <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M14 4v10.2a3.4 3.4 0 1 1-3.4-3.4M14 4c.3 2.3 1.8 3.9 4.2 4.2" />
                         }
+                        @case ('X') {
+                          <path fill="currentColor" d="M17.8 4h2.9l-6.3 7.2L21.8 20h-5.8l-4.5-5.9L6.3 20H3.4l6.7-7.7L2.7 4h5.9l4.1 5.4zm-1 14.3h1.6L7.7 5.6H6z" />
+                        }
                         @case ('YouTube') {
                           <rect x="3" y="6" width="18" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.8" />
                           <path fill="currentColor" d="M10.2 9.4v5.2l4.6-2.6z" />

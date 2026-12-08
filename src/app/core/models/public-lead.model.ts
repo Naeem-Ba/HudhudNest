@@ -8,14 +8,14 @@ export type LeadStatus = 'Received' | 'Distributed' | 'NoEligibleOffice';
 export type LeadAssignmentStatus = 'New' | 'Viewed' | 'Contacted' | 'InProgress' | 'Completed' | 'ClosedNoResult';
 export type LeadContactOutcome = 'None' | 'Reached' | 'NoAnswer' | 'CallBackLater' | 'NotInterested' | 'WrongNumber' | 'ViewingArranged';
 export type LeadMatchLevel = 'ListingOffice' | 'Neighborhood' | 'District' | 'Governorate' | 'NeighboringGovernorate' | 'Manual';
-export type SiteSocialPlatform = 'Facebook' | 'Instagram' | 'TikTok' | 'YouTube';
+export type SiteSocialPlatform = 'Facebook' | 'Instagram' | 'TikTok' | 'YouTube' | 'X';
 
 export const LEAD_CONTACT_TIMES: readonly LeadContactTime[] = ['Anytime', 'Morning', 'Afternoon', 'Evening'];
 export const LEAD_ASSIGNMENT_STATUSES: readonly LeadAssignmentStatus[] = ['New', 'Viewed', 'Contacted', 'InProgress', 'Completed', 'ClosedNoResult'];
 /** What an office may set by hand: New is only the starting state and Viewed is set by opening the lead. */
 export const LEAD_SETTABLE_STATUSES: readonly LeadAssignmentStatus[] = ['Contacted', 'InProgress', 'Completed', 'ClosedNoResult'];
 export const LEAD_OUTCOMES: readonly LeadContactOutcome[] = ['None', 'Reached', 'NoAnswer', 'CallBackLater', 'NotInterested', 'WrongNumber', 'ViewingArranged'];
-export const SOCIAL_PLATFORMS: readonly SiteSocialPlatform[] = ['Facebook', 'Instagram', 'TikTok', 'YouTube'];
+export const SOCIAL_PLATFORMS: readonly SiteSocialPlatform[] = ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'X'];
 
 export interface SubmitPublicLeadBody {
   idempotencyKey: string;
