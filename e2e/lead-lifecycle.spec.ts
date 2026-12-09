@@ -12,8 +12,9 @@ import { readFileSync } from 'node:fs';
  */
 const accountsFile = process.env['E2E_ACCOUNTS_FILE'];
 const LOCAL_API = process.env['E2E_LOCAL_API'] ?? 'http://localhost:5099';
+const DETAILS = 'Looking for a quiet flat with a balcony, close to a school. E2E-DETAILS-MARKER';
 
-interface Accounts { admin: { token: string }; owner: { token: string }; other: { token: string }; governorateId: number; districtId: number }
+interface Accounts { password: string; admin: { token: string }; owner: { token: string; email: string }; other: { token: string }; governorateId: number; districtId: number }
 
 test.describe('request lifecycle (isolated local stack)', () => {
   test.skip(!accountsFile, 'E2E_ACCOUNTS_FILE is not set: this scenario needs the isolated local API');
@@ -23,9 +24,10 @@ test.describe('request lifecycle (isolated local stack)', () => {
   test.beforeAll(() => { accounts = JSON.parse(readFileSync(accountsFile!, 'utf8')) as Accounts; });
 
   async function forwardApi(page: Page): Promise<void> {
-    await page.route(/^https:\/\/api\.hudhudnest\.com\/api\//, async route => {
+    // The app calls the API host directly for most requests and the same origin (/api, a proxy rewrite in production) for sign-in.
+    await page.route(/^(https:\/\/api\.hudhudnest\.com|http:\/\/localhost:4310)\/api\//, async route => {
       const req = route.request();
-      const url = req.url().replace('https://api.hudhudnest.com', LOCAL_API);
+      const url = req.url().replace('https://api.hudhudnest.com', LOCAL_API).replace('http://localhost:4310', LOCAL_API);
       const cors = { 'access-control-allow-origin': req.headers()['origin'] ?? '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
       const headers = { ...req.headers() };
@@ -49,6 +51,15 @@ test.describe('request lifecycle (isolated local stack)', () => {
     const govValue = await gov.evaluate((el, id) => [...(el as HTMLSelectElement).options].find(o => o.value.endsWith(`: ${id}`) || o.value === String(id))?.value ?? '', accounts.governorateId);
     expect(govValue).not.toBe('');
     await gov.selectOption(govValue);
+    // What the customer is looking for: property type, budget and a written description. The office must see all of it.
+    const typeSelect = page.locator('#lead-type');
+    await expect.poll(async () => typeSelect.locator('option').count()).toBeGreaterThan(1);
+    const typeLabel = ((await typeSelect.locator('option').nth(1).innerText()) ?? '').trim();
+    await typeSelect.selectOption({ index: 1 });
+    await page.locator('#lead-bmin').fill('40000');
+    await page.locator('#lead-bmax').fill('70000');
+    await page.locator('#lead-currency').selectOption({ index: 1 });
+    await page.locator('#lead-details').fill(DETAILS);
     await page.locator('[data-testid="consent-privacy"]').check();
     await page.waitForTimeout(600); // the form refuses a submit faster than a person could fill it
     await page.locator('[data-testid="request-submit"]').click();
@@ -86,6 +97,24 @@ test.describe('request lifecycle (isolated local stack)', () => {
     const items = (await inbox.json()).items as { assignmentId: string; referenceCode: string }[];
     const mine = items.find(i => i.referenceCode === reference);
     expect(mine, 'the office should have received the request').toBeTruthy();
+    // The office, in the browser, sees what the customer is looking for: type, place, budget and the written details.
+    await page.goto('/login');
+    await page.locator('#login-email').fill(accounts.owner.email);
+    await page.locator('#login-password').fill(accounts.password);
+    await page.locator('button.auth-submit').click();
+    await expect(page).not.toHaveURL(/\/login/);
+    await page.goto('/my-agency/leads');
+    const row = page.locator('[data-testid="office-lead-row"]', { hasText: reference });
+    await expect(row).toBeVisible();
+    await expect(row.locator('[data-testid="office-lead-type"]')).toContainText(typeLabel);
+    await expect(row.locator('[data-testid="office-lead-details"]')).toContainText('E2E-DETAILS-MARKER');
+    await row.click();
+    await expect(page.locator('[data-testid="lead-property-type"]')).toContainText(typeLabel);
+    await expect(page.locator('[data-testid="lead-details"]')).toContainText('E2E-DETAILS-MARKER');
+    await expect(page.locator('[data-testid="office-lead-detail"]')).toContainText('40,000');
+    await page.getByRole('button', { name: 'Decline' }).click({ timeout: 2000 }).catch(() => undefined); // the measurement-consent card would cover the page in the picture
+    await page.screenshot({ path: 'test-results/lead-e2e-office-detail.png', fullPage: true });
+
     const done = await request.post(`${LOCAL_API}/api/office-leads/${mine!.assignmentId}/status`, { headers: api(accounts.owner.token), data: { status: 'Completed' } });
     expect(done.ok()).toBeTruthy();
 
