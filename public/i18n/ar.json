@@ -5878,7 +5878,8 @@
       "Contacted": "تم التواصل",
       "InProgress": "قيد المتابعة",
       "Completed": "مكتمل",
-      "ClosedNoResult": "أُغلق بدون نتيجة"
+      "ClosedNoResult": "أُغلق بدون نتيجة",
+      "LeadClosed": "أُغلق الطلب"
     },
     "MAIN_STATUS": {
       "Received": "مستلم",
@@ -6034,7 +6035,78 @@
       "EXTRA_COUNT": "عدد المكاتب الإضافية",
       "REDISTRIBUTE_ACTION": "إضافة مكاتب",
       "REDISTRIBUTED": "أُضيف {{n}} مكتب.",
-      "REDISTRIBUTED_NONE": "لا يوجد مكتب إضافي مناسب حاليًا."
+      "REDISTRIBUTED_NONE": "لا يوجد مكتب إضافي مناسب حاليًا.",
+      "LIFECYCLE_TITLE": "دورة حياة الطلب",
+      "COMPLETION_REPORTED": "تاريخ بلاغ الإنجاز",
+      "GRACE_ENDS": "تنتهي فترة السماح",
+      "CLOSED_AT": "تاريخ الإغلاق",
+      "CLOSED_REASON": "أُغلق بواسطة",
+      "CUSTOMER_OUTCOME": "جواب العميل",
+      "DISPUTED_AT": "اعترض العميل بتاريخ",
+      "REOPEN_COUNT": "مرات إعادة الفتح",
+      "CLOSE_REASON": "سبب الإغلاق",
+      "REOPEN_REASON": "سبب إعادة الفتح",
+      "REASON_HELP": "من 10 إلى 500 حرف. يُحفظ في السجل وسجل التدقيق ولا يظهر للمكاتب.",
+      "CLOSE": "إغلاق الطلب",
+      "REOPEN": "إعادة فتح الطلب",
+      "CLOSED_DONE": "أُغلق الطلب.",
+      "REOPENED_DONE": "أُعيد فتح الطلب.",
+      "HISTORY_TITLE": "السجل"
+    },
+    "OFFICE_CLOSED": {
+      "CLOSED": "أُغلق هذا الطلب. يمكنك الاطلاع عليه دون تعديله.",
+      "ELSEWHERE": "قد يكون الطلب قد أُنجز من خلال مكتب آخر. يمكنك متابعة العمل عليه إلى أن يجيب العميل.",
+      "AWAITING": "أبلغتم بأن الطلب مكتمل. طلبنا من العميل التأكيد، ويُغلق الطلب بعد فترة السماح إن لم يجب.",
+      "READONLY": "الطلب مغلق، لذلك لا يمكن تغيير حالته أو إضافة ملاحظات عليه."
+    },
+    "LIFECYCLE": {
+      "NotViewed": "لم يُفتح",
+      "ViewedNoContact": "فُتح بلا تواصل",
+      "OfficeReportedContact": "أبلغ مكتب عن التواصل",
+      "CustomerConfirmedContact": "أكد العميل التواصل",
+      "CompletedByOffice": "أنجزه مكتب وبانتظار العميل",
+      "CompletedConfirmedByCustomer": "مكتمل وأكده العميل",
+      "ClosedByCustomer": "أغلقه العميل",
+      "CompletedUnconfirmed": "أُغلق دون تأكيد الإنجاز",
+      "ClosedByAdmin": "أغلقه المشرف"
+    },
+    "LIFECYCLE_HELP": {
+      "NotViewed": "لم يفتح أي مكتب الطلب بعد.",
+      "ViewedNoContact": "فتحه مكتب لكن لم يُبلَّغ عن تواصل مع العميل.",
+      "OfficeReportedContact": "يقول مكتب إنه تواصل مع العميل ولم يؤكد العميل ذلك بعد.",
+      "CustomerConfirmedContact": "أكد العميل أن مكتبًا تواصل معه.",
+      "CompletedByOffice": "أبلغ مكتب بالإنجاز. فترة السماح جارية وطُلب من العميل التأكيد.",
+      "CompletedConfirmedByCustomer": "أكد العميل إتمام الصفقة. هذه هي الحالة الوحيدة التي تُحسب نجاحًا مؤكدًا.",
+      "ClosedByCustomer": "أغلق العميل الطلب دون بلاغ إنجاز من مكتب.",
+      "CompletedUnconfirmed": "انتهت فترة السماح دون جواب من العميل. لا يُحسب نجاحًا مؤكدًا.",
+      "ClosedByAdmin": "أغلق مشرف الطلب. السبب في السجل."
+    },
+    "CLOSED_REASON": {
+      "Customer": "العميل",
+      "GraceExpired": "انتهاء فترة السماح",
+      "Admin": "المشرف"
+    },
+    "CUSTOMER_OUTCOME": {
+      "AgreedWithOffice": "اتفق مع مكتب",
+      "NoLongerNeeded": "لم يعد بحاجة إليه",
+      "StillSearching": "ما زال يبحث",
+      "NotSatisfiedWithContact": "غير راضٍ عن التواصل"
+    },
+    "EVENT": {
+      "CompletionReported": "أبلغ مكتب بالإنجاز",
+      "CompletionWithdrawn": "سحب المكتب بلاغ الإنجاز",
+      "CustomerClosed": "أغلق العميل الطلب",
+      "CustomerDisputedCompletion": "قال العميل إنه ما زال يبحث",
+      "CustomerFeedback": "ملاحظة من العميل",
+      "GraceExpiredClosed": "أُغلق بعد انتهاء فترة السماح",
+      "AdminClosed": "أغلقه المشرف",
+      "AdminReopened": "أعاد المشرف فتحه"
+    },
+    "EVENT_SOURCE": {
+      "Customer": "العميل",
+      "Office": "مكتب",
+      "Admin": "المشرف",
+      "System": "النظام"
     }
   }
 }

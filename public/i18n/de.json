@@ -5878,7 +5878,8 @@
       "Contacted": "Kontaktiert",
       "InProgress": "In Bearbeitung",
       "Completed": "Abgeschlossen",
-      "ClosedNoResult": "Ohne Ergebnis geschlossen"
+      "ClosedNoResult": "Ohne Ergebnis geschlossen",
+      "LeadClosed": "Anfrage geschlossen"
     },
     "MAIN_STATUS": {
       "Received": "Eingegangen",
@@ -6034,7 +6035,78 @@
       "EXTRA_COUNT": "Zusätzliche Büros",
       "REDISTRIBUTE_ACTION": "Büros hinzufügen",
       "REDISTRIBUTED": "{{n}} Büro(s) hinzugefügt.",
-      "REDISTRIBUTED_NONE": "Derzeit kein weiteres passendes Büro."
+      "REDISTRIBUTED_NONE": "Derzeit kein weiteres passendes Büro.",
+      "LIFECYCLE_TITLE": "Lebenszyklus",
+      "COMPLETION_REPORTED": "Abschluss gemeldet",
+      "GRACE_ENDS": "Wartefrist endet",
+      "CLOSED_AT": "Geschlossen am",
+      "CLOSED_REASON": "Geschlossen durch",
+      "CUSTOMER_OUTCOME": "Antwort der Kundschaft",
+      "DISPUTED_AT": "Widerspruch am",
+      "REOPEN_COUNT": "Wiedereröffnungen",
+      "CLOSE_REASON": "Grund für das Schließen",
+      "REOPEN_REASON": "Grund für das Wiedereröffnen",
+      "REASON_HELP": "10 bis 500 Zeichen. Wird im Verlauf und im Audit-Log gespeichert und Büros nie gezeigt.",
+      "CLOSE": "Anfrage schließen",
+      "REOPEN": "Anfrage wieder öffnen",
+      "CLOSED_DONE": "Die Anfrage wurde geschlossen.",
+      "REOPENED_DONE": "Die Anfrage wurde wieder geöffnet.",
+      "HISTORY_TITLE": "Verlauf"
+    },
+    "OFFICE_CLOSED": {
+      "CLOSED": "Diese Anfrage wurde geschlossen. Sie können sie lesen, aber nicht mehr ändern.",
+      "ELSEWHERE": "Diese Anfrage wurde möglicherweise über ein anderes Büro abgeschlossen. Sie können weiterarbeiten, bis die Kundschaft antwortet.",
+      "AWAITING": "Sie haben die Anfrage als abgeschlossen gemeldet. Wir haben die Kundschaft um Bestätigung gebeten; ohne Antwort wird sie nach der Wartefrist geschlossen.",
+      "READONLY": "Die Anfrage ist geschlossen, daher können Status und Notizen nicht mehr geändert werden."
+    },
+    "LIFECYCLE": {
+      "NotViewed": "Nicht angesehen",
+      "ViewedNoContact": "Angesehen, kein Kontakt",
+      "OfficeReportedContact": "Büro meldet Kontakt",
+      "CustomerConfirmedContact": "Kontakt von Kundschaft bestätigt",
+      "CompletedByOffice": "Vom Büro abgeschlossen, wartet auf Kundschaft",
+      "CompletedConfirmedByCustomer": "Abgeschlossen, von Kundschaft bestätigt",
+      "ClosedByCustomer": "Von Kundschaft geschlossen",
+      "CompletedUnconfirmed": "Geschlossen, Abschluss unbestätigt",
+      "ClosedByAdmin": "Von Administration geschlossen"
+    },
+    "LIFECYCLE_HELP": {
+      "NotViewed": "Noch kein Büro hat die Anfrage geöffnet.",
+      "ViewedNoContact": "Ein Büro hat sie geöffnet, aber keinen Kontakt gemeldet.",
+      "OfficeReportedContact": "Ein Büro meldet Kontakt; die Kundschaft hat es nicht bestätigt.",
+      "CustomerConfirmedContact": "Die Kundschaft bestätigt, dass ein Büro Kontakt aufgenommen hat.",
+      "CompletedByOffice": "Ein Büro meldet den Abschluss. Die Wartefrist läuft, die Kundschaft wurde um Bestätigung gebeten.",
+      "CompletedConfirmedByCustomer": "Die Kundschaft bestätigt den Abschluss. Nur dieser Zustand zählt als bestätigter Erfolg.",
+      "ClosedByCustomer": "Die Kundschaft hat die Anfrage ohne Abschlussmeldung eines Büros geschlossen.",
+      "CompletedUnconfirmed": "Die Wartefrist endete ohne Antwort. Zählt nicht als bestätigter Erfolg.",
+      "ClosedByAdmin": "Die Administration hat die Anfrage geschlossen. Der Grund steht im Verlauf."
+    },
+    "CLOSED_REASON": {
+      "Customer": "Kundschaft",
+      "GraceExpired": "Wartefrist abgelaufen",
+      "Admin": "Administration"
+    },
+    "CUSTOMER_OUTCOME": {
+      "AgreedWithOffice": "Mit einem Büro geeinigt",
+      "NoLongerNeeded": "Nicht mehr nötig",
+      "StillSearching": "Sucht weiter",
+      "NotSatisfiedWithContact": "Mit dem Kontakt unzufrieden"
+    },
+    "EVENT": {
+      "CompletionReported": "Büro meldete Abschluss",
+      "CompletionWithdrawn": "Büro nahm Abschluss zurück",
+      "CustomerClosed": "Kundschaft schloss die Anfrage",
+      "CustomerDisputedCompletion": "Kundschaft sucht weiter",
+      "CustomerFeedback": "Rückmeldung der Kundschaft",
+      "GraceExpiredClosed": "Nach der Wartefrist geschlossen",
+      "AdminClosed": "Von Administration geschlossen",
+      "AdminReopened": "Von Administration wieder geöffnet"
+    },
+    "EVENT_SOURCE": {
+      "Customer": "Kundschaft",
+      "Office": "Büro",
+      "Admin": "Administration",
+      "System": "System"
     }
   }
 }
