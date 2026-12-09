@@ -166,7 +166,8 @@
     "INFO_SUPPORT": "Bilgi ve destek",
     "OFFICE_LEADS": "Satın alma ve kiralama talepleri",
     "ADMIN_LEADS": "Satın alma ve kiralama talepleri",
-    "ADMIN_SOCIAL_LINKS": "Sosyal medya bağlantıları"
+    "ADMIN_SOCIAL_LINKS": "Sosyal medya bağlantıları",
+    "REQUEST": "Satın alma veya kiralama talebi"
   },
   "AUTH": {
     "LOGIN_TITLE": "Hoş geldiniz",
@@ -564,6 +565,13 @@
       "NEAR_ME": "Yakınımdaki ilanları göster",
       "NEAR_ME_BUSY": "Konum bulunuyor…",
       "NEAR_ME_UNAVAILABLE": "Konumunuz kullanılamıyor."
+    },
+    "request": {
+      "TITLE": "Aradığınızı bulamadınız mı?",
+      "TEXT": "Hesap açmadan alım veya kiralama talebi gönderin. HudhudNest talebi bölgenizdeki uygun ofislere iletir ve sizinle iletişime geçerler.",
+      "BUY": "Satın alma talebi",
+      "RENT": "Kiralama talebi",
+      "CHIP": "Hesapsız talep gönder"
     }
   },
   "KONTAKT": {
@@ -744,7 +752,8 @@
     "DATE_BASIS_HINT": "“Son etkinlik”, yenilenen ilanı yenilendiği günden sayar. “İlk yayın tarihi” yenilemeleri yok sayar.",
     "DATE_ORDER_HINT": "Yukarıda seçilen tarihe göre sıralanır.",
     "DATE_RANGE_INVERTED": "Bitiş tarihi başlangıç tarihinden önce.",
-    "DATE_RANGE_MISSING": "Başlangıç tarihi, bitiş tarihi veya ikisini seçin."
+    "DATE_RANGE_MISSING": "Başlangıç tarihi, bitiş tarihi veya ikisini seçin.",
+    "EMPTY_REQUEST": "Bulamadınız mı? Hesap açmadan alım veya kiralama talebi gönderin"
   },
   "PAGINATION": {
     "NAV_LABEL": "Sayfa gezintisi",

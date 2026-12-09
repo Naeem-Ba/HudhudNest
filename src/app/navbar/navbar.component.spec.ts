@@ -138,6 +138,17 @@ describe('NavbarComponent (Phase 6)', () => {
     expect(legal()).toEqual(['/privacy-policy', '/terms-of-service', '/impressum']);
   });
 
+  it('القائمة الجانبية: رابط طلب الشراء أو الإيجار دون حساب يظهر للزائر وللمستخدم المسجل', () => {
+    const link = () => el().querySelector<HTMLAnchorElement>('[data-testid="drawer-request"]');
+    fixture.detectChanges();
+    expect(link()?.getAttribute('href')).toBe('/request');
+
+    auth.signIn({});
+    profile.profileSubject.next({ Id: 'u1', EmailConfirmed: true, PlanTier: 'Free' } as UserProfile);
+    fixture.detectChanges();
+    expect(link()?.getAttribute('href')).toBe('/request');
+  });
+
   // ────────────── الصورة الشخصية ──────────────
 
   it('✅ صورة موجودة ⇒ تظهر في الزر وفي رأس القائمة، بلا "?" إطلاقاً', () => {
