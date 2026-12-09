@@ -1,5 +1,5 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-const root = '/home/user/app/dist/HudhudNest/browser';
+const root = process.env.E2E_DIST ?? path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../dist/HudhudNest/browser');
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json' };
 http.createServer((req,res)=>{
   let p = decodeURIComponent(new URL(req.url,'http://x').pathname);

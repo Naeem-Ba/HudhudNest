@@ -5955,7 +5955,11 @@
       "NOTE_PH": "İletişimde ne oldu?",
       "NOTE_PRIVATE": "Notlarınız yalnızca ofisinize aittir; müşteri ve diğer ofisler görmez.",
       "ADD_NOTE": "Not ekle",
-      "HISTORY": "Durum geçmişi"
+      "HISTORY": "Durum geçmişi",
+      "PROPERTY_TYPE": "Mülk türü",
+      "NOT_SPECIFIED": "Belirtilmedi",
+      "WHAT_LOOKING": "Müşterinin aradığı",
+      "NO_DETAILS": "Müşteri ek ayrıntı yazmadı."
     },
     "OFFICE": {
       "TITLE": "Satın alma ve kiralama talepleri",
