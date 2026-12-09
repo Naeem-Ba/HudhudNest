@@ -5878,7 +5878,8 @@
       "Contacted": "Contacted",
       "InProgress": "In progress",
       "Completed": "Completed",
-      "ClosedNoResult": "Closed without result"
+      "ClosedNoResult": "Closed without result",
+      "LeadClosed": "Request closed"
     },
     "MAIN_STATUS": {
       "Received": "Received",
@@ -6034,7 +6035,78 @@
       "EXTRA_COUNT": "Extra offices",
       "REDISTRIBUTE_ACTION": "Add offices",
       "REDISTRIBUTED": "{{n}} office(s) added.",
-      "REDISTRIBUTED_NONE": "No further suitable office right now."
+      "REDISTRIBUTED_NONE": "No further suitable office right now.",
+      "LIFECYCLE_TITLE": "Lifecycle",
+      "COMPLETION_REPORTED": "Completion reported",
+      "GRACE_ENDS": "Grace period ends",
+      "CLOSED_AT": "Closed at",
+      "CLOSED_REASON": "Closed by",
+      "CUSTOMER_OUTCOME": "Customer answer",
+      "DISPUTED_AT": "Customer disputed on",
+      "REOPEN_COUNT": "Times reopened",
+      "CLOSE_REASON": "Reason for closing",
+      "REOPEN_REASON": "Reason for reopening",
+      "REASON_HELP": "10 to 500 characters. It is kept in the history and the audit log and is never shown to offices.",
+      "CLOSE": "Close request",
+      "REOPEN": "Reopen request",
+      "CLOSED_DONE": "The request was closed.",
+      "REOPENED_DONE": "The request was reopened.",
+      "HISTORY_TITLE": "History"
+    },
+    "OFFICE_CLOSED": {
+      "CLOSED": "This request was closed. You can read it but not change it.",
+      "ELSEWHERE": "This request may have been completed through another office. You can keep working on it until the customer answers.",
+      "AWAITING": "You reported this request as completed. We asked the customer to confirm; it closes after the grace period if they do not answer.",
+      "READONLY": "The request is closed, so its status and notes can no longer be changed."
+    },
+    "LIFECYCLE": {
+      "NotViewed": "Not viewed",
+      "ViewedNoContact": "Viewed, no contact",
+      "OfficeReportedContact": "Office reported contact",
+      "CustomerConfirmedContact": "Customer confirmed contact",
+      "CompletedByOffice": "Completed by office, awaiting customer",
+      "CompletedConfirmedByCustomer": "Completed, confirmed by customer",
+      "ClosedByCustomer": "Closed by customer",
+      "CompletedUnconfirmed": "Closed, completion not confirmed",
+      "ClosedByAdmin": "Closed by administrator"
+    },
+    "LIFECYCLE_HELP": {
+      "NotViewed": "No office has opened the request yet.",
+      "ViewedNoContact": "An office opened it but nobody reported contacting the customer.",
+      "OfficeReportedContact": "An office says it contacted the customer; the customer has not confirmed.",
+      "CustomerConfirmedContact": "The customer confirmed that an office contacted them.",
+      "CompletedByOffice": "An office reported completion. The grace period is running and the customer was asked to confirm.",
+      "CompletedConfirmedByCustomer": "The customer confirmed the deal. This is the only state that counts as a confirmed success.",
+      "ClosedByCustomer": "The customer closed the request without an office completion report.",
+      "CompletedUnconfirmed": "The grace period ended without an answer from the customer. It does not count as a confirmed success.",
+      "ClosedByAdmin": "An administrator closed the request. The reason is in the history."
+    },
+    "CLOSED_REASON": {
+      "Customer": "Customer",
+      "GraceExpired": "Grace period ended",
+      "Admin": "Administrator"
+    },
+    "CUSTOMER_OUTCOME": {
+      "AgreedWithOffice": "Agreed with an office",
+      "NoLongerNeeded": "No longer needed",
+      "StillSearching": "Still searching",
+      "NotSatisfiedWithContact": "Not satisfied with the contact"
+    },
+    "EVENT": {
+      "CompletionReported": "Office reported completion",
+      "CompletionWithdrawn": "Office withdrew completion",
+      "CustomerClosed": "Customer closed the request",
+      "CustomerDisputedCompletion": "Customer said they are still searching",
+      "CustomerFeedback": "Customer feedback",
+      "GraceExpiredClosed": "Closed after the grace period",
+      "AdminClosed": "Closed by administrator",
+      "AdminReopened": "Reopened by administrator"
+    },
+    "EVENT_SOURCE": {
+      "Customer": "Customer",
+      "Office": "Office",
+      "Admin": "Administrator",
+      "System": "System"
     }
   }
 }

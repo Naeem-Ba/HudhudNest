@@ -3,7 +3,7 @@ import { Observable, map } from 'rxjs';
 
 import { ApiPagedResult, normalizePagedResult, PagedResult } from '../models/api.model';
 import {
-  AdminLeadDetail, AdminLeadFilter, AdminLeadListItem, AdminLeadStats, AdminOfficeLeadPerformance, RedistributeLeadResult
+  AdminLeadDetail, AdminLeadFilter, AdminLeadListItem, AdminLeadStateResult, AdminLeadStats, AdminOfficeLeadPerformance, RedistributeLeadResult
 } from '../models/public-lead.model';
 import { BackendApiService, QueryValue } from './backend-api.service';
 
@@ -43,6 +43,11 @@ export class AdminLeadsService {
   redistribute(leadId: string, body: { agencyIds?: string[]; extraCount?: number }): Observable<RedistributeLeadResult> {
     return this.api.post<RedistributeLeadResult>(`${this.endpoint}/${leadId}/redistribute`, body);
   }
+
+  /** Both need a written reason of 10 to 500 characters; the server keeps it in the request's history and the audit log. */
+  close(leadId: string, reason: string): Observable<AdminLeadStateResult> { return this.api.post<AdminLeadStateResult>(`${this.endpoint}/${leadId}/close`, { reason }); }
+
+  reopen(leadId: string, reason: string): Observable<AdminLeadStateResult> { return this.api.post<AdminLeadStateResult>(`${this.endpoint}/${leadId}/reopen`, { reason }); }
 
   /** The request itself is untouched; only the optional marketing consent is withdrawn. */
   withdrawMarketing(leadId: string): Observable<void> { return this.api.post<void>(`${this.endpoint}/${leadId}/withdraw-marketing`, {}); }

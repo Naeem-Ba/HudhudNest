@@ -97,6 +97,28 @@ describe('OfficeLeadDetailPage', () => {
     expect(f.componentInstance.settable).toEqual(['Contacted', 'InProgress', 'Completed', 'ClosedNoResult']);
   });
 
+  it('a closed request is read-only: a closed banner and no status or note controls', () => {
+    api.open.and.returnValue(of(detail({ status: 'LeadClosed', leadClosed: true })));
+    const f = create();
+    expect(q(f, '[data-testid="lead-closed"]')).not.toBeNull();
+    expect(q(f, '[data-testid="lead-readonly"]')).not.toBeNull();
+    expect(q(f, '[data-testid="lead-apply-status"]')).toBeNull();
+    expect(q(f, '[data-testid="lead-add-note"]')).toBeNull();
+  });
+
+  it('tells an office that another one may have completed the request, still lets it work, and names nobody', () => {
+    api.open.and.returnValue(of(detail({ maybeCompletedElsewhere: true })));
+    const f = create();
+    expect(q(f, '[data-testid="lead-maybe-elsewhere"]')).not.toBeNull();
+    expect(q(f, '[data-testid="lead-closed"]')).toBeNull();
+    expect(q(f, '[data-testid="lead-apply-status"]')).not.toBeNull();
+  });
+
+  it('tells the completing office that the customer was asked to confirm', () => {
+    api.open.and.returnValue(of(detail({ status: 'Completed', awaitingCustomerConfirmation: true })));
+    expect(q(create(), '[data-testid="lead-awaiting-customer"]')).not.toBeNull();
+  });
+
   it('builds a wa.me link from digits only', () => {
     expect(whatsappUrl('+49 171-2345678')).toBe('https://wa.me/491712345678');
   });

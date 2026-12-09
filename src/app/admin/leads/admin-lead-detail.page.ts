@@ -58,6 +58,49 @@ import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.compone
           @if (l.property) { <p style="margin:.9rem 0 0"><a class="btn btn--outline" [routerLink]="['/properties', l.property.id]" target="_blank">🏠 {{ l.property.title }}</a></p> }
         </div>
 
+        @if (l.lifecycleState) {
+          <div class="card" data-testid="lead-lifecycle-card">
+            <h2>{{ 'LEADS.ADMIN.LIFECYCLE_TITLE' | translate }}</h2>
+            <p><span class="badge" data-testid="lead-lifecycle-state">{{ 'LEADS.LIFECYCLE.' + l.lifecycleState | translate }}</span></p>
+            <p class="meta">{{ 'LEADS.LIFECYCLE_HELP.' + l.lifecycleState | translate }}</p>
+            <dl class="grid">
+              @if (l.completionReportedAt) { <div><dt>{{ 'LEADS.ADMIN.COMPLETION_REPORTED' | translate }}</dt><dd>{{ l.completionReportedAt | localDate: 'medium' }}</dd></div> }
+              @if (l.graceEndsAt) { <div><dt>{{ 'LEADS.ADMIN.GRACE_ENDS' | translate }}</dt><dd data-testid="lead-grace-ends">{{ l.graceEndsAt | localDate: 'medium' }}</dd></div> }
+              @if (l.closedAt) { <div><dt>{{ 'LEADS.ADMIN.CLOSED_AT' | translate }}</dt><dd>{{ l.closedAt | localDate: 'medium' }}</dd></div> }
+              @if (l.closedReason) { <div><dt>{{ 'LEADS.ADMIN.CLOSED_REASON' | translate }}</dt><dd>{{ 'LEADS.CLOSED_REASON.' + l.closedReason | translate }}</dd></div> }
+              @if (l.customerOutcome) { <div><dt>{{ 'LEADS.ADMIN.CUSTOMER_OUTCOME' | translate }}</dt><dd>{{ 'LEADS.CUSTOMER_OUTCOME.' + l.customerOutcome | translate }}</dd></div> }
+              @if (l.completionDisputedAt) { <div><dt>{{ 'LEADS.ADMIN.DISPUTED_AT' | translate }}</dt><dd>{{ l.completionDisputedAt | localDate: 'medium' }}</dd></div> }
+              @if (l.reopenCount) { <div><dt>{{ 'LEADS.ADMIN.REOPEN_COUNT' | translate }}</dt><dd>{{ l.reopenCount }}</dd></div> }
+            </dl>
+
+            @if (!l.personalDataErased) {
+              <div class="field" style="margin-top:.9rem">
+                <label for="lead-reason">{{ (l.closedAt ? 'LEADS.ADMIN.REOPEN_REASON' : 'LEADS.ADMIN.CLOSE_REASON') | translate }}</label>
+                <textarea id="lead-reason" rows="2" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" data-testid="lead-reason"></textarea>
+                <small class="meta">{{ 'LEADS.ADMIN.REASON_HELP' | translate }}</small>
+              </div>
+              <p>
+                @if (l.closedAt) {
+                  <button type="button" class="btn btn--outline" [disabled]="busy() || !reasonValid()" (click)="reopen()" data-testid="lead-reopen">{{ 'LEADS.ADMIN.REOPEN' | translate }}</button>
+                } @else {
+                  <button type="button" class="btn btn--outline" [disabled]="busy() || !reasonValid()" (click)="close()" data-testid="lead-close">{{ 'LEADS.ADMIN.CLOSE' | translate }}</button>
+                }
+              </p>
+            }
+
+            @if (l.events && l.events.length > 0) {
+              <h2 style="margin-top:1rem">{{ 'LEADS.ADMIN.HISTORY_TITLE' | translate }}</h2>
+              <ul class="notes" data-testid="lead-events">
+                @for (e of l.events; track $index) {
+                  <li>{{ 'LEADS.EVENT.' + e.type | translate }} · {{ 'LEADS.EVENT_SOURCE.' + e.source | translate }}
+                    @if (e.reason) { <br />{{ e.reason }} }
+                    <small>{{ e.at | localDate: 'medium' }}</small></li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
         @if (l.responseTargetAt !== undefined) {
           <div class="card" data-testid="lead-followup">
             <h2>{{ 'LEADS.ADMIN.FOLLOWUP_TITLE' | translate }}</h2>
@@ -131,6 +174,7 @@ export class AdminLeadDetailPage implements OnInit {
   readonly busy = signal(false);
   readonly extra = signal(2);
   readonly message = signal('');
+  readonly reason = signal('');
   private id = '';
 
   ngOnInit(): void { this.id = this.route.snapshot.paramMap.get('id') ?? ''; this.load(); }
@@ -151,6 +195,21 @@ export class AdminLeadDetailPage implements OnInit {
     this.busy.set(true);
     this.api.withdrawMarketing(this.id).subscribe({
       next: () => { this.busy.set(false); this.toast.success(this.translate.instant('LEADS.ADMIN.MARKETING_WITHDRAWN_DONE')); this.load(); },
+      error: err => { this.busy.set(false); this.toast.error(apiErrorText(err) ?? this.translate.instant('LEADS.SAVE_ERROR')); }
+    });
+  }
+
+  reasonValid(): boolean { const n = this.reason().trim().length; return n >= 10 && n <= 500; }
+
+  close(): void { this.change(this.api.close(this.id, this.reason().trim()), 'LEADS.ADMIN.CLOSED_DONE'); }
+
+  reopen(): void { this.change(this.api.reopen(this.id, this.reason().trim()), 'LEADS.ADMIN.REOPENED_DONE'); }
+
+  private change(call: ReturnType<AdminLeadsService['close']>, doneKey: string): void {
+    if (!this.reasonValid()) return;
+    this.busy.set(true);
+    call.subscribe({
+      next: () => { this.busy.set(false); this.reason.set(''); this.toast.success(this.translate.instant(doneKey)); this.load(); },
       error: err => { this.busy.set(false); this.toast.error(apiErrorText(err) ?? this.translate.instant('LEADS.SAVE_ERROR')); }
     });
   }

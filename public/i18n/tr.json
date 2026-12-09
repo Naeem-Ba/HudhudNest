@@ -5878,7 +5878,8 @@
       "Contacted": "İletişime geçildi",
       "InProgress": "Devam ediyor",
       "Completed": "Tamamlandı",
-      "ClosedNoResult": "Sonuçsuz kapatıldı"
+      "ClosedNoResult": "Sonuçsuz kapatıldı",
+      "LeadClosed": "Talep kapatıldı"
     },
     "MAIN_STATUS": {
       "Received": "Alındı",
@@ -6034,7 +6035,78 @@
       "EXTRA_COUNT": "Ek ofis sayısı",
       "REDISTRIBUTE_ACTION": "Ofis ekle",
       "REDISTRIBUTED": "{{n}} ofis eklendi.",
-      "REDISTRIBUTED_NONE": "Şu anda başka uygun ofis yok."
+      "REDISTRIBUTED_NONE": "Şu anda başka uygun ofis yok.",
+      "LIFECYCLE_TITLE": "Yaşam döngüsü",
+      "COMPLETION_REPORTED": "Tamamlanma bildirimi",
+      "GRACE_ENDS": "Bekleme süresi bitişi",
+      "CLOSED_AT": "Kapanış tarihi",
+      "CLOSED_REASON": "Kapatan",
+      "CUSTOMER_OUTCOME": "Müşteri yanıtı",
+      "DISPUTED_AT": "İtiraz tarihi",
+      "REOPEN_COUNT": "Yeniden açılma sayısı",
+      "CLOSE_REASON": "Kapatma gerekçesi",
+      "REOPEN_REASON": "Yeniden açma gerekçesi",
+      "REASON_HELP": "10 ila 500 karakter. Geçmişte ve denetim kaydında tutulur, ofislere gösterilmez.",
+      "CLOSE": "Talebi kapat",
+      "REOPEN": "Talebi yeniden aç",
+      "CLOSED_DONE": "Talep kapatıldı.",
+      "REOPENED_DONE": "Talep yeniden açıldı.",
+      "HISTORY_TITLE": "Geçmiş"
+    },
+    "OFFICE_CLOSED": {
+      "CLOSED": "Bu talep kapatıldı. Okuyabilirsiniz ama değiştiremezsiniz.",
+      "ELSEWHERE": "Bu talep başka bir ofis aracılığıyla tamamlanmış olabilir. Müşteri yanıt verene kadar çalışmaya devam edebilirsiniz.",
+      "AWAITING": "Talebi tamamlandı olarak bildirdiniz. Müşteriden onay istedik; yanıt vermezse bekleme süresinden sonra kapanır.",
+      "READONLY": "Talep kapalı olduğundan durumu ve notları artık değiştirilemez."
+    },
+    "LIFECYCLE": {
+      "NotViewed": "Görüntülenmedi",
+      "ViewedNoContact": "Görüntülendi, iletişim yok",
+      "OfficeReportedContact": "Ofis iletişimi bildirdi",
+      "CustomerConfirmedContact": "Müşteri iletişimi onayladı",
+      "CompletedByOffice": "Ofis tamamladı, müşteri bekleniyor",
+      "CompletedConfirmedByCustomer": "Tamamlandı, müşteri onayladı",
+      "ClosedByCustomer": "Müşteri kapattı",
+      "CompletedUnconfirmed": "Kapandı, tamamlanma onaylanmadı",
+      "ClosedByAdmin": "Yönetici kapattı"
+    },
+    "LIFECYCLE_HELP": {
+      "NotViewed": "Henüz hiçbir ofis talebi açmadı.",
+      "ViewedNoContact": "Bir ofis açtı ancak iletişim bildirilmedi.",
+      "OfficeReportedContact": "Bir ofis iletişim kurduğunu söylüyor; müşteri onaylamadı.",
+      "CustomerConfirmedContact": "Müşteri bir ofisin kendisiyle iletişime geçtiğini onayladı.",
+      "CompletedByOffice": "Bir ofis tamamlandığını bildirdi. Bekleme süresi işliyor ve müşteriden onay istendi.",
+      "CompletedConfirmedByCustomer": "Müşteri anlaşmayı onayladı. Onaylı başarı sayılan tek durum budur.",
+      "ClosedByCustomer": "Müşteri talebi, ofisin tamamlandı bildirimi olmadan kapattı.",
+      "CompletedUnconfirmed": "Bekleme süresi müşteriden yanıt gelmeden bitti. Onaylı başarı sayılmaz.",
+      "ClosedByAdmin": "Bir yönetici talebi kapattı. Gerekçe geçmişte."
+    },
+    "CLOSED_REASON": {
+      "Customer": "Müşteri",
+      "GraceExpired": "Bekleme süresi doldu",
+      "Admin": "Yönetici"
+    },
+    "CUSTOMER_OUTCOME": {
+      "AgreedWithOffice": "Bir ofisle anlaştı",
+      "NoLongerNeeded": "Artık gerekmiyor",
+      "StillSearching": "Hâlâ arıyor",
+      "NotSatisfiedWithContact": "İletişimden memnun değil"
+    },
+    "EVENT": {
+      "CompletionReported": "Ofis tamamlandığını bildirdi",
+      "CompletionWithdrawn": "Ofis tamamlandı bildirimini geri aldı",
+      "CustomerClosed": "Müşteri talebi kapattı",
+      "CustomerDisputedCompletion": "Müşteri hâlâ aradığını söyledi",
+      "CustomerFeedback": "Müşteri geri bildirimi",
+      "GraceExpiredClosed": "Bekleme süresinden sonra kapandı",
+      "AdminClosed": "Yönetici kapattı",
+      "AdminReopened": "Yönetici yeniden açtı"
+    },
+    "EVENT_SOURCE": {
+      "Customer": "Müşteri",
+      "Office": "Ofis",
+      "Admin": "Yönetici",
+      "System": "Sistem"
     }
   }
 }
