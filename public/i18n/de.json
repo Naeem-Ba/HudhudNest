@@ -5832,7 +5832,7 @@
     "SUBMIT": "Anfrage senden",
     "SENDING": "Wird gesendet…",
     "SUCCESS_TITLE": "Ihre Anfrage ist eingegangen",
-    "SUCCESS_TEXT": "Ihre Anfrage wurde an passende Büros gesendet. Eines davon meldet sich bald auf dem von Ihnen gewählten Weg.",
+    "SUCCESS_TEXT": "Wir haben Ihre Anfrage erhalten und leiten sie an passende Büros weiter. Eines davon meldet sich bald auf dem von Ihnen gewählten Weg.",
     "SUCCESS_DUPLICATE": "Diese Anfrage war bereits registriert; es wurde keine zweite Kopie angelegt. Das Büro meldet sich bald.",
     "SUCCESS_REFERENCE": "Ihre Referenznummer",
     "SUCCESS_COPY": "Nummer kopieren",

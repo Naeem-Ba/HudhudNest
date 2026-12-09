@@ -5832,7 +5832,7 @@
     "SUBMIT": "Talebi gönder",
     "SENDING": "Gönderiliyor…",
     "SUCCESS_TITLE": "Talebiniz alındı",
-    "SUCCESS_TEXT": "Talebiniz uygun ofislere gönderildi. Bunlardan biri yakında seçtiğiniz yolla sizinle iletişime geçecek.",
+    "SUCCESS_TEXT": "Talebinizi aldık ve uygun ofislere iletiyoruz. Bunlardan biri yakında seçtiğiniz yolla sizinle iletişime geçecek.",
     "SUCCESS_DUPLICATE": "Bu talep daha önce kaydedilmişti; ikinci bir kopya oluşturulmadı. Ofis yakında sizinle iletişime geçecek.",
     "SUCCESS_REFERENCE": "Başvuru numaranız",
     "SUCCESS_COPY": "Numarayı kopyala",

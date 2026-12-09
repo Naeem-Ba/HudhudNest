@@ -5832,7 +5832,7 @@
     "SUBMIT": "Send request",
     "SENDING": "Sending…",
     "SUCCESS_TITLE": "Your request was received",
-    "SUCCESS_TEXT": "Your request was sent to the matching offices. One of them will contact you soon in the way you chose.",
+    "SUCCESS_TEXT": "We received your request and are passing it to the matching offices. One of them will contact you soon in the way you chose.",
     "SUCCESS_DUPLICATE": "This request was already registered and we did not create a second copy. The office will contact you soon.",
     "SUCCESS_REFERENCE": "Your reference number",
     "SUCCESS_COPY": "Copy number",
