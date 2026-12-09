@@ -49,6 +49,14 @@ export function whatsappUrl(phone: string): string {
           </p>
         </header>
 
+        @if (l.leadClosed || l.status === 'LeadClosed') {
+          <p class="card meta" role="status" data-testid="lead-closed">🔒 {{ 'LEADS.OFFICE_CLOSED.CLOSED' | translate }}</p>
+        } @else if (l.maybeCompletedElsewhere) {
+          <p class="card meta" role="status" data-testid="lead-maybe-elsewhere">ℹ️ {{ 'LEADS.OFFICE_CLOSED.ELSEWHERE' | translate }}</p>
+        } @else if (l.awaitingCustomerConfirmation) {
+          <p class="card meta" role="status" data-testid="lead-awaiting-customer">⏳ {{ 'LEADS.OFFICE_CLOSED.AWAITING' | translate }}</p>
+        }
+
         <div class="card">
           <h2>{{ 'LEADS.DETAIL.CONTACT' | translate }}</h2>
           <dl class="grid">
@@ -86,6 +94,9 @@ export function whatsappUrl(phone: string): string {
 
         <div class="card">
           <h2>{{ 'LEADS.DETAIL.FOLLOW_UP' | translate }}</h2>
+          @if (l.leadClosed || l.status === 'LeadClosed') {
+            <p class="meta" data-testid="lead-readonly">{{ 'LEADS.OFFICE_CLOSED.READONLY' | translate }}</p>
+          } @else {
           <div class="filters">
             <div class="field">
               <label for="lead-status-select">{{ 'LEADS.DETAIL.STATUS' | translate }}</label>
@@ -108,6 +119,7 @@ export function whatsappUrl(phone: string): string {
             <small class="meta">{{ 'LEADS.DETAIL.NOTE_PRIVATE' | translate }}</small>
           </div>
           <p><button type="button" class="btn btn--outline" [disabled]="busy() || !note().trim()" (click)="saveNote()" data-testid="lead-add-note">{{ 'LEADS.DETAIL.ADD_NOTE' | translate }}</button></p>
+          }
 
           @if (l.notes.length > 0) {
             <ul class="notes" data-testid="lead-notes">

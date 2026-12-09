@@ -3,7 +3,7 @@ import { Observable, map } from 'rxjs';
 
 import { ApiPagedResult, normalizePagedResult, PagedResult } from '../models/api.model';
 import {
-  CoverageArea, LeadAssignmentStatus, LeadContactOutcome, OfficeLeadDetail, OfficeLeadFilter, OfficeLeadListItem, OfficeLeadSettings,
+  CoverageArea, LeadAssignmentStatus, LeadNotifyMode, LeadContactOutcome, OfficeLeadDetail, OfficeLeadFilter, OfficeLeadListItem, OfficeLeadSettings,
   OfficeLeadStats
 } from '../models/public-lead.model';
 import { BackendApiService, QueryValue } from './backend-api.service';
@@ -44,8 +44,9 @@ export class OfficeLeadsService {
 
   settings(): Observable<OfficeLeadSettings> { return this.api.get<OfficeLeadSettings>(`${this.endpoint}/settings`); }
 
-  updatePreferences(acceptsBuy: boolean, acceptsRent: boolean): Observable<OfficeLeadSettings> {
-    return this.api.put<OfficeLeadSettings>(`${this.endpoint}/settings`, { acceptsBuy, acceptsRent });
+  /** `notifyMode` left out keeps the stored choice (the server treats a missing value as "unchanged"). */
+  updatePreferences(acceptsBuy: boolean, acceptsRent: boolean, notifyMode?: LeadNotifyMode): Observable<OfficeLeadSettings> {
+    return this.api.put<OfficeLeadSettings>(`${this.endpoint}/settings`, notifyMode ? { acceptsBuy, acceptsRent, notifyMode } : { acceptsBuy, acceptsRent });
   }
 
   addCoverage(governorateId: number, districtId: number | null): Observable<CoverageArea> {

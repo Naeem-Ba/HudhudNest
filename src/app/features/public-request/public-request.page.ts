@@ -82,6 +82,7 @@ export class PublicRequestPage implements OnInit {
     contactTime: this.fb.nonNullable.control<'Anytime' | 'Morning' | 'Afternoon' | 'Evening'>('Anytime'),
     privacyConsent: [false, [Validators.requiredTrue]],
     marketingConsent: [false],
+    emailTrackingCode: [false],
     website: ['']
   });
 
@@ -95,6 +96,8 @@ export class PublicRequestPage implements OnInit {
   readonly propertyId = signal<string | null>(null);
   readonly propertyTitle = signal<string | null>(null);
   readonly propertyUnavailable = signal(false);
+  /** True when the listing belongs to a private owner (no office): the request then goes to the offices of the listing's area. */
+  readonly propertyIsPrivateOwner = signal(false);
 
   readonly kind = signal<LeadKind>('Buy');
   readonly submitting = signal(false);
@@ -103,6 +106,9 @@ export class PublicRequestPage implements OnInit {
   readonly serverFieldKeys = signal<string[]>([]);
   readonly attempted = signal(false);
   readonly reference = signal<string | null>(null);
+  /** The one-time tracking code, kept in memory only for the success screen (never stored, never in a URL). */
+  readonly trackingCode = signal<string | null>(null);
+  readonly codeCopied = signal(false);
   readonly duplicate = signal(false);
   readonly copied = signal(false);
   readonly challengeSiteKey = signal<string | null>(null);
@@ -145,7 +151,7 @@ export class PublicRequestPage implements OnInit {
     if (propertyParam && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyParam)) {
       this.propertyId.set(propertyParam);
       this.properties.getProperty(propertyParam).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: p => this.propertyTitle.set(p.title || null),
+        next: p => { this.propertyTitle.set(p.title || null); this.propertyIsPrivateOwner.set(!p.agencyId); },
         error: () => { this.propertyUnavailable.set(true); this.propertyId.set(null); }
       });
     }
@@ -246,6 +252,7 @@ export class PublicRequestPage implements OnInit {
       language: this.lang(),
       privacyConsent: v.privacyConsent,
       marketingConsent: v.marketingConsent,
+      emailTrackingCode: !!v.email.trim() && v.emailTrackingCode ? true : undefined,
       policyVersion: PRIVACY_POLICY_VERSION,
       website: v.website,
       fillMilliseconds: Date.now() - this.openedAt,
@@ -259,6 +266,7 @@ export class PublicRequestPage implements OnInit {
         this.submitting.set(false);
         this.submitted.set(true);
         this.reference.set(result.referenceCode);
+        this.trackingCode.set(result.trackingCode ?? null);
         this.duplicate.set(result.duplicate);
         this.challengeHandle?.remove();
         this.challengeHandle = null;
@@ -295,6 +303,16 @@ export class PublicRequestPage implements OnInit {
     } catch { /* the reference stays selectable on screen */ }
   }
 
+  async copyCode(): Promise<void> {
+    const code = this.trackingCode();
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      this.codeCopied.set(true);
+      setTimeout(() => this.codeCopied.set(false), 2500);
+    } catch { /* the code stays selectable on screen */ }
+  }
+
   /** After success: a clean form with a new idempotency key (a different request, not a retry). */
   another(): void {
     this.idempotencyKey = newKey();
@@ -304,6 +322,8 @@ export class PublicRequestPage implements OnInit {
     this.attempted.set(false);
     this.submitted.set(false);
     this.reference.set(null);
+    this.trackingCode.set(null);
+    this.codeCopied.set(false);
     this.failure.set(null);
   }
 

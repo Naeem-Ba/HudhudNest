@@ -17,7 +17,7 @@ const PROPERTY_ID = '0b1f3a7e-5c1d-4b0a-9a55-7f3d5c2a1e10';
 describe('PublicRequestPage (buy/rent request without an account)', () => {
   let submit: jasmine.Spy<(b: SubmitPublicLeadBody) => Observable<PublicLeadResult>>;
 
-  async function create(query: Record<string, string> = {}): Promise<ComponentFixture<PublicRequestPage>> {
+  async function create(query: Record<string, string> = {}, property: Record<string, unknown> = {}): Promise<ComponentFixture<PublicRequestPage>> {
     await TestBed.configureTestingModule({
       imports: [PublicRequestPage, TranslateModule.forRoot()],
       providers: [
@@ -33,7 +33,7 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
             getCurrencies: () => of([{ code: 'SYP', nameAr: '', nameEn: '', symbol: '', decimalPlaces: 0, exchangeRateToUsd: 1, rateUpdatedAt: '', isBase: false }, { code: 'USD', nameAr: '', nameEn: '', symbol: '$', decimalPlaces: 2, exchangeRateToUsd: 1, rateUpdatedAt: '', isBase: true }])
           }
         },
-        { provide: PropertyApiService, useValue: { getProperty: () => of({ id: PROPERTY_ID, title: 'Sunny flat' }) } },
+        { provide: PropertyApiService, useValue: { getProperty: () => of({ id: PROPERTY_ID, title: 'Sunny flat', ...property }) } },
         { provide: PageMetaService, useValue: { noindex: () => undefined } }
       ]
     }).compileComponents();
@@ -189,6 +189,52 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
     expect(f.nativeElement.textContent).toContain('PUBLIC_REQUEST.SUCCESS_DUPLICATE');
   });
 
+  it('shows the one-time tracking code with a warning, and never writes it to storage or the URL', async () => {
+    submit.and.returnValue(of({ referenceCode: 'HN-ABCD2345', duplicate: false, trackingCode: 'ABCD-EFGH-JKLM-NPQR' }));
+    const f = await create();
+    fillValid(f.componentInstance);
+    const before = JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage });
+    f.componentInstance.submit();
+    f.detectChanges();
+    expect(q(f, '[data-testid="request-tracking-code"]')?.textContent).toContain('ABCD-EFGH-JKLM-NPQR');
+    expect(q(f, '[data-testid="request-tracking-warning"]')).not.toBeNull();
+    expect(JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })).toBe(before);
+    // The link to the tracking page carries the reference only.
+    const link = q<HTMLAnchorElement>(f, '[data-testid="request-track-link"]')!;
+    expect(link.getAttribute('href')).toContain('ref=HN-ABCD2345');
+    expect(link.getAttribute('href')).not.toContain('ABCD-EFGH');
+  });
+
+  it('says the code cannot be shown again for a repeated form, and shows no code when the server issued none', async () => {
+    submit.and.returnValue(of({ referenceCode: 'HN-ABCD2345', duplicate: true, trackingCode: null }));
+    const f = await create();
+    fillValid(f.componentInstance);
+    f.componentInstance.submit();
+    f.detectChanges();
+    expect(q(f, '[data-testid="request-tracking-dup"]')).not.toBeNull();
+    expect(q(f, '[data-testid="request-tracking-code"]')).toBeNull();
+  });
+
+  it('offers to e-mail the code only once a valid address is typed, and sends the flag only then', async () => {
+    const f = await create();
+    fillValid(f.componentInstance);
+    f.detectChanges();
+    expect(q(f, '[data-testid="email-code-option"]')).toBeNull();
+    f.componentInstance.form.patchValue({ email: 'rana@example.com', emailTrackingCode: true });
+    f.detectChanges();
+    expect(q(f, '[data-testid="email-code-option"]')).not.toBeNull();
+    f.componentInstance.submit();
+    expect(submit.calls.mostRecent().args[0].emailTrackingCode).toBeTrue();
+  });
+
+  it('does not send the e-mail flag when the address was cleared again', async () => {
+    const f = await create();
+    fillValid(f.componentInstance);
+    f.componentInstance.form.patchValue({ email: '', emailTrackingCode: true });
+    f.componentInstance.submit();
+    expect(submit.calls.mostRecent().args[0].emailTrackingCode).toBeUndefined();
+  });
+
   it('turns server field codes into the list of fields to fix', async () => {
     submit.and.returnValue(throwError(() => new HttpErrorResponse({ status: 422, error: { errorCodes: ['EMAIL_INVALID', 'BUDGET_RANGE'] } })));
     const f = await create();
@@ -209,6 +255,17 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
     const body = submit.calls.mostRecent().args[0];
     expect(body.propertyId).toBe(PROPERTY_ID);
     expect(body.governorateId).toBeUndefined();
+  });
+
+  it('tells the visitor where a request about a private owner’s listing goes, and shows nothing of it for an office listing', async () => {
+    const priv = await create({ kind: 'buy', property: PROPERTY_ID });
+    priv.detectChanges();
+    expect(q(priv, '[data-testid="request-private-owner"]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const office = await create({ kind: 'buy', property: PROPERTY_ID }, { agencyId: 'a1' });
+    office.detectChanges();
+    expect(q(office, '[data-testid="request-property"]')).not.toBeNull();
+    expect(q(office, '[data-testid="request-private-owner"]')).toBeNull();
   });
 
   it('ignores a property parameter that is not an id', async () => {

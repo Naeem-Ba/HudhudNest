@@ -15,6 +15,10 @@
         [maxPrice]="searchMaxPrice" />
       <h1 class="home-hero__title">{{ 'HOME.hero_title' | translate }}</h1>
       <p class="home-hero__desc">{{ 'HOME.hero_desc' | translate }}</p>
+      <!-- Visible on the first screen: a visitor with no account and no idea where to start can still ask for what they need. -->
+      <p class="home-hero__request">
+        <a routerLink="/request" class="btn btn--gold btn--sm" data-testid="home-request-chip">{{ 'HOME.request.CHIP' | translate }}</a>
+      </p>
 
       <!-- بطاقة البحث الزجاجية العائمة أسفل الـ hero -->
       <form class="hero-search" (ngSubmit)="submitHeroSearch()">
@@ -86,6 +90,20 @@
         <a routerLink="/valuation" class="btn btn--outline-light btn--sm">
           {{ 'HOME.valuation_cta' | translate }}
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Buy / rent request without an account: the visitor who finds nothing (or does not want to sign up) must see this on the first screen after the search ── -->
+  <section class="home-request" data-testid="home-request" [attr.aria-label]="'HOME.request.TITLE' | translate">
+    <div class="container home-request__inner">
+      <div class="home-request__text">
+        <h2>{{ 'HOME.request.TITLE' | translate }}</h2>
+        <p>{{ 'HOME.request.TEXT' | translate }}</p>
+      </div>
+      <div class="home-request__actions">
+        <a routerLink="/request" [queryParams]="{ kind: 'buy' }" class="btn btn--primary" data-testid="home-request-buy">{{ 'HOME.request.BUY' | translate }}</a>
+        <a routerLink="/request" [queryParams]="{ kind: 'rent' }" class="btn btn--outline" data-testid="home-request-rent">{{ 'HOME.request.RENT' | translate }}</a>
       </div>
     </div>
   </section>

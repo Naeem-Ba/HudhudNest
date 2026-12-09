@@ -150,6 +150,21 @@ export const routes: Routes = [
             .then(m => m.PublicRequestPage)
       },
       {
+        // Follow a public request without an account: reference number + tracking code, typed on the page (never in the URL).
+        path: 'request/track',
+        loadComponent: () =>
+          import('./features/leads/customer/track-request.page')
+            .then(m => m.TrackRequestPage)
+      },
+      {
+        // The signed-in customer's own public requests.
+        path: 'my-requests',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/leads/customer/my-requests.page')
+            .then(m => m.MyRequestsPage)
+      },
+      {
         // Valuation module (Stage 7) — anonymous by design, same reasoning as kontakt above:
         // ValuationInquiry.RequesterId is nullable for a guest visitor on the backend, so this
         // route carries no AuthGuard.

@@ -451,6 +451,9 @@
         [actionLabel]="(geoModeActive() || activeFiltersCount > 0) ? ('PROPERTY_LIST.CLEAR_FILTERS' | translate) : ''"
         (action)="resetFilters()"
       />
+      <p class="empty-request" *ngIf="!loading() && !error() && properties().length === 0" data-testid="list-empty-request">
+        <a routerLink="/request">{{ 'PROPERTY_LIST.EMPTY_REQUEST' | translate }}</a>
+      </p>
 
       <!-- Properties Grid -->
       <app-listing-title-translation-bar *ngIf="!loading() && !error() && properties().length > 0" [items]="properties()" kind="property" />

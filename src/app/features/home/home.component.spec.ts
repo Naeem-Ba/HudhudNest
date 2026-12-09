@@ -104,6 +104,18 @@ describe('HomeComponent — latest listings', () => {
     expect(hero.textContent).not.toContain('HOME.hero_subtitle');
   });
 
+  it('offers the buy/rent request without an account in the hero and in its own band, with the kind preselected', () => {
+    const fixture = create();
+    api.getProperties.and.returnValue(of([]));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-testid="home-request-chip"]')?.getAttribute('href')).toBe('/request');
+    expect(root.querySelector('[data-testid="home-request"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="home-request-buy"]')?.getAttribute('href')).toBe('/request?kind=buy');
+    expect(root.querySelector('[data-testid="home-request-rent"]')?.getAttribute('href')).toBe('/request?kind=rent');
+  });
+
   it('asks the server for the six to show, with the visitor\'s areas', () => {
     const fixture = create();
     api.getProperties.and.returnValue(of([]));

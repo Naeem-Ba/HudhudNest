@@ -15,7 +15,20 @@
             {{ (copied() ? 'PUBLIC_REQUEST.SUCCESS_COPIED' : 'PUBLIC_REQUEST.SUCCESS_COPY') | translate }}
           </button>
         </div>
+        @if (trackingCode(); as code) {
+          <div class="request-success__ref" role="note" data-testid="request-tracking">
+            <span class="request-success__ref-label">{{ 'PUBLIC_REQUEST.SUCCESS_CODE' | translate }}</span>
+            <strong class="request-success__ref-code" dir="ltr" data-testid="request-tracking-code">{{ code }}</strong>
+            <button type="button" class="btn btn--outline btn--sm" (click)="copyCode()" data-testid="request-tracking-copy">
+              {{ (codeCopied() ? 'PUBLIC_REQUEST.SUCCESS_COPIED' : 'PUBLIC_REQUEST.SUCCESS_COPY') | translate }}
+            </button>
+          </div>
+          <p class="request-success__hint" data-testid="request-tracking-warning">⚠️ {{ 'PUBLIC_REQUEST.SUCCESS_CODE_WARN' | translate }}</p>
+        } @else if (duplicate()) {
+          <p class="request-success__hint" data-testid="request-tracking-dup">{{ 'PUBLIC_REQUEST.SUCCESS_CODE_DUP' | translate }}</p>
+        }
         <p class="request-success__hint">{{ 'PUBLIC_REQUEST.SUCCESS_NEXT' | translate }}</p>
+        <p class="request-success__hint"><a [routerLink]="['/request/track']" [queryParams]="{ ref: reference() }" data-testid="request-track-link">{{ 'PUBLIC_REQUEST.SUCCESS_TRACK' | translate }}</a></p>
 
         <div class="request-success__actions">
           <a class="btn btn--primary" routerLink="/properties">{{ 'PUBLIC_REQUEST.SUCCESS_BROWSE' | translate }}</a>
@@ -32,7 +45,11 @@
         @if (propertyId() && propertyTitle()) {
           <div class="alert alert--info" role="note" data-testid="request-property">
             <span aria-hidden="true">🏠</span>
-            <span>{{ 'PUBLIC_REQUEST.PROPERTY_CONTEXT' | translate: { title: propertyTitle() } }}<br /><small>{{ 'PUBLIC_REQUEST.PROPERTY_PLACE_FIXED' | translate }}</small></span>
+            <span>{{ 'PUBLIC_REQUEST.PROPERTY_CONTEXT' | translate: { title: propertyTitle() } }}<br /><small>{{ 'PUBLIC_REQUEST.PROPERTY_PLACE_FIXED' | translate }}</small>
+              @if (propertyIsPrivateOwner()) {
+                <br /><small data-testid="request-private-owner">{{ 'PUBLIC_REQUEST.PRIVATE_OWNER_ROUTING' | translate }}</small>
+              }
+            </span>
           </div>
         }
         @if (propertyUnavailable()) {
@@ -124,6 +141,9 @@
               <input id="lead-email" formControlName="email" type="email" autocomplete="email" dir="ltr" [class.is-invalid]="show('email')"
                      [attr.aria-invalid]="show('email')" />
               @if (show('email')) { <p class="field-error">⚠️ {{ 'PUBLIC_REQUEST.ERR.EMAIL' | translate }}</p> }
+              @if (form.controls.email.value.trim() && form.controls.email.valid) {
+                <label class="checkbox" data-testid="email-code-option"><input type="checkbox" formControlName="emailTrackingCode" /> {{ 'PUBLIC_REQUEST.EMAIL_CODE' | translate }}</label>
+              }
             </div>
             <div class="form-group">
               <label for="lead-time">{{ 'PUBLIC_REQUEST.CONTACT_TIME' | translate }}</label>
