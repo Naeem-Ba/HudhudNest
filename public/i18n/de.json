@@ -166,7 +166,8 @@
     "INFO_SUPPORT": "Infos und Support",
     "OFFICE_LEADS": "Kauf- und Mietanfragen",
     "ADMIN_LEADS": "Kauf- und Mietanfragen",
-    "ADMIN_SOCIAL_LINKS": "Social-Media-Links"
+    "ADMIN_SOCIAL_LINKS": "Social-Media-Links",
+    "REQUEST": "Kauf- oder Mietanfrage"
   },
   "AUTH": {
     "LOGIN_TITLE": "Willkommen",
@@ -564,6 +565,13 @@
       "NEAR_ME": "Anzeigen in meiner Nähe zeigen",
       "NEAR_ME_BUSY": "Standort wird ermittelt …",
       "NEAR_ME_UNAVAILABLE": "Ihr Standort ist nicht verfügbar."
+    },
+    "request": {
+      "TITLE": "Nichts Passendes gefunden?",
+      "TEXT": "Senden Sie eine Kauf- oder Mietanfrage, ohne ein Konto anzulegen. HudhudNest leitet sie an passende Büros in Ihrer Region weiter, die sich bei Ihnen melden.",
+      "BUY": "Kaufanfrage",
+      "RENT": "Mietanfrage",
+      "CHIP": "Anfrage ohne Konto senden"
     }
   },
   "KONTAKT": {
@@ -744,7 +752,8 @@
     "DATE_BASIS_HINT": "„Letzte Aktivität“ zählt eine erneuerte Anzeige ab dem Tag der Erneuerung. „Ursprüngliches Veröffentlichungsdatum“ ignoriert Erneuerungen.",
     "DATE_ORDER_HINT": "Sortiert nach dem oben gewählten Datum.",
     "DATE_RANGE_INVERTED": "Das Enddatum liegt vor dem Startdatum.",
-    "DATE_RANGE_MISSING": "Wählen Sie ein Start- oder Enddatum oder beides."
+    "DATE_RANGE_MISSING": "Wählen Sie ein Start- oder Enddatum oder beides.",
+    "EMPTY_REQUEST": "Nichts gefunden? Senden Sie eine Kauf- oder Mietanfrage, ganz ohne Konto"
   },
   "PAGINATION": {
     "NAV_LABEL": "Seitennavigation",
@@ -5823,7 +5832,7 @@
     "SUBMIT": "Anfrage senden",
     "SENDING": "Wird gesendet…",
     "SUCCESS_TITLE": "Ihre Anfrage ist eingegangen",
-    "SUCCESS_TEXT": "Ihre Anfrage wurde an passende Büros gesendet. Eines davon meldet sich bald auf dem von Ihnen gewählten Weg.",
+    "SUCCESS_TEXT": "Wir haben Ihre Anfrage erhalten und leiten sie an passende Büros weiter. Eines davon meldet sich bald auf dem von Ihnen gewählten Weg.",
     "SUCCESS_DUPLICATE": "Diese Anfrage war bereits registriert; es wurde keine zweite Kopie angelegt. Das Büro meldet sich bald.",
     "SUCCESS_REFERENCE": "Ihre Referenznummer",
     "SUCCESS_COPY": "Nummer kopieren",

@@ -166,7 +166,8 @@
     "INFO_SUPPORT": "Info and support",
     "OFFICE_LEADS": "Buy and rent requests",
     "ADMIN_LEADS": "Buy and rent requests",
-    "ADMIN_SOCIAL_LINKS": "Social links"
+    "ADMIN_SOCIAL_LINKS": "Social links",
+    "REQUEST": "Buy or rent request"
   },
   "AUTH": {
     "LOGIN_TITLE": "Welcome",
@@ -564,6 +565,13 @@
       "NEAR_ME": "Show listings near me",
       "NEAR_ME_BUSY": "Locating…",
       "NEAR_ME_UNAVAILABLE": "Your location is not available."
+    },
+    "request": {
+      "TITLE": "Can't find what you need?",
+      "TEXT": "Send a buy or rent request without creating an account. HudhudNest passes it to suitable offices in your area, and they contact you.",
+      "BUY": "Buy request",
+      "RENT": "Rent request",
+      "CHIP": "Send a request, no account"
     }
   },
   "KONTAKT": {
@@ -744,7 +752,8 @@
     "DATE_BASIS_HINT": "“Last activity” counts a renewed listing from the day it was renewed. “Original publication date” ignores renewals.",
     "DATE_ORDER_HINT": "Ordered by the date chosen above.",
     "DATE_RANGE_INVERTED": "The end date is before the start date.",
-    "DATE_RANGE_MISSING": "Choose a start date, an end date, or both."
+    "DATE_RANGE_MISSING": "Choose a start date, an end date, or both.",
+    "EMPTY_REQUEST": "Didn't find it? Send a buy or rent request, no account needed"
   },
   "PAGINATION": {
     "NAV_LABEL": "Page navigation",
@@ -5823,7 +5832,7 @@
     "SUBMIT": "Send request",
     "SENDING": "Sending…",
     "SUCCESS_TITLE": "Your request was received",
-    "SUCCESS_TEXT": "Your request was sent to the matching offices. One of them will contact you soon in the way you chose.",
+    "SUCCESS_TEXT": "We received your request and are passing it to the matching offices. One of them will contact you soon in the way you chose.",
     "SUCCESS_DUPLICATE": "This request was already registered and we did not create a second copy. The office will contact you soon.",
     "SUCCESS_REFERENCE": "Your reference number",
     "SUCCESS_COPY": "Copy number",
