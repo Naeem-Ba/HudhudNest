@@ -51,6 +51,12 @@ describe('AdminLeadsPage', () => {
     api.unblockOffice.and.returnValue(of(undefined));
   });
 
+  it('marks a request that passed its response target', () => {
+    api.list.and.returnValue(of(paged([lead({ responseOverdue: true }), lead({ leadId: 'l2', referenceCode: 'HN-ZZZZ2345' })])));
+    const f = create();
+    expect((f.nativeElement as HTMLElement).querySelectorAll('[data-testid="lead-overdue"]').length).toBe(1);
+  });
+
   it('lists every request with a link to its detail', () => {
     const f = create();
     const rows = (f.nativeElement as HTMLElement).querySelectorAll('[data-testid="admin-lead-row"]');
