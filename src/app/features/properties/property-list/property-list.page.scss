@@ -942,3 +942,9 @@
     width: 100%;
   }
 }
+
+.empty-request {
+  text-align: center;
+  margin: .25rem 0 1.5rem;
+}
+.empty-request a { font-weight: 600; color: var(--gold-dark, var(--text-strong)); text-decoration: underline; }

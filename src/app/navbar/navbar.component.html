@@ -733,6 +733,16 @@
       </a>
 
       <a
+        routerLink="/request"
+        routerLinkActive="mobile-drawer__link--active"
+        class="mobile-drawer__link"
+        data-testid="drawer-request"
+        (click)="closeMobileMenu()"
+      >
+        {{ 'NAVBAR.REQUEST' | translate }}
+      </a>
+
+      <a
         *ngIf="canAddProperty$ | async"
         routerLink="/property-form"
         class="mobile-drawer__link mobile-drawer__link--highlight"

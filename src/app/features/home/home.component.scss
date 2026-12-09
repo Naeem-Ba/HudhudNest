@@ -498,3 +498,29 @@
     .btn { width: 100%; }
   }
 }
+
+.home-request {
+  background: var(--gold-soft, var(--surface));
+  border-block: 1px solid var(--border);
+  padding-block: 1.25rem;
+}
+
+.home-request__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+
+.home-request__text { flex: 1 1 22rem; }
+.home-request__text h2 { margin: 0 0 .25rem; font-size: 1.15rem; color: var(--text-strong); }
+.home-request__text p { margin: 0; color: var(--gray-600); }
+.home-request__actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .home-request__actions { width: 100%; }
+  .home-request__actions .btn { flex: 1 1 0; justify-content: center; }
+}
+
+.home-hero__request { margin: .25rem 0 1rem; text-align: center; }
