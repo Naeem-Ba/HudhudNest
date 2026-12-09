@@ -91,6 +91,33 @@ describe('OfficeLeadsPage', () => {
     expect(f.componentInstance.settings()?.acceptsBuy).toBeFalse();
   });
 
+  it('saves who is notified, keeping the two kind switches', () => {
+    api.settings.and.returnValue(of({ acceptsBuy: true, acceptsRent: true, blocked: false, coverage: [], notifyMode: 'AllAuthorizedMembers', notifyRecipientCount: 4, notifyRecipientsCapped: false }));
+    api.updatePreferences.and.returnValue(of({ acceptsBuy: true, acceptsRent: true, blocked: false, coverage: [], notifyMode: 'OwnerOnly', notifyRecipientCount: 1, notifyRecipientsCapped: false }));
+    const f = create();
+    f.componentInstance.setNotifyMode('OwnerOnly');
+    expect(api.updatePreferences).toHaveBeenCalledWith(true, true, 'OwnerOnly');
+    expect(f.componentInstance.settings()?.notifyMode).toBe('OwnerOnly');
+    api.updatePreferences.calls.reset();
+    f.componentInstance.setNotifyMode('OwnerOnly');           // unchanged: no second call
+    expect(api.updatePreferences).not.toHaveBeenCalled();
+  });
+
+  it('shows the recipient count and the cap warning only when the server sends them', () => {
+    api.settings.and.returnValue(of({ acceptsBuy: true, acceptsRent: true, blocked: false, coverage: [], notifyMode: 'AllAuthorizedMembers', notifyRecipientCount: 25, notifyRecipientsCapped: true }));
+    const f = create();
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('[data-testid="office-notify-mode"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="notify-capped"]')).not.toBeNull();
+  });
+
+  it('hides the notice section for a server that does not send the mode yet', () => {
+    const f = create();
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('[data-testid="office-notify-mode"]')).toBeNull();
+  });
+
   it('adds and removes a coverage area', () => {
     api.addCoverage.and.returnValue(of({ id: 'c1', governorateId: 1, districtId: null }));
     api.removeCoverage.and.returnValue(of(undefined));

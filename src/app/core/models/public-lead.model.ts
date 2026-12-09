@@ -92,7 +92,12 @@ export interface OfficeLeadDetail {
 }
 
 export interface CoverageArea { id: string; governorateId: number; districtId: number | null; }
-export interface OfficeLeadSettings { acceptsBuy: boolean; acceptsRent: boolean; blocked: boolean; coverage: CoverageArea[]; }
+export type LeadNotifyMode = 'OwnerOnly' | 'AllAuthorizedMembers';
+export interface OfficeLeadSettings {
+  acceptsBuy: boolean; acceptsRent: boolean; blocked: boolean; coverage: CoverageArea[];
+  /** Who is told about a new request; older servers do not send these three. */
+  notifyMode?: LeadNotifyMode; notifyRecipientCount?: number; notifyRecipientsCapped?: boolean;
+}
 
 export interface AdminLeadFilter {
   reference?: string; kind?: LeadKind | ''; status?: LeadStatus | ''; governorateId?: number | null;
