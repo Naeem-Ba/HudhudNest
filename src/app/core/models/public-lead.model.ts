@@ -187,3 +187,25 @@ export interface AdminOfficeLeadPerformance {
 export interface AdminLeadStateResult { leadId: string; state: LeadLifecycleState; }
 
 export interface RedistributeLeadResult { leadId: string; added: number; status: LeadStatus; }
+
+/** One row of the administrator's lifecycle metrics. "Confirmed" is the customer's word; "completedByOffice" is only what an office reported. */
+export interface AdminLeadMetricsRow {
+  key: string; governorateId: number | null; agencyId: string | null; label: string | null; leads: number; contacted: number;
+  overTarget: number; unhandled: number; escalated: number; completedByOffice: number; confirmedByCustomer: number;
+  completedUnconfirmed: number; noLongerNeeded: number; closedByAdmin: number; disputed: number; reopened: number; stillOpen: number;
+  avgFirstViewMinutes: number | null; avgFirstContactMinutes: number | null;
+}
+
+export interface AdminLeadMetrics {
+  days: number; generatedAt: string; overall: AdminLeadMetricsRow; byKind: AdminLeadMetricsRow[]; byGovernorate: AdminLeadMetricsRow[];
+  byOffice: AdminLeadMetricsRow[]; noOfficeDemand: { governorateId: number | null; leads: number }[];
+  responseTargetWorkingDays: number; unhandledAfterWorkingDays: number;
+}
+
+/** Booleans and counts only; the server never sends a key, address or token here. */
+export interface AdminLeadChannelStatus {
+  pushConfigured: boolean; emailProvider: string; customerEmailEnabled: boolean; frontendUrlIsHttps: boolean; trackingKeyConfigured: boolean;
+  escalationJobEnabled: boolean; officesTotal: number; officesOwnerOnly: number; officesAllMembers: number; officesWithPushDevice: number;
+  registeredDevices: number; unnotifiedAssignments: number; stuckAssignments: number; oldestUnnotifiedMinutes: number | null;
+  customerNoticesFailed30Days: number; maxNotifyAttempts: number; warnings: string[]; generatedAt: string;
+}

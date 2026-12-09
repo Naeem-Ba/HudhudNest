@@ -3,7 +3,7 @@ import { Observable, map } from 'rxjs';
 
 import { ApiPagedResult, normalizePagedResult, PagedResult } from '../models/api.model';
 import {
-  AdminLeadDetail, AdminLeadFilter, AdminLeadListItem, AdminLeadStateResult, AdminLeadStats, AdminOfficeLeadPerformance, RedistributeLeadResult
+  AdminLeadChannelStatus, AdminLeadDetail, AdminLeadFilter, AdminLeadListItem, AdminLeadMetrics, AdminLeadStateResult, AdminLeadStats, AdminOfficeLeadPerformance, RedistributeLeadResult
 } from '../models/public-lead.model';
 import { BackendApiService, QueryValue } from './backend-api.service';
 
@@ -31,6 +31,12 @@ export class AdminLeadsService {
   }
 
   stats(days = 30): Observable<AdminLeadStats> { return this.api.get<AdminLeadStats>(`${this.endpoint}/stats`, { days }); }
+
+  /** Lifecycle metrics by kind, governorate and office for the last `days` days (the server clamps it to 1..365). */
+  metrics(days = 30): Observable<AdminLeadMetrics> { return this.api.get<AdminLeadMetrics>(`${this.endpoint}/metrics`, { days }); }
+
+  /** Read-only check of the notice channels: yes/no and counts. */
+  channels(): Observable<AdminLeadChannelStatus> { return this.api.get<AdminLeadChannelStatus>(`${this.endpoint}/channels`); }
 
   detail(leadId: string): Observable<AdminLeadDetail> { return this.api.get<AdminLeadDetail>(`${this.endpoint}/${leadId}`); }
 
