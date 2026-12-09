@@ -12,7 +12,7 @@ import { LocationNamesService } from '../../../core/api/location-names.service';
 import { LookupsApiService, StructuredLocationLookup, pickLocalizedName } from '../../../core/api/lookups-api.service';
 import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import {
-  LEAD_ASSIGNMENT_STATUSES, LeadAssignmentStatus, LeadKind, OfficeLeadListItem, OfficeLeadSettings, OfficeLeadStats
+  LEAD_ASSIGNMENT_STATUSES, LeadAssignmentStatus, LeadKind, OfficeLeadListItem, LeadNotifyMode, OfficeLeadSettings, OfficeLeadStats
 } from '../../../core/models/public-lead.model';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -114,6 +114,21 @@ type Missing = 'no-office' | null;
               <label><input type="checkbox" [checked]="st.acceptsBuy" (change)="togglePref('buy', $any($event.target).checked)" /> {{ 'LEADS.OFFICE.ACCEPTS_BUY' | translate }}</label>
               <label><input type="checkbox" [checked]="st.acceptsRent" (change)="togglePref('rent', $any($event.target).checked)" /> {{ 'LEADS.OFFICE.ACCEPTS_RENT' | translate }}</label>
             </div>
+
+            @if (st.notifyMode) {
+              <fieldset class="notify" data-testid="office-notify-mode" style="margin-top:1rem;border:0;padding:0">
+                <legend><strong>{{ 'LEADS.OFFICE.NOTIFY_TITLE' | translate }}</strong></legend>
+                <label><input type="radio" name="notify-mode" [checked]="st.notifyMode === 'AllAuthorizedMembers'" (change)="setNotifyMode('AllAuthorizedMembers')" data-testid="notify-all" /> {{ 'LEADS.OFFICE.NOTIFY_ALL' | translate }}</label>
+                <label><input type="radio" name="notify-mode" [checked]="st.notifyMode === 'OwnerOnly'" (change)="setNotifyMode('OwnerOnly')" data-testid="notify-owner" /> {{ 'LEADS.OFFICE.NOTIFY_OWNER' | translate }}</label>
+                <p class="meta">{{ 'LEADS.OFFICE.NOTIFY_HELP' | translate }}</p>
+                @if (st.notifyRecipientCount != null) {
+                  <p class="meta" data-testid="notify-count">{{ 'LEADS.OFFICE.NOTIFY_COUNT' | translate: { count: st.notifyRecipientCount } }}</p>
+                }
+                @if (st.notifyRecipientsCapped) {
+                  <p class="meta" role="status" data-testid="notify-capped">{{ 'LEADS.OFFICE.NOTIFY_CAPPED' | translate }}</p>
+                }
+              </fieldset>
+            }
 
             <h2 style="margin-top:1rem">{{ 'LEADS.OFFICE.COVERAGE' | translate }}</h2>
             <p class="meta">{{ 'LEADS.OFFICE.COVERAGE_HELP' | translate }}</p>
@@ -238,6 +253,12 @@ export class OfficeLeadsPage implements OnInit {
     const buy = which === 'buy' ? checked : st.acceptsBuy;
     const rent = which === 'rent' ? checked : st.acceptsRent;
     this.api.updatePreferences(buy, rent).subscribe({ next: s => this.settings.set(s), error: err => this.fail(err) });
+  }
+
+  setNotifyMode(mode: LeadNotifyMode): void {
+    const st = this.settings();
+    if (!st || st.notifyMode === mode) return;
+    this.api.updatePreferences(st.acceptsBuy, st.acceptsRent, mode).subscribe({ next: s => this.settings.set(s), error: err => this.fail(err) });
   }
 
   onNewGov(id: number | null): void {

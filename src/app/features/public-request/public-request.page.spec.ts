@@ -17,7 +17,7 @@ const PROPERTY_ID = '0b1f3a7e-5c1d-4b0a-9a55-7f3d5c2a1e10';
 describe('PublicRequestPage (buy/rent request without an account)', () => {
   let submit: jasmine.Spy<(b: SubmitPublicLeadBody) => Observable<PublicLeadResult>>;
 
-  async function create(query: Record<string, string> = {}): Promise<ComponentFixture<PublicRequestPage>> {
+  async function create(query: Record<string, string> = {}, property: Record<string, unknown> = {}): Promise<ComponentFixture<PublicRequestPage>> {
     await TestBed.configureTestingModule({
       imports: [PublicRequestPage, TranslateModule.forRoot()],
       providers: [
@@ -33,7 +33,7 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
             getCurrencies: () => of([{ code: 'SYP', nameAr: '', nameEn: '', symbol: '', decimalPlaces: 0, exchangeRateToUsd: 1, rateUpdatedAt: '', isBase: false }, { code: 'USD', nameAr: '', nameEn: '', symbol: '$', decimalPlaces: 2, exchangeRateToUsd: 1, rateUpdatedAt: '', isBase: true }])
           }
         },
-        { provide: PropertyApiService, useValue: { getProperty: () => of({ id: PROPERTY_ID, title: 'Sunny flat' }) } },
+        { provide: PropertyApiService, useValue: { getProperty: () => of({ id: PROPERTY_ID, title: 'Sunny flat', ...property }) } },
         { provide: PageMetaService, useValue: { noindex: () => undefined } }
       ]
     }).compileComponents();
@@ -209,6 +209,17 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
     const body = submit.calls.mostRecent().args[0];
     expect(body.propertyId).toBe(PROPERTY_ID);
     expect(body.governorateId).toBeUndefined();
+  });
+
+  it('tells the visitor where a request about a private owner’s listing goes, and shows nothing of it for an office listing', async () => {
+    const priv = await create({ kind: 'buy', property: PROPERTY_ID });
+    priv.detectChanges();
+    expect(q(priv, '[data-testid="request-private-owner"]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const office = await create({ kind: 'buy', property: PROPERTY_ID }, { agencyId: 'a1' });
+    office.detectChanges();
+    expect(q(office, '[data-testid="request-property"]')).not.toBeNull();
+    expect(q(office, '[data-testid="request-private-owner"]')).toBeNull();
   });
 
   it('ignores a property parameter that is not an id', async () => {

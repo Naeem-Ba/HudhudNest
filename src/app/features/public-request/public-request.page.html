@@ -32,7 +32,11 @@
         @if (propertyId() && propertyTitle()) {
           <div class="alert alert--info" role="note" data-testid="request-property">
             <span aria-hidden="true">🏠</span>
-            <span>{{ 'PUBLIC_REQUEST.PROPERTY_CONTEXT' | translate: { title: propertyTitle() } }}<br /><small>{{ 'PUBLIC_REQUEST.PROPERTY_PLACE_FIXED' | translate }}</small></span>
+            <span>{{ 'PUBLIC_REQUEST.PROPERTY_CONTEXT' | translate: { title: propertyTitle() } }}<br /><small>{{ 'PUBLIC_REQUEST.PROPERTY_PLACE_FIXED' | translate }}</small>
+              @if (propertyIsPrivateOwner()) {
+                <br /><small data-testid="request-private-owner">{{ 'PUBLIC_REQUEST.PRIVATE_OWNER_ROUTING' | translate }}</small>
+              }
+            </span>
           </div>
         }
         @if (propertyUnavailable()) {

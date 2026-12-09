@@ -95,6 +95,8 @@ export class PublicRequestPage implements OnInit {
   readonly propertyId = signal<string | null>(null);
   readonly propertyTitle = signal<string | null>(null);
   readonly propertyUnavailable = signal(false);
+  /** True when the listing belongs to a private owner (no office): the request then goes to the offices of the listing's area. */
+  readonly propertyIsPrivateOwner = signal(false);
 
   readonly kind = signal<LeadKind>('Buy');
   readonly submitting = signal(false);
@@ -145,7 +147,7 @@ export class PublicRequestPage implements OnInit {
     if (propertyParam && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyParam)) {
       this.propertyId.set(propertyParam);
       this.properties.getProperty(propertyParam).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: p => this.propertyTitle.set(p.title || null),
+        next: p => { this.propertyTitle.set(p.title || null); this.propertyIsPrivateOwner.set(!p.agencyId); },
         error: () => { this.propertyUnavailable.set(true); this.propertyId.set(null); }
       });
     }
