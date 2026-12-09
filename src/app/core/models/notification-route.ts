@@ -53,6 +53,9 @@ export function routeForNotification(item: Pick<NotificationItem, 'type' | 'targ
     case 'office-lead':
       // Addressed to an office: one public buy/rent request assigned to it (the id is the assignment id).
       return entityId ? ['/my-agency/leads', entityId] : ['/my-agency/leads'];
+    case 'my-requests':
+      // Addressed to the customer: their own public buy/rent request (waiting for their confirmation, or closed).
+      return ['/my-requests'];
     case 'valuation-office':
       // Addressed to an office: its valuation inbox.
       return ['/my-agency/valuations'];

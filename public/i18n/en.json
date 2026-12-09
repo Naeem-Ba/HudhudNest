@@ -166,7 +166,8 @@
     "INFO_SUPPORT": "Info and support",
     "OFFICE_LEADS": "Buy and rent requests",
     "ADMIN_LEADS": "Buy and rent requests",
-    "ADMIN_SOCIAL_LINKS": "Social links"
+    "ADMIN_SOCIAL_LINKS": "Social links",
+    "MY_REQUESTS": "My requests"
   },
   "AUTH": {
     "LOGIN_TITLE": "Welcome",
@@ -5853,7 +5854,12 @@
       "FIX_FIELDS": "Please review these fields:",
       "UNKNOWN": "The request could not be sent right now. Please try again in a moment.",
       "KEPT": "Your details are kept in the form and will not be lost."
-    }
+    },
+    "EMAIL_CODE": "Also e-mail me the tracking code",
+    "SUCCESS_CODE": "Tracking code",
+    "SUCCESS_CODE_WARN": "Save this code now. It is shown only once and is the only way to follow your request without an account. Do not share it.",
+    "SUCCESS_CODE_DUP": "This request was already sent. The tracking code was shown the first time and cannot be shown again.",
+    "SUCCESS_TRACK": "Follow my request"
   },
   "LEADS": {
     "YES": "Yes",
@@ -6107,6 +6113,80 @@
       "Office": "Office",
       "Admin": "Administrator",
       "System": "System"
+    }
+  },
+  "CUSTOMER_LEADS": {
+    "STATE": {
+      "NotViewed": "Received",
+      "ViewedNoContact": "Opened by an office",
+      "OfficeReportedContact": "An office says it contacted you",
+      "CustomerConfirmedContact": "You confirmed the contact",
+      "CompletedByOffice": "An office says your request is completed",
+      "CompletedConfirmedByCustomer": "Closed: completed, confirmed by you",
+      "ClosedByCustomer": "Closed at your request",
+      "CompletedUnconfirmed": "Closed: completion not confirmed",
+      "ClosedByAdmin": "Closed by the HudhudNest team"
+    },
+    "STATE_HELP": {
+      "NotViewed": "We sent your request to offices in your area. None has opened it yet.",
+      "ViewedNoContact": "An office opened your request. We are waiting for it to contact you.",
+      "OfficeReportedContact": "If that is not true, tell us below and we will follow up.",
+      "CustomerConfirmedContact": "Thank you. The request stays open until it is completed or you close it.",
+      "CompletedByOffice": "Please confirm below whether you reached an agreement, or tell us you are still searching.",
+      "CompletedConfirmedByCustomer": "Thank you for confirming. No more offices will work on this request.",
+      "ClosedByCustomer": "No more offices will work on this request.",
+      "CompletedUnconfirmed": "An office reported completion and we did not hear from you, so we closed it. If you are still searching, send a new request.",
+      "ClosedByAdmin": "If you still need help, send a new request or contact us."
+    },
+    "KIND": {
+      "Buy": "Buy request",
+      "Rent": "Rent request"
+    },
+    "GRACE_NOTE": "If we do not hear from you, this request closes automatically on {{date}} on the office's word, without your confirmation.",
+    "CLOSED_ON": "Closed on {{date}}.",
+    "FOLLOWING": "We are still following your request and working to get you a reply.",
+    "ACTION": {
+      "AgreedWithOffice": "I agreed with an office",
+      "NoLongerNeeded": "I no longer need it",
+      "StillSearching": "I am still searching",
+      "NotSatisfiedWithContact": "I am not satisfied with the contact"
+    },
+    "CONFIRM": {
+      "AgreedWithOffice": "Confirm that you agreed with an office? The request will be closed.",
+      "NoLongerNeeded": "Confirm that you no longer need this? The request will be closed for every office.",
+      "StillSearching": "Tell us you are still searching? The request stays open.",
+      "NotSatisfiedWithContact": "Tell us you are not satisfied with the contact? The request stays open and the team is told."
+    },
+    "CONFIRM_TITLE": "Confirm your answer",
+    "CONFIRM_YES": "Yes, confirm",
+    "CONFIRM_NO": "Cancel",
+    "NOTE_LABEL": "What happened? (optional)",
+    "NOTE_PH": "For example: nobody answered the phone",
+    "ERR": {
+      "NOT_FOUND": "We could not find a request with these details. Check the reference number and the tracking code.",
+      "LIMIT": "Too many attempts. Please wait a few minutes and try again.",
+      "NOT_AVAILABLE": "This answer is not available for your request right now. Refresh the page.",
+      "NETWORK": "No connection. Check your internet and try again.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    },
+    "TRACK": {
+      "TITLE": "Follow your request",
+      "SUBTITLE": "Enter the reference number and the tracking code you received when you sent your request.",
+      "REF": "Reference number",
+      "CODE": "Tracking code",
+      "CODE_HINT": "16 letters and digits, shown once after you sent the request. HudhudNest never asks you for it by phone or message.",
+      "SUBMIT": "Show my request",
+      "NEW_REQUEST": "Send a new request",
+      "SENT_ON": "Sent on {{date}}",
+      "FORGET": "Forget the code and leave"
+    },
+    "MY": {
+      "TITLE": "My requests",
+      "SUBTITLE": "The buy and rent requests you sent from your account.",
+      "EMPTY": "You have not sent any request yet.",
+      "EMPTY_CTA": "Send a request",
+      "MORE": "Show more",
+      "ERROR": "Could not load your requests."
     }
   }
 }
