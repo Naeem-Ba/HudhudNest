@@ -391,6 +391,11 @@
               {{ 'NAVBAR.FAVORITES' | translate }}
             </a>
 
+            <a routerLink="/my-requests" routerLinkActive="account__item--active" ariaCurrentWhenActive="page" class="account__item" role="menuitem" (click)="closeAccountMenu()" data-testid="nav-my-requests">
+              <span aria-hidden="true">📨</span>
+              {{ 'NAVBAR.MY_REQUESTS' | translate }}
+            </a>
+
             <a routerLink="/my-reports" routerLinkActive="account__item--active" ariaCurrentWhenActive="page" class="account__item" role="menuitem" (click)="closeAccountMenu()">
               <span aria-hidden="true">🚩</span>
               {{ 'NAVBAR.MY_REPORTS' | translate }}
@@ -779,6 +784,10 @@
 
         <a routerLink="/favorites" routerLinkActive="mobile-drawer__link--active" ariaCurrentWhenActive="page" class="mobile-drawer__link" (click)="closeMobileMenu()">
           {{ 'NAVBAR.FAVORITES' | translate }}
+        </a>
+
+        <a routerLink="/my-requests" routerLinkActive="mobile-drawer__link--active" ariaCurrentWhenActive="page" class="mobile-drawer__link" (click)="closeMobileMenu()" data-testid="drawer-my-requests">
+          {{ 'NAVBAR.MY_REQUESTS' | translate }}
         </a>
 
         <a routerLink="/my-reports" routerLinkActive="mobile-drawer__link--active" ariaCurrentWhenActive="page" class="mobile-drawer__link" (click)="closeMobileMenu()">

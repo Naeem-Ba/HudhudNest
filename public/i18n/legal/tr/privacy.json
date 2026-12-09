@@ -472,6 +472,12 @@
           ]
         },
         {
+          "p": "Talebinizin takibi: Talebi hesapsız gönderdiğinizde size bir kez bir takip kodu gösterilir. Kodun yalnızca tek yönlü (anahtarlı) bir özetini saklarız, kodun kendisini asla; bu yüzden yeniden gösteremeyiz, lütfen saklayın. Referans numarası ve kodla talebin durumunu görebilir, bir ofisle anlaştığınızı, artık gerek duymadığınızı, hâlâ aradığınızı veya iletişimden memnun olmadığınızı bildirebilirsiniz. Oturum açmışsanız talep bunun yerine \"Taleplerim\" altında görünür. Kodun e-postayla gönderilmesini seçerseniz kod, verdiğiniz adrese bir kez gönderilir ve hiçbir bildirimde saklanmaz."
+        },
+        {
+          "p": "Bildirimler ve kimin neyi gördüğü: Bir ofis talebin tamamlandığını bildirdiğinde sizden onay isteriz ve talebi bir bekleme süresi boyunca açık tutarız; yanıt vermezseniz \"tamamlandı, onaysız\" olarak kapanır ve bu sizin onayınız sayılmaz. Talebi hâlâ takip ettiğimizi hesabınızda veya (adres verdiyseniz) e-postayla bildirebiliriz. Talebi alan diğer ofislere, o ofisin adı verilmeden, talebin başka bir ofis aracılığıyla tamamlanmış olabileceği bildirilebilir. Anlaşmazlıkları çözmek ve ofislerin yanıt hızını ölçmek için bu adımların geçmişini (kim, ne zaman, ne yaptı ve bir yöneticinin kapatırken veya yeniden açarken yazdığı gerekçe) saklarız. Yöneticiler ofis, bölge ve döneme göre toplu rakamları görür."
+        },
+        {
           "p": "Saklama süresi: Kişisel verileriniz (ad, telefon, e-posta, notlarınız ve adres karması), talebinizi alan tüm ofislerde talebiniz kapatıldıktan 90 gün sonra, her halükârda hiç kimse ele almamış olsa bile gönderilmesinden en geç 365 gün sonra kaldırılır. Hâlâ ele alınmakta olan bir talebin verilerini bu azami süreden önce kaldırmayız; yasal saklama kararı altındaki bir hesaba bağlı talebin verilerini de kaldırmayız (bölüm 15). Kaldırmadan sonra ad, telefon ve e-posta içermeyen istatistiksel bir kayıt kalır: talebin türü, bölge, bütçe aralığı, durum, tarihler ve onayınızın kanıtı (zamanı ve politika sürümü). Denetim kayıtları verilerinizi taşımaz. Yedekler 15. bölümü izler. Talebinizi almış bir ofisin sakladıkları yukarıda belirtildiği gibi kendi politikasına tabidir. Süre dolmadan silinmesini isteyebilirsiniz."
         },
         {

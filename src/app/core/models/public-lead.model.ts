@@ -5,7 +5,18 @@ export type LeadKind = 'Buy' | 'Rent';
 export type LeadPreferredContact = 'Phone' | 'WhatsApp';
 export type LeadContactTime = 'Anytime' | 'Morning' | 'Afternoon' | 'Evening';
 export type LeadStatus = 'Received' | 'Distributed' | 'NoEligibleOffice';
-export type LeadAssignmentStatus = 'New' | 'Viewed' | 'Contacted' | 'InProgress' | 'Completed' | 'ClosedNoResult';
+/** `LeadClosed`: the whole request was closed (by the customer, the grace period or an administrator); the office can no longer change it. */
+export type LeadAssignmentStatus = 'New' | 'Viewed' | 'Contacted' | 'InProgress' | 'Completed' | 'ClosedNoResult' | 'LeadClosed';
+/** Derived on the server from what the offices and the customer reported; nobody sets it by hand. */
+export type LeadLifecycleState =
+  | 'NotViewed' | 'ViewedNoContact' | 'OfficeReportedContact' | 'CustomerConfirmedContact' | 'CompletedByOffice'
+  | 'CompletedConfirmedByCustomer' | 'ClosedByCustomer' | 'CompletedUnconfirmed' | 'ClosedByAdmin';
+export type LeadClosedReason = 'Customer' | 'GraceExpired' | 'Admin';
+export type LeadCustomerOutcome = 'AgreedWithOffice' | 'NoLongerNeeded' | 'StillSearching' | 'NotSatisfiedWithContact';
+export type LeadLifecycleEventType =
+  | 'CompletionReported' | 'CompletionWithdrawn' | 'CustomerClosed' | 'CustomerDisputedCompletion' | 'CustomerFeedback'
+  | 'GraceExpiredClosed' | 'AdminClosed' | 'AdminReopened';
+export type LeadEventSource = 'Customer' | 'Office' | 'Admin' | 'System';
 export type LeadContactOutcome = 'None' | 'Reached' | 'NoAnswer' | 'CallBackLater' | 'NotInterested' | 'WrongNumber' | 'ViewingArranged';
 export type LeadMatchLevel = 'ListingOffice' | 'Neighborhood' | 'District' | 'Governorate' | 'NeighboringGovernorate' | 'Manual';
 export type SiteSocialPlatform = 'Facebook' | 'Instagram' | 'TikTok' | 'YouTube' | 'X';
@@ -46,12 +57,24 @@ export interface SubmitPublicLeadBody {
   website?: string;
   fillMilliseconds?: number;
   challengeToken?: string;
+  /** Also e-mail the tracking code to `email` (the server only does it when a mail service is configured). */
+  emailTrackingCode?: boolean;
 }
 
 export interface PublicLeadResult {
   referenceCode: string;
   duplicate: boolean;
+  /** The secret for following the request without an account. Shown once, kept only in memory, never put in a URL. Null for a repeat or when the server has tracking off. */
+  trackingCode?: string | null;
 }
+
+/** One request as its owner sees it. No office is named anywhere. */
+export interface PublicLeadTracking {
+  referenceCode: string; kind: LeadKind; createdAt: string; state: LeadLifecycleState;
+  graceEndsAt: string | null; closedAt: string | null; allowedActions: LeadCustomerOutcome[]; stillFollowing: boolean;
+}
+
+export interface MyPublicLead extends PublicLeadTracking { leadId: string; }
 
 export interface PublicSocialLink { platform: SiteSocialPlatform; url: string; }
 export interface AdminSocialLink { platform: SiteSocialPlatform; url: string | null; isActive: boolean; sortOrder: number; isConfigured: boolean; }
@@ -89,6 +112,8 @@ export interface OfficeLeadDetail {
   notes: OfficeLeadNote[]; history: OfficeLeadHistory[];
   /** True once the retention job removed the personal data: nobody can be contacted any more. */
   personalDataErased?: boolean;
+  /** Older servers do not send these three. Another office is never named. */
+  leadClosed?: boolean; maybeCompletedElsewhere?: boolean; awaitingCustomerConfirmation?: boolean;
 }
 
 export interface CoverageArea { id: string; governorateId: number; districtId: number | null; }
@@ -104,11 +129,21 @@ export interface AdminLeadFilter {
   accountOnly?: boolean | null; unhandled?: boolean; page?: number; pageSize?: number;
 }
 
+export type LeadEscalationOutcome = 'AddedOffices' | 'NoOfficeAvailable' | 'LimitReached';
+
 export interface AdminLeadListItem {
   leadId: string; referenceCode: string; kind: LeadKind; customerName: string; phone: string;
   governorateId: number | null; districtId: number | null; neighborhoodId: number | null;
   status: LeadStatus; isAccountRequest: boolean; createdAt: string;
   officesCount: number; viewedCount: number; contactedCount: number; rounds: number; isUnhandled: boolean;
+  /** Response target passed with no contact reported (the request is still open). Older servers do not send these. */
+  responseOverdue?: boolean; responseTargetAt?: string | null; escalationRounds?: number; lastEscalationOutcome?: LeadEscalationOutcome | null;
+  lifecycleState?: LeadLifecycleState;
+}
+
+export interface AdminLeadEvent {
+  type: LeadLifecycleEventType; source: LeadEventSource; actorUserId: string | null; agencyId: string | null;
+  fromState: LeadLifecycleState; toState: LeadLifecycleState; reason: string | null; at: string;
 }
 
 export interface AdminLeadOffice {
@@ -127,6 +162,13 @@ export interface AdminLeadDetail {
   property: LeadPropertyRef | null; offices: AdminLeadOffice[];
   /** True once the retention job removed the personal data; name and phone are then placeholders. */
   personalDataErased?: boolean; privacyPolicyVersion?: string | null; marketingConsentWithdrawnAt?: string | null;
+  /** Follow-up state kept by the escalation job. */
+  unhandledSince?: string | null; responseTargetAt?: string | null; responseTargetBreachedAt?: string | null;
+  escalationRounds?: number; lastEscalatedAt?: string | null; lastEscalationOutcome?: LeadEscalationOutcome | null; customerFollowUpNoticeAt?: string | null;
+  /** Closure and lifecycle (older servers do not send these). */
+  lifecycleState?: LeadLifecycleState; closedAt?: string | null; closedReason?: LeadClosedReason | null; customerOutcome?: LeadCustomerOutcome | null;
+  graceEndsAt?: string | null; completionReportedAt?: string | null; customerConfirmedContactAt?: string | null;
+  customerConfirmedCompletionAt?: string | null; completionDisputedAt?: string | null; reopenCount?: number; events?: AdminLeadEvent[];
 }
 
 export interface AdminLeadStats {
@@ -142,4 +184,28 @@ export interface AdminOfficeLeadPerformance {
   acceptsBuy: boolean; acceptsRent: boolean;
 }
 
+export interface AdminLeadStateResult { leadId: string; state: LeadLifecycleState; }
+
 export interface RedistributeLeadResult { leadId: string; added: number; status: LeadStatus; }
+
+/** One row of the administrator's lifecycle metrics. "Confirmed" is the customer's word; "completedByOffice" is only what an office reported. */
+export interface AdminLeadMetricsRow {
+  key: string; governorateId: number | null; agencyId: string | null; label: string | null; leads: number; contacted: number;
+  overTarget: number; unhandled: number; escalated: number; completedByOffice: number; confirmedByCustomer: number;
+  completedUnconfirmed: number; noLongerNeeded: number; closedByAdmin: number; disputed: number; reopened: number; stillOpen: number;
+  avgFirstViewMinutes: number | null; avgFirstContactMinutes: number | null;
+}
+
+export interface AdminLeadMetrics {
+  days: number; generatedAt: string; overall: AdminLeadMetricsRow; byKind: AdminLeadMetricsRow[]; byGovernorate: AdminLeadMetricsRow[];
+  byOffice: AdminLeadMetricsRow[]; noOfficeDemand: { governorateId: number | null; leads: number }[];
+  responseTargetWorkingDays: number; unhandledAfterWorkingDays: number;
+}
+
+/** Booleans and counts only; the server never sends a key, address or token here. */
+export interface AdminLeadChannelStatus {
+  pushConfigured: boolean; emailProvider: string; customerEmailEnabled: boolean; frontendUrlIsHttps: boolean; trackingKeyConfigured: boolean;
+  escalationJobEnabled: boolean; officesTotal: number; officesOwnerOnly: number; officesAllMembers: number; officesWithPushDevice: number;
+  registeredDevices: number; unnotifiedAssignments: number; stuckAssignments: number; oldestUnnotifiedMinutes: number | null;
+  customerNoticesFailed30Days: number; maxNotifyAttempts: number; warnings: string[]; generatedAt: string;
+}

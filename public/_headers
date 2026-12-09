@@ -60,6 +60,18 @@
 /my-reports/*
   X-Robots-Tag: noindex, nofollow
 
+/my-requests
+  X-Robots-Tag: noindex, nofollow
+
+/my-requests/*
+  X-Robots-Tag: noindex, nofollow
+
+/request/track
+  X-Robots-Tag: noindex, nofollow
+
+/request/track/*
+  X-Robots-Tag: noindex, nofollow
+
 /checkout/*
   X-Robots-Tag: noindex, nofollow
 

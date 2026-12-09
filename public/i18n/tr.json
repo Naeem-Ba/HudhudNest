@@ -167,6 +167,7 @@
     "OFFICE_LEADS": "Satın alma ve kiralama talepleri",
     "ADMIN_LEADS": "Satın alma ve kiralama talepleri",
     "ADMIN_SOCIAL_LINKS": "Sosyal medya bağlantıları",
+    "MY_REQUESTS": "Taleplerim",
     "REQUEST": "Satın alma veya kiralama talebi"
   },
   "AUTH": {
@@ -5862,7 +5863,12 @@
       "FIX_FIELDS": "Lütfen şu alanları kontrol edin:",
       "UNKNOWN": "Talep şu anda gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
       "KEPT": "Girdiğiniz bilgiler formda duruyor, kaybolmaz."
-    }
+    },
+    "EMAIL_CODE": "Takip kodunu e-posta ile de gönder",
+    "SUCCESS_CODE": "Takip kodu",
+    "SUCCESS_CODE_WARN": "Bu kodu şimdi kaydedin. Yalnızca bir kez gösterilir ve hesap olmadan talebinizi takip etmenin tek yoludur. Kimseyle paylaşmayın.",
+    "SUCCESS_CODE_DUP": "Bu talep zaten gönderilmişti. Takip kodu ilk seferde gösterildi ve tekrar gösterilemez.",
+    "SUCCESS_TRACK": "Talebimi takip et"
   },
   "LEADS": {
     "YES": "Evet",
@@ -5887,7 +5893,8 @@
       "Contacted": "İletişime geçildi",
       "InProgress": "Devam ediyor",
       "Completed": "Tamamlandı",
-      "ClosedNoResult": "Sonuçsuz kapatıldı"
+      "ClosedNoResult": "Sonuçsuz kapatıldı",
+      "LeadClosed": "Talep kapatıldı"
     },
     "MAIN_STATUS": {
       "Received": "Alındı",
@@ -5990,6 +5997,19 @@
       "ALL_STATUSES": "Tüm durumlar",
       "UNHANDLED_ONLY": "Yalnızca ilgilenilmeyenler",
       "UNHANDLED": "İlgilenilmedi",
+      "OVERDUE": "Hedef yanıt süresi aşıldı",
+      "FOLLOWUP_TITLE": "Takip",
+      "RESPONSE_TARGET": "Hedef yanıt tarihi",
+      "ESCALATION_ROUNDS": "Otomatik yükseltme turları",
+      "LAST_ESCALATION": "Son yükseltmenin sonucu",
+      "UNHANDLED_SINCE": "İlgilenilmeyen tarih",
+      "CUSTOMER_NOTICE": "Müşteriye takip edildiği bildirildi",
+      "BREACHED": "Talep, kayıtlı bir iletişim olmadan {{date}} tarihinde hedef yanıt süresini aştı. Kendiliğinden kapanmaz; ilginiz gerekir.",
+      "ESC": {
+        "AddedOffices": "Uygun ofisler eklendi",
+        "NoOfficeAvailable": "Bölgede başka uygun ofis yok",
+        "LimitReached": "İzin verilen en yüksek ofis sayısına ulaşıldı"
+      },
       "EMPTY_TITLE": "Talep yok",
       "EMPTY_TEXT": "Filtreye uyan talep yok.",
       "OFFICES_COUNT": "{{count}} ofis · görüntüleyen {{viewed}} · iletişime geçen {{contacted}}",
@@ -6030,7 +6050,190 @@
       "EXTRA_COUNT": "Ek ofis sayısı",
       "REDISTRIBUTE_ACTION": "Ofis ekle",
       "REDISTRIBUTED": "{{n}} ofis eklendi.",
-      "REDISTRIBUTED_NONE": "Şu anda başka uygun ofis yok."
+      "REDISTRIBUTED_NONE": "Şu anda başka uygun ofis yok.",
+      "LIFECYCLE_TITLE": "Yaşam döngüsü",
+      "COMPLETION_REPORTED": "Tamamlanma bildirimi",
+      "GRACE_ENDS": "Bekleme süresi bitişi",
+      "CLOSED_AT": "Kapanış tarihi",
+      "CLOSED_REASON": "Kapatan",
+      "CUSTOMER_OUTCOME": "Müşteri yanıtı",
+      "DISPUTED_AT": "İtiraz tarihi",
+      "REOPEN_COUNT": "Yeniden açılma sayısı",
+      "CLOSE_REASON": "Kapatma gerekçesi",
+      "REOPEN_REASON": "Yeniden açma gerekçesi",
+      "REASON_HELP": "10 ila 500 karakter. Geçmişte ve denetim kaydında tutulur, ofislere gösterilmez.",
+      "CLOSE": "Talebi kapat",
+      "REOPEN": "Talebi yeniden aç",
+      "CLOSED_DONE": "Talep kapatıldı.",
+      "REOPENED_DONE": "Talep yeniden açıldı.",
+      "HISTORY_TITLE": "Geçmiş",
+      "TAB_METRICS": "Performans",
+      "TAB_CHANNELS": "Bildirim kanalları",
+      "M_NOTE": "Hedefler: {{target}} iş günü içinde ilk iletişim; talep {{unhandled}} iş gününden sonra işlenmemiş sayılır. “Ofis tamamlandı” yalnızca ofislerin bildirdiğidir ve “Müşteri onayladı” ile asla toplanmaz.",
+      "M_OPEN": "Hâlâ açık",
+      "M_COMPLETED_OFFICE": "Bir ofis tamamladı (bildirilen)",
+      "M_CONFIRMED": "Müşteri onayladı",
+      "M_UNCONFIRMED": "Tamamlandı olarak kapandı, onaysız",
+      "M_NOT_NEEDED": "Artık gerekli değil",
+      "M_ADMIN_CLOSED": "Yönetici kapattı",
+      "M_OVER_TARGET": "Yanıt hedefini aştı",
+      "M_DISPUTE_RATE": "Müşteri tamamlanmaya itiraz etti",
+      "M_REOPEN_RATE": "Yeniden açıldı",
+      "M_AVG_VIEW": "İlk görüntülemeye ortalama süre",
+      "M_BY_KIND": "Türe göre",
+      "M_NO_OFFICE": "Bölgesini hiçbir ofisin kapsamadığı talepler",
+      "C_WARNINGS": "Dikkat gerekiyor",
+      "C_ALL_OK": "Uyarı yok. Bu yalnızca yapılandırmayı ve sayıları gösterir, gerçek bir deneme mesajı değildir.",
+      "C_PUSH": "Telefon bildirimi ayarlı",
+      "C_EMAIL": "E-posta sağlayıcı",
+      "C_CUSTOMER_EMAIL": "Müşteri e-postası açık",
+      "C_TRACKING": "Takip anahtarı ayarlı",
+      "C_HTTPS": "Site adresi https",
+      "C_JOB": "Yükseltme görevi açık",
+      "C_OFFICES_DEVICE": "Kayıtlı telefonu olan ofisler",
+      "C_DEVICES": "Kayıtlı cihazlar",
+      "C_UNSENT": "Henüz gönderilmemiş ofis bildirimleri",
+      "C_STUCK": "Yeniden denemesi bırakılan bildirimler",
+      "C_OLDEST": "En eski gönderilmemiş bildirim",
+      "C_FAILED": "Başarısız müşteri bildirimleri (30 gün)",
+      "CHANNEL_WARNING": {
+        "PUSH_NOT_CONFIGURED": "Telefon bildirimi sunucuda ayarlı değil; ofisler bildirimleri yalnızca uygulamada görür.",
+        "CUSTOMER_EMAIL_DISABLED": "Gerçek e-posta sağlayıcı yok: müşteriler bildirimleri yalnızca hesaplarında veya takip sayfasında alır.",
+        "FRONTEND_URL_NOT_HTTPS": "Herkese açık site adresi geçerli bir https adresi değil, bu yüzden e-postalardan bağlantılar çıkarılır.",
+        "TRACKING_KEY_MISSING": "Takip anahtarı yok, bu yüzden müşterilere takip kodu verilmez.",
+        "NOTICES_STUCK": "Bazı ofis bildirimleri defalarca başarısız oldu ve artık denenmiyor.",
+        "NO_OFFICE_HAS_DEVICE": "Hiçbir ofisin kayıtlı telefonu yok, telefon bildirimi kimseye ulaşmaz.",
+        "CUSTOMER_NOTICES_FAILED": "Son 30 günde bazı müşteri bildirimleri başarısız oldu."
+      }
+    },
+    "OFFICE_CLOSED": {
+      "CLOSED": "Bu talep kapatıldı. Okuyabilirsiniz ama değiştiremezsiniz.",
+      "ELSEWHERE": "Bu talep başka bir ofis aracılığıyla tamamlanmış olabilir. Müşteri yanıt verene kadar çalışmaya devam edebilirsiniz.",
+      "AWAITING": "Talebi tamamlandı olarak bildirdiniz. Müşteriden onay istedik; yanıt vermezse bekleme süresinden sonra kapanır.",
+      "READONLY": "Talep kapalı olduğundan durumu ve notları artık değiştirilemez."
+    },
+    "LIFECYCLE": {
+      "NotViewed": "Görüntülenmedi",
+      "ViewedNoContact": "Görüntülendi, iletişim yok",
+      "OfficeReportedContact": "Ofis iletişimi bildirdi",
+      "CustomerConfirmedContact": "Müşteri iletişimi onayladı",
+      "CompletedByOffice": "Ofis tamamladı, müşteri bekleniyor",
+      "CompletedConfirmedByCustomer": "Tamamlandı, müşteri onayladı",
+      "ClosedByCustomer": "Müşteri kapattı",
+      "CompletedUnconfirmed": "Kapandı, tamamlanma onaylanmadı",
+      "ClosedByAdmin": "Yönetici kapattı"
+    },
+    "LIFECYCLE_HELP": {
+      "NotViewed": "Henüz hiçbir ofis talebi açmadı.",
+      "ViewedNoContact": "Bir ofis açtı ancak iletişim bildirilmedi.",
+      "OfficeReportedContact": "Bir ofis iletişim kurduğunu söylüyor; müşteri onaylamadı.",
+      "CustomerConfirmedContact": "Müşteri bir ofisin kendisiyle iletişime geçtiğini onayladı.",
+      "CompletedByOffice": "Bir ofis tamamlandığını bildirdi. Bekleme süresi işliyor ve müşteriden onay istendi.",
+      "CompletedConfirmedByCustomer": "Müşteri anlaşmayı onayladı. Onaylı başarı sayılan tek durum budur.",
+      "ClosedByCustomer": "Müşteri talebi, ofisin tamamlandı bildirimi olmadan kapattı.",
+      "CompletedUnconfirmed": "Bekleme süresi müşteriden yanıt gelmeden bitti. Onaylı başarı sayılmaz.",
+      "ClosedByAdmin": "Bir yönetici talebi kapattı. Gerekçe geçmişte."
+    },
+    "CLOSED_REASON": {
+      "Customer": "Müşteri",
+      "GraceExpired": "Bekleme süresi doldu",
+      "Admin": "Yönetici"
+    },
+    "CUSTOMER_OUTCOME": {
+      "AgreedWithOffice": "Bir ofisle anlaştı",
+      "NoLongerNeeded": "Artık gerekmiyor",
+      "StillSearching": "Hâlâ arıyor",
+      "NotSatisfiedWithContact": "İletişimden memnun değil"
+    },
+    "EVENT": {
+      "CompletionReported": "Ofis tamamlandığını bildirdi",
+      "CompletionWithdrawn": "Ofis tamamlandı bildirimini geri aldı",
+      "CustomerClosed": "Müşteri talebi kapattı",
+      "CustomerDisputedCompletion": "Müşteri hâlâ aradığını söyledi",
+      "CustomerFeedback": "Müşteri geri bildirimi",
+      "GraceExpiredClosed": "Bekleme süresinden sonra kapandı",
+      "AdminClosed": "Yönetici kapattı",
+      "AdminReopened": "Yönetici yeniden açtı"
+    },
+    "EVENT_SOURCE": {
+      "Customer": "Müşteri",
+      "Office": "Ofis",
+      "Admin": "Yönetici",
+      "System": "Sistem"
+    }
+  },
+  "CUSTOMER_LEADS": {
+    "STATE": {
+      "NotViewed": "Alındı",
+      "ViewedNoContact": "Bir ofis açtı",
+      "OfficeReportedContact": "Bir ofis sizinle iletişim kurduğunu söylüyor",
+      "CustomerConfirmedContact": "İletişimi onayladınız",
+      "CompletedByOffice": "Bir ofis talebinizin tamamlandığını söylüyor",
+      "CompletedConfirmedByCustomer": "Kapandı: tamamlandı, siz onayladınız",
+      "ClosedByCustomer": "İsteğinizle kapandı",
+      "CompletedUnconfirmed": "Kapandı: tamamlanma onaylanmadı",
+      "ClosedByAdmin": "HudhudNest ekibi kapattı"
+    },
+    "STATE_HELP": {
+      "NotViewed": "Talebinizi bölgenizdeki ofislere gönderdik. Henüz hiçbiri açmadı.",
+      "ViewedNoContact": "Bir ofis talebinizi açtı. İletişim kurmasını bekliyoruz.",
+      "OfficeReportedContact": "Doğru değilse aşağıdan bize söyleyin, takip edelim.",
+      "CustomerConfirmedContact": "Teşekkürler. Talep tamamlanana veya siz kapatana kadar açık kalır.",
+      "CompletedByOffice": "Lütfen anlaşıp anlaşmadığınızı aşağıdan onaylayın ya da aramaya devam ettiğinizi söyleyin.",
+      "CompletedConfirmedByCustomer": "Onayınız için teşekkürler. Başka ofis bu talep üzerinde çalışmayacak.",
+      "ClosedByCustomer": "Başka ofis bu talep üzerinde çalışmayacak.",
+      "CompletedUnconfirmed": "Bir ofis tamamlandığını bildirdi ve sizden haber alamadık, bu yüzden kapattık. Hâlâ arıyorsanız yeni bir talep gönderin.",
+      "ClosedByAdmin": "Hâlâ yardıma ihtiyacınız varsa yeni bir talep gönderin veya bizimle iletişime geçin."
+    },
+    "KIND": {
+      "Buy": "Satın alma talebi",
+      "Rent": "Kiralama talebi"
+    },
+    "GRACE_NOTE": "Sizden haber alamazsak bu talep {{date}} tarihinde ofisin beyanına dayanarak, onayınız olmadan otomatik kapanır.",
+    "CLOSED_ON": "{{date}} tarihinde kapandı.",
+    "FOLLOWING": "Talebinizi takip etmeyi sürdürüyoruz ve size yanıt ulaştırmaya çalışıyoruz.",
+    "ACTION": {
+      "AgreedWithOffice": "Bir ofisle anlaştım",
+      "NoLongerNeeded": "Artık gerekmiyor",
+      "StillSearching": "Hâlâ arıyorum",
+      "NotSatisfiedWithContact": "İletişimden memnun değilim"
+    },
+    "CONFIRM": {
+      "AgreedWithOffice": "Bir ofisle anlaştığınızı onaylıyor musunuz? Talep kapanacak.",
+      "NoLongerNeeded": "Artık gerekmediğini onaylıyor musunuz? Talep tüm ofisler için kapanacak.",
+      "StillSearching": "Hâlâ aradığınızı bize bildirmek istiyor musunuz? Talep açık kalır.",
+      "NotSatisfiedWithContact": "İletişimden memnun olmadığınızı bildirmek istiyor musunuz? Talep açık kalır ve ekibe haber verilir."
+    },
+    "CONFIRM_TITLE": "Yanıtınızı onaylayın",
+    "CONFIRM_YES": "Evet, onaylıyorum",
+    "CONFIRM_NO": "Vazgeç",
+    "NOTE_LABEL": "Ne oldu? (isteğe bağlı)",
+    "NOTE_PH": "Örneğin: telefonu kimse açmadı",
+    "ERR": {
+      "NOT_FOUND": "Bu bilgilerle bir talep bulamadık. Talep numarasını ve takip kodunu kontrol edin.",
+      "LIMIT": "Çok fazla deneme. Lütfen birkaç dakika bekleyin.",
+      "NOT_AVAILABLE": "Bu yanıt talebiniz için şu an kullanılamıyor. Sayfayı yenileyin.",
+      "NETWORK": "Bağlantı yok. İnternetinizi kontrol edip tekrar deneyin.",
+      "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    },
+    "TRACK": {
+      "TITLE": "Talebinizi takip edin",
+      "SUBTITLE": "Talebi gönderdiğinizde aldığınız talep numarasını ve takip kodunu girin.",
+      "REF": "Talep numarası",
+      "CODE": "Takip kodu",
+      "CODE_HINT": "16 harf ve rakam, talebi gönderdikten sonra bir kez gösterilir. HudhudNest bunu sizden telefonla veya mesajla asla istemez.",
+      "SUBMIT": "Talebimi göster",
+      "NEW_REQUEST": "Yeni talep gönder",
+      "SENT_ON": "{{date}} tarihinde gönderildi",
+      "FORGET": "Kodu unut ve çık"
+    },
+    "MY": {
+      "TITLE": "Taleplerim",
+      "SUBTITLE": "Hesabınızdan gönderdiğiniz satın alma ve kiralama talepleri.",
+      "EMPTY": "Henüz bir talep göndermediniz.",
+      "EMPTY_CTA": "Talep gönder",
+      "MORE": "Daha fazla göster",
+      "ERROR": "Talepleriniz yüklenemedi."
     }
   }
 }

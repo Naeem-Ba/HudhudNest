@@ -167,6 +167,7 @@
     "OFFICE_LEADS": "Kauf- und Mietanfragen",
     "ADMIN_LEADS": "Kauf- und Mietanfragen",
     "ADMIN_SOCIAL_LINKS": "Social-Media-Links",
+    "MY_REQUESTS": "Meine Anfragen",
     "REQUEST": "Kauf- oder Mietanfrage"
   },
   "AUTH": {
@@ -5862,7 +5863,12 @@
       "FIX_FIELDS": "Bitte prüfen Sie diese Felder:",
       "UNKNOWN": "Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.",
       "KEPT": "Ihre Eingaben bleiben im Formular erhalten."
-    }
+    },
+    "EMAIL_CODE": "Tracking-Code auch per E-Mail senden",
+    "SUCCESS_CODE": "Tracking-Code",
+    "SUCCESS_CODE_WARN": "Speichern Sie diesen Code jetzt. Er wird nur einmal angezeigt und ist die einzige Möglichkeit, Ihre Anfrage ohne Konto zu verfolgen. Geben Sie ihn nicht weiter.",
+    "SUCCESS_CODE_DUP": "Diese Anfrage wurde bereits gesendet. Der Tracking-Code wurde beim ersten Mal angezeigt und kann nicht erneut angezeigt werden.",
+    "SUCCESS_TRACK": "Meine Anfrage verfolgen"
   },
   "LEADS": {
     "YES": "Ja",
@@ -5887,7 +5893,8 @@
       "Contacted": "Kontaktiert",
       "InProgress": "In Bearbeitung",
       "Completed": "Abgeschlossen",
-      "ClosedNoResult": "Ohne Ergebnis geschlossen"
+      "ClosedNoResult": "Ohne Ergebnis geschlossen",
+      "LeadClosed": "Anfrage geschlossen"
     },
     "MAIN_STATUS": {
       "Received": "Eingegangen",
@@ -5990,6 +5997,19 @@
       "ALL_STATUSES": "Alle Status",
       "UNHANDLED_ONLY": "Nur unbearbeitete",
       "UNHANDLED": "Unbearbeitet",
+      "OVERDUE": "Antwortziel überschritten",
+      "FOLLOWUP_TITLE": "Nachverfolgung",
+      "RESPONSE_TARGET": "Antwortziel",
+      "ESCALATION_ROUNDS": "Automatische Eskalationsrunden",
+      "LAST_ESCALATION": "Ergebnis der letzten Eskalation",
+      "UNHANDLED_SINCE": "Unbearbeitet seit",
+      "CUSTOMER_NOTICE": "Kundschaft über die Nachverfolgung informiert",
+      "BREACHED": "Die Anfrage hat ihr Antwortziel am {{date}} ohne erfassten Kontakt überschritten. Sie wird nicht automatisch geschlossen und braucht Ihre Aufmerksamkeit.",
+      "ESC": {
+        "AddedOffices": "Passende Büros wurden hinzugefügt",
+        "NoOfficeAvailable": "Kein weiteres passendes Büro in der Region",
+        "LimitReached": "Höchstzahl an Büros erreicht"
+      },
       "EMPTY_TITLE": "Keine Anfragen",
       "EMPTY_TEXT": "Keine Anfragen passen zum Filter.",
       "OFFICES_COUNT": "{{count}} Büro(s) · angesehen {{viewed}} · kontaktiert {{contacted}}",
@@ -6030,7 +6050,190 @@
       "EXTRA_COUNT": "Zusätzliche Büros",
       "REDISTRIBUTE_ACTION": "Büros hinzufügen",
       "REDISTRIBUTED": "{{n}} Büro(s) hinzugefügt.",
-      "REDISTRIBUTED_NONE": "Derzeit kein weiteres passendes Büro."
+      "REDISTRIBUTED_NONE": "Derzeit kein weiteres passendes Büro.",
+      "LIFECYCLE_TITLE": "Lebenszyklus",
+      "COMPLETION_REPORTED": "Abschluss gemeldet",
+      "GRACE_ENDS": "Wartefrist endet",
+      "CLOSED_AT": "Geschlossen am",
+      "CLOSED_REASON": "Geschlossen durch",
+      "CUSTOMER_OUTCOME": "Antwort der Kundschaft",
+      "DISPUTED_AT": "Widerspruch am",
+      "REOPEN_COUNT": "Wiedereröffnungen",
+      "CLOSE_REASON": "Grund für das Schließen",
+      "REOPEN_REASON": "Grund für das Wiedereröffnen",
+      "REASON_HELP": "10 bis 500 Zeichen. Wird im Verlauf und im Audit-Log gespeichert und Büros nie gezeigt.",
+      "CLOSE": "Anfrage schließen",
+      "REOPEN": "Anfrage wieder öffnen",
+      "CLOSED_DONE": "Die Anfrage wurde geschlossen.",
+      "REOPENED_DONE": "Die Anfrage wurde wieder geöffnet.",
+      "HISTORY_TITLE": "Verlauf",
+      "TAB_METRICS": "Leistung",
+      "TAB_CHANNELS": "Benachrichtigungskanäle",
+      "M_NOTE": "Ziele: Erstkontakt innerhalb von {{target}} Arbeitstagen; eine Anfrage gilt nach {{unhandled}} Arbeitstagen als unbearbeitet. „Von Büro abgeschlossen“ ist nur die Meldung der Büros und wird nie zu „Vom Kunden bestätigt“ addiert.",
+      "M_OPEN": "Noch offen",
+      "M_COMPLETED_OFFICE": "Von einem Büro abgeschlossen (gemeldet)",
+      "M_CONFIRMED": "Vom Kunden bestätigt",
+      "M_UNCONFIRMED": "Als abgeschlossen geschlossen, unbestätigt",
+      "M_NOT_NEEDED": "Nicht mehr benötigt",
+      "M_ADMIN_CLOSED": "Von einem Admin geschlossen",
+      "M_OVER_TARGET": "Antwortziel überschritten",
+      "M_DISPUTE_RATE": "Abschluss vom Kunden bestritten",
+      "M_REOPEN_RATE": "Wieder geöffnet",
+      "M_AVG_VIEW": "Durchschnittliche Zeit bis zur ersten Ansicht",
+      "M_BY_KIND": "Nach Art",
+      "M_NO_OFFICE": "Anfragen, für die kein Büro das Gebiet abdeckte",
+      "C_WARNINGS": "Braucht Aufmerksamkeit",
+      "C_ALL_OK": "Keine Warnungen. Das zeigt nur Konfiguration und Zahlen, keine echte Testnachricht.",
+      "C_PUSH": "Handy-Push eingerichtet",
+      "C_EMAIL": "E-Mail-Anbieter",
+      "C_CUSTOMER_EMAIL": "Kunden-E-Mail aktiv",
+      "C_TRACKING": "Tracking-Schlüssel gesetzt",
+      "C_HTTPS": "Website-Adresse ist https",
+      "C_JOB": "Eskalationsjob aktiv",
+      "C_OFFICES_DEVICE": "Büros mit registriertem Handy",
+      "C_DEVICES": "Registrierte Geräte",
+      "C_UNSENT": "Noch nicht gesendete Büro-Hinweise",
+      "C_STUCK": "Hinweise, die nicht mehr wiederholt werden",
+      "C_OLDEST": "Ältester ungesendeter Hinweis",
+      "C_FAILED": "Fehlgeschlagene Kunden-Hinweise (30 Tage)",
+      "CHANNEL_WARNING": {
+        "PUSH_NOT_CONFIGURED": "Handy-Push ist auf dem Server nicht eingerichtet; Büros sehen Hinweise nur in der App.",
+        "CUSTOMER_EMAIL_DISABLED": "Kein echter E-Mail-Anbieter: Kunden erhalten Hinweise nur im Konto oder auf der Verfolgungsseite.",
+        "FRONTEND_URL_NOT_HTTPS": "Die öffentliche Adresse ist keine gültige https-Adresse, daher fehlen Links in E-Mails.",
+        "TRACKING_KEY_MISSING": "Kein Tracking-Schlüssel gesetzt, daher erhalten Kunden keinen Verfolgungscode.",
+        "NOTICES_STUCK": "Einige Büro-Hinweise sind wiederholt fehlgeschlagen und werden nicht mehr versucht.",
+        "NO_OFFICE_HAS_DEVICE": "Kein Büro hat ein registriertes Handy, Push erreicht niemanden.",
+        "CUSTOMER_NOTICES_FAILED": "Einige Hinweise an Kunden sind in den letzten 30 Tagen fehlgeschlagen."
+      }
+    },
+    "OFFICE_CLOSED": {
+      "CLOSED": "Diese Anfrage wurde geschlossen. Sie können sie lesen, aber nicht mehr ändern.",
+      "ELSEWHERE": "Diese Anfrage wurde möglicherweise über ein anderes Büro abgeschlossen. Sie können weiterarbeiten, bis die Kundschaft antwortet.",
+      "AWAITING": "Sie haben die Anfrage als abgeschlossen gemeldet. Wir haben die Kundschaft um Bestätigung gebeten; ohne Antwort wird sie nach der Wartefrist geschlossen.",
+      "READONLY": "Die Anfrage ist geschlossen, daher können Status und Notizen nicht mehr geändert werden."
+    },
+    "LIFECYCLE": {
+      "NotViewed": "Nicht angesehen",
+      "ViewedNoContact": "Angesehen, kein Kontakt",
+      "OfficeReportedContact": "Büro meldet Kontakt",
+      "CustomerConfirmedContact": "Kontakt von Kundschaft bestätigt",
+      "CompletedByOffice": "Vom Büro abgeschlossen, wartet auf Kundschaft",
+      "CompletedConfirmedByCustomer": "Abgeschlossen, von Kundschaft bestätigt",
+      "ClosedByCustomer": "Von Kundschaft geschlossen",
+      "CompletedUnconfirmed": "Geschlossen, Abschluss unbestätigt",
+      "ClosedByAdmin": "Von Administration geschlossen"
+    },
+    "LIFECYCLE_HELP": {
+      "NotViewed": "Noch kein Büro hat die Anfrage geöffnet.",
+      "ViewedNoContact": "Ein Büro hat sie geöffnet, aber keinen Kontakt gemeldet.",
+      "OfficeReportedContact": "Ein Büro meldet Kontakt; die Kundschaft hat es nicht bestätigt.",
+      "CustomerConfirmedContact": "Die Kundschaft bestätigt, dass ein Büro Kontakt aufgenommen hat.",
+      "CompletedByOffice": "Ein Büro meldet den Abschluss. Die Wartefrist läuft, die Kundschaft wurde um Bestätigung gebeten.",
+      "CompletedConfirmedByCustomer": "Die Kundschaft bestätigt den Abschluss. Nur dieser Zustand zählt als bestätigter Erfolg.",
+      "ClosedByCustomer": "Die Kundschaft hat die Anfrage ohne Abschlussmeldung eines Büros geschlossen.",
+      "CompletedUnconfirmed": "Die Wartefrist endete ohne Antwort. Zählt nicht als bestätigter Erfolg.",
+      "ClosedByAdmin": "Die Administration hat die Anfrage geschlossen. Der Grund steht im Verlauf."
+    },
+    "CLOSED_REASON": {
+      "Customer": "Kundschaft",
+      "GraceExpired": "Wartefrist abgelaufen",
+      "Admin": "Administration"
+    },
+    "CUSTOMER_OUTCOME": {
+      "AgreedWithOffice": "Mit einem Büro geeinigt",
+      "NoLongerNeeded": "Nicht mehr nötig",
+      "StillSearching": "Sucht weiter",
+      "NotSatisfiedWithContact": "Mit dem Kontakt unzufrieden"
+    },
+    "EVENT": {
+      "CompletionReported": "Büro meldete Abschluss",
+      "CompletionWithdrawn": "Büro nahm Abschluss zurück",
+      "CustomerClosed": "Kundschaft schloss die Anfrage",
+      "CustomerDisputedCompletion": "Kundschaft sucht weiter",
+      "CustomerFeedback": "Rückmeldung der Kundschaft",
+      "GraceExpiredClosed": "Nach der Wartefrist geschlossen",
+      "AdminClosed": "Von Administration geschlossen",
+      "AdminReopened": "Von Administration wieder geöffnet"
+    },
+    "EVENT_SOURCE": {
+      "Customer": "Kundschaft",
+      "Office": "Büro",
+      "Admin": "Administration",
+      "System": "System"
+    }
+  },
+  "CUSTOMER_LEADS": {
+    "STATE": {
+      "NotViewed": "Eingegangen",
+      "ViewedNoContact": "Von einem Büro geöffnet",
+      "OfficeReportedContact": "Ein Büro meldet Kontakt mit Ihnen",
+      "CustomerConfirmedContact": "Sie haben den Kontakt bestätigt",
+      "CompletedByOffice": "Ein Büro meldet Ihre Anfrage als erledigt",
+      "CompletedConfirmedByCustomer": "Geschlossen: erledigt, von Ihnen bestätigt",
+      "ClosedByCustomer": "Auf Ihren Wunsch geschlossen",
+      "CompletedUnconfirmed": "Geschlossen: Abschluss nicht bestätigt",
+      "ClosedByAdmin": "Vom HudhudNest-Team geschlossen"
+    },
+    "STATE_HELP": {
+      "NotViewed": "Wir haben Ihre Anfrage an Büros in Ihrer Region gesendet. Noch keines hat sie geöffnet.",
+      "ViewedNoContact": "Ein Büro hat Ihre Anfrage geöffnet. Wir warten auf seinen Kontakt.",
+      "OfficeReportedContact": "Stimmt das nicht, sagen Sie es uns unten, wir haken nach.",
+      "CustomerConfirmedContact": "Danke. Die Anfrage bleibt offen, bis sie erledigt ist oder Sie sie schließen.",
+      "CompletedByOffice": "Bitte bestätigen Sie unten, ob Sie sich geeinigt haben, oder sagen Sie uns, dass Sie weiter suchen.",
+      "CompletedConfirmedByCustomer": "Danke für die Bestätigung. Kein weiteres Büro arbeitet an dieser Anfrage.",
+      "ClosedByCustomer": "Kein weiteres Büro arbeitet an dieser Anfrage.",
+      "CompletedUnconfirmed": "Ein Büro meldete den Abschluss und wir hörten nichts von Ihnen, daher wurde sie geschlossen. Suchen Sie weiter, senden Sie eine neue Anfrage.",
+      "ClosedByAdmin": "Brauchen Sie weiter Hilfe, senden Sie eine neue Anfrage oder kontaktieren Sie uns."
+    },
+    "KIND": {
+      "Buy": "Kaufanfrage",
+      "Rent": "Mietanfrage"
+    },
+    "GRACE_NOTE": "Hören wir nichts von Ihnen, wird diese Anfrage am {{date}} automatisch auf Aussage des Büros ohne Ihre Bestätigung geschlossen.",
+    "CLOSED_ON": "Geschlossen am {{date}}.",
+    "FOLLOWING": "Wir verfolgen Ihre Anfrage weiter und bemühen uns um eine Antwort für Sie.",
+    "ACTION": {
+      "AgreedWithOffice": "Ich habe mich mit einem Büro geeinigt",
+      "NoLongerNeeded": "Ich brauche es nicht mehr",
+      "StillSearching": "Ich suche weiter",
+      "NotSatisfiedWithContact": "Ich bin mit dem Kontakt unzufrieden"
+    },
+    "CONFIRM": {
+      "AgreedWithOffice": "Bestätigen Sie, dass Sie sich mit einem Büro geeinigt haben? Die Anfrage wird geschlossen.",
+      "NoLongerNeeded": "Bestätigen Sie, dass Sie es nicht mehr brauchen? Die Anfrage wird für alle Büros geschlossen.",
+      "StillSearching": "Sagen Sie uns, dass Sie weiter suchen? Die Anfrage bleibt offen.",
+      "NotSatisfiedWithContact": "Sagen Sie uns, dass Sie mit dem Kontakt unzufrieden sind? Die Anfrage bleibt offen und das Team wird informiert."
+    },
+    "CONFIRM_TITLE": "Antwort bestätigen",
+    "CONFIRM_YES": "Ja, bestätigen",
+    "CONFIRM_NO": "Abbrechen",
+    "NOTE_LABEL": "Was ist passiert? (optional)",
+    "NOTE_PH": "Zum Beispiel: Niemand ging ans Telefon",
+    "ERR": {
+      "NOT_FOUND": "Wir haben keine Anfrage mit diesen Angaben gefunden. Prüfen Sie Anfragenummer und Tracking-Code.",
+      "LIMIT": "Zu viele Versuche. Bitte warten Sie einige Minuten.",
+      "NOT_AVAILABLE": "Diese Antwort ist für Ihre Anfrage gerade nicht verfügbar. Laden Sie die Seite neu.",
+      "NETWORK": "Keine Verbindung. Prüfen Sie Ihr Internet und versuchen Sie es erneut.",
+      "UNKNOWN": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut."
+    },
+    "TRACK": {
+      "TITLE": "Ihre Anfrage verfolgen",
+      "SUBTITLE": "Geben Sie die Anfragenummer und den Tracking-Code ein, die Sie beim Senden erhalten haben.",
+      "REF": "Anfragenummer",
+      "CODE": "Tracking-Code",
+      "CODE_HINT": "16 Buchstaben und Ziffern, einmal nach dem Senden angezeigt. HudhudNest fragt Sie nie telefonisch oder per Nachricht danach.",
+      "SUBMIT": "Meine Anfrage anzeigen",
+      "NEW_REQUEST": "Neue Anfrage senden",
+      "SENT_ON": "Gesendet am {{date}}",
+      "FORGET": "Code vergessen und verlassen"
+    },
+    "MY": {
+      "TITLE": "Meine Anfragen",
+      "SUBTITLE": "Die Kauf- und Mietanfragen, die Sie mit Ihrem Konto gesendet haben.",
+      "EMPTY": "Sie haben noch keine Anfrage gesendet.",
+      "EMPTY_CTA": "Anfrage senden",
+      "MORE": "Mehr anzeigen",
+      "ERROR": "Ihre Anfragen konnten nicht geladen werden."
     }
   }
 }

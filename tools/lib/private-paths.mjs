@@ -28,6 +28,8 @@ export const PRIVATE_PATHS = [
   '/visits',
   '/my-services',
   '/my-reports',
+  '/my-requests',
+  '/request/track',
   '/checkout/',
   '/payments',
   '/profile',
