@@ -10,13 +10,13 @@ import { AdminLeadsService } from '../../core/api/admin-leads.service';
 import { apiErrorText } from '../../core/api/api-error-text';
 import { LocationNamesService } from '../../core/api/location-names.service';
 import { LookupsApiService, StructuredLocationLookup, pickLocalizedName } from '../../core/api/lookups-api.service';
-import { AdminLeadListItem, AdminLeadStats, AdminOfficeLeadPerformance, LeadKind, LeadStatus } from '../../core/models/public-lead.model';
+import { AdminLeadChannelStatus, AdminLeadListItem, AdminLeadMetrics, AdminLeadMetricsRow, AdminLeadStats, AdminOfficeLeadPerformance, LeadKind, LeadStatus } from '../../core/models/public-lead.model';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { ToastService } from '../../shared/services/toast.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 
-type Tab = 'requests' | 'offices' | 'stats';
+type Tab = 'requests' | 'offices' | 'stats' | 'metrics' | 'channels';
 
 /** Administrator overview of the public buy/rent requests: the list, per-office performance and response statistics. */
 @Component({
@@ -36,6 +36,8 @@ type Tab = 'requests' | 'offices' | 'stats';
         <button type="button" role="tab" class="tab" [class.is-active]="tab() === 'requests'" [attr.aria-selected]="tab() === 'requests'" (click)="setTab('requests')" data-testid="tab-requests">{{ 'LEADS.ADMIN.TAB_REQUESTS' | translate }}</button>
         <button type="button" role="tab" class="tab" [class.is-active]="tab() === 'offices'" [attr.aria-selected]="tab() === 'offices'" (click)="setTab('offices')" data-testid="tab-offices">{{ 'LEADS.ADMIN.TAB_OFFICES' | translate }}</button>
         <button type="button" role="tab" class="tab" [class.is-active]="tab() === 'stats'" [attr.aria-selected]="tab() === 'stats'" (click)="setTab('stats')" data-testid="tab-stats">{{ 'LEADS.ADMIN.TAB_STATS' | translate }}</button>
+        <button type="button" role="tab" class="tab" [class.is-active]="tab() === 'metrics'" [attr.aria-selected]="tab() === 'metrics'" (click)="setTab('metrics')" data-testid="tab-metrics">{{ 'LEADS.ADMIN.TAB_METRICS' | translate }}</button>
+        <button type="button" role="tab" class="tab" [class.is-active]="tab() === 'channels'" [attr.aria-selected]="tab() === 'channels'" (click)="setTab('channels')" data-testid="tab-channels">{{ 'LEADS.ADMIN.TAB_CHANNELS' | translate }}</button>
       </div>
 
       @if (loading()) { <app-loading-spinner [label]="'COMMON.LOADING' | translate" /> }
@@ -167,6 +169,86 @@ type Tab = 'requests' | 'offices' | 'stats';
             }
           }
         }
+
+        @case ('metrics') {
+          <div class="filters">
+            <select [ngModel]="days()" (ngModelChange)="days.set(+$event); loadMetrics()" [attr.aria-label]="'LEADS.ADMIN.PERIOD' | translate">
+              <option [ngValue]="7">{{ 'LEADS.ADMIN.DAYS' | translate: { n: 7 } }}</option>
+              <option [ngValue]="30">{{ 'LEADS.ADMIN.DAYS' | translate: { n: 30 } }}</option>
+              <option [ngValue]="90">{{ 'LEADS.ADMIN.DAYS' | translate: { n: 90 } }}</option>
+              <option [ngValue]="365">{{ 'LEADS.ADMIN.DAYS' | translate: { n: 365 } }}</option>
+            </select>
+          </div>
+          @if (metrics(); as m) {
+            <p class="hint" data-testid="metrics-note">{{ 'LEADS.ADMIN.M_NOTE' | translate: { target: m.responseTargetWorkingDays, unhandled: m.unhandledAfterWorkingDays } }}</p>
+            <div class="chips" data-testid="admin-metrics">
+              <div class="stat"><strong>{{ m.overall.leads }}</strong><span>{{ 'LEADS.ADMIN.S_TOTAL' | translate }}</span></div>
+              <div class="stat"><strong>{{ m.overall.stillOpen }}</strong><span>{{ 'LEADS.ADMIN.M_OPEN' | translate }}</span></div>
+              <div class="stat"><strong>{{ m.overall.completedByOffice }}</strong><span>{{ 'LEADS.ADMIN.M_COMPLETED_OFFICE' | translate }}</span></div>
+              <div class="stat" data-testid="metric-confirmed"><strong>{{ m.overall.confirmedByCustomer }}</strong><span>{{ 'LEADS.ADMIN.M_CONFIRMED' | translate }}</span></div>
+              <div class="stat"><strong>{{ m.overall.completedUnconfirmed }}</strong><span>{{ 'LEADS.ADMIN.M_UNCONFIRMED' | translate }}</span></div>
+              <div class="stat"><strong>{{ m.overall.noLongerNeeded }}</strong><span>{{ 'LEADS.ADMIN.M_NOT_NEEDED' | translate }}</span></div>
+              <div class="stat"><strong>{{ m.overall.closedByAdmin }}</strong><span>{{ 'LEADS.ADMIN.M_ADMIN_CLOSED' | translate }}</span></div>
+              <div class="stat"><strong>{{ m.overall.unhandled }}</strong><span>{{ 'LEADS.ADMIN.UNHANDLED' | translate }}</span></div>
+              <div class="stat"><strong>{{ ratio(m.overall.overTarget, m.overall.leads) }}</strong><span>{{ 'LEADS.ADMIN.M_OVER_TARGET' | translate }}</span></div>
+              <div class="stat"><strong>{{ ratio(m.overall.disputed, m.overall.completedByOffice) }}</strong><span>{{ 'LEADS.ADMIN.M_DISPUTE_RATE' | translate }}</span></div>
+              <div class="stat"><strong>{{ ratio(m.overall.reopened, m.overall.leads) }}</strong><span>{{ 'LEADS.ADMIN.M_REOPEN_RATE' | translate }}</span></div>
+              <div class="stat"><strong>{{ minutes(m.overall.avgFirstViewMinutes) }}</strong><span>{{ 'LEADS.ADMIN.M_AVG_VIEW' | translate }}</span></div>
+              <div class="stat"><strong>{{ minutes(m.overall.avgFirstContactMinutes) }}</strong><span>{{ 'LEADS.ADMIN.AVG_RESPONSE' | translate }}</span></div>
+            </div>
+            <div class="card"><h2>{{ 'LEADS.ADMIN.M_BY_KIND' | translate }}</h2>
+              <ul class="notes">@for (r of m.byKind; track r.key) { <li>{{ 'LEADS.KIND.' + r.key | translate }}: <strong>{{ r.leads }}</strong> · {{ 'LEADS.ADMIN.M_CONFIRMED' | translate }} {{ r.confirmedByCustomer }}</li> }</ul>
+            </div>
+            <div class="card"><h2>{{ 'LEADS.ADMIN.BY_GOVERNORATE' | translate }}</h2>
+              <ul class="notes">@for (r of m.byGovernorate; track r.key) { <li>{{ governorateName(r.governorateId) }}: <strong>{{ r.leads }}</strong> · {{ 'LEADS.STATUS.Contacted' | translate }} {{ r.contacted }} · {{ 'LEADS.ADMIN.M_OVER_TARGET' | translate }} {{ r.overTarget }}</li> }</ul>
+            </div>
+            @if (m.noOfficeDemand.length > 0) {
+              <div class="card" data-testid="metrics-demand-gap"><h2>{{ 'LEADS.ADMIN.M_NO_OFFICE' | translate }}</h2>
+                <ul class="notes">@for (g of m.noOfficeDemand; track g.governorateId) { <li>{{ governorateName(g.governorateId) }}: <strong>{{ g.leads }}</strong></li> }</ul>
+              </div>
+            }
+            <div class="table-wrap">
+              <table class="table" data-testid="metrics-offices-table">
+                <thead><tr>
+                  <th>{{ 'LEADS.ADMIN.OFFICE' | translate }}</th><th>{{ 'LEADS.ADMIN.ASSIGNED' | translate }}</th><th>{{ 'LEADS.STATUS.Contacted' | translate }}</th>
+                  <th>{{ 'LEADS.ADMIN.M_OVER_TARGET' | translate }}</th><th>{{ 'LEADS.ADMIN.M_COMPLETED_OFFICE' | translate }}</th><th>{{ 'LEADS.ADMIN.M_CONFIRMED' | translate }}</th>
+                  <th>{{ 'LEADS.ADMIN.M_UNCONFIRMED' | translate }}</th><th>{{ 'LEADS.ADMIN.AVG_RESPONSE' | translate }}</th>
+                </tr></thead>
+                <tbody>
+                  @for (r of m.byOffice; track r.key) {
+                    <tr><td>{{ r.label }}</td><td>{{ r.leads }}</td><td>{{ r.contacted }}</td><td>{{ r.overTarget }}</td><td>{{ r.completedByOffice }}</td><td>{{ r.confirmedByCustomer }}</td><td>{{ r.completedUnconfirmed }}</td><td>{{ minutes(r.avgFirstContactMinutes) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+
+        @case ('channels') {
+          @if (channels(); as c) {
+            @if (c.warnings.length > 0) {
+              <div class="card" role="status" data-testid="channel-warnings"><h2>{{ 'LEADS.ADMIN.C_WARNINGS' | translate }}</h2>
+                <ul class="notes">@for (w of c.warnings; track w) { <li>{{ 'LEADS.ADMIN.CHANNEL_WARNING.' + w | translate }}</li> }</ul>
+              </div>
+            } @else {
+              <p class="hint" data-testid="channel-ok">{{ 'LEADS.ADMIN.C_ALL_OK' | translate }}</p>
+            }
+            <div class="chips" data-testid="admin-channels">
+              <div class="stat"><strong>{{ yesNo(c.pushConfigured) }}</strong><span>{{ 'LEADS.ADMIN.C_PUSH' | translate }}</span></div>
+              <div class="stat"><strong>{{ c.emailProvider }}</strong><span>{{ 'LEADS.ADMIN.C_EMAIL' | translate }}</span></div>
+              <div class="stat"><strong>{{ yesNo(c.customerEmailEnabled) }}</strong><span>{{ 'LEADS.ADMIN.C_CUSTOMER_EMAIL' | translate }}</span></div>
+              <div class="stat"><strong>{{ yesNo(c.trackingKeyConfigured) }}</strong><span>{{ 'LEADS.ADMIN.C_TRACKING' | translate }}</span></div>
+              <div class="stat"><strong>{{ yesNo(c.frontendUrlIsHttps) }}</strong><span>{{ 'LEADS.ADMIN.C_HTTPS' | translate }}</span></div>
+              <div class="stat"><strong>{{ yesNo(c.escalationJobEnabled) }}</strong><span>{{ 'LEADS.ADMIN.C_JOB' | translate }}</span></div>
+              <div class="stat"><strong>{{ c.officesWithPushDevice }} / {{ c.officesTotal }}</strong><span>{{ 'LEADS.ADMIN.C_OFFICES_DEVICE' | translate }}</span></div>
+              <div class="stat"><strong>{{ c.registeredDevices }}</strong><span>{{ 'LEADS.ADMIN.C_DEVICES' | translate }}</span></div>
+              <div class="stat"><strong>{{ c.unnotifiedAssignments }}</strong><span>{{ 'LEADS.ADMIN.C_UNSENT' | translate }}</span></div>
+              <div class="stat"><strong>{{ c.stuckAssignments }}</strong><span>{{ 'LEADS.ADMIN.C_STUCK' | translate }}</span></div>
+              <div class="stat"><strong>{{ minutes(c.oldestUnnotifiedMinutes) }}</strong><span>{{ 'LEADS.ADMIN.C_OLDEST' | translate }}</span></div>
+              <div class="stat"><strong>{{ c.customerNoticesFailed30Days }}</strong><span>{{ 'LEADS.ADMIN.C_FAILED' | translate }}</span></div>
+            </div>
+          }
+        }
       }
     </section>
   `
@@ -203,6 +285,8 @@ export class AdminLeadsPage implements OnInit {
 
   readonly stats = signal<AdminLeadStats | null>(null);
   readonly days = signal(30);
+  readonly metrics = signal<AdminLeadMetrics | null>(null);
+  readonly channels = signal<AdminLeadChannelStatus | null>(null);
 
   private readonly lang = signal(this.translate.currentLang || 'ar');
   private readonly reference$ = new Subject<string>();
@@ -224,6 +308,8 @@ export class AdminLeadsPage implements OnInit {
   reload(): void {
     if (this.tab() === 'requests') this.loadLeads();
     else if (this.tab() === 'offices') this.loadOffices();
+    else if (this.tab() === 'metrics') this.loadMetrics();
+    else if (this.tab() === 'channels') this.loadChannels();
     else this.loadStats();
   }
 
@@ -253,6 +339,16 @@ export class AdminLeadsPage implements OnInit {
     this.api.stats(this.days()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: s => { this.stats.set(s); this.loading.set(false); }, error: () => this.end(true) });
   }
 
+  loadMetrics(): void {
+    this.begin();
+    this.api.metrics(this.days()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: m => { this.metrics.set(m); this.loading.set(false); }, error: () => this.end(true) });
+  }
+
+  loadChannels(): void {
+    this.begin();
+    this.api.channels().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: c => { this.channels.set(c); this.loading.set(false); }, error: () => this.end(true) });
+  }
+
   private begin(): void { this.loading.set(true); this.failed.set(false); }
   private end(failed: boolean): void { this.loading.set(false); this.failed.set(failed); }
 
@@ -273,6 +369,8 @@ export class AdminLeadsPage implements OnInit {
   place(l: AdminLeadListItem): string {
     return [this.names.region({ districtId: l.districtId, governorateId: l.governorateId }), this.names.city({ governorateId: l.governorateId })].filter(Boolean).join('، ');
   }
+  ratio(part: number, whole: number): string { return whole > 0 ? this.pct(part / whole) : '—'; }
+  yesNo(v: boolean): string { return this.translate.instant(v ? 'LEADS.YES' : 'LEADS.NO'); }
   pct(v: number): string { return `${Math.round((v ?? 0) * 100)}%`; }
   minutes(v: number | null): string {
     if (v == null) return '—';
