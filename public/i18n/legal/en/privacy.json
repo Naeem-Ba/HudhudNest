@@ -471,6 +471,12 @@
           ]
         },
         {
+          "p": "Following your request: when you send the request without an account you are shown a tracking code once. We store only a one-way (keyed) hash of it, never the code itself, so we cannot show it to you again; keep it. With the reference number and the code you can see where the request stands, say that you agreed with an office, that you no longer need it, that you are still searching or that you are not satisfied with the contact. If you are signed in, the request appears under \"My requests\" instead. If you tick the option to e-mail the code, it is sent once to the address you gave and is not kept in any notification."
+        },
+        {
+          "p": "Notices and who sees what: when an office reports that the request is completed, we ask you to confirm and keep it open for a period of grace; if you do not answer, it is closed as \"completed, unconfirmed\", which is not counted as your confirmation. We may also notify you inside your account or by e-mail (only if you gave an address) that we are still following the request. Other offices that received it may be told that it may have been completed through another office, without naming that office. We keep a history of these steps (who did what and when, and the reason an administrator gives when closing or reopening) to resolve disputes and to measure how quickly offices respond. The administrators see aggregate figures by office, area and period."
+        },
+        {
           "p": "Retention: your personal data (name, phone, email, your notes and the address hash) is removed 90 days after your request was closed by every office that received it, and in any case at most 365 days after it was sent, even if nobody handled it. We do not remove the data of a request that is still being handled before that maximum, nor the data of a request linked to an account under a legal hold (section 15). After removal a statistical record remains without name, phone or email: the kind of request, the area, the budget range, the status, the dates and the proof of your consent (its time and the policy version). Audit logs do not carry your data. Backups follow section 15. What an office that received your request keeps is governed by its own policy, as stated above. You can ask for deletion before the period ends."
         },
         {
