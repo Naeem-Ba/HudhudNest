@@ -26,7 +26,7 @@ describe('OfficeLeadsPage', () => {
       providers: [
         provideRouter([]),
         { provide: OfficeLeadsService, useValue: api },
-        { provide: LookupsApiService, useValue: { getGovernorates: () => of([{ id: 1, nameAr: 'دمشق', nameEn: 'Damascus' }]), getDistricts: () => of([]) } },
+        { provide: LookupsApiService, useValue: { getGovernorates: () => of([{ id: 1, nameAr: 'دمشق', nameEn: 'Damascus' }]), getDistricts: () => of([]), getPropertyTypeCatalog: () => of([{ id: 7, code: 'apartment', nameAr: 'شقة', nameEn: 'Apartment', category: 'Residential' }]) } },
         { provide: LocationNamesService, useValue: { city: () => 'Damascus', region: () => '' } },
         { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['error', 'success', 'info']) }
       ]
@@ -49,6 +49,13 @@ describe('OfficeLeadsPage', () => {
     expect(el.querySelectorAll('[data-testid="office-lead-row"]').length).toBe(1);
     expect(el.querySelector('[data-testid="office-stats"]')?.textContent).toContain('5');
     expect(el.querySelectorAll('[data-testid="office-stats"] .chip').length).toBe(7);
+  });
+
+  it('shows on each row what the customer wants: the property type and the start of their details', () => {
+    api.list.and.returnValue(of(paged([item({ propertyTypeId: 7, detailsPreview: 'Two bedrooms, quiet street' })])));
+    const el = create().nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="office-lead-type"]')?.textContent).toContain('Apartment');
+    expect(el.querySelector('[data-testid="office-lead-details"]')?.textContent).toContain('Two bedrooms');
   });
 
   it('links each row to its own detail page', () => {

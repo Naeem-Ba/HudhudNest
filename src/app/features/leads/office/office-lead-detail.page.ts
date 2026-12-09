@@ -7,6 +7,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { apiErrorText } from '../../../core/api/api-error-text';
 import { LocationNamesService } from '../../../core/api/location-names.service';
+import { LookupsApiService, PropertyTypeLookup, StructuredLocationLookup, pickLocalizedName } from '../../../core/api/lookups-api.service';
 import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import {
   LEAD_OUTCOMES, LEAD_SETTABLE_STATUSES, LeadAssignmentStatus, LeadContactOutcome, OfficeLeadDetail
@@ -79,14 +80,17 @@ export function whatsappUrl(phone: string): string {
         <div class="card">
           <h2>{{ 'LEADS.DETAIL.REQUEST' | translate }}</h2>
           <dl class="grid">
-            <div><dt>{{ 'LEADS.DETAIL.PLACE' | translate }}</dt><dd>{{ place(l) || '—' }}</dd></div>
+            <div><dt>{{ 'LEADS.DETAIL.PROPERTY_TYPE' | translate }}</dt><dd data-testid="lead-property-type">{{ propertyTypeName(l) || ('LEADS.DETAIL.NOT_SPECIFIED' | translate) }}</dd></div>
+            <div><dt>{{ 'LEADS.DETAIL.PLACE' | translate }}</dt><dd data-testid="lead-place">{{ place(l) || '—' }}</dd></div>
             <div><dt>{{ 'LEADS.DETAIL.BUDGET' | translate }}</dt><dd dir="ltr">{{ budget(l) }}</dd></div>
             @if (l.personsCount) { <div><dt>{{ 'LEADS.DETAIL.PERSONS' | translate }}</dt><dd>{{ l.personsCount }}</dd></div> }
             @if (l.rentMonths) { <div><dt>{{ 'LEADS.DETAIL.MONTHS' | translate }}</dt><dd>{{ l.rentMonths }}</dd></div> }
             <div><dt>{{ 'LEADS.DETAIL.RECEIVED' | translate }}</dt><dd>{{ l.receivedAt | localDate: 'medium' }}</dd></div>
             <div><dt>{{ 'LEADS.DETAIL.COMPETING' | translate }}</dt><dd>{{ 'LEADS.DETAIL.COMPETING_COUNT' | translate: { count: l.otherOfficesCount } }}</dd></div>
           </dl>
-          @if (l.details) { <p style="margin:.9rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere" data-testid="lead-details">{{ l.details }}</p> }
+          <h3 style="margin:.9rem 0 .25rem;font-size:1rem">{{ 'LEADS.DETAIL.WHAT_LOOKING' | translate }}</h3>
+          @if (l.details) { <p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere" data-testid="lead-details">{{ l.details }}</p> }
+          @else { <p class="meta" style="margin:0" data-testid="lead-details-empty">{{ 'LEADS.DETAIL.NO_DETAILS' | translate }}</p> }
           @if (l.property) {
             <p style="margin:.9rem 0 0"><a class="btn btn--outline" [routerLink]="['/properties', l.property.id]" target="_blank" data-testid="lead-property">🏠 {{ 'LEADS.DETAIL.OPEN_PROPERTY' | translate }}: {{ l.property.title }}</a></p>
           }
@@ -145,6 +149,7 @@ export class OfficeLeadDetailPage implements OnInit {
   private readonly api = inject(OfficeLeadsService);
   private readonly route = inject(ActivatedRoute);
   private readonly names = inject(LocationNamesService);
+  private readonly lookups = inject(LookupsApiService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -156,6 +161,9 @@ export class OfficeLeadDetailPage implements OnInit {
   readonly failed = signal(false);
   readonly busy = signal(false);
   readonly copied = signal(false);
+  private readonly propertyTypes = signal<PropertyTypeLookup[]>([]);
+  private readonly neighborhoods = signal<StructuredLocationLookup[]>([]);
+  private readonly lang = signal(this.translate.currentLang || this.translate.defaultLang || 'ar');
   readonly newStatus = signal<LeadAssignmentStatus>('Contacted');
   readonly outcome = signal<LeadContactOutcome>('None');
   readonly note = signal('');
@@ -164,6 +172,8 @@ export class OfficeLeadDetailPage implements OnInit {
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
+    this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(e => this.lang.set(e.lang));
+    this.lookups.getPropertyTypeCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: t => this.propertyTypes.set(t), error: () => this.propertyTypes.set([]) });
     this.load();
   }
 
@@ -171,15 +181,28 @@ export class OfficeLeadDetailPage implements OnInit {
     this.loading.set(true);
     this.failed.set(false);
     this.api.open(this.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: l => { this.lead.set(l); this.loading.set(false); },
+      next: l => { this.lead.set(l); this.loading.set(false); this.loadNeighborhoods(l); },
       error: () => { this.loading.set(false); this.failed.set(true); }
     });
+  }
+
+  private loadNeighborhoods(l: OfficeLeadDetail): void {
+    if (l.districtId == null || l.neighborhoodId == null) { this.neighborhoods.set([]); return; }
+    this.lookups.getNeighborhoods(l.districtId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: list => this.neighborhoods.set(list), error: () => this.neighborhoods.set([])
+    });
+  }
+
+  propertyTypeName(l: OfficeLeadDetail): string {
+    const t = this.propertyTypes().find(x => x.id === l.propertyTypeId);
+    return t ? pickLocalizedName(t, this.lang()) : '';
   }
 
   whatsapp(phone: string): string { return whatsappUrl(phone); }
 
   place(l: OfficeLeadDetail): string {
-    return [this.names.region({ districtId: l.districtId, governorateId: l.governorateId }), this.names.city({ governorateId: l.governorateId })].filter(Boolean).join('، ');
+    const hood = this.neighborhoods().find(n => n.id === l.neighborhoodId);
+    return [hood ? pickLocalizedName(hood, this.lang()) : '', this.names.region({ districtId: l.districtId, governorateId: l.governorateId }), this.names.city({ governorateId: l.governorateId })].filter(Boolean).join('، ');
   }
 
   budget(l: OfficeLeadDetail): string {

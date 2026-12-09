@@ -5955,7 +5955,11 @@
       "NOTE_PH": "Was ist beim Kontakt passiert?",
       "NOTE_PRIVATE": "Ihre Notizen gehören nur Ihrem Büro; weder der Kunde noch andere Büros sehen sie.",
       "ADD_NOTE": "Notiz hinzufügen",
-      "HISTORY": "Statusverlauf"
+      "HISTORY": "Statusverlauf",
+      "PROPERTY_TYPE": "Objektart",
+      "NOT_SPECIFIED": "Nicht angegeben",
+      "WHAT_LOOKING": "Wonach der Kunde sucht",
+      "NO_DETAILS": "Der Kunde hat keine weiteren Angaben gemacht."
     },
     "OFFICE": {
       "TITLE": "Kauf- und Mietanfragen",

@@ -9,7 +9,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { apiErrorText } from '../../../core/api/api-error-text';
 import { LocationNamesService } from '../../../core/api/location-names.service';
-import { LookupsApiService, StructuredLocationLookup, pickLocalizedName } from '../../../core/api/lookups-api.service';
+import { LookupsApiService, PropertyTypeLookup, StructuredLocationLookup, pickLocalizedName } from '../../../core/api/lookups-api.service';
 import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import {
   LEAD_ASSIGNMENT_STATUSES, LeadAssignmentStatus, LeadKind, OfficeLeadListItem, LeadNotifyMode, OfficeLeadSettings, OfficeLeadStats
@@ -88,10 +88,12 @@ type Missing = 'no-office' | null;
                 <span class="badge badge--{{ l.kind | lowercase }}">{{ 'LEADS.KIND.' + l.kind | translate }}</span>
                 <p class="row__name">{{ l.customerName }}</p>
                 <div class="meta">
+                  @if (propertyTypeName(l)) { <span data-testid="office-lead-type">{{ propertyTypeName(l) }}</span> }
                   <span>{{ place(l) }}</span>
                   @if (l.budgetMin != null || l.budgetMax != null) { <span dir="ltr">{{ budget(l) }}</span> }
                   <span>{{ l.receivedAt | localDate: 'medium' }}</span>
                 </div>
+                @if (l.detailsPreview) { <p class="meta" style="margin:.25rem 0 0;overflow-wrap:anywhere" data-testid="office-lead-details">{{ l.detailsPreview }}</p> }
               </div>
               <span class="badge badge--{{ l.status | lowercase }}">{{ 'LEADS.STATUS.' + l.status | translate }}</span>
             </a>
@@ -189,6 +191,7 @@ export class OfficeLeadsPage implements OnInit {
 
   private readonly search$ = new Subject<string>();
   private readonly lang = signal(this.translate.currentLang || 'ar');
+  private readonly propertyTypes = signal<PropertyTypeLookup[]>([]);
   private allDistricts = new Map<number, StructuredLocationLookup[]>();
 
   constructor() {
@@ -197,6 +200,7 @@ export class OfficeLeadsPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.lookups.getPropertyTypeCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: t => this.propertyTypes.set(t), error: () => this.propertyTypes.set([]) });
     this.lookups.getGovernorates().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: g => this.governorates.set(g), error: () => this.governorates.set([]) });
     this.loadStats();
     this.loadSettings();
@@ -236,6 +240,10 @@ export class OfficeLeadsPage implements OnInit {
   govName(item: StructuredLocationLookup): string { return pickLocalizedName(item, this.lang()); }
   place(l: OfficeLeadListItem): string {
     return [this.names.region({ districtId: l.districtId, governorateId: l.governorateId }), this.names.city({ governorateId: l.governorateId })].filter(Boolean).join('، ');
+  }
+  propertyTypeName(l: OfficeLeadListItem): string {
+    const t = this.propertyTypes().find(x => x.id === l.propertyTypeId);
+    return t ? pickLocalizedName(t, this.lang()) : '';
   }
   budget(l: OfficeLeadListItem): string {
     const parts = [l.budgetMin, l.budgetMax].map(v => (v == null ? null : new Intl.NumberFormat('en').format(v)));

@@ -3,6 +3,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
+import { LookupsApiService } from '../../../core/api/lookups-api.service';
 import { LocationNamesService } from '../../../core/api/location-names.service';
 import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import { OfficeLeadDetail } from '../../../core/models/public-lead.model';
@@ -18,6 +19,7 @@ const detail = (o: Partial<OfficeLeadDetail> = {}): OfficeLeadDetail => ({
 
 describe('OfficeLeadDetailPage', () => {
   let api: jasmine.SpyObj<OfficeLeadsService>;
+  let lookups: jasmine.SpyObj<LookupsApiService>;
 
   function create() {
     TestBed.configureTestingModule({
@@ -26,6 +28,7 @@ describe('OfficeLeadDetailPage', () => {
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'a1' } } } },
         { provide: OfficeLeadsService, useValue: api },
+        { provide: LookupsApiService, useValue: lookups },
         { provide: LocationNamesService, useValue: { city: () => 'Damascus', region: () => '' } },
         { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['error', 'success', 'info']) }
       ]
@@ -39,6 +42,26 @@ describe('OfficeLeadDetailPage', () => {
   beforeEach(() => {
     api = jasmine.createSpyObj('OfficeLeadsService', ['open', 'changeStatus', 'addNote']);
     api.open.and.returnValue(of(detail()));
+    lookups = jasmine.createSpyObj('LookupsApiService', ['getPropertyTypeCatalog', 'getNeighborhoods']);
+    lookups.getPropertyTypeCatalog.and.returnValue(of([{ id: 7, code: 'apartment', nameAr: 'شقة', nameEn: 'Apartment', category: 'Residential' }]));
+    lookups.getNeighborhoods.and.returnValue(of([{ id: 5, nameAr: 'المزة', nameEn: 'Mezzeh' } as never]));
+  });
+
+  it('shows what the customer is looking for: property type, neighbourhood and the written details', () => {
+    api.open.and.returnValue(of(detail({ propertyTypeId: 7, districtId: 2, neighborhoodId: 5, details: 'Quiet, second floor' })));
+    const f = create();
+    expect(q(f, '[data-testid="lead-property-type"]')?.textContent).toContain('Apartment');
+    expect(q(f, '[data-testid="lead-place"]')?.textContent).toContain('Mezzeh');
+    expect(q(f, '[data-testid="lead-details"]')?.textContent).toContain('Quiet, second floor');
+    expect(lookups.getNeighborhoods).toHaveBeenCalledWith(2);
+  });
+
+  it('says so when the customer wrote no details or chose no property type, instead of hiding the section', () => {
+    api.open.and.returnValue(of(detail({ details: null, propertyTypeId: null })));
+    const f = create();
+    expect(q(f, '[data-testid="lead-details-empty"]')).not.toBeNull();
+    expect(q(f, '[data-testid="lead-details"]')).toBeNull();
+    expect(q(f, '[data-testid="lead-property-type"]')?.textContent).toContain('LEADS.DETAIL.NOT_SPECIFIED');
   });
 
   it('opens the request (which marks it as viewed on the server) and shows who to call', () => {

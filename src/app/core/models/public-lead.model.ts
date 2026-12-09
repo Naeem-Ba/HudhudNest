@@ -93,6 +93,8 @@ export interface OfficeLeadListItem {
   governorateId: number | null; districtId: number | null; neighborhoodId: number | null;
   budgetMin: number | null; budgetMax: number | null; currencyCode: string | null;
   status: LeadAssignmentStatus; receivedAt: string; propertyId: string | null;
+  /** Older servers do not send these two. */
+  propertyTypeId?: number | null; detailsPreview?: string | null;
 }
 
 export interface OfficeLeadStats { total: number; new: number; viewed: number; contacted: number; inProgress: number; completed: number; closedNoResult: number; }
