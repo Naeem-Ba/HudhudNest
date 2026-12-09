@@ -104,11 +104,15 @@ export interface AdminLeadFilter {
   accountOnly?: boolean | null; unhandled?: boolean; page?: number; pageSize?: number;
 }
 
+export type LeadEscalationOutcome = 'AddedOffices' | 'NoOfficeAvailable' | 'LimitReached';
+
 export interface AdminLeadListItem {
   leadId: string; referenceCode: string; kind: LeadKind; customerName: string; phone: string;
   governorateId: number | null; districtId: number | null; neighborhoodId: number | null;
   status: LeadStatus; isAccountRequest: boolean; createdAt: string;
   officesCount: number; viewedCount: number; contactedCount: number; rounds: number; isUnhandled: boolean;
+  /** Response target passed with no contact reported (the request is still open). Older servers do not send these. */
+  responseOverdue?: boolean; responseTargetAt?: string | null; escalationRounds?: number; lastEscalationOutcome?: LeadEscalationOutcome | null;
 }
 
 export interface AdminLeadOffice {
@@ -127,6 +131,9 @@ export interface AdminLeadDetail {
   property: LeadPropertyRef | null; offices: AdminLeadOffice[];
   /** True once the retention job removed the personal data; name and phone are then placeholders. */
   personalDataErased?: boolean; privacyPolicyVersion?: string | null; marketingConsentWithdrawnAt?: string | null;
+  /** Follow-up state kept by the escalation job. */
+  unhandledSince?: string | null; responseTargetAt?: string | null; responseTargetBreachedAt?: string | null;
+  escalationRounds?: number; lastEscalatedAt?: string | null; lastEscalationOutcome?: LeadEscalationOutcome | null; customerFollowUpNoticeAt?: string | null;
 }
 
 export interface AdminLeadStats {

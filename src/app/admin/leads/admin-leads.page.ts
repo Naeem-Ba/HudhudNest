@@ -76,6 +76,7 @@ type Tab = 'requests' | 'offices' | 'stats';
                   <span class="badge badge--{{ l.kind | lowercase }}">{{ 'LEADS.KIND.' + l.kind | translate }}</span>
                   @if (l.isAccountRequest) { <span class="badge">{{ 'LEADS.ACCOUNT_REQUEST' | translate }}</span> }
                   @if (l.isUnhandled) { <span class="badge badge--new">{{ 'LEADS.ADMIN.UNHANDLED' | translate }}</span> }
+                  @if (l.responseOverdue) { <span class="badge badge--new" data-testid="lead-overdue">{{ 'LEADS.ADMIN.OVERDUE' | translate }}</span> }
                   <p class="row__name">{{ l.customerName }} · <span dir="ltr">{{ l.phone }}</span></p>
                   <div class="meta">
                     <span>{{ place(l) }}</span>

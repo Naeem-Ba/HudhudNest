@@ -58,6 +58,24 @@ import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.compone
           @if (l.property) { <p style="margin:.9rem 0 0"><a class="btn btn--outline" [routerLink]="['/properties', l.property.id]" target="_blank">🏠 {{ l.property.title }}</a></p> }
         </div>
 
+        @if (l.responseTargetAt !== undefined) {
+          <div class="card" data-testid="lead-followup">
+            <h2>{{ 'LEADS.ADMIN.FOLLOWUP_TITLE' | translate }}</h2>
+            <dl class="grid">
+              <div><dt>{{ 'LEADS.ADMIN.RESPONSE_TARGET' | translate }}</dt><dd>{{ l.responseTargetAt ? (l.responseTargetAt | localDate: 'medium') : '—' }}</dd></div>
+              <div><dt>{{ 'LEADS.ADMIN.ESCALATION_ROUNDS' | translate }}</dt><dd>{{ l.escalationRounds ?? 0 }}</dd></div>
+              @if (l.lastEscalationOutcome) {
+                <div><dt>{{ 'LEADS.ADMIN.LAST_ESCALATION' | translate }}</dt><dd data-testid="lead-escalation-outcome">{{ 'LEADS.ADMIN.ESC.' + l.lastEscalationOutcome | translate }}</dd></div>
+              }
+              @if (l.unhandledSince) { <div><dt>{{ 'LEADS.ADMIN.UNHANDLED_SINCE' | translate }}</dt><dd>{{ l.unhandledSince | localDate: 'medium' }}</dd></div> }
+              @if (l.customerFollowUpNoticeAt) { <div><dt>{{ 'LEADS.ADMIN.CUSTOMER_NOTICE' | translate }}</dt><dd>{{ l.customerFollowUpNoticeAt | localDate: 'medium' }}</dd></div> }
+            </dl>
+            @if (l.responseTargetBreachedAt) {
+              <p class="meta" role="status" data-testid="lead-breached">⚠️ {{ 'LEADS.ADMIN.BREACHED' | translate: { date: (l.responseTargetBreachedAt | localDate: 'medium') } }}</p>
+            }
+          </div>
+        }
+
         <div class="card">
           <h2>{{ 'LEADS.ADMIN.OFFICES_TITLE' | translate }}</h2>
           @if (l.offices.length === 0) { <p class="meta">{{ 'LEADS.ADMIN.NO_OFFICES_YET' | translate }}</p> }
