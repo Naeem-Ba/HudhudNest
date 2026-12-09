@@ -5,6 +5,11 @@ const PROPERTY = '3f2b8c1e-9d4a-4c55-8f0a-1b2c3d4e5f60';
 const ENTITY = '11111111-2222-4333-8444-555555555555';
 
 describe('routeForNotification', () => {
+  it('opens "my requests" for the customer notices about their own public request, whatever the id', () => {
+    expect(routeForNotification({ type: 'LeadConfirmCompletion', target: { kind: 'my-requests', id: ENTITY } })).toEqual(['/my-requests']);
+    expect(routeForNotification({ type: 'LeadStillFollowing', target: { kind: 'my-requests' } })).toEqual(['/my-requests']);
+  });
+
   it('opens the property thread for a message', () => {
     expect(routeForNotification({ type: 'NewMessage', target: { kind: 'messages', propertyId: PROPERTY } })).toEqual(['/messages', PROPERTY]);
   });

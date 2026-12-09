@@ -166,7 +166,8 @@
     "INFO_SUPPORT": "Bilgi ve destek",
     "OFFICE_LEADS": "Satın alma ve kiralama talepleri",
     "ADMIN_LEADS": "Satın alma ve kiralama talepleri",
-    "ADMIN_SOCIAL_LINKS": "Sosyal medya bağlantıları"
+    "ADMIN_SOCIAL_LINKS": "Sosyal medya bağlantıları",
+    "MY_REQUESTS": "Taleplerim"
   },
   "AUTH": {
     "LOGIN_TITLE": "Hoş geldiniz",
@@ -5853,7 +5854,12 @@
       "FIX_FIELDS": "Lütfen şu alanları kontrol edin:",
       "UNKNOWN": "Talep şu anda gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
       "KEPT": "Girdiğiniz bilgiler formda duruyor, kaybolmaz."
-    }
+    },
+    "EMAIL_CODE": "Takip kodunu e-posta ile de gönder",
+    "SUCCESS_CODE": "Takip kodu",
+    "SUCCESS_CODE_WARN": "Bu kodu şimdi kaydedin. Yalnızca bir kez gösterilir ve hesap olmadan talebinizi takip etmenin tek yoludur. Kimseyle paylaşmayın.",
+    "SUCCESS_CODE_DUP": "Bu talep zaten gönderilmişti. Takip kodu ilk seferde gösterildi ve tekrar gösterilemez.",
+    "SUCCESS_TRACK": "Talebimi takip et"
   },
   "LEADS": {
     "YES": "Evet",
@@ -6107,6 +6113,80 @@
       "Office": "Ofis",
       "Admin": "Yönetici",
       "System": "Sistem"
+    }
+  },
+  "CUSTOMER_LEADS": {
+    "STATE": {
+      "NotViewed": "Alındı",
+      "ViewedNoContact": "Bir ofis açtı",
+      "OfficeReportedContact": "Bir ofis sizinle iletişim kurduğunu söylüyor",
+      "CustomerConfirmedContact": "İletişimi onayladınız",
+      "CompletedByOffice": "Bir ofis talebinizin tamamlandığını söylüyor",
+      "CompletedConfirmedByCustomer": "Kapandı: tamamlandı, siz onayladınız",
+      "ClosedByCustomer": "İsteğinizle kapandı",
+      "CompletedUnconfirmed": "Kapandı: tamamlanma onaylanmadı",
+      "ClosedByAdmin": "HudhudNest ekibi kapattı"
+    },
+    "STATE_HELP": {
+      "NotViewed": "Talebinizi bölgenizdeki ofislere gönderdik. Henüz hiçbiri açmadı.",
+      "ViewedNoContact": "Bir ofis talebinizi açtı. İletişim kurmasını bekliyoruz.",
+      "OfficeReportedContact": "Doğru değilse aşağıdan bize söyleyin, takip edelim.",
+      "CustomerConfirmedContact": "Teşekkürler. Talep tamamlanana veya siz kapatana kadar açık kalır.",
+      "CompletedByOffice": "Lütfen anlaşıp anlaşmadığınızı aşağıdan onaylayın ya da aramaya devam ettiğinizi söyleyin.",
+      "CompletedConfirmedByCustomer": "Onayınız için teşekkürler. Başka ofis bu talep üzerinde çalışmayacak.",
+      "ClosedByCustomer": "Başka ofis bu talep üzerinde çalışmayacak.",
+      "CompletedUnconfirmed": "Bir ofis tamamlandığını bildirdi ve sizden haber alamadık, bu yüzden kapattık. Hâlâ arıyorsanız yeni bir talep gönderin.",
+      "ClosedByAdmin": "Hâlâ yardıma ihtiyacınız varsa yeni bir talep gönderin veya bizimle iletişime geçin."
+    },
+    "KIND": {
+      "Buy": "Satın alma talebi",
+      "Rent": "Kiralama talebi"
+    },
+    "GRACE_NOTE": "Sizden haber alamazsak bu talep {{date}} tarihinde ofisin beyanına dayanarak, onayınız olmadan otomatik kapanır.",
+    "CLOSED_ON": "{{date}} tarihinde kapandı.",
+    "FOLLOWING": "Talebinizi takip etmeyi sürdürüyoruz ve size yanıt ulaştırmaya çalışıyoruz.",
+    "ACTION": {
+      "AgreedWithOffice": "Bir ofisle anlaştım",
+      "NoLongerNeeded": "Artık gerekmiyor",
+      "StillSearching": "Hâlâ arıyorum",
+      "NotSatisfiedWithContact": "İletişimden memnun değilim"
+    },
+    "CONFIRM": {
+      "AgreedWithOffice": "Bir ofisle anlaştığınızı onaylıyor musunuz? Talep kapanacak.",
+      "NoLongerNeeded": "Artık gerekmediğini onaylıyor musunuz? Talep tüm ofisler için kapanacak.",
+      "StillSearching": "Hâlâ aradığınızı bize bildirmek istiyor musunuz? Talep açık kalır.",
+      "NotSatisfiedWithContact": "İletişimden memnun olmadığınızı bildirmek istiyor musunuz? Talep açık kalır ve ekibe haber verilir."
+    },
+    "CONFIRM_TITLE": "Yanıtınızı onaylayın",
+    "CONFIRM_YES": "Evet, onaylıyorum",
+    "CONFIRM_NO": "Vazgeç",
+    "NOTE_LABEL": "Ne oldu? (isteğe bağlı)",
+    "NOTE_PH": "Örneğin: telefonu kimse açmadı",
+    "ERR": {
+      "NOT_FOUND": "Bu bilgilerle bir talep bulamadık. Talep numarasını ve takip kodunu kontrol edin.",
+      "LIMIT": "Çok fazla deneme. Lütfen birkaç dakika bekleyin.",
+      "NOT_AVAILABLE": "Bu yanıt talebiniz için şu an kullanılamıyor. Sayfayı yenileyin.",
+      "NETWORK": "Bağlantı yok. İnternetinizi kontrol edip tekrar deneyin.",
+      "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    },
+    "TRACK": {
+      "TITLE": "Talebinizi takip edin",
+      "SUBTITLE": "Talebi gönderdiğinizde aldığınız talep numarasını ve takip kodunu girin.",
+      "REF": "Talep numarası",
+      "CODE": "Takip kodu",
+      "CODE_HINT": "16 harf ve rakam, talebi gönderdikten sonra bir kez gösterilir. HudhudNest bunu sizden telefonla veya mesajla asla istemez.",
+      "SUBMIT": "Talebimi göster",
+      "NEW_REQUEST": "Yeni talep gönder",
+      "SENT_ON": "{{date}} tarihinde gönderildi",
+      "FORGET": "Kodu unut ve çık"
+    },
+    "MY": {
+      "TITLE": "Taleplerim",
+      "SUBTITLE": "Hesabınızdan gönderdiğiniz satın alma ve kiralama talepleri.",
+      "EMPTY": "Henüz bir talep göndermediniz.",
+      "EMPTY_CTA": "Talep gönder",
+      "MORE": "Daha fazla göster",
+      "ERROR": "Talepleriniz yüklenemedi."
     }
   }
 }

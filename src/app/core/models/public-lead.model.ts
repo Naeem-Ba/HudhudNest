@@ -57,12 +57,24 @@ export interface SubmitPublicLeadBody {
   website?: string;
   fillMilliseconds?: number;
   challengeToken?: string;
+  /** Also e-mail the tracking code to `email` (the server only does it when a mail service is configured). */
+  emailTrackingCode?: boolean;
 }
 
 export interface PublicLeadResult {
   referenceCode: string;
   duplicate: boolean;
+  /** The secret for following the request without an account. Shown once, kept only in memory, never put in a URL. Null for a repeat or when the server has tracking off. */
+  trackingCode?: string | null;
 }
+
+/** One request as its owner sees it. No office is named anywhere. */
+export interface PublicLeadTracking {
+  referenceCode: string; kind: LeadKind; createdAt: string; state: LeadLifecycleState;
+  graceEndsAt: string | null; closedAt: string | null; allowedActions: LeadCustomerOutcome[]; stillFollowing: boolean;
+}
+
+export interface MyPublicLead extends PublicLeadTracking { leadId: string; }
 
 export interface PublicSocialLink { platform: SiteSocialPlatform; url: string; }
 export interface AdminSocialLink { platform: SiteSocialPlatform; url: string | null; isActive: boolean; sortOrder: number; isConfigured: boolean; }
