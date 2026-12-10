@@ -816,7 +816,14 @@
       "TO": "to",
       "NOTE": "Changes the advertiser made after the listing went live. An asking price is not the price of a completed sale."
     },
-    "APPROXIMATE_LOCATION": "Approximate location (about 500 m). The advertiser hid the exact spot."
+    "APPROXIMATE_LOCATION": "Approximate location (about 500 m). The advertiser hid the exact spot.",
+    "OWNERSHIP_TYPE": "Ownership type",
+    "FLOOR_GROUND": "Ground floor",
+    "RENTAL_DURATION": "Lease term",
+    "RENTAL_START_DATE": "Lease starts",
+    "RENTAL_END_DATE": "Lease ends",
+    "FURNISHING": "Furnishing",
+    "HEATING": "Heating"
   },
   "SHARE": {
     "BUTTON_LABEL": "Share",
@@ -1153,7 +1160,8 @@
     "LOGIN_REQUIRED": "Please log in to save this property.",
     "ADD_SUCCESS": "Added to your favorites.",
     "REMOVE_SUCCESS": "Removed from your favorites.",
-    "TOGGLE_ERROR": "Could not update favorites."
+    "TOGGLE_ERROR": "Could not update favorites.",
+    "PRICE_NOT_SET": "Price not set"
   },
   "NOTIFICATIONS": {
     "TITLE": "Notifications",
@@ -1818,7 +1826,7 @@
     "LISTINGS": "Agency listings",
     "STAYS": "Short stays",
     "INVESTMENTS": "Investment projects",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / night",
+    "STAY_PER_NIGHT": "{{price}} / night",
     "NO_LISTINGS": "This agency has no published listings right now.",
     "LOAD_MORE": "Show more",
     "TAB_ACTIVE": "Available listings",
@@ -1974,7 +1982,10 @@
     "GAS": "Gas heating",
     "ELECTRIC": "Electric heating",
     "OIL": "Oil heating",
-    "OTHER": "Other"
+    "OTHER": "Other",
+    "FIREPLACE": "Fireplace",
+    "SOLAR": "Solar heating",
+    "HEAT_PUMP": "Heat pump"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Saved Searches",
@@ -2454,7 +2465,20 @@
       "CANCELLATION_TERMS": "The host’s cancellation terms",
       "HOST_TITLE": "Offered by",
       "HOST_VIEW": "View office page",
-      "PER_EXTRA_GUEST_NIGHT": "per extra guest, per night"
+      "PER_EXTRA_GUEST_NIGHT": "per extra guest, per night",
+      "PRICE_FROM": "From",
+      "PRICE_VARIES": "Prices change on some dates; the total is shown once you choose your dates.",
+      "MIN_NIGHTS_SEASONAL": "A longer minimum stay applies in some periods; it is shown once you choose your dates.",
+      "MIN_NIGHTS_FROM_DATE": "The minimum stay from this check-in date is {{nights}} night(s).",
+      "POOL_TITLE": "Swimming pool",
+      "POOL_PRIVATE": "Private pool",
+      "POOL_SHARED": "Shared pool",
+      "POOL_INDOOR": "Indoor",
+      "POOL_OUTDOOR": "Outdoor",
+      "POOL_SEASONAL": "Seasonal",
+      "POOL_ALL_YEAR": "Open all year",
+      "POOL_HEATED": "Heated",
+      "POOL_NOT_HEATED": "Not heated"
     },
     "BOOKINGS": {
       "EYEBROW": "Short Stay",

@@ -210,7 +210,7 @@
             </div>
             <app-listing-date [renewedAt]="p.renewedAt" [publishedAt]="p.publishedAt"></app-listing-date>
             <p class="prop-card__price">
-              {{ getPrice(p) }}
+              {{ getPrice(p) }}<small class="price-period" *ngIf="isMonthlyPrice(p)"> / {{ 'COMMON.MONTH' | translate }}</small>
             </p>
           </div>
         </a>

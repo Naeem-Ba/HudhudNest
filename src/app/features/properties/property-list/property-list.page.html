@@ -545,7 +545,7 @@
             <app-listing-date [renewedAt]="property.renewedAt" [publishedAt]="property.publishedAt"></app-listing-date>
             <div class="property-card__footer">
               <span class="property-card__price">
-                {{ getPrice(property) }}
+                {{ getPrice(property) }}<small class="price-period" *ngIf="isMonthlyPrice(property)" data-testid="price-period"> / {{ 'COMMON.MONTH' | translate }}</small>
               </span>
               <span class="property-card__equivalent" *ngIf="equivalentPrice(property) as equivalent">
                 {{ equivalent }}

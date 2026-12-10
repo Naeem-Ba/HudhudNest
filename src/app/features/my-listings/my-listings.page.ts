@@ -24,7 +24,7 @@ import { Property } from '../../core/models/property.model';
 import { SkeletonCardGridComponent } from '../../shared/ui/skeleton-card-grid.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { ImageFallbackDirective } from '../../shared/directives/image-fallback.directive';
-import { uiNumberLocale } from '../../core/i18n/ui-language';
+import { formatListingPrice, isMonthlyRentPrice } from '../../shared/utils/listing-price';
 import {
   OWNER_SELECTABLE_STATUSES,
   OwnerSelectableStatus,
@@ -508,22 +508,11 @@ export class MyListingsPage implements OnInit {
 
   getPrice(property: Property): string {
     const price = property.purchasePrice ?? property.warmRent ?? property.coldRent;
+    return price ? formatListingPrice(price, property.currencyCode ?? 'EUR') : '—';
+  }
 
-    if (!price) {
-      return '—';
-    }
-
-    const currency = property.currencyCode ?? 'EUR';
-
-    try {
-      return new Intl.NumberFormat(uiNumberLocale(), {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: 0
-      }).format(price);
-    } catch {
-      return `${price.toLocaleString(uiNumberLocale())} ${currency}`;
-    }
+  isMonthlyPrice(property: Property): boolean {
+    return isMonthlyRentPrice(property);
   }
 
   daysLeft(expiresAt: string | undefined | null): number | null {

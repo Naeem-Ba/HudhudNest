@@ -146,9 +146,13 @@ export class PropertyMapPage implements AfterViewInit, OnDestroy {
     return r.points.length;
   }
 
+  /** The marker price; a rent carries its period ("/ month") so it never reads like a sale price. */
   price(p: MapPoint): string {
-    const value = this.listingType === 'ForRent' || p.listingType === 'ForRent' ? (p.rent ?? p.purchasePrice) : (p.purchasePrice ?? p.rent);
-    return formatListingPrice(value, p.currencyCode);
+    const rentFirst = this.listingType === 'ForRent' || p.listingType === 'ForRent';
+    const rentShown = rentFirst ? p.rent != null : p.purchasePrice == null && p.rent != null;
+    const value = rentFirst ? (p.rent ?? p.purchasePrice) : (p.purchasePrice ?? p.rent);
+    const text = formatListingPrice(value, p.currencyCode);
+    return rentShown && value ? `${text} / ${this.translate.instant('COMMON.MONTH')}` : text;
   }
 
   private label(p: MapPoint): string {

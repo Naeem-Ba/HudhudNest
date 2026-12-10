@@ -816,7 +816,14 @@
       "TO": "→",
       "NOTE": "İlan yayına girdikten sonra ilan sahibinin yaptığı değişiklikler. İstenen fiyat, gerçekleşmiş bir satışın fiyatı değildir."
     },
-    "APPROXIMATE_LOCATION": "Yaklaşık konum (yaklaşık 500 m). İlan sahibi tam konumu gizledi."
+    "APPROXIMATE_LOCATION": "Yaklaşık konum (yaklaşık 500 m). İlan sahibi tam konumu gizledi.",
+    "OWNERSHIP_TYPE": "Mülkiyet türü",
+    "FLOOR_GROUND": "Zemin kat",
+    "RENTAL_DURATION": "Kira süresi",
+    "RENTAL_START_DATE": "Kira başlangıcı",
+    "RENTAL_END_DATE": "Kira bitişi",
+    "FURNISHING": "Eşya durumu",
+    "HEATING": "Isıtma"
   },
   "SHARE": {
     "BUTTON_LABEL": "Paylaş",
@@ -1153,7 +1160,8 @@
     "LOGIN_REQUIRED": "Bu ilanı kaydetmek için lütfen giriş yapın.",
     "ADD_SUCCESS": "Favorilerinize eklendi.",
     "REMOVE_SUCCESS": "Favorilerinizden çıkarıldı.",
-    "TOGGLE_ERROR": "Favoriler güncellenemedi."
+    "TOGGLE_ERROR": "Favoriler güncellenemedi.",
+    "PRICE_NOT_SET": "Fiyat belirtilmemiş"
   },
   "NOTIFICATIONS": {
     "TITLE": "Bildirimler",
@@ -1818,7 +1826,7 @@
     "LISTINGS": "Ofis ilanları",
     "STAYS": "Kısa süreli konaklama",
     "INVESTMENTS": "Yatırım projeleri",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / gece",
+    "STAY_PER_NIGHT": "{{price}} / gece",
     "NO_LISTINGS": "Bu ofisin şu anda yayında ilanı yok.",
     "LOAD_MORE": "Daha fazla göster",
     "TAB_ACTIVE": "Müsait ilanlar",
@@ -1974,7 +1982,10 @@
     "GAS": "Doğal gaz ile ısıtma",
     "ELECTRIC": "Elektrikli ısıtma",
     "OIL": "Fuel-oil ile ısıtma",
-    "OTHER": "Diğer"
+    "OTHER": "Diğer",
+    "FIREPLACE": "Şömine",
+    "SOLAR": "Güneş enerjili ısıtma",
+    "HEAT_PUMP": "Isı pompası"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Kayıtlı aramalar",
@@ -2454,7 +2465,20 @@
       "CANCELLATION_TERMS": "Ev sahibinin iptal koşulları",
       "HOST_TITLE": "İlan sahibi",
       "HOST_VIEW": "Ofis sayfasını görüntüle",
-      "PER_EXTRA_GUEST_NIGHT": "fazladan misafir başına, gecelik"
+      "PER_EXTRA_GUEST_NIGHT": "fazladan misafir başına, gecelik",
+      "PRICE_FROM": "Başlangıç",
+      "PRICE_VARIES": "Bazı tarihlerde fiyat değişir; toplam, tarihleri seçince gösterilir.",
+      "MIN_NIGHTS_SEASONAL": "Bazı dönemlerde daha uzun bir en az konaklama süresi geçerlidir; tarihleri seçince gösterilir.",
+      "MIN_NIGHTS_FROM_DATE": "Bu giriş tarihinden itibaren en az konaklama {{nights}} gecedir.",
+      "POOL_TITLE": "Havuz",
+      "POOL_PRIVATE": "Özel havuz",
+      "POOL_SHARED": "Ortak havuz",
+      "POOL_INDOOR": "Kapalı",
+      "POOL_OUTDOOR": "Açık",
+      "POOL_SEASONAL": "Mevsimlik",
+      "POOL_ALL_YEAR": "Yıl boyu açık",
+      "POOL_HEATED": "Isıtmalı",
+      "POOL_NOT_HEATED": "Isıtmasız"
     },
     "BOOKINGS": {
       "EYEBROW": "Günlük kiralık",

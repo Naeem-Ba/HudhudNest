@@ -40,6 +40,18 @@ describe('PropertyMapPage', () => {
     fixture.destroy();
   }));
 
+  it('LD-12: a rent marker says "per month", a sale marker does not', fakeAsync(() => {
+    const fixture = create();
+    tick(400);
+    const page = fixture.componentInstance;
+    const [rentPoint, salePoint] = points.points;
+    expect(page.price(rentPoint)).toContain('/');
+    expect(page.price(rentPoint)).toContain('300');
+    expect(page.price(salePoint)).not.toContain('/');
+    expect(page.price(salePoint)).toContain('90');
+    fixture.destroy();
+  }));
+
   it('draws clusters instead of points when the server clustered', fakeAsync(() => {
     const fixture = create({ mode: 'clusters', total: 900, points: [], clusters: [{ latitude: 33.5, longitude: 36.3, count: 600 }, { latitude: 36.2, longitude: 37.1, count: 300 }] });
     tick(400);

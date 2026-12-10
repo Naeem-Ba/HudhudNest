@@ -7,14 +7,14 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FavoritesApiService } from '../../core/api/favorites-api.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { ImageFallbackDirective } from '../../shared/directives/image-fallback.directive';
 import { FavoriteToggleButtonComponent } from '../../shared/ui/favorite-toggle-button.component';
 import { ReportListingButtonComponent } from '../../shared/ui/report-listing-button.component';
-import { uiNumberLocale } from '../../core/i18n/ui-language';
+import { formatListingPrice, isMonthlyRentPrice } from '../../shared/utils/listing-price';
 import { LocationNamesService } from '../../core/api/location-names.service';
 
 // ✅ FIX #9: Interface محددة بدلاً من any
@@ -152,7 +152,7 @@ interface FavoritePropertyNested {
           <div class="card-body">
             <h2 class="line-clamp-2">{{ getTitle(favorite) }}</h2>
             <p class="line-clamp-1">📍 {{ getSubtitle(favorite) }}</p>
-            <strong>{{ getPrice(favorite) }}</strong>
+            <strong>{{ getPrice(favorite) }}<small class="price-period" *ngIf="isMonthlyPrice(favorite)"> / {{ 'COMMON.MONTH' | translate }}</small></strong>
             <a *ngIf="getPropertyId(favorite) as id"
                [routerLink]="['/properties', id]">
               {{ 'APARTMENTS.DETAILS' | translate }}
@@ -241,6 +241,7 @@ interface FavoritePropertyNested {
 })
 export class FavoritesPage {
   private readonly locations = inject(LocationNamesService);
+  private readonly translate = inject(TranslateService);
   private readonly favoritesApi = inject(FavoritesApiService);
 
   // ✅ FIX #9: نوع محدد بدلاً من any[]
@@ -321,17 +322,16 @@ export class FavoritesPage {
       prop?.coldRent      ?? prop?.ColdRent;
     const currency = prop?.currencyCode ?? prop?.CurrencyCode ?? 'SYP';
 
-    if (!price) return 'السعر غير محدد';
+    return price ? formatListingPrice(Number(price), currency) : this.translate.instant('FAVORITES.PRICE_NOT_SET');
+  }
 
-    try {
-      return new Intl.NumberFormat(uiNumberLocale(), {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: 0
-      }).format(Number(price));
-    } catch {
-      return `${Number(price).toLocaleString(uiNumberLocale())} ${currency}`;
-    }
+  isMonthlyPrice(item: FavoriteItem): boolean {
+    const prop = item?.property ?? item?.Property ?? item;
+    return isMonthlyRentPrice({
+      purchasePrice: prop?.purchasePrice ?? prop?.PurchasePrice,
+      warmRent: prop?.warmRent ?? prop?.WarmRent,
+      coldRent: prop?.coldRent ?? prop?.ColdRent
+    });
   }
 
   getPropertyId(item: FavoriteItem): string | null {

@@ -51,6 +51,10 @@ import { ListingTranslationService } from '../../core/api/listing-translation.se
 import { ListingTranslationController } from './listing-translation.controller';
 import { TranslationNoticeComponent } from './translation-notice.component';
 import { PriceHistoryComponent } from './price-history.component';
+import {
+  furnishingLabelKey, hasFloor, heatingLabelKey, isRentType, isSaleType, ownershipLabelKey, rentHeadline, rentalDurationKey,
+  showNegotiable, showRentDeposit
+} from './listing-detail-display';
 import { ListingStatusPanelComponent } from './listing-status-panel.component';
 import { GalleryImage, PhotoGalleryComponent } from '../../shared/ui/photo-gallery/photo-gallery.component';
 import { REVIEW_COMMENT_MAX_LENGTH, ReviewDto, validateCreateReview } from '../../core/models/review.model';
@@ -984,12 +988,20 @@ export class PropertyDetailPage implements OnInit {
   readonly starsRange = [1, 2, 3, 4, 5];
 
   isRentListing(): boolean {
-    const lt = this.property()?.listingType;
-    return lt === 'ForRent' || lt === 'ForRentAndSale';
+    return isRentType(this.property()?.listingType);
   }
 
   isSaleListing(): boolean {
-    const lt = this.property()?.listingType;
-    return lt === 'ForSale' || lt === 'ForRentAndSale';
+    return isSaleType(this.property()?.listingType);
   }
+
+  // Display rules (see listing-detail-display.ts); exposed for the template.
+  readonly rentHeadline = rentHeadline;
+  readonly showNegotiable = showNegotiable;
+  readonly ownershipLabelKey = ownershipLabelKey;
+  readonly hasFloor = hasFloor;
+  readonly rentalDurationKey = rentalDurationKey;
+  readonly furnishingLabelKey = furnishingLabelKey;
+  readonly heatingLabelKey = heatingLabelKey;
+  readonly showRentDeposit = showRentDeposit;
 }

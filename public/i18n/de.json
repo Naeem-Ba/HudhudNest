@@ -816,7 +816,14 @@
       "TO": "auf",
       "NOTE": "Änderungen, die der Anbieter nach der Veröffentlichung vorgenommen hat. Ein Angebotspreis ist kein tatsächlich erzielter Verkaufspreis."
     },
-    "APPROXIMATE_LOCATION": "Ungefährer Standort (etwa 500 m). Der Anbieter hat den genauen Ort ausgeblendet."
+    "APPROXIMATE_LOCATION": "Ungefährer Standort (etwa 500 m). Der Anbieter hat den genauen Ort ausgeblendet.",
+    "OWNERSHIP_TYPE": "Eigentumsart",
+    "FLOOR_GROUND": "Erdgeschoss",
+    "RENTAL_DURATION": "Mietdauer",
+    "RENTAL_START_DATE": "Mietbeginn",
+    "RENTAL_END_DATE": "Mietende",
+    "FURNISHING": "Möblierung",
+    "HEATING": "Heizung"
   },
   "SHARE": {
     "BUTTON_LABEL": "Teilen",
@@ -1153,7 +1160,8 @@
     "LOGIN_REQUIRED": "Bitte melden Sie sich an, um diese Immobilie zu speichern.",
     "ADD_SUCCESS": "Zu Favoriten hinzugefügt.",
     "REMOVE_SUCCESS": "Aus Favoriten entfernt.",
-    "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden."
+    "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden.",
+    "PRICE_NOT_SET": "Preis nicht angegeben"
   },
   "MESSAGES": {
     "TITLE": "Nachrichten",
@@ -1818,7 +1826,7 @@
     "LISTINGS": "Anzeigen des Büros",
     "STAYS": "Kurzzeitmiete",
     "INVESTMENTS": "Investitionsprojekte",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / Nacht",
+    "STAY_PER_NIGHT": "{{price}} / Nacht",
     "NO_LISTINGS": "Dieses Büro hat derzeit keine veröffentlichten Anzeigen.",
     "LOAD_MORE": "Mehr anzeigen",
     "TAB_ACTIVE": "Verfügbare Anzeigen",
@@ -1974,7 +1982,10 @@
     "GAS": "Gasheizung",
     "ELECTRIC": "Elektroheizung",
     "OIL": "Ölheizung",
-    "OTHER": "Sonstige"
+    "OTHER": "Sonstige",
+    "FIREPLACE": "Kamin",
+    "SOLAR": "Solarheizung",
+    "HEAT_PUMP": "Wärmepumpe"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Gespeicherte Suchen",
@@ -2454,7 +2465,20 @@
       "CANCELLATION_TERMS": "Stornobedingungen des Gastgebers",
       "HOST_TITLE": "Angeboten von",
       "HOST_VIEW": "Büroseite ansehen",
-      "PER_EXTRA_GUEST_NIGHT": "pro zusätzlichem Gast und Nacht"
+      "PER_EXTRA_GUEST_NIGHT": "pro zusätzlichem Gast und Nacht",
+      "PRICE_FROM": "Ab",
+      "PRICE_VARIES": "Die Preise ändern sich an manchen Tagen; die Summe sehen Sie nach der Datumsauswahl.",
+      "MIN_NIGHTS_SEASONAL": "In manchen Zeiträumen gilt ein längerer Mindestaufenthalt; er wird nach der Datumsauswahl angezeigt.",
+      "MIN_NIGHTS_FROM_DATE": "Der Mindestaufenthalt ab diesem Anreisetag beträgt {{nights}} Nacht/Nächte.",
+      "POOL_TITLE": "Schwimmbad",
+      "POOL_PRIVATE": "Privater Pool",
+      "POOL_SHARED": "Gemeinschaftspool",
+      "POOL_INDOOR": "Innen",
+      "POOL_OUTDOOR": "Außen",
+      "POOL_SEASONAL": "Saisonal",
+      "POOL_ALL_YEAR": "Ganzjährig geöffnet",
+      "POOL_HEATED": "Beheizt",
+      "POOL_NOT_HEATED": "Nicht beheizt"
     },
     "BOOKINGS": {
       "EYEBROW": "Kurzaufenthalt",

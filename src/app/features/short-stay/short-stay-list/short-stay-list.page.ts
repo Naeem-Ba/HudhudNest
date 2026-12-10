@@ -25,7 +25,7 @@ import { ImageFallbackDirective } from '../../../shared/directives/image-fallbac
 import { DateRangePickerComponent, DateRangeValue } from '../../../shared/ui/date-range-picker.component';
 import { GeoPlaceFilterComponent } from '../../../shared/ui/geo/geo-place-filter.component';
 import { PageMetaService } from '../../../core/services/page-meta.service';
-import { uiNumberLocale } from '../../../core/i18n/ui-language';
+import { formatListingPrice } from '../../../shared/utils/listing-price';
 import { AmenityLabelPipe } from '../../../pipes/amenity-label.pipe';
 import { ListingTitlePipe } from '../../../shared/pipes/listing-title.pipe';
 import { ListingTitleTranslationBarComponent } from '../../../shared/ui/listing-title-translation-bar.component';
@@ -525,13 +525,7 @@ export class ShortStayListPage implements OnInit {
   }
 
   formatPrice(listing: ShortStayListingSummary): string {
-    if (listing.fromPricePerNight === null) return '—';
-    try {
-      return new Intl.NumberFormat(uiNumberLocale(), {
-        style: 'currency', currency: listing.currencyCode, maximumFractionDigits: 0
-      }).format(listing.fromPricePerNight);
-    } catch {
-      return `${listing.fromPricePerNight.toLocaleString(uiNumberLocale())} ${listing.currencyCode}`;
-    }
+    // Two decimals at most, like the detail page, so a card and its page never show different amounts.
+    return formatListingPrice(listing.fromPricePerNight, listing.currencyCode, 2);
   }
 }

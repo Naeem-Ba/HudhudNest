@@ -95,7 +95,7 @@
           <dd>{{ locations.city(p) || '—' }}</dd>
 
           <dt>{{ 'PROPERTY_DETAIL.PRICE' | translate }}</dt>
-          <dd>{{ getPrice(p) }}</dd>
+          <dd>{{ getPrice(p) }}<small class="price-period" *ngIf="isMonthlyPrice(p)"> / {{ 'COMMON.MONTH' | translate }}</small></dd>
 
           <dt>{{ 'PROPERTY_DETAIL.AREA' | translate }}</dt>
           <dd>{{ p.area ? (p.area + ' ' + (p.areaUnit | areaUnitLabel)) : '—' }}</dd>
