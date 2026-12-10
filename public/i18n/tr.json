@@ -5868,7 +5868,11 @@
     "SUCCESS_CODE": "Takip kodu",
     "SUCCESS_CODE_WARN": "Bu kodu şimdi kaydedin. Yalnızca bir kez gösterilir ve hesap olmadan talebinizi takip etmenin tek yoludur. Kimseyle paylaşmayın.",
     "SUCCESS_CODE_DUP": "Bu talep zaten gönderilmişti. Takip kodu ilk seferde gösterildi ve tekrar gösterilemez.",
-    "SUCCESS_TRACK": "Talebimi takip et"
+    "SUCCESS_TRACK": "Talebimi takip et",
+    "SUCCESS_REF_HELP": "Talep numarası yalnızca talebinizi tanımlar, gizli değildir. Bizimle iletişime geçerken belirtin.",
+    "SUCCESS_CODE_HELP": "Takip kodu, talebinizi izlemek ve sonucunu sitede onaylamak için gizli anahtarınızdır; yukarıdaki talep numarasıyla birlikte çalışır. HudhudNest size daha sonra e-posta gönderirse, içindeki bağlantı talebinizi kod olmadan açar.",
+    "SUCCESS_NO_CODE": "Bu talep için takip kodu yok, bu yüzden hesap olmadan sitede izlenemez. Ofis sizinle doğrudan iletişime geçecek. Oturum açıkken gönderdiyseniz şurada bulursunuz:",
+    "SUCCESS_MY_REQUESTS": "Taleplerim"
   },
   "LEADS": {
     "YES": "Evet",
@@ -6221,7 +6225,8 @@
       "LIMIT": "Çok fazla deneme. Lütfen birkaç dakika bekleyin.",
       "NOT_AVAILABLE": "Bu yanıt talebiniz için şu an kullanılamıyor. Sayfayı yenileyin.",
       "NETWORK": "Bağlantı yok. İnternetinizi kontrol edip tekrar deneyin.",
-      "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+      "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+      "LINK_INVALID": "E-postadaki bağlantının süresi dolmuş veya geçersiz. Bunun yerine talep numarasını ve takip kodunu girin."
     },
     "TRACK": {
       "TITLE": "Talebinizi takip edin",
@@ -6232,7 +6237,9 @@
       "SUBMIT": "Talebimi göster",
       "NEW_REQUEST": "Yeni talep gönder",
       "SENT_ON": "{{date}} tarihinde gönderildi",
-      "FORGET": "Kodu unut ve çık"
+      "FORGET": "Kodu unut ve çık",
+      "OPENING": "Talebiniz açılıyor…",
+      "HELP": "Talep numarası (HN- ile başlar) ve takip kodu (16 karakter) talebi gönderdikten sonra size gösterildi; seçtiyseniz kod e-postayla da gelmiş olabilir. HudhudNest talebinizle ilgili e-posta gönderdiyse onun içindeki bağlantıyı açın: kod gerekmez."
     },
     "MY": {
       "TITLE": "Taleplerim",
