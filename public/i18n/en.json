@@ -5959,7 +5959,10 @@
       "PROPERTY_TYPE": "Property type",
       "NOT_SPECIFIED": "Not specified",
       "WHAT_LOOKING": "What the customer is looking for",
-      "NO_DETAILS": "The customer did not add more details."
+      "NO_DETAILS": "The customer did not add more details.",
+      "HISTORY_CHANGE": "From “{{from}}” to “{{to}}”",
+      "HISTORY_OUTCOME": "Contact result",
+      "STATUS_HINT": "You can move the request back to “In progress” or “Contacted” at any time: pick the status and press Apply. If your office is the only one that reported completion, the confirmation request to the customer is withdrawn."
     },
     "OFFICE": {
       "TITLE": "Buy and rent requests",

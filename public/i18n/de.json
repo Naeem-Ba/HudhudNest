@@ -5959,7 +5959,10 @@
       "PROPERTY_TYPE": "Objektart",
       "NOT_SPECIFIED": "Nicht angegeben",
       "WHAT_LOOKING": "Wonach der Kunde sucht",
-      "NO_DETAILS": "Der Kunde hat keine weiteren Angaben gemacht."
+      "NO_DETAILS": "Der Kunde hat keine weiteren Angaben gemacht.",
+      "HISTORY_CHANGE": "Von „{{from}}“ zu „{{to}}“",
+      "HISTORY_OUTCOME": "Kontaktergebnis",
+      "STATUS_HINT": "Sie können die Anfrage jederzeit auf „In Bearbeitung“ oder „Kontaktiert“ zurücksetzen: Status wählen und auf Anwenden drücken. Hat nur Ihr Büro den Abschluss gemeldet, wird die Bestätigungsanfrage an den Kunden zurückgezogen."
     },
     "OFFICE": {
       "TITLE": "Kauf- und Mietanfragen",

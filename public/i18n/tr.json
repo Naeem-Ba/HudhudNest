@@ -5959,7 +5959,10 @@
       "PROPERTY_TYPE": "Mülk türü",
       "NOT_SPECIFIED": "Belirtilmedi",
       "WHAT_LOOKING": "Müşterinin aradığı",
-      "NO_DETAILS": "Müşteri ek ayrıntı yazmadı."
+      "NO_DETAILS": "Müşteri ek ayrıntı yazmadı.",
+      "HISTORY_CHANGE": "“{{from}}” durumundan “{{to}}” durumuna",
+      "HISTORY_OUTCOME": "İletişim sonucu",
+      "STATUS_HINT": "Talebi istediğiniz zaman “Devam ediyor” veya “İletişime geçildi” durumuna geri alabilirsiniz: durumu seçip Uygula’ya basın. Tamamlandı bildirimini yalnızca sizin ofisiniz yaptıysa müşteriye giden onay isteği geri çekilir."
     },
     "OFFICE": {
       "TITLE": "Satın alma ve kiralama talepleri",
