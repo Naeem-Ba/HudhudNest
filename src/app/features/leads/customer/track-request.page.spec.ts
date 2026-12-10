@@ -45,6 +45,42 @@ describe('TrackRequestPage', () => {
     expect(fixture.componentInstance.code()).toBe('');
   });
 
+  describe('the link in an e-mail', () => {
+    const TOKEN = 'k1.1799999999.AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE';
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('opens the request with the token (no code to type), removes the token from the address bar, and answers with it', () => {
+      window.history.replaceState(null, '', `/request/track?ref=HN-ABCD2345#k=${TOKEN}`);
+      api.track.and.returnValue(of(view()));
+      api.answer.and.returnValue(of(view({ state: 'Closed' as never })));
+      create({ ref: 'HN-ABCD2345' });
+      expect(api.track).toHaveBeenCalledWith('HN-ABCD2345', TOKEN);
+      expect(window.location.hash).toBe('');
+      expect(window.location.search).toContain('ref=HN-ABCD2345');
+      expect(q('[data-testid="track-result"]')).not.toBeNull();
+      fixture.componentInstance.answer({ action: 'AgreedWithOffice' } as never);
+      expect(api.answer).toHaveBeenCalledWith('HN-ABCD2345', TOKEN, 'AgreedWithOffice', undefined);
+    });
+
+    it('falls back to the form with a plain explanation when the link expired, and never keeps the token', () => {
+      window.history.replaceState(null, '', `/request/track?ref=HN-ABCD2345#k=${TOKEN}`);
+      api.track.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+      create({ ref: 'HN-ABCD2345' });
+      fixture.detectChanges();
+      expect(q('[data-testid="track-form"]')).not.toBeNull();
+      expect(q('[data-testid="track-error"]')?.textContent).toContain('CUSTOMER_LEADS.ERR.LINK_INVALID');
+      type('HN-ABCD2345', 'ABCD-EFGH-JKLM-NPQR');
+      api.track.and.returnValue(of(view()));
+      fixture.componentInstance.lookup();
+      expect(api.track).toHaveBeenCalledWith('HN-ABCD2345', 'ABCD-EFGH-JKLM-NPQR');
+    });
+
+    it('explains what the reference and the code are on the form', () => {
+      create();
+      expect(q('[data-testid="track-help"]')).not.toBeNull();
+    });
+  });
+
   it('needs a reference and a full-length code before it asks the server', () => {
     create();
     type('HN-ABCD2345', 'ABCD');

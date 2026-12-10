@@ -15,6 +15,7 @@
             {{ (copied() ? 'PUBLIC_REQUEST.SUCCESS_COPIED' : 'PUBLIC_REQUEST.SUCCESS_COPY') | translate }}
           </button>
         </div>
+        <p class="request-success__hint" data-testid="request-ref-help">{{ 'PUBLIC_REQUEST.SUCCESS_REF_HELP' | translate }}</p>
         @if (trackingCode(); as code) {
           <div class="request-success__ref" role="note" data-testid="request-tracking">
             <span class="request-success__ref-label">{{ 'PUBLIC_REQUEST.SUCCESS_CODE' | translate }}</span>
@@ -24,11 +25,17 @@
             </button>
           </div>
           <p class="request-success__hint" data-testid="request-tracking-warning">⚠️ {{ 'PUBLIC_REQUEST.SUCCESS_CODE_WARN' | translate }}</p>
+          <p class="request-success__hint" data-testid="request-code-help">{{ 'PUBLIC_REQUEST.SUCCESS_CODE_HELP' | translate }}</p>
         } @else if (duplicate()) {
           <p class="request-success__hint" data-testid="request-tracking-dup">{{ 'PUBLIC_REQUEST.SUCCESS_CODE_DUP' | translate }}</p>
+        } @else {
+          <p class="request-success__hint" data-testid="request-no-code">{{ 'PUBLIC_REQUEST.SUCCESS_NO_CODE' | translate }}
+            <a routerLink="/my-requests">{{ 'PUBLIC_REQUEST.SUCCESS_MY_REQUESTS' | translate }}</a></p>
         }
         <p class="request-success__hint">{{ 'PUBLIC_REQUEST.SUCCESS_NEXT' | translate }}</p>
-        <p class="request-success__hint"><a [routerLink]="['/request/track']" [queryParams]="{ ref: reference() }" data-testid="request-track-link">{{ 'PUBLIC_REQUEST.SUCCESS_TRACK' | translate }}</a></p>
+        @if (trackingCode() || duplicate()) {
+          <p class="request-success__hint"><a [routerLink]="['/request/track']" [queryParams]="{ ref: reference() }" data-testid="request-track-link">{{ 'PUBLIC_REQUEST.SUCCESS_TRACK' | translate }}</a></p>
+        }
 
         <div class="request-success__actions">
           <a class="btn btn--primary" routerLink="/properties">{{ 'PUBLIC_REQUEST.SUCCESS_BROWSE' | translate }}</a>

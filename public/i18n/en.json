@@ -5868,7 +5868,11 @@
     "SUCCESS_CODE": "Tracking code",
     "SUCCESS_CODE_WARN": "Save this code now. It is shown only once and is the only way to follow your request without an account. Do not share it.",
     "SUCCESS_CODE_DUP": "This request was already sent. The tracking code was shown the first time and cannot be shown again.",
-    "SUCCESS_TRACK": "Follow my request"
+    "SUCCESS_TRACK": "Follow my request",
+    "SUCCESS_REF_HELP": "The reference number only identifies your request; it is not a secret. Quote it when you contact us.",
+    "SUCCESS_CODE_HELP": "The tracking code is your secret key for following your request and confirming its outcome on the site. It works together with the reference number above. If HudhudNest e-mails you later, the link in that e-mail opens your request without the code.",
+    "SUCCESS_NO_CODE": "No tracking code is available for this request, so it cannot be followed on the site without an account. The office will contact you directly. If you sent it while signed in, you will find it in",
+    "SUCCESS_MY_REQUESTS": "My requests"
   },
   "LEADS": {
     "YES": "Yes",
@@ -5959,7 +5963,10 @@
       "PROPERTY_TYPE": "Property type",
       "NOT_SPECIFIED": "Not specified",
       "WHAT_LOOKING": "What the customer is looking for",
-      "NO_DETAILS": "The customer did not add more details."
+      "NO_DETAILS": "The customer did not add more details.",
+      "HISTORY_CHANGE": "From “{{from}}” to “{{to}}”",
+      "HISTORY_OUTCOME": "Contact result",
+      "STATUS_HINT": "You can move the request back to “In progress” or “Contacted” at any time: pick the status and press Apply. If your office is the only one that reported completion, the confirmation request to the customer is withdrawn."
     },
     "OFFICE": {
       "TITLE": "Buy and rent requests",
@@ -6218,7 +6225,8 @@
       "LIMIT": "Too many attempts. Please wait a few minutes and try again.",
       "NOT_AVAILABLE": "This answer is not available for your request right now. Refresh the page.",
       "NETWORK": "No connection. Check your internet and try again.",
-      "UNKNOWN": "Something went wrong. Please try again."
+      "UNKNOWN": "Something went wrong. Please try again.",
+      "LINK_INVALID": "The link in the e-mail has expired or is not valid. Enter the reference number and tracking code instead."
     },
     "TRACK": {
       "TITLE": "Follow your request",
@@ -6229,7 +6237,9 @@
       "SUBMIT": "Show my request",
       "NEW_REQUEST": "Send a new request",
       "SENT_ON": "Sent on {{date}}",
-      "FORGET": "Forget the code and leave"
+      "FORGET": "Forget the code and leave",
+      "OPENING": "Opening your request…",
+      "HELP": "The reference number (starts with HN-) and the tracking code (16 characters) were shown to you after you sent the request; the code may also have been e-mailed to you if you chose that. If HudhudNest e-mailed you about your request, open the link in that e-mail instead: you will not need the code."
     },
     "MY": {
       "TITLE": "My requests",

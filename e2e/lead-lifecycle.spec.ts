@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 /**
@@ -84,6 +85,27 @@ test.describe('request lifecycle (isolated local stack)', () => {
     await page.screenshot({ path: 'test-results/lead-e2e-2-tracking.png', fullPage: true });
     const stateBefore = await page.locator('[data-testid="lead-state"]').innerText();
 
+    // The link in an e-mail opens the request with no code to type (signed token after '#'). The mail itself needs a real provider, so
+    // this signs the same token the server would put in the link, with the key the local API was started with.
+    const linkKey = process.env['E2E_TRACKING_KEY'];
+    if (linkKey) {
+      const expires = Math.floor(Date.now() / 1000) + 45 * 86400;
+      const signature = createHmac('sha256', linkKey).update(`lead-link:v1:${reference}:${expires}`).digest('base64url');
+      const linkPage = await page.context().newPage();
+      await forwardApi(linkPage);
+      await linkPage.goto(`/request/track?ref=${reference}#k=k1.${expires}.${signature}`);
+      await expect(linkPage.locator('[data-testid="track-result"]')).toBeVisible();
+      expect(linkPage.url()).not.toContain(signature);
+      await linkPage.close();
+      // A link that was altered falls back to the form with a plain explanation.
+      const badPage = await page.context().newPage();
+      await forwardApi(badPage);
+      await badPage.goto(`/request/track?ref=${reference}#k=k1.${expires}.${signature.slice(0, -2)}AA`);
+      await expect(badPage.locator('[data-testid="track-error"]')).toBeVisible();
+      await expect(badPage.locator('[data-testid="track-form"]')).toBeVisible();
+      await badPage.close();
+    }
+
     // A wrong code gives the same answer as an unknown request.
     await page.reload();
     await page.locator('[data-testid="track-ref"]').fill(reference);
@@ -114,6 +136,27 @@ test.describe('request lifecycle (isolated local stack)', () => {
     await expect(page.locator('[data-testid="office-lead-detail"]')).toContainText('40,000');
     await page.getByRole('button', { name: 'Decline' }).click({ timeout: 2000 }).catch(() => undefined); // the measurement-consent card would cover the page in the picture
     await page.screenshot({ path: 'test-results/lead-e2e-office-detail.png', fullPage: true });
+
+    // The office works the request in the browser: a contact attempt with its result, then completed, then back to follow-up.
+    // Going back from Completed is allowed and withdraws the customer's confirmation request (nobody else reported completion).
+    const apply = async (status: string, outcome: string): Promise<void> => {
+      await page.locator('[data-testid="lead-status-select"]').selectOption(status);
+      await page.locator('#lead-outcome-select').selectOption(outcome);
+      await page.locator('[data-testid="lead-apply-status"]').click();
+    };
+    await apply('Contacted', 'NoAnswer');
+    await expect(page.locator('[data-testid="lead-status"]')).toContainText(/Contacted/i);
+    await apply('Contacted', 'Reached');
+    await apply('Completed', 'None');
+    await expect(page.locator('[data-testid="lead-reopen-hint"]')).toBeVisible();
+    await apply('InProgress', 'ViewingArranged');
+    await expect(page.locator('[data-testid="lead-status"]')).toContainText(/In progress/i);
+    await expect(page.locator('[data-testid="lead-reopen-hint"]')).toHaveCount(0);
+    const historyItems = page.locator('[data-testid="lead-history-item"]');
+    await expect(historyItems).toHaveCount(5);
+    await expect(page.locator('[data-testid="lead-history-outcome"]')).toHaveCount(3); // opening and the move to Completed carried no result
+    await expect(historyItems.first()).not.toContainText('→');
+    await page.screenshot({ path: 'test-results/lead-e2e-office-history.png', fullPage: true });
 
     const done = await request.post(`${LOCAL_API}/api/office-leads/${mine!.assignmentId}/status`, { headers: api(accounts.owner.token), data: { status: 'Completed' } });
     expect(done.ok()).toBeTruthy();

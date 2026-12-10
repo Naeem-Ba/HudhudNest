@@ -40,6 +40,8 @@ export interface AuthenticatedUser {
 // Full-URI claim names as emitted by HudhudNestApi (System.Security.Claims.ClaimTypes).
 const CLAIM_NAME_IDENTIFIER = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
 const CLAIM_EMAIL = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress';
+/** Refresh this long before the token really expires. */
+const TOKEN_EXPIRY_MARGIN_MS = 30_000;
 const CLAIM_NAME = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name';
 
 @Injectable({ providedIn: 'root' })
@@ -79,6 +81,14 @@ export class AuthService {
    */
   private readonly sessionExpiredEvent = new Subject<'expired' | 'revoked' | 'superseded'>();
   readonly sessionExpired$ = this.sessionExpiredEvent.asObservable();
+
+  /**
+   * Fires when a session really ended on this device: a sign-out, or the server answering that the refresh token is
+   * dead (expired, revoked, superseded). Never for a token that merely expired in memory. The push service listens
+   * so a device no longer keeps receiving the notifications of the account that left it.
+   */
+  private readonly sessionEndedEvent = new Subject<void>();
+  readonly sessionEnded$ = this.sessionEndedEvent.asObservable();
 
   readonly authStatus$: Observable<AuthStatus> = combineLatest([
     this.isLoggedIn$,
@@ -127,8 +137,7 @@ export class AuthService {
       return;
     }
 
-    const expiresAtSeconds = this.readNumericClaim(payload, 'exp');
-    if (expiresAtSeconds !== null && Date.now() >= expiresAtSeconds * 1000) {
+    if (this.isAccessTokenExpired(payload)) {
       this.tokenStorage.setAccessToken(null);
       this.setAnonymousState();
       return;
@@ -181,6 +190,30 @@ export class AuthService {
       this.profileToken = token;
       this.hydrateProfile();
     }
+  }
+
+  /** True when the in-memory access token exists and is still usable (see TOKEN_EXPIRY_MARGIN_MS). */
+  hasFreshAccessToken(): boolean {
+    const token = this.tokenStorage.getAccessToken();
+    if (!token || token === 'undefined' || token === 'null') {
+      return false;
+    }
+    const payload = this.decodeJwt(token);
+    return !!payload && !this.isAccessTokenExpired(payload);
+  }
+
+  /**
+   * Expiry on this device's clock. The lifetime the server reported at issue time wins over the `exp` claim:
+   * the claim is in the server's time, so a phone with a clock hours ahead saw every token as already expired.
+   * A small margin makes the refresh happen just before the token dies instead of with the first 401.
+   */
+  private isAccessTokenExpired(payload: Record<string, unknown>): boolean {
+    const recorded = this.tokenStorage.getAccessExpiresAtMs();
+    if (recorded !== null) {
+      return Date.now() >= recorded - TOKEN_EXPIRY_MARGIN_MS;
+    }
+    const expiresAtSeconds = this.readNumericClaim(payload, 'exp');
+    return expiresAtSeconds !== null && Date.now() >= expiresAtSeconds * 1000 - TOKEN_EXPIRY_MARGIN_MS;
   }
 
   /**
@@ -251,7 +284,8 @@ export class AuthService {
     const accessToken = res['accessToken'] ?? res['AccessToken'] ?? res['token'] ?? res['Token'];
 
     if (typeof accessToken === 'string' && accessToken.trim()) {
-      this.tokenStorage.storeTokens({ accessToken });
+      const expiresIn = Number(res['expiresIn'] ?? res['ExpiresIn'] ?? res['expires_in'] ?? 0);
+      this.tokenStorage.storeTokens({ accessToken, expiresIn: Number.isFinite(expiresIn) ? expiresIn : 0 });
     }
 
     this.validateSession();
@@ -274,8 +308,8 @@ export class AuthService {
    * before the next full reload. Local state now always clears, matching what the user
    * asked for regardless of whether the server call itself succeeded.
    */
-  logout(): Observable<void> {
-    return this.authApi.logout().pipe(
+  logout(pushToken?: string | null): Observable<void> {
+    return this.authApi.logout(pushToken).pipe(
       tap(() => this.clearSession()),
       catchError(error => {
         this.clearSession();
@@ -348,8 +382,14 @@ export class AuthService {
     this.sessionExpiredEvent.next(reason);
   }
 
+  /** Called where the app learns, from the server, that the session is over (see sessionEnded$). */
+  notifySessionEnded(): void {
+    this.sessionEndedEvent.next();
+  }
+
   private clearSession(): void {
     this.tokenStorage.clear();
+    this.sessionEndedEvent.next();
     // RELEASE-BLOCKERS-AR.md B-20: prevent a stale CSRF token from a previous session
     // being reused after logout.
     this.csrfTokenService.clear();

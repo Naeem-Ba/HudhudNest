@@ -267,6 +267,31 @@ describe('AuthService', () => {
       expect(tokenStorage.getAccessToken()).toBeNull();
     });
 
+    it('✅ يمرّر رمز الإشعارات للخادم ويعلن نهاية الجلسة', () => {
+      tokenStorage.setAccessToken(makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 }));
+      authApiSpy.logout.and.returnValue(of(undefined));
+      service = TestBed.inject(AuthService);
+      let ended = 0;
+      service.sessionEnded$.subscribe(() => ended++);
+
+      service.logout('fcm-device-1').subscribe();
+
+      expect(authApiSpy.logout).toHaveBeenCalledWith('fcm-device-1');
+      expect(ended).toBe(1);
+    });
+
+    it('✅ فشل نداء الخروج لا يمنع إعلان نهاية الجلسة (لحذف رمز FCM محلياً)', () => {
+      tokenStorage.setAccessToken(makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 }));
+      authApiSpy.logout.and.returnValue(throwError(() => new Error('offline')));
+      service = TestBed.inject(AuthService);
+      let ended = 0;
+      service.sessionEnded$.subscribe(() => ended++);
+
+      service.logout().subscribe({ error: () => undefined });
+
+      expect(ended).toBe(1);
+    });
+
     it('✅ عند فشل نداء API: يمسح التوكن وحالة المستخدم محلياً رغم ذلك، ويُعيد بثّ الخطأ', () => {
       const token = makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 });
       tokenStorage.setAccessToken(token);

@@ -56,6 +56,35 @@ describe('OfficeLeadDetailPage', () => {
     expect(lookups.getNeighborhoods).toHaveBeenCalledWith(2);
   });
 
+  it('reads the history without arrows and shows the contact result of each entry', () => {
+    api.open.and.returnValue(of(detail({
+      status: 'Completed',
+      history: [
+        { from: 'Viewed', to: 'Contacted', outcome: 'Reached', at: '2026-12-05T10:10:00Z' },
+        { from: 'Contacted', to: 'Contacted', outcome: 'NoAnswer', at: '2026-12-05T10:20:00Z' },
+        { from: 'Contacted', to: 'Completed', outcome: 'None', at: '2026-12-05T10:30:00Z' }
+      ]
+    })));
+    const f = create();
+    const items = Array.from((f.nativeElement as HTMLElement).querySelectorAll('[data-testid="lead-history-item"]'));
+    expect(items.length).toBe(3);
+    expect(items.some(i => (i.textContent ?? '').includes('→'))).toBeFalse();
+    const outcomes = Array.from((f.nativeElement as HTMLElement).querySelectorAll('[data-testid="lead-history-outcome"]'));
+    expect(outcomes.length).toBe(2); // the entry without a contact result shows none
+    expect(outcomes[0].textContent).toContain('LEADS.OUTCOME.Reached');
+    // An entry that did not change the status shows the status once, not "X to X".
+    expect(items[1].textContent).toContain('LEADS.STATUS.Contacted');
+    expect(items[1].textContent).not.toContain('HISTORY_CHANGE');
+  });
+
+  it('tells the office it can move a completed request back to follow-up', () => {
+    api.open.and.returnValue(of(detail({ status: 'Completed' })));
+    expect(q(create(), '[data-testid="lead-reopen-hint"]')).not.toBeNull();
+    api.open.and.returnValue(of(detail({ status: 'Contacted' })));
+    TestBed.resetTestingModule();
+    expect(q(create(), '[data-testid="lead-reopen-hint"]')).toBeNull();
+  });
+
   it('says so when the customer wrote no details or chose no property type, instead of hiding the section', () => {
     api.open.and.returnValue(of(detail({ details: null, propertyTypeId: null })));
     const f = create();
