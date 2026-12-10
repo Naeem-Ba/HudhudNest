@@ -816,7 +816,14 @@
       "TO": "→",
       "NOTE": "İlan yayına girdikten sonra ilan sahibinin yaptığı değişiklikler. İstenen fiyat, gerçekleşmiş bir satışın fiyatı değildir."
     },
-    "APPROXIMATE_LOCATION": "Yaklaşık konum (yaklaşık 500 m). İlan sahibi tam konumu gizledi."
+    "APPROXIMATE_LOCATION": "Yaklaşık konum (yaklaşık 500 m). İlan sahibi tam konumu gizledi.",
+    "OWNERSHIP_TYPE": "Mülkiyet türü",
+    "FLOOR_GROUND": "Zemin kat",
+    "RENTAL_DURATION": "Kira süresi",
+    "RENTAL_START_DATE": "Kira başlangıcı",
+    "RENTAL_END_DATE": "Kira bitişi",
+    "FURNISHING": "Eşya durumu",
+    "HEATING": "Isıtma"
   },
   "SHARE": {
     "BUTTON_LABEL": "Paylaş",

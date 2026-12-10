@@ -816,7 +816,14 @@
       "TO": "auf",
       "NOTE": "Änderungen, die der Anbieter nach der Veröffentlichung vorgenommen hat. Ein Angebotspreis ist kein tatsächlich erzielter Verkaufspreis."
     },
-    "APPROXIMATE_LOCATION": "Ungefährer Standort (etwa 500 m). Der Anbieter hat den genauen Ort ausgeblendet."
+    "APPROXIMATE_LOCATION": "Ungefährer Standort (etwa 500 m). Der Anbieter hat den genauen Ort ausgeblendet.",
+    "OWNERSHIP_TYPE": "Eigentumsart",
+    "FLOOR_GROUND": "Erdgeschoss",
+    "RENTAL_DURATION": "Mietdauer",
+    "RENTAL_START_DATE": "Mietbeginn",
+    "RENTAL_END_DATE": "Mietende",
+    "FURNISHING": "Möblierung",
+    "HEATING": "Heizung"
   },
   "SHARE": {
     "BUTTON_LABEL": "Teilen",

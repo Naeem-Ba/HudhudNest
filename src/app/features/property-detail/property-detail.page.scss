@@ -721,3 +721,15 @@ a.owner-card__name--link {
   color: var(--success-text);
   background: var(--success-soft);
 }
+
+// The same note under the price details, so the two price areas of the page agree.
+.price-card__negotiable {
+  display: inline-block;
+  margin: .75rem 0 0;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--success-text);
+  background: var(--success-soft);
+}

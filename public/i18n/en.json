@@ -816,7 +816,14 @@
       "TO": "to",
       "NOTE": "Changes the advertiser made after the listing went live. An asking price is not the price of a completed sale."
     },
-    "APPROXIMATE_LOCATION": "Approximate location (about 500 m). The advertiser hid the exact spot."
+    "APPROXIMATE_LOCATION": "Approximate location (about 500 m). The advertiser hid the exact spot.",
+    "OWNERSHIP_TYPE": "Ownership type",
+    "FLOOR_GROUND": "Ground floor",
+    "RENTAL_DURATION": "Lease term",
+    "RENTAL_START_DATE": "Lease starts",
+    "RENTAL_END_DATE": "Lease ends",
+    "FURNISHING": "Furnishing",
+    "HEATING": "Heating"
   },
   "SHARE": {
     "BUTTON_LABEL": "Share",
