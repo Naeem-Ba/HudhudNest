@@ -24,7 +24,7 @@ import { apiErrorText } from '../../../core/api/api-error-text';
 import { ShortStayReviewDialogComponent } from '../short-stay-review-dialog/short-stay-review-dialog.component';
 import { BookingThreadComponent } from '../booking-thread/booking-thread.component';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
-import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe';
+import { formatListingPrice } from '../../../shared/utils/listing-price';
 
 type Tab = 'mine' | 'host';
 
@@ -34,12 +34,17 @@ const NON_CANCELLABLE: BookingStatus[] = ['Completed', 'Cancelled', 'Rejected', 
 @Component({
   selector: 'app-short-stay-bookings-page',
   standalone: true,
-  imports: [ LocalizedDatePipe, LocalizedNumberPipe,CommonModule, RouterLink, TranslateModule, ShortStayReviewDialogComponent, BookingThreadComponent],
+  imports: [ LocalizedDatePipe, CommonModule, RouterLink, TranslateModule, ShortStayReviewDialogComponent, BookingThreadComponent],
   templateUrl: './short-stay-bookings.page.html',
   styleUrls: ['./short-stay-bookings.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShortStayBookingsPage implements OnInit {
+  /** An amount of a booking, in the same format as every other price of the app (symbol, up to 2 decimals). */
+  money(amount: number, currencyCode: string): string {
+    return formatListingPrice(amount, currencyCode, 2);
+  }
+
   private readonly api = inject(ShortStayBookingApiService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);

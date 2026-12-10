@@ -38,7 +38,6 @@ import { ListingViewCountComponent } from '../../../shared/ui/listing-view-count
 import { ListingViewTrackingService } from '../../../core/listing-views/listing-view-tracking.service';
 import { ShortStayReviewsSectionComponent } from '../short-stay-reviews-section/short-stay-reviews-section.component';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
-import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe';
 import { formatListingPrice } from '../../../shared/utils/listing-price';
 import { hasLongerSeasonalMinimum, minimumNightsFor, nightlyPriceLine, defaultMinimumNights } from './short-stay-pricing-display';
 
@@ -50,7 +49,7 @@ const BLOCKING_STATUSES = new Set(['Reserved', 'CheckedIn', 'Blocked']);
 @Component({
   selector: 'app-short-stay-detail-page',
   standalone: true,
-  imports: [ LocalizedDatePipe, LocalizedNumberPipe,CommonModule, RouterModule, FormsModule, TranslateModule, DateRangePickerComponent, PhotoGalleryComponent, AmenityLabelPipe, ShortStayReviewsSectionComponent, ListingViewCountComponent, TranslationNoticeComponent],
+  imports: [ LocalizedDatePipe, CommonModule, RouterModule, FormsModule, TranslateModule, DateRangePickerComponent, PhotoGalleryComponent, AmenityLabelPipe, ShortStayReviewsSectionComponent, ListingViewCountComponent, TranslationNoticeComponent],
   templateUrl: './short-stay-detail.page.html',
   styleUrls: ['./short-stay-detail.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -174,6 +173,11 @@ export class ShortStayDetailPage implements OnInit {
 
   /** Set when the server refused the chosen dates and the listing's rules say it was the minimum stay. */
   readonly pricingMinNights = signal<number | null>(null);
+
+  /** An amount of this listing, in the same format as every other price of the app (symbol, up to 2 decimals). */
+  money(amount: number): string {
+    return formatListingPrice(amount, this.listing()?.currencyCode, 2);
+  }
 
   /** The nightly price at the top of the page (see nightlyPriceLine); shown to everyone, owner included. */
   readonly priceLine = computed(() => {

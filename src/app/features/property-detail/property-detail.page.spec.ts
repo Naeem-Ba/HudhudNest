@@ -147,4 +147,43 @@ describe('PropertyDetailPage (rendered)', () => {
     expect(txt(el, '[data-testid=ownership-row]')).toContain('Notary Contract');
     expect(el.querySelector('[data-testid=rental-duration-row]')).not.toBeNull();
   });
+
+  it('LD-06: furnished / semi-furnished and a chosen heating type are shown', async () => {
+    let el = await render({ ...rent, furnishingStatus: 'Furnished', heatingType: 'FloorHeating' } as unknown as Property);
+    expect(txt(el, '[data-testid=furnishing-row]')).toContain('Furnished');
+    expect(txt(el, '[data-testid=heating-row]')).toContain('Underfloor heating');
+    TestBed.resetTestingModule();
+    el = await render({ ...rent, furnishingStatus: 'SemiFurnished', heatingType: 2 } as unknown as Property);
+    expect(txt(el, '[data-testid=furnishing-row]')).toContain('Semi-Furnished');
+    expect(txt(el, '[data-testid=heating-row]')).toContain('Gas heating');
+  });
+
+  it('LD-06: the stored defaults (Unfurnished, Unknown heating, nothing at all) are not shown as owner data', async () => {
+    let el = await render({ ...rent, furnishingStatus: 'Unfurnished', heatingType: 'Unknown' } as unknown as Property);
+    expect(el.querySelector('[data-testid=furnishing-row]')).toBeNull();
+    expect(el.querySelector('[data-testid=heating-row]')).toBeNull();
+    TestBed.resetTestingModule();
+    el = await render({ ...rent, furnishingStatus: undefined, heatingType: 0 } as unknown as Property);
+    expect(el.querySelector('[data-testid=furnishing-row]')).toBeNull();
+    expect(el.querySelector('[data-testid=heating-row]')).toBeNull();
+  });
+
+  for (const [lang, expected] of [['ar', 'مفروش'], ['de', 'Möbliert'], ['tr', 'Eşyalı']] as const) {
+    it(`LD-06: names the furnishing in ${lang}`, async () => {
+      const el = await render({ ...rent, furnishingStatus: 'Furnished' } as unknown as Property, lang);
+      expect(txt(el, '[data-testid=furnishing-row]')).toContain(expected);
+    });
+  }
+
+  it('LD-07: a sale never shows a "deposit" row; a rental shows it once; a combined listing shows it once', async () => {
+    let el = await render({ ...sale, deposit: 5000 } as Property);
+    expect(el.querySelector('[data-testid=deposit-row]')).toBeNull();
+    expect((el.textContent ?? '')).not.toContain('Deposit');
+    TestBed.resetTestingModule();
+    el = await render({ ...rent, deposit: 1400 } as Property);
+    expect(el.querySelectorAll('[data-testid=deposit-row]').length).toBe(1);
+    TestBed.resetTestingModule();
+    el = await render({ ...rent, listingType: 'ForRentAndSale', purchasePrice: 90000, deposit: 1400 } as Property);
+    expect(el.querySelectorAll('[data-testid=deposit-row]').length).toBe(1);
+  });
 });

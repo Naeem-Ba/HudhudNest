@@ -647,6 +647,15 @@
                 <dt>{{ 'PROPERTY_DETAIL.OWNERSHIP_TYPE' | translate }}</dt>
                 <dd>{{ ownershipKey | translate }}</dd>
               </div>
+              <!-- Furnishing / heating: shown only when they are an explicit answer (the stored defaults are not). -->
+              <div class="info-row" *ngIf="furnishingLabelKey(p) as furnishingKey" data-testid="furnishing-row">
+                <dt>{{ 'PROPERTY_DETAIL.FURNISHING' | translate }}</dt>
+                <dd>{{ furnishingKey | translate }}</dd>
+              </div>
+              <div class="info-row" *ngIf="heatingLabelKey(p) as heatingKey" data-testid="heating-row">
+                <dt>{{ 'PROPERTY_DETAIL.HEATING' | translate }}</dt>
+                <dd>{{ heatingKey | translate }}</dd>
+              </div>
               <!-- Lease term (rent): asked and required when the listing is created. -->
               <ng-container *ngIf="isRentListing()">
                 <div class="info-row" *ngIf="rentalDurationKey(p) as durationKey" data-testid="rental-duration-row">
@@ -678,10 +687,8 @@
                   <dt>{{ 'PROPERTY.PURCHASE_PRICE' | translate }}</dt>
                   <dd>{{ formatPrice(p.purchasePrice) }}</dd>
                 </div>
-                <div class="info-row" *ngIf="p.deposit">
-                  <dt>{{ 'PROPERTY.DEPOSIT' | translate }}</dt>
-                  <dd>{{ formatPrice(p.deposit) }}</dd>
-                </div>
+                <!-- No deposit row on a sale: the sale form's "deposit" writes the rental Kaution column and nothing
+                     proves it is earnest money, so it is not shown here under that name (data is kept). -->
               </ng-container>
               <ng-container *ngIf="isRentListing()">
                 <div class="info-row" *ngIf="p.coldRent">
@@ -696,7 +703,7 @@
                   <dt>{{ 'PROPERTY.ADDITIONAL_COSTS' | translate }}</dt>
                   <dd>{{ formatPrice(p.additionalCosts) }}</dd>
                 </div>
-                <div class="info-row" *ngIf="p.deposit">
+                <div class="info-row" *ngIf="showRentDeposit(p)" data-testid="deposit-row">
                   <dt>{{ 'PROPERTY.DEPOSIT' | translate }}</dt>
                   <dd>{{ formatPrice(p.deposit) }}</dd>
                 </div>

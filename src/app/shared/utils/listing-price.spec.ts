@@ -1,6 +1,6 @@
 // Core E2E audit F-3: Home showed the COLD rent while the list and the detail page showed the
 // WARM rent for the same listing, and the list/detail printed the currency twice ("US$ USD").
-import { formatListingPrice, primaryListingPrice } from './listing-price';
+import { formatListingPrice, isMonthlyRentPrice, primaryListingPrice } from './listing-price';
 
 describe('listing price', () => {
   describe('primaryListingPrice', () => {
@@ -54,6 +54,24 @@ describe('listing price', () => {
 
     it('defaults to SYP when the listing has no currency', () => {
       expect(formatListingPrice(1500, undefined)).toBe(formatListingPrice(1500, 'SYP'));
+    });
+  });
+
+  // LD-12: a card that shows a rent must say it is per month; a sale (or combined) price is left as it was.
+  describe('isMonthlyRentPrice', () => {
+    it('is true only when the price a card picks is a rent', () => {
+      expect(isMonthlyRentPrice({ warmRent: 450, coldRent: 400 })).toBeTrue();
+      expect(isMonthlyRentPrice({ coldRent: 400 })).toBeTrue();
+      expect(isMonthlyRentPrice({ purchasePrice: 90000, coldRent: 400 })).toBeFalse();
+      expect(isMonthlyRentPrice({ purchasePrice: 90000 })).toBeFalse();
+      expect(isMonthlyRentPrice({})).toBeFalse();
+    });
+
+    it('agrees with primaryListingPrice about which price is shown', () => {
+      for (const l of [{ purchasePrice: 5, warmRent: 1 }, { warmRent: 1 }, { coldRent: 1 }, { purchasePrice: 5 }, {}]) {
+        const shown = primaryListingPrice(l);
+        expect(isMonthlyRentPrice(l)).toBe(shown !== null && shown !== (l as { purchasePrice?: number }).purchasePrice);
+      }
     });
   });
 });

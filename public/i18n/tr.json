@@ -1160,7 +1160,8 @@
     "LOGIN_REQUIRED": "Bu ilanı kaydetmek için lütfen giriş yapın.",
     "ADD_SUCCESS": "Favorilerinize eklendi.",
     "REMOVE_SUCCESS": "Favorilerinizden çıkarıldı.",
-    "TOGGLE_ERROR": "Favoriler güncellenemedi."
+    "TOGGLE_ERROR": "Favoriler güncellenemedi.",
+    "PRICE_NOT_SET": "Fiyat belirtilmemiş"
   },
   "NOTIFICATIONS": {
     "TITLE": "Bildirimler",
@@ -1825,7 +1826,7 @@
     "LISTINGS": "Ofis ilanları",
     "STAYS": "Kısa süreli konaklama",
     "INVESTMENTS": "Yatırım projeleri",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / gece",
+    "STAY_PER_NIGHT": "{{price}} / gece",
     "NO_LISTINGS": "Bu ofisin şu anda yayında ilanı yok.",
     "LOAD_MORE": "Daha fazla göster",
     "TAB_ACTIVE": "Müsait ilanlar",
@@ -1981,7 +1982,10 @@
     "GAS": "Doğal gaz ile ısıtma",
     "ELECTRIC": "Elektrikli ısıtma",
     "OIL": "Fuel-oil ile ısıtma",
-    "OTHER": "Diğer"
+    "OTHER": "Diğer",
+    "FIREPLACE": "Şömine",
+    "SOLAR": "Güneş enerjili ısıtma",
+    "HEAT_PUMP": "Isı pompası"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Kayıtlı aramalar",

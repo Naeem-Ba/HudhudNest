@@ -52,7 +52,8 @@ import { ListingTranslationController } from './listing-translation.controller';
 import { TranslationNoticeComponent } from './translation-notice.component';
 import { PriceHistoryComponent } from './price-history.component';
 import {
-  hasFloor, isRentType, isSaleType, ownershipLabelKey, rentHeadline, rentalDurationKey, showNegotiable
+  furnishingLabelKey, hasFloor, heatingLabelKey, isRentType, isSaleType, ownershipLabelKey, rentHeadline, rentalDurationKey,
+  showNegotiable, showRentDeposit
 } from './listing-detail-display';
 import { ListingStatusPanelComponent } from './listing-status-panel.component';
 import { GalleryImage, PhotoGalleryComponent } from '../../shared/ui/photo-gallery/photo-gallery.component';
@@ -1000,4 +1001,7 @@ export class PropertyDetailPage implements OnInit {
   readonly ownershipLabelKey = ownershipLabelKey;
   readonly hasFloor = hasFloor;
   readonly rentalDurationKey = rentalDurationKey;
+  readonly furnishingLabelKey = furnishingLabelKey;
+  readonly heatingLabelKey = heatingLabelKey;
+  readonly showRentDeposit = showRentDeposit;
 }

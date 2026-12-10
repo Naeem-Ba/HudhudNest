@@ -1,5 +1,5 @@
 import {
-  hasFloor, ownershipLabelKey, rentHeadline, rentalDurationKey, showNegotiable
+  furnishingLabelKey, hasFloor, heatingLabelKey, ownershipLabelKey, rentHeadline, rentalDurationKey, showNegotiable, showRentDeposit
 } from './listing-detail-display';
 
 describe('listing-detail-display', () => {
@@ -74,6 +74,33 @@ describe('listing-detail-display', () => {
       expect(rentalDurationKey({ rentalDurationType: 'Custom' })).toBe('PROPERTY_FORM.RENTAL_DURATION_CUSTOM');
       expect(rentalDurationKey({ rentalDurationType: null })).toBeNull();
       expect(rentalDurationKey({ rentalDurationType: 'Weekly' })).toBeNull();
+    });
+  });
+
+  describe('furnishing and heating (LD-06)', () => {
+    it('shows furnished and semi-furnished only; the stored default "Unfurnished" is not an answer', () => {
+      expect(furnishingLabelKey({ furnishingStatus: 'Furnished' })).toBe('PROPERTY_FORM.FURNISHING_FURNISHED');
+      expect(furnishingLabelKey({ furnishingStatus: 'SemiFurnished' })).toBe('PROPERTY_FORM.FURNISHING_SEMIFURNISHED');
+      expect(furnishingLabelKey({ furnishingStatus: 'Unfurnished' })).toBeNull();
+      expect(furnishingLabelKey({})).toBeNull();
+    });
+    it('maps a heating name or id, and hides Unknown / absent / unrecognised values', () => {
+      expect(heatingLabelKey({ heatingType: 'FloorHeating' })).toBe('HEATING.FLOOR');
+      expect(heatingLabelKey({ heatingType: 'HeatPump' })).toBe('HEATING.HEAT_PUMP');
+      expect(heatingLabelKey({ heatingType: 2 })).toBe('HEATING.GAS');
+      expect(heatingLabelKey({ heatingType: '5' })).toBe('HEATING.OIL');
+      for (const v of ['Unknown', 0, '0', '', 'Teleport', 99, undefined]) {
+        expect(heatingLabelKey({ heatingType: v as never })).withContext(String(v)).toBeNull();
+      }
+    });
+  });
+
+  describe('showRentDeposit (LD-07)', () => {
+    it('is a rental thing only', () => {
+      expect(showRentDeposit({ listingType: 'ForRent', deposit: 500 })).toBeTrue();
+      expect(showRentDeposit({ listingType: 'ForRentAndSale', deposit: 500 })).toBeTrue();
+      expect(showRentDeposit({ listingType: 'ForSale', deposit: 500 })).toBeFalse();
+      expect(showRentDeposit({ listingType: 'ForRent' })).toBeFalse();
     });
   });
 });

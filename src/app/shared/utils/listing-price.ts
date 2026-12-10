@@ -14,6 +14,19 @@ export function primaryListingPrice(listing: {
 }
 
 /**
+ * True when the price a card shows for this listing is a monthly rent: a card picks the sale price first, so a
+ * listing without one is shown with its rent, and a rent must never read like a sale price. A combined
+ * (rent and sale) listing has a sale price and is shown with it, unchanged.
+ */
+export function isMonthlyRentPrice(listing: {
+  purchasePrice?: number | null;
+  warmRent?: number | null;
+  coldRent?: number | null;
+}): boolean {
+  return !listing.purchasePrice && !!(listing.warmRent || listing.coldRent);
+}
+
+/**
  * Formats an amount WITH its currency (Intl prints the symbol), so callers must not append the
  * currency code again — doing so rendered "US$1,451 USD".
  */

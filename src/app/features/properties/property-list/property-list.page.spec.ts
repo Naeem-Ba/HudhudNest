@@ -507,6 +507,13 @@ describe('PropertyListPage', () => {
       expect(savedSearchApi.create).toHaveBeenCalledWith(jasmine.objectContaining({ MinPrice: 1000, CurrencyCode: 'SYP' }));
     });
 
+    it('LD-12: a card shows "per month" only when the price it shows is a rent', () => {
+      expect(component.isMonthlyPrice({ coldRent: 400, currencyCode: 'USD' } as Property)).toBeTrue();
+      expect(component.isMonthlyPrice({ warmRent: 450, coldRent: 400 } as Property)).toBeTrue();
+      expect(component.isMonthlyPrice({ purchasePrice: 90000 } as Property)).toBeFalse();
+      expect(component.isMonthlyPrice({ purchasePrice: 90000, coldRent: 400, listingType: 'ForRentAndSale' } as Property)).toBeFalse();
+    });
+
     it('✅ السعر المكافئ التقريبي يظهر فقط أثناء فلترة السعر ولإعلان بعملة مختلفة', () => {
       const flatInDollars = { id: 'a', currencyCode: 'USD', purchasePrice: 100 } as Property;
       const flatInPounds = { id: 'b', currencyCode: 'SYP', purchasePrice: 1_400_000 } as Property;

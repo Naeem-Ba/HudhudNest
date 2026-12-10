@@ -1160,7 +1160,8 @@
     "LOGIN_REQUIRED": "Bitte melden Sie sich an, um diese Immobilie zu speichern.",
     "ADD_SUCCESS": "Zu Favoriten hinzugefügt.",
     "REMOVE_SUCCESS": "Aus Favoriten entfernt.",
-    "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden."
+    "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden.",
+    "PRICE_NOT_SET": "Preis nicht angegeben"
   },
   "MESSAGES": {
     "TITLE": "Nachrichten",
@@ -1825,7 +1826,7 @@
     "LISTINGS": "Anzeigen des Büros",
     "STAYS": "Kurzzeitmiete",
     "INVESTMENTS": "Investitionsprojekte",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / Nacht",
+    "STAY_PER_NIGHT": "{{price}} / Nacht",
     "NO_LISTINGS": "Dieses Büro hat derzeit keine veröffentlichten Anzeigen.",
     "LOAD_MORE": "Mehr anzeigen",
     "TAB_ACTIVE": "Verfügbare Anzeigen",
@@ -1981,7 +1982,10 @@
     "GAS": "Gasheizung",
     "ELECTRIC": "Elektroheizung",
     "OIL": "Ölheizung",
-    "OTHER": "Sonstige"
+    "OTHER": "Sonstige",
+    "FIREPLACE": "Kamin",
+    "SOLAR": "Solarheizung",
+    "HEAT_PUMP": "Wärmepumpe"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Gespeicherte Suchen",

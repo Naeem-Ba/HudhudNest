@@ -59,7 +59,7 @@ import { FavoriteToggleButtonComponent } from '../../../shared/ui/favorite-toggl
 import { StructuredDataService, BREADCRUMB_JSON_LD_ID } from '../../../core/services/structured-data.service';
 import { PropertyShareUrlService } from '../../../core/sharing/property-share-url.service';
 import { PageMetaService } from '../../../core/services/page-meta.service';
-import { formatListingPrice, primaryListingPrice } from '../../../shared/utils/listing-price';
+import { formatListingPrice, isMonthlyRentPrice, primaryListingPrice } from '../../../shared/utils/listing-price';
 import { isReservedListing } from '../../../shared/utils/listing-status';
 import { CurrencyRatesService } from '../../../core/pricing/currency-rates.service';
 import { isMarketCurrency } from '../../../core/pricing/market-currencies';
@@ -1278,6 +1278,11 @@ export class PropertyListPage implements OnInit {
 
   getPrice(property: Property): string {
     return this.getFormattedPrice(property);
+  }
+
+  /** The card shows a monthly rent (not a sale price): the template adds the period. */
+  isMonthlyPrice(property: Property): boolean {
+    return isMonthlyRentPrice(property);
   }
 
   getFormattedPrice(property: Property): string {
