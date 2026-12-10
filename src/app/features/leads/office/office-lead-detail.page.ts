@@ -117,6 +117,7 @@ export function whatsappUrl(phone: string): string {
             <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="applyStatus()" data-testid="lead-apply-status">{{ 'LEADS.DETAIL.APPLY' | translate }}</button>
           </div>
 
+          @if (l.status === 'Completed' || l.status === 'ClosedNoResult') { <p class="meta" data-testid="lead-reopen-hint">{{ 'LEADS.DETAIL.STATUS_HINT' | translate }}</p> }
           <div class="field" style="margin-top:.6rem">
             <label for="lead-note">{{ 'LEADS.DETAIL.NOTE' | translate }}</label>
             <textarea id="lead-note" rows="3" maxlength="2000" [ngModel]="note()" (ngModelChange)="note.set($event)" [placeholder]="'LEADS.DETAIL.NOTE_PH' | translate" data-testid="lead-note"></textarea>
@@ -136,7 +137,12 @@ export function whatsappUrl(phone: string): string {
             <h2 style="margin-top:1rem">{{ 'LEADS.DETAIL.HISTORY' | translate }}</h2>
             <ul class="notes">
               @for (h of l.history; track h.at) {
-                <li>{{ 'LEADS.STATUS.' + h.from | translate }} → {{ 'LEADS.STATUS.' + h.to | translate }}<small>{{ h.at | localDate: 'medium' }}</small></li>
+                <li data-testid="lead-history-item">
+                  @if (h.from === h.to) { <strong>{{ 'LEADS.STATUS.' + h.to | translate }}</strong> }
+                  @else { <strong>{{ 'LEADS.DETAIL.HISTORY_CHANGE' | translate: { from: ('LEADS.STATUS.' + h.from | translate), to: ('LEADS.STATUS.' + h.to | translate) } }}</strong> }
+                  @if (h.outcome && h.outcome !== 'None') { <span class="meta" style="display:block" data-testid="lead-history-outcome">{{ 'LEADS.DETAIL.HISTORY_OUTCOME' | translate }}: {{ 'LEADS.OUTCOME.' + h.outcome | translate }}</span> }
+                  <small>{{ h.at | localDate: 'medium' }}</small>
+                </li>
               }
             </ul>
           }

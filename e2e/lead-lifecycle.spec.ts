@@ -115,6 +115,27 @@ test.describe('request lifecycle (isolated local stack)', () => {
     await page.getByRole('button', { name: 'Decline' }).click({ timeout: 2000 }).catch(() => undefined); // the measurement-consent card would cover the page in the picture
     await page.screenshot({ path: 'test-results/lead-e2e-office-detail.png', fullPage: true });
 
+    // The office works the request in the browser: a contact attempt with its result, then completed, then back to follow-up.
+    // Going back from Completed is allowed and withdraws the customer's confirmation request (nobody else reported completion).
+    const apply = async (status: string, outcome: string): Promise<void> => {
+      await page.locator('[data-testid="lead-status-select"]').selectOption(status);
+      await page.locator('#lead-outcome-select').selectOption(outcome);
+      await page.locator('[data-testid="lead-apply-status"]').click();
+    };
+    await apply('Contacted', 'NoAnswer');
+    await expect(page.locator('[data-testid="lead-status"]')).toContainText(/Contacted/i);
+    await apply('Contacted', 'Reached');
+    await apply('Completed', 'None');
+    await expect(page.locator('[data-testid="lead-reopen-hint"]')).toBeVisible();
+    await apply('InProgress', 'ViewingArranged');
+    await expect(page.locator('[data-testid="lead-status"]')).toContainText(/In progress/i);
+    await expect(page.locator('[data-testid="lead-reopen-hint"]')).toHaveCount(0);
+    const historyItems = page.locator('[data-testid="lead-history-item"]');
+    await expect(historyItems).toHaveCount(5);
+    await expect(page.locator('[data-testid="lead-history-outcome"]')).toHaveCount(3); // opening and the move to Completed carried no result
+    await expect(historyItems.first()).not.toContainText('→');
+    await page.screenshot({ path: 'test-results/lead-e2e-office-history.png', fullPage: true });
+
     const done = await request.post(`${LOCAL_API}/api/office-leads/${mine!.assignmentId}/status`, { headers: api(accounts.owner.token), data: { status: 'Completed' } });
     expect(done.ok()).toBeTruthy();
 
