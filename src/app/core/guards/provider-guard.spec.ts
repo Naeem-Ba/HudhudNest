@@ -5,6 +5,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom, isObservable, of, throwError } from 'rxjs';
 import { ProviderGuard } from './provider-guard';
 import { AuthService } from '../auth/auth.service';
@@ -15,14 +17,18 @@ describe('ProviderGuard', () => {
   let providerApiSpy: jasmine.SpyObj<ServiceProviderService>;
 
   function setup(accessToken: string | null): void {
-    authServiceSpy = jasmine.createSpyObj('AuthService', ['restoreSession', 'getAccessToken']);
+    localStorage.removeItem('hudhudnest-session-hint');
+    authServiceSpy = jasmine.createSpyObj('AuthService', ['restoreSession', 'validateSession', 'getAccessToken', 'hasFreshAccessToken']);
     authServiceSpy.getAccessToken.and.returnValue(accessToken);
+    authServiceSpy.hasFreshAccessToken.and.returnValue(accessToken !== null);
 
     providerApiSpy = jasmine.createSpyObj('ServiceProviderService', ['getMine']);
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: AuthService, useValue: authServiceSpy },
         { provide: ServiceProviderService, useValue: providerApiSpy }
       ]
@@ -42,7 +48,7 @@ describe('ProviderGuard', () => {
     expect(result).toBeInstanceOf(UrlTree);
     expect((result as UrlTree).toString()).toContain('/auth/login');
     expect((result as UrlTree).queryParams['returnUrl']).toBe('/provider/dashboard');
-    expect(authServiceSpy.restoreSession).toHaveBeenCalled();
+    expect(authServiceSpy.validateSession).toHaveBeenCalled();
     expect(providerApiSpy.getMine).not.toHaveBeenCalled();
   });
 

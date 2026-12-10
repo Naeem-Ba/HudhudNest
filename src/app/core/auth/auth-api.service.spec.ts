@@ -54,6 +54,22 @@ describe('AuthApiService.resendConfirmationEmail', () => {
     req.flush({ message: 'ok', userId: 'u1' });
   });
 
+  it('✅ logout sends the device push token with the sign-out so the server unbinds it', () => {
+    service.logout('fcm-device-1').subscribe();
+
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
+    expect(req.request.body).toEqual({ pushToken: 'fcm-device-1' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('✅ logout without a push token (web) sends an empty body as before', () => {
+    service.logout().subscribe();
+
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
+    expect(req.request.body).toEqual({});
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
   it('✅ يرسل لغة الصفحة الحالية ليصل البريد بها', () => {
     document.documentElement.lang = 'de';
 

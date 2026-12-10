@@ -26,6 +26,12 @@ export interface AuthTokenResponse {
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
   private accessToken: string | null = null;
+  /**
+   * When the access token stops being usable, on THIS device's clock: now + the server's own `expiresIn`.
+   * The `exp` claim is on the server's clock, so a phone whose clock runs ahead used to see every fresh token as
+   * already expired. Null when the server gave no lifetime (the claim is then the only source).
+   */
+  private accessExpiresAtMs: number | null = null;
 
   storeTokens(response: AuthTokenResponse): void {
     const accessToken =
@@ -34,6 +40,8 @@ export class TokenStorageService {
 
     if (accessToken) {
       this.accessToken = accessToken;
+      const lifetime = Number(response?.expiresIn ?? response?.ExpiresIn ?? 0);
+      this.accessExpiresAtMs = Number.isFinite(lifetime) && lifetime > 0 ? Date.now() + lifetime * 1000 : null;
       // Every sign-in path stores its token here, so this is the one place that knows a session exists.
       writeSessionHint('yes');
     }
@@ -41,6 +49,7 @@ export class TokenStorageService {
 
   setAccessToken(token: string | null): void {
     this.accessToken = token;
+    this.accessExpiresAtMs = null;
     if (token) {
       writeSessionHint('yes');
     }
@@ -50,8 +59,17 @@ export class TokenStorageService {
     return this.accessToken;
   }
 
+  /**
+   * Device-clock expiry recorded from the server's `expiresIn`, or null when unknown. Callers fall back to the
+   * token's `exp` claim in that case.
+   */
+  getAccessExpiresAtMs(): number | null {
+    return this.accessExpiresAtMs;
+  }
+
   clear(): void {
     this.accessToken = null;
+    this.accessExpiresAtMs = null;
 
     // Defensive cleanup only: nothing writes these keys any more, but a browser that still
     // holds a value from before this migration must not keep offering it up indefinitely.

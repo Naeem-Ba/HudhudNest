@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, UrlTree } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
-import { AuthService } from '../auth/auth.service';
+import { catchError, map, of, switchMap } from 'rxjs';
+import { ensureSession } from '../auth/ensure-session';
 import { ServiceProviderService } from '../api/service-provider.service';
 
 /**
@@ -12,22 +12,23 @@ import { ServiceProviderService } from '../api/service-provider.service';
  * banner) ليتقدّم بطلب الانضمام من هناك.
  */
 export const ProviderGuard: CanActivateFn = (_route, state) => {
-  const auth = inject(AuthService);
   const providerApi = inject(ServiceProviderService);
   const router = inject(Router);
 
-  auth.restoreSession();
-
-  if (!auth.getAccessToken()) {
-    return router.createUrlTree(['/auth/login'], {
-      queryParams: {
-        returnUrl: state.url
+  return ensureSession().pipe(
+    switchMap(signedIn => {
+      if (!signedIn) {
+        return of(router.createUrlTree(['/auth/login'], {
+          queryParams: {
+            returnUrl: state.url
+          }
+        }));
       }
-    });
-  }
 
-  return providerApi.getMine().pipe(
-    map((provider): true | UrlTree => (provider ? true : router.createUrlTree(['/my-services']))),
-    catchError(() => of(router.createUrlTree(['/my-services'])))
+      return providerApi.getMine().pipe(
+        map((provider): true | UrlTree => (provider ? true : router.createUrlTree(['/my-services']))),
+        catchError(() => of(router.createUrlTree(['/my-services'])))
+      );
+    })
   );
 };

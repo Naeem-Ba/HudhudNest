@@ -94,7 +94,7 @@ describe('NavbarComponent (Phase 6)', () => {
         { provide: NotificationsApiService, useValue: { unreadCount: signal(0) } },
         { provide: LanguageService, useValue: { currentLang$: of('ar'), use: () => undefined } },
         { provide: PreferencesService, useValue: { setLanguage: () => of(void 0) } },
-        { provide: PushRegistrationService, useValue: { revoke: () => of(void 0) } },
+        { provide: PushRegistrationService, useValue: { tokenForLogout: () => Promise.resolve('fcm-nav') } },
         {
           provide: UrlService,
           useValue: { buildWithCacheBuster: (p?: string) => (p ? `${p}?t=1` : null) }

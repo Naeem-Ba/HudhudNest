@@ -103,8 +103,11 @@ export class AuthApiService {
    * whatever the refresh_token cookie currently holds server-side, not just clearing local
    * state. The backend clears the cookie itself once this call reaches it.
    */
-  logout(): Observable<void> {
-    return this.api.post<void>('/auth/logout', {}).pipe(
+  logout(pushToken?: string | null): Observable<void> {
+    // The device's push token travels with the sign-out so the server ends the session and the device's
+    // notifications in one step, even when the access token has expired or the separate unbind call would fail.
+    const body = pushToken ? { pushToken } : {};
+    return this.api.post<void>('/auth/logout', body).pipe(
       catchError(() => of(void 0)),
       finalize(() => this.tokenStorage.clear()),
       map(() => void 0)

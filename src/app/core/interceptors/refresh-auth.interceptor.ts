@@ -196,6 +196,11 @@ function clearAndRedirect(
 
   tokenStorage.clear();
   csrfTokenService.clear();
+  // A refresh that failed with a session errorCode means a session that existed is over (a guest's missing cookie
+  // has none): the device must stop receiving that account's notifications.
+  if (readRefreshErrorCode(refreshError)) {
+    authService.notifySessionEnded();
+  }
 
   if (
     currentRouteRequiresAuth(router) &&
@@ -221,7 +226,7 @@ function clearAndRedirect(
  * the ambient refresh_token cookie makes the backend require X-XSRF-TOKEN on this call, so
  * it is fetched (if not already cached) and attached by hand here.
  */
-function requestNewAccessToken(
+export function requestNewAccessToken(
   httpBackend: HttpBackend,
   tokenStorage: TokenStorageService,
   router: Router,
