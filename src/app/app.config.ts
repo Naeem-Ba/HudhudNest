@@ -176,6 +176,7 @@ export function restoreSession(
 
       const errorCode = readRefreshErrorCode(error);
       if (errorCode) {
+        authService.notifySessionEnded();
         authService.notifySessionExpired(sessionEndReason(error));
       }
     } finally {

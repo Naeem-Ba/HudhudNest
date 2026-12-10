@@ -2,7 +2,7 @@ import { HttpContext } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 import { BackendApiService } from '../api/backend-api.service';
 import { AuthService } from '../auth/auth.service';
@@ -14,6 +14,7 @@ describe('PushRegistrationService', () => {
   let api: jasmine.SpyObj<BackendApiService>;
   let native: jasmine.SpyObj<PushNativeGateway>;
   let loggedIn: BehaviorSubject<boolean>;
+  let sessionEnded: Subject<void>;
   let tapped: ((data: Record<string, string>) => void) | undefined;
   let refreshed: ((token: string) => void) | undefined;
   let router: jasmine.SpyObj<Router>;
@@ -39,12 +40,13 @@ describe('PushRegistrationService', () => {
     router = jasmine.createSpyObj<Router>('Router', ['navigateByUrl', 'navigate']);
     router.navigate.and.resolveTo(true);
     loggedIn = new BehaviorSubject<boolean>(false);
+    sessionEnded = new Subject<void>();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: BackendApiService, useValue: api },
         { provide: PushNativeGateway, useValue: native },
-        { provide: AuthService, useValue: { isLoggedIn$: loggedIn.asObservable() } },
+        { provide: AuthService, useValue: { isLoggedIn$: loggedIn.asObservable(), sessionEnded$: sessionEnded.asObservable() } },
         { provide: Router, useValue: router },
         { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
@@ -212,41 +214,62 @@ describe('PushRegistrationService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/messages']);
   });
 
-  it('revokes the token on the server and on the device at sign-out', async () => {
+  it('hands the registered token to the sign-out request', async () => {
+    const service = TestBed.inject(PushRegistrationService);
+    service.start();
+    loggedIn.next(true);
+    await flush();
+
+    expect(await service.tokenForLogout()).toBe('fcm-token-1');
+    // The unbind rides on POST /auth/logout now: no separate call.
+    expect(api.post).not.toHaveBeenCalledWith('/devices/push-token/revoke', jasmine.anything(), jasmine.anything());
+  });
+
+  it('asks the OS for the token when this run never registered one (cold start, offline registration)', async () => {
+    native.getToken.and.resolveTo('fcm-from-os');
+    const service = TestBed.inject(PushRegistrationService);
+
+    expect(await service.tokenForLogout()).toBe('fcm-from-os');
+  });
+
+  it('never blocks sign-out when the OS cannot give a token', async () => {
+    native.getToken.and.rejectWith(new Error('no play services'));
+    const service = TestBed.inject(PushRegistrationService);
+
+    expect(await service.tokenForLogout()).toBeNull();
+  });
+
+  it('has no token to give on the web', async () => {
+    native.isNativePlatform.and.returnValue(false);
+    const service = TestBed.inject(PushRegistrationService);
+
+    expect(await service.tokenForLogout()).toBeNull();
+    expect(native.getToken).not.toHaveBeenCalled();
+  });
+
+  it('deletes the device\'s FCM token whenever a session ends, even with no connection', async () => {
     const service = TestBed.inject(PushRegistrationService);
     service.start();
     loggedIn.next(true);
     await flush();
     api.post.calls.reset();
 
-    await new Promise<void>(resolve => service.revoke().subscribe({ complete: resolve }));
-
-    expect(api.post).toHaveBeenCalledWith(
-      '/devices/push-token/revoke',
-      { token: 'fcm-token-1' },
-      jasmine.objectContaining({ context: jasmine.any(HttpContext) })
-    );
-    expect(native.deleteToken).toHaveBeenCalled();
-  });
-
-  it('never blocks sign-out when the revoke call fails', async () => {
-    const service = TestBed.inject(PushRegistrationService);
-    service.start();
-    loggedIn.next(true);
+    sessionEnded.next();
     await flush();
-    api.post.and.returnValue(throwError(() => new Error('offline')));
-    let completed = false;
 
-    await new Promise<void>(resolve => service.revoke().subscribe({ complete: () => { completed = true; resolve(); } }));
-
-    expect(completed).toBeTrue();
+    expect(native.deleteToken).toHaveBeenCalledTimes(1);
+    expect(api.post).not.toHaveBeenCalled();
+    // The next sign-in must register a fresh token instead of resending the deleted one.
+    expect(await service.tokenForLogout()).toBe('fcm-token-1'); // falls back to the OS, which mints a new one
   });
 
-  it('does not call the API on revoke when nothing was registered', async () => {
-    const service = TestBed.inject(PushRegistrationService);
+  it('survives a plugin failure when the session ends', async () => {
+    native.deleteToken.and.rejectWith(new Error('plugin unavailable'));
+    TestBed.inject(PushRegistrationService).start();
 
-    await new Promise<void>(resolve => service.revoke().subscribe({ complete: resolve }));
+    sessionEnded.next();
+    await flush();
 
-    expect(api.post).not.toHaveBeenCalled();
+    expect(native.deleteToken).toHaveBeenCalled();
   });
 });

@@ -2,7 +2,6 @@ import { HttpContext } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, defer, from, of, switchMap } from 'rxjs';
 
 import { BackendApiService } from '../api/backend-api.service';
 import { SKIP_ERROR_TOAST } from '../interceptors/api-error.interceptor';
@@ -16,9 +15,9 @@ import { routeForNotification } from '../models/notification-route';
  *    POST /devices/push-token (re-sent whenever the OS rotates the token). The system permission
  *    dialog is NOT shown at sign-in, when the person has no reason yet to say yes: it is shown when they
  *    press "turn on notifications" (see PushOptInComponent on the notifications page), which calls enable();
- *  - signing out: revoke the token on the server BEFORE the session ends, so a notification meant
- *    for the account that just left cannot ring on this phone. If the session simply expires, the
- *    next account that signs in on the phone takes the token over (the API re-binds it to them).
+ *  - signing out: the push token is sent with POST /auth/logout (tokenForLogout), so the server unbinds this device in the
+ *    same call that ends the session; the FCM token is then deleted locally. The same local deletion happens whenever the
+ *    server ends the session (AuthService.sessionEnded$), and the API stops sending to accounts without a live session.
  * On the web nothing happens: web users get the in-app (SignalR) notifications.
  * Push is a convenience: every failure here is silent and never blocks sign-in or sign-out.
  */
@@ -45,6 +44,8 @@ export class PushRegistrationService {
       return;
     }
     this.started = true;
+
+    this.auth.sessionEnded$.subscribe(() => void this.releaseLocalDevice());
 
     this.auth.isLoggedIn$.subscribe(loggedIn => {
       if (loggedIn) {
@@ -73,21 +74,39 @@ export class PushRegistrationService {
     }
   }
 
-  /** Call before ending the session; completes even when the server or the plugin fails. */
-  revoke(): Observable<void> {
-    return defer(() => {
-      const token = this.currentToken;
-      if (!token) {
-        return of(void 0);
-      }
+  /**
+   * The push token to hand to POST /auth/logout, so the server unbinds this device in the same call that ends the
+   * session. Prefers the token this run already registered; when there is none (cold start, registration still
+   * pending or failed offline) it asks the OS, because the row may well be bound server-side from an earlier run.
+   * Never fails: null means "nothing to unbind".
+   */
+  async tokenForLogout(): Promise<string | null> {
+    if (this.currentToken) {
+      return this.currentToken;
+    }
+    if (!this.native.isNativePlatform() || !this.native.platform()) {
+      return null;
+    }
+    try {
+      return await this.native.getToken();
+    } catch {
+      return null;
+    }
+  }
 
-      this.currentToken = null;
-      return this.api.post<void>('/devices/push-token/revoke', { token }, { context: SILENT }).pipe(
-        switchMap(() => from(this.native.deleteToken().catch(() => undefined))),
-        switchMap(() => of(void 0)),
-        catchError(() => of(void 0))
-      );
-    });
+  /**
+   * Makes this install stop being addressable: the FCM token is deleted at the provider (a new one is minted the
+   * next time an account registers). Runs whenever a session ends, signed out by the person or ended by the server,
+   * and whether or not the server could be reached: the server-side unbind needs a connection, this does not.
+   * Notifications already handed to FCM before this point can still arrive; nothing can recall those.
+   */
+  private async releaseLocalDevice(): Promise<void> {
+    this.currentToken = null;
+    try {
+      await this.native.deleteToken();
+    } catch {
+      // Plugin unavailable: nothing was registered from here.
+    }
   }
 
   /** Registers silently when the permission is already granted; otherwise only records where it stands. */

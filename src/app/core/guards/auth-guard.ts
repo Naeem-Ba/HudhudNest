@@ -1,31 +1,22 @@
-// =====================================================================
-// ✅ FIX #5 – auth-guard.ts
-// المشكلة: كان يتحقق من وجود التوكن فقط، دون التحقق من صلاحيته
-// الحل: استدعاء validateSession() التي تتحقق من تاريخ انتهاء الصلاحية
-// =====================================================================
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, UrlTree } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
+import { map } from 'rxjs';
 
-export const AuthGuard: CanActivateFn = (_route, state): boolean | UrlTree => {
-  const auth   = inject(AuthService);
+import { ensureSession } from '../auth/ensure-session';
+
+/**
+ * Lets a signed-in person through. An expired in-memory access token is renewed from the refresh cookie first
+ * (see ensureSession); only a session the server says is over, or a visitor with none, goes to the login page.
+ */
+export const AuthGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
 
-  // ✅ validateSession() تتحقق من:
-  //    1. وجود التوكن في الذاكرة
-  //    2. صحة صيغة JWT
-  //    3. عدم انتهاء صلاحيته (exp claim)
-  auth.validateSession();
-
-  // بعد validateSession()، إذا انتهت الصلاحية يُمسح التوكن تلقائياً
-  const isLoggedIn = auth.getAccessToken() !== null;
-
-  if (isLoggedIn) {
-    return true;
-  }
-
-  // ✅ حفظ الرابط الأصلي للعودة إليه بعد تسجيل الدخول
-  return router.createUrlTree(['/auth/login'], {
-    queryParams: { returnUrl: state.url }
-  });
+  return ensureSession().pipe(
+    map((signedIn): boolean | UrlTree =>
+      signedIn
+        ? true
+        // The original link is kept so the person returns to it after signing in.
+        : router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } })
+    )
+  );
 };

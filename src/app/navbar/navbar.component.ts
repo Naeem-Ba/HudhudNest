@@ -13,7 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, catchError, combineLatest, debounceTime, distinctUntilChanged, filter, fromEvent, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, combineLatest, debounceTime, distinctUntilChanged, filter, from, fromEvent, map, of, switchMap } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AuthService, AuthenticatedUser } from '../core/auth/auth.service';
@@ -599,8 +599,9 @@ export class NavbarComponent implements OnInit, AfterViewInit {
   logout(): void {
     this.closeAllMenus();
 
-    // Push address first (it needs the live session), then the session itself.
-    this.push.revoke().pipe(switchMap(() => this.auth.logout())).subscribe({
+    // The push token goes with the sign-out request: the server ends the session and unbinds this device together,
+    // and the local FCM token is deleted whatever the answer (PushRegistrationService listens to sessionEnded$).
+    from(this.push.tokenForLogout()).pipe(switchMap(token => this.auth.logout(token))).subscribe({
       next: () => void this.router.navigateByUrl('/home'),
       error: () => void this.router.navigateByUrl('/home')
     });
