@@ -2461,7 +2461,20 @@
       "CANCELLATION_TERMS": "شروط الإلغاء من المضيف",
       "HOST_TITLE": "مقدَّم الإعلان",
       "HOST_VIEW": "عرض صفحة المكتب",
-      "PER_EXTRA_GUEST_NIGHT": "للضيف الإضافي في الليلة"
+      "PER_EXTRA_GUEST_NIGHT": "للضيف الإضافي في الليلة",
+      "PRICE_FROM": "ابتداءً من",
+      "PRICE_VARIES": "تتغير الأسعار في بعض التواريخ؛ يظهر الإجمالي بعد اختيار التواريخ.",
+      "MIN_NIGHTS_SEASONAL": "يسري حد أدنى أطول للإقامة في بعض الفترات؛ يظهر بعد اختيار التواريخ.",
+      "MIN_NIGHTS_FROM_DATE": "الحد الأدنى للإقامة ابتداءً من تاريخ الوصول هذا هو {{nights}} ليلة/ليالٍ.",
+      "POOL_TITLE": "المسبح",
+      "POOL_PRIVATE": "مسبح خاص",
+      "POOL_SHARED": "مسبح مشترك",
+      "POOL_INDOOR": "داخلي",
+      "POOL_OUTDOOR": "خارجي",
+      "POOL_SEASONAL": "موسمي",
+      "POOL_ALL_YEAR": "متاح طوال العام",
+      "POOL_HEATED": "مُدفأ",
+      "POOL_NOT_HEATED": "غير مُدفأ"
     },
     "BOOKINGS": {
       "EYEBROW": "الإقامة القصيرة",

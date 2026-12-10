@@ -17,6 +17,7 @@ import { ReviewService } from '../../core/api/review.service';
 import { ListingTranslationService } from '../../core/api/listing-translation.service';
 import { ListingViewTrackingService } from '../../core/listing-views/listing-view-tracking.service';
 import { PropertyMetaService } from '../../core/sharing/property-meta.service';
+import { LanguageService, LangCode } from '../../core/services/language.service';
 import { Property } from '../../core/models/property.model';
 
 const sale = {
@@ -50,13 +51,17 @@ describe('PropertyDetailPage (rendered)', () => {
     translate.setTranslation('ar', ar as never);
     translate.setTranslation('de', de as never);
     translate.setTranslation('tr', tr as never);
-    translate.use(lang);
+    // The language service decides the language (and the page direction); using TranslateService directly
+    // lets it fall back to the device language the first time a localised pipe creates it.
+    TestBed.inject(LanguageService).use(lang as LangCode, 'ephemeral');
     const fixture = TestBed.createComponent(PropertyDetailPage);
     fixture.detectChanges();
     await new Promise(resolve => setTimeout(resolve, 20));
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  afterEach(() => TestBed.inject(LanguageService).use('en', 'ephemeral'));
 
   const txt = (el: HTMLElement, sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
 

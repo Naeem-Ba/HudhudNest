@@ -17,7 +17,11 @@ export function primaryListingPrice(listing: {
  * Formats an amount WITH its currency (Intl prints the symbol), so callers must not append the
  * currency code again — doing so rendered "US$1,451 USD".
  */
-export function formatListingPrice(value: number | null | undefined, currencyCode: string | null | undefined): string {
+export function formatListingPrice(
+  value: number | null | undefined,
+  currencyCode: string | null | undefined,
+  maximumFractionDigits = 0
+): string {
   if (!value) return '—';
 
   const currency = currencyCode || 'SYP';
@@ -26,7 +30,8 @@ export function formatListingPrice(value: number | null | undefined, currencyCod
     return new Intl.NumberFormat(uiNumberLocale(), {
       style: 'currency',
       currency,
-      maximumFractionDigits: 0
+      maximumFractionDigits,
+      minimumFractionDigits: 0
     }).format(value);
   } catch {
     return `${value.toLocaleString(uiNumberLocale())} ${currency}`;

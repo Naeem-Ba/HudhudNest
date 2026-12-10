@@ -2461,7 +2461,20 @@
       "CANCELLATION_TERMS": "Ev sahibinin iptal koşulları",
       "HOST_TITLE": "İlan sahibi",
       "HOST_VIEW": "Ofis sayfasını görüntüle",
-      "PER_EXTRA_GUEST_NIGHT": "fazladan misafir başına, gecelik"
+      "PER_EXTRA_GUEST_NIGHT": "fazladan misafir başına, gecelik",
+      "PRICE_FROM": "Başlangıç",
+      "PRICE_VARIES": "Bazı tarihlerde fiyat değişir; toplam, tarihleri seçince gösterilir.",
+      "MIN_NIGHTS_SEASONAL": "Bazı dönemlerde daha uzun bir en az konaklama süresi geçerlidir; tarihleri seçince gösterilir.",
+      "MIN_NIGHTS_FROM_DATE": "Bu giriş tarihinden itibaren en az konaklama {{nights}} gecedir.",
+      "POOL_TITLE": "Havuz",
+      "POOL_PRIVATE": "Özel havuz",
+      "POOL_SHARED": "Ortak havuz",
+      "POOL_INDOOR": "Kapalı",
+      "POOL_OUTDOOR": "Açık",
+      "POOL_SEASONAL": "Mevsimlik",
+      "POOL_ALL_YEAR": "Yıl boyu açık",
+      "POOL_HEATED": "Isıtmalı",
+      "POOL_NOT_HEATED": "Isıtmasız"
     },
     "BOOKINGS": {
       "EYEBROW": "Günlük kiralık",

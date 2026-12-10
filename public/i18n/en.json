@@ -2461,7 +2461,20 @@
       "CANCELLATION_TERMS": "The host’s cancellation terms",
       "HOST_TITLE": "Offered by",
       "HOST_VIEW": "View office page",
-      "PER_EXTRA_GUEST_NIGHT": "per extra guest, per night"
+      "PER_EXTRA_GUEST_NIGHT": "per extra guest, per night",
+      "PRICE_FROM": "From",
+      "PRICE_VARIES": "Prices change on some dates; the total is shown once you choose your dates.",
+      "MIN_NIGHTS_SEASONAL": "A longer minimum stay applies in some periods; it is shown once you choose your dates.",
+      "MIN_NIGHTS_FROM_DATE": "The minimum stay from this check-in date is {{nights}} night(s).",
+      "POOL_TITLE": "Swimming pool",
+      "POOL_PRIVATE": "Private pool",
+      "POOL_SHARED": "Shared pool",
+      "POOL_INDOOR": "Indoor",
+      "POOL_OUTDOOR": "Outdoor",
+      "POOL_SEASONAL": "Seasonal",
+      "POOL_ALL_YEAR": "Open all year",
+      "POOL_HEATED": "Heated",
+      "POOL_NOT_HEATED": "Not heated"
     },
     "BOOKINGS": {
       "EYEBROW": "Short Stay",

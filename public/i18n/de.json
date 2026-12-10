@@ -2461,7 +2461,20 @@
       "CANCELLATION_TERMS": "Stornobedingungen des Gastgebers",
       "HOST_TITLE": "Angeboten von",
       "HOST_VIEW": "Büroseite ansehen",
-      "PER_EXTRA_GUEST_NIGHT": "pro zusätzlichem Gast und Nacht"
+      "PER_EXTRA_GUEST_NIGHT": "pro zusätzlichem Gast und Nacht",
+      "PRICE_FROM": "Ab",
+      "PRICE_VARIES": "Die Preise ändern sich an manchen Tagen; die Summe sehen Sie nach der Datumsauswahl.",
+      "MIN_NIGHTS_SEASONAL": "In manchen Zeiträumen gilt ein längerer Mindestaufenthalt; er wird nach der Datumsauswahl angezeigt.",
+      "MIN_NIGHTS_FROM_DATE": "Der Mindestaufenthalt ab diesem Anreisetag beträgt {{nights}} Nacht/Nächte.",
+      "POOL_TITLE": "Schwimmbad",
+      "POOL_PRIVATE": "Privater Pool",
+      "POOL_SHARED": "Gemeinschaftspool",
+      "POOL_INDOOR": "Innen",
+      "POOL_OUTDOOR": "Außen",
+      "POOL_SEASONAL": "Saisonal",
+      "POOL_ALL_YEAR": "Ganzjährig geöffnet",
+      "POOL_HEATED": "Beheizt",
+      "POOL_NOT_HEATED": "Nicht beheizt"
     },
     "BOOKINGS": {
       "EYEBROW": "Kurzaufenthalt",

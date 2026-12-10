@@ -39,6 +39,8 @@ import { ListingViewTrackingService } from '../../../core/listing-views/listing-
 import { ShortStayReviewsSectionComponent } from '../short-stay-reviews-section/short-stay-reviews-section.component';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe';
+import { formatListingPrice } from '../../../shared/utils/listing-price';
+import { hasLongerSeasonalMinimum, minimumNightsFor, nightlyPriceLine, defaultMinimumNights } from './short-stay-pricing-display';
 
 // حالات UnitBookingRange التي تُعتبر فعلياً "محجوزة" أمام ضيف جديد. Pending
 // مستثناة عمداً — طلبات متعددة يمكن أن تتنافس على نفس التاريخ إلى أن يختار
@@ -155,10 +157,29 @@ export class ShortStayDetailPage implements OnInit {
     return !!listing && !!userId && listing.ownerId === userId;
   });
 
-  readonly minNights = computed(() => {
+  /**
+   * The minimum stay to tell the visitor. Once the server has priced the stay, ITS number
+   * (`minimumNightsRequired`) wins; before that, the same rule applied to the dates chosen so far (hint only: the
+   * server decides). With no date yet it is the default rule, plus a note when some season asks for more.
+   * Never the highest of all seasons: that would claim a minimum the chosen dates do not have.
+   */
+  minNightsHint(): { nights: number; seasonalNote: boolean } {
     const unit = this.bookableUnit();
-    if (!unit) return 1;
-    return unit.roomType.minimumStayRules.reduce((max, rule) => Math.max(max, rule.minimumNights), 1);
+    const rules = unit?.roomType.minimumStayRules ?? [];
+    const priced = this.pricing();
+    if (priced) return { nights: priced.minimumNightsRequired, seasonalNote: false };
+    if (this.checkIn) return { nights: minimumNightsFor(rules, this.checkIn), seasonalNote: false };
+    return { nights: defaultMinimumNights(rules), seasonalNote: hasLongerSeasonalMinimum(rules) };
+  }
+
+  /** Set when the server refused the chosen dates and the listing's rules say it was the minimum stay. */
+  readonly pricingMinNights = signal<number | null>(null);
+
+  /** The nightly price at the top of the page (see nightlyPriceLine); shown to everyone, owner included. */
+  readonly priceLine = computed(() => {
+    const listing = this.listing();
+    const line = listing ? nightlyPriceLine(listing.roomTypes) : null;
+    return listing && line ? { ...line, text: formatListingPrice(line.amount, listing.currencyCode, 2) } : null;
   });
 
   ngOnInit(): void {
@@ -228,11 +249,10 @@ export class ShortStayDetailPage implements OnInit {
     const today = this.toIso(new Date());
 
     if (checkIn && checkOut && checkIn >= today && checkOut > checkIn) {
-      const nights = Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000);
-      if (nights >= this.minNights()) {
-        this.checkIn = checkIn;
-        this.checkOut = checkOut;
-      }
+      // Any valid stay is taken over: the minimum stay depends on the check-in date and the server decides it
+      // when the price is requested right after, so the page must not drop a stay the server would accept.
+      this.checkIn = checkIn;
+      this.checkOut = checkOut;
     }
 
     const guests = Math.trunc(Number(query.get('guests')));
@@ -299,18 +319,26 @@ export class ShortStayDetailPage implements OnInit {
       return;
     }
 
+    const checkIn = this.checkIn;
+    const checkOut = this.checkOut;
     this.pricingLoading.set(true);
     this.pricingError.set('');
+    this.pricingMinNights.set(null);
 
     this.bookingsApi
-      .getPricingPreview(unit.unit.id, this.checkIn, this.checkOut, this.adults, this.children, this.infants)
+      .getPricingPreview(unit.unit.id, checkIn, checkOut, this.adults, this.children, this.infants)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: breakdown => { this.pricing.set(breakdown); this.pricingLoading.set(false); },
         error: () => {
           this.pricing.set(null);
           this.pricingLoading.set(false);
-          this.pricingError.set('SHORTSTAY.DETAIL.PRICING_ERROR');
+          // The server refuses a stay shorter than the minimum of the check-in date; say so with the number
+          // instead of the generic message (the server's own sentence is Arabic only).
+          const nights = Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000);
+          const need = minimumNightsFor(unit.roomType.minimumStayRules, checkIn);
+          if (nights < need) this.pricingMinNights.set(need);
+          else this.pricingError.set('SHORTSTAY.DETAIL.PRICING_ERROR');
         }
       });
   }
