@@ -5868,7 +5868,11 @@
     "SUCCESS_CODE": "Tracking-Code",
     "SUCCESS_CODE_WARN": "Speichern Sie diesen Code jetzt. Er wird nur einmal angezeigt und ist die einzige Möglichkeit, Ihre Anfrage ohne Konto zu verfolgen. Geben Sie ihn nicht weiter.",
     "SUCCESS_CODE_DUP": "Diese Anfrage wurde bereits gesendet. Der Tracking-Code wurde beim ersten Mal angezeigt und kann nicht erneut angezeigt werden.",
-    "SUCCESS_TRACK": "Meine Anfrage verfolgen"
+    "SUCCESS_TRACK": "Meine Anfrage verfolgen",
+    "SUCCESS_REF_HELP": "Die Anfragenummer dient nur zur Identifikation Ihrer Anfrage und ist kein Geheimnis. Nennen Sie sie, wenn Sie uns kontaktieren.",
+    "SUCCESS_CODE_HELP": "Der Tracking-Code ist Ihr geheimer Schlüssel, um Ihre Anfrage zu verfolgen und ihr Ergebnis auf der Website zu bestätigen. Er gilt zusammen mit der Anfragenummer oben. Schickt HudhudNest Ihnen später eine E-Mail, öffnet der Link darin Ihre Anfrage ohne den Code.",
+    "SUCCESS_NO_CODE": "Für diese Anfrage gibt es keinen Tracking-Code, sie kann ohne Konto nicht auf der Website verfolgt werden. Das Büro meldet sich direkt bei Ihnen. Haben Sie sie angemeldet gesendet, finden Sie sie unter",
+    "SUCCESS_MY_REQUESTS": "Meine Anfragen"
   },
   "LEADS": {
     "YES": "Ja",
@@ -6221,7 +6225,8 @@
       "LIMIT": "Zu viele Versuche. Bitte warten Sie einige Minuten.",
       "NOT_AVAILABLE": "Diese Antwort ist für Ihre Anfrage gerade nicht verfügbar. Laden Sie die Seite neu.",
       "NETWORK": "Keine Verbindung. Prüfen Sie Ihr Internet und versuchen Sie es erneut.",
-      "UNKNOWN": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut."
+      "UNKNOWN": "Etwas ist schiefgegangen. Bitte versuchen Sie es erneut.",
+      "LINK_INVALID": "Der Link in der E-Mail ist abgelaufen oder ungültig. Geben Sie stattdessen Anfragenummer und Tracking-Code ein."
     },
     "TRACK": {
       "TITLE": "Ihre Anfrage verfolgen",
@@ -6232,7 +6237,9 @@
       "SUBMIT": "Meine Anfrage anzeigen",
       "NEW_REQUEST": "Neue Anfrage senden",
       "SENT_ON": "Gesendet am {{date}}",
-      "FORGET": "Code vergessen und verlassen"
+      "FORGET": "Code vergessen und verlassen",
+      "OPENING": "Ihre Anfrage wird geöffnet …",
+      "HELP": "Die Anfragenummer (beginnt mit HN-) und der Tracking-Code (16 Zeichen) wurden Ihnen nach dem Senden angezeigt; der Code kann auch per E-Mail gekommen sein, falls Sie das gewählt haben. Hat HudhudNest Ihnen wegen Ihrer Anfrage eine E-Mail geschickt, öffnen Sie stattdessen den Link darin: Den Code brauchen Sie dann nicht."
     },
     "MY": {
       "TITLE": "Meine Anfragen",

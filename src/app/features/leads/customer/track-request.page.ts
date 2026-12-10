@@ -26,8 +26,11 @@ import { LeadAnswer, LeadCustomerStatusComponent } from './lead-customer-status.
         <p>{{ 'CUSTOMER_LEADS.TRACK.SUBTITLE' | translate }}</p>
       </header>
 
-      @if (!view()) {
+      @if (opening()) { <p class="meta" role="status" data-testid="track-opening">{{ 'CUSTOMER_LEADS.TRACK.OPENING' | translate }}</p> }
+
+      @if (!view() && !opening()) {
         <form class="card" (ngSubmit)="lookup()" autocomplete="off" data-testid="track-form">
+          <p class="meta" data-testid="track-help">{{ 'CUSTOMER_LEADS.TRACK.HELP' | translate }}</p>
           <div class="field">
             <label for="track-ref">{{ 'CUSTOMER_LEADS.TRACK.REF' | translate }}</label>
             <input id="track-ref" name="ref" dir="ltr" maxlength="32" autocapitalize="characters" spellcheck="false" autocomplete="off"
@@ -68,13 +71,39 @@ export class TrackRequestPage implements OnInit {
   readonly view = signal<PublicLeadTracking | null>(null);
   readonly busy = signal(false);
   readonly failure = signal<string | null>(null);
+  /** True while a request is opened straight from the link in an e-mail. */
+  readonly opening = signal(false);
+  /** The signed token from the e-mailed link (after '#', so no server ever receives it). Kept in memory only. */
+  private linkToken = '';
 
   ngOnInit(): void {
     // Only the reference number (not a secret) may come from the address bar, e.g. from a link on the success page.
     const ref = this.route.snapshot.queryParamMap?.get('ref');
     if (ref && ref.length <= 32) this.reference.set(ref.trim().toUpperCase());
     this.destroyRef.onDestroy(() => this.forget());
+    this.openFromLink();
   }
+
+  /**
+   * The e-mail link looks like /request/track?ref=HN-XXXX#k=<token>. The token proves the link was sent to the visitor's address,
+   * so the request opens with no code to type. It is removed from the address bar at once (history, copies of the URL) and never
+   * stored; a link that expired or was altered falls back to the form with a plain explanation.
+   */
+  private openFromLink(): void {
+    if (typeof window === 'undefined') return;
+    const match = /(?:^#|&)k=([A-Za-z0-9._-]{8,64})/.exec(window.location.hash);
+    if (!match) return;
+    this.linkToken = match[1] ?? '';
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    if (this.reference().length < 4) { this.linkToken = ''; return; }
+    this.opening.set(true);
+    this.leads.track(this.reference(), this.linkToken).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: v => { this.opening.set(false); this.view.set(v); },
+      error: () => { this.opening.set(false); this.linkToken = ''; this.failure.set('LINK_INVALID'); }
+    });
+  }
+
+  private credential(): string { return this.linkToken || this.code().trim(); }
 
   canSubmit(): boolean { return this.reference().trim().length >= 4 && this.code().trim().length >= 12; }
 
@@ -82,7 +111,7 @@ export class TrackRequestPage implements OnInit {
     if (this.busy() || !this.canSubmit()) return;
     this.busy.set(true);
     this.failure.set(null);
-    this.leads.track(this.reference().trim(), this.code().trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.leads.track(this.reference().trim(), this.credential()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: v => { this.busy.set(false); this.view.set(v); },
       error: err => { this.busy.set(false); this.failure.set(toKey(classifyTrackFailure(err))); }
     });
@@ -92,13 +121,14 @@ export class TrackRequestPage implements OnInit {
     if (this.busy()) return;
     this.busy.set(true);
     this.failure.set(null);
-    this.leads.answer(this.reference().trim(), this.code().trim(), a.action, a.note).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.leads.answer(this.reference().trim(), this.credential(), a.action, a.note).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: v => { this.busy.set(false); this.view.set(v); },
       error: err => { this.busy.set(false); this.failure.set(toKey(classifyTrackFailure(err))); }
     });
   }
 
   forget(): void {
+    this.linkToken = '';
     this.code.set('');
     this.view.set(null);
     this.failure.set(null);

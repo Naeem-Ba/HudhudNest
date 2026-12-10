@@ -203,6 +203,20 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
     const link = q<HTMLAnchorElement>(f, '[data-testid="request-track-link"]')!;
     expect(link.getAttribute('href')).toContain('ref=HN-ABCD2345');
     expect(link.getAttribute('href')).not.toContain('ABCD-EFGH');
+    // It explains what the reference and the code are for.
+    expect(q(f, '[data-testid="request-ref-help"]')).not.toBeNull();
+    expect(q(f, '[data-testid="request-code-help"]')).not.toBeNull();
+  });
+
+  it('when no code was issued, says so plainly and offers no tracking link that would ask for a code the visitor never had', async () => {
+    submit.and.returnValue(of({ referenceCode: 'HN-ABCD2345', duplicate: false, trackingCode: null }));
+    const f = await create();
+    fillValid(f.componentInstance);
+    f.componentInstance.submit();
+    f.detectChanges();
+    expect(q(f, '[data-testid="request-reference"]')?.textContent).toContain('HN-ABCD2345');
+    expect(q(f, '[data-testid="request-no-code"]')).not.toBeNull();
+    expect(q(f, '[data-testid="request-track-link"]')).toBeNull();
   });
 
   it('says the code cannot be shown again for a repeated form, and shows no code when the server issued none', async () => {

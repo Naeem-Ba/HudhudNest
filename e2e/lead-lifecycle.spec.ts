@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 /**
@@ -83,6 +84,27 @@ test.describe('request lifecycle (isolated local stack)', () => {
     expect(page.url()).not.toContain(code);
     await page.screenshot({ path: 'test-results/lead-e2e-2-tracking.png', fullPage: true });
     const stateBefore = await page.locator('[data-testid="lead-state"]').innerText();
+
+    // The link in an e-mail opens the request with no code to type (signed token after '#'). The mail itself needs a real provider, so
+    // this signs the same token the server would put in the link, with the key the local API was started with.
+    const linkKey = process.env['E2E_TRACKING_KEY'];
+    if (linkKey) {
+      const expires = Math.floor(Date.now() / 1000) + 45 * 86400;
+      const signature = createHmac('sha256', linkKey).update(`lead-link:v1:${reference}:${expires}`).digest('base64url');
+      const linkPage = await page.context().newPage();
+      await forwardApi(linkPage);
+      await linkPage.goto(`/request/track?ref=${reference}#k=k1.${expires}.${signature}`);
+      await expect(linkPage.locator('[data-testid="track-result"]')).toBeVisible();
+      expect(linkPage.url()).not.toContain(signature);
+      await linkPage.close();
+      // A link that was altered falls back to the form with a plain explanation.
+      const badPage = await page.context().newPage();
+      await forwardApi(badPage);
+      await badPage.goto(`/request/track?ref=${reference}#k=k1.${expires}.${signature.slice(0, -2)}AA`);
+      await expect(badPage.locator('[data-testid="track-error"]')).toBeVisible();
+      await expect(badPage.locator('[data-testid="track-form"]')).toBeVisible();
+      await badPage.close();
+    }
 
     // A wrong code gives the same answer as an unknown request.
     await page.reload();
