@@ -4328,6 +4328,8 @@
     }
   },
   "REFERRALS": {
+    "LOAD_MORE": "Daha fazla yükle",
+    "WAITING_CAP": "Boş yer bekleniyor: bu ayki üst sınıra ulaştınız; yer açıldığında otomatik olarak sayılır",
     "TITLE": "Arkadaşlarını davet et",
     "SUBTITLE": "Bağlantınızı paylaşın. Davet, yeni hesap gerçek bir etkinlik gösterdikten sonra sayılır.",
     "LOAD_ERROR": "Davetleriniz yüklenemedi.",

@@ -23,6 +23,8 @@ export interface RegisterRequest {
   acquisitionCampaign?: string;
   // Growth engine P5: invitation code from a "?ref=" link, sent only when one was kept.
   referralCode?: string;
+  // Id made when the code was captured; ties the sign-up to the link click in the API logs. Never personal data.
+  referralJourneyId?: string;
 }
 
 export interface RegisterResponse {
@@ -54,6 +56,9 @@ export interface ResetPasswordRequest {
 
 export interface GoogleLoginRequest {
   idToken: string;
+  // Invitation code kept from a "?ref=" link; the API uses it only if this sign-in creates a brand-new account.
+  referralCode?: string;
+  referralJourneyId?: string;
 }
 
 export interface AppleLoginRequest {
@@ -63,6 +68,9 @@ export interface AppleLoginRequest {
   lastName?: string | null;
   /** Raw (unhashed) nonce passed to AppleID.auth.init — see B-16 in RELEASE-BLOCKERS-AR.md. */
   nonce?: string | null;
+  // Invitation code kept from a "?ref=" link; the API uses it only if this sign-in creates a brand-new account.
+  referralCode?: string;
+  referralJourneyId?: string;
 }
 
 /** تسجيل الدخول برقم الهاتف + كلمة السر (بدون OTP) — راجع PhoneAuthApiService. */

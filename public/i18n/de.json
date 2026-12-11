@@ -4328,6 +4328,8 @@
     }
   },
   "REFERRALS": {
+    "LOAD_MORE": "Mehr laden",
+    "WAITING_CAP": "Wartet auf einen freien Platz: Das Monatsmaximum ist erreicht; sie zählt automatisch, sobald ein Platz frei wird",
     "TITLE": "Freunde einladen",
     "SUBTITLE": "Teilen Sie Ihren Link. Eine Einladung zählt erst, wenn das neue Konto wirklich aktiv ist.",
     "LOAD_ERROR": "Ihre Einladungen konnten nicht geladen werden.",

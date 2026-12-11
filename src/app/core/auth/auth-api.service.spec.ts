@@ -163,3 +163,66 @@ describe('AuthApiService.register — language', () => {
     req.flush({ message: 'ok', userId: 'u1' });
   });
 });
+
+// Audit findings P1-01/P1-02 (2026-12-11): every way of creating an account carries the invitation code.
+describe('AuthApiService invitation code on sign-up (e-mail, Google, Apple)', () => {
+  let service: AuthApiService;
+  let httpMock: HttpTestingController;
+  let referral: ReferralCodeService;
+  const base = environment.apiBaseUrl;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    service = TestBed.inject(AuthApiService);
+    httpMock = TestBed.inject(HttpTestingController);
+    referral = TestBed.inject(ReferralCodeService);
+    referral.clear();
+    referral.captureFromUrl('https://hudhudnest.com/auth/register?ref=ABCD2345');
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    referral.clear();
+  });
+
+  it('e-mail sign-up sends code + journey id and forgets them on success', () => {
+    const journey = referral.journeyId();
+    service.register({ firstName: 'A', lastName: 'B', email: 'a@b.test', password: 'x' } as never).subscribe();
+    const req = httpMock.expectOne(`${base}/auth/register`);
+    expect(req.request.body.referralCode).toBe('ABCD2345');
+    expect(req.request.body.referralJourneyId).toBe(journey);
+    req.flush({ message: 'ok', userId: 'u1' });
+    expect(referral.current()).toBeNull();
+  });
+
+  it('e-mail sign-up that fails (e.g. address taken) keeps the code', () => {
+    service.register({ firstName: 'A', lastName: 'B', email: 'a@b.test', password: 'x' } as never).subscribe({ error: () => undefined });
+    httpMock.expectOne(`${base}/auth/register`).flush({ message: 'taken' }, { status: 409, statusText: 'Conflict' });
+    expect(referral.current()).toBe('ABCD2345');
+  });
+
+  it('Google sign-in sends the code and forgets it after success', () => {
+    service.loginWithGoogle({ idToken: 'tok' }).subscribe();
+    const req = httpMock.expectOne(`${base}/auth/social/google`);
+    expect(req.request.body.idToken).toBe('tok');
+    expect(req.request.body.referralCode).toBe('ABCD2345');
+    req.flush({ accessToken: 'jwt', expiresIn: 900 });
+    expect(referral.current()).toBeNull();
+  });
+
+  it('Apple sign-in sends the code and forgets it after success', () => {
+    service.loginWithApple({ identityToken: 'tok', authorizationCode: 'c' }).subscribe();
+    const req = httpMock.expectOne(`${base}/auth/social/apple`);
+    expect(req.request.body.referralCode).toBe('ABCD2345');
+    req.flush({ accessToken: 'jwt', expiresIn: 900 });
+    expect(referral.current()).toBeNull();
+  });
+
+  it('no code kept: nothing referral-related is sent', () => {
+    referral.clear();
+    service.loginWithGoogle({ idToken: 'tok' }).subscribe();
+    const req = httpMock.expectOne(`${base}/auth/social/google`);
+    expect('referralCode' in req.request.body).toBeFalse();
+    req.flush({ accessToken: 'jwt', expiresIn: 900 });
+  });
+});

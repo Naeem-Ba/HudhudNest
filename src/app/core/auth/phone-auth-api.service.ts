@@ -1,9 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map, tap, timeout } from 'rxjs';
 import { BackendApiService } from '../api/backend-api.service';
 import { AUTH_REQUEST_TIMEOUT_MS } from './auth-api.service';
 import { withUiLanguage } from '../i18n/ui-language';
 import { TokenStorageService } from '../services/token-storage.service';
+import { ReferralCodeService } from '../sharing/referral-code.service';
 import { normalizePhoneInput } from './phone-number';
 import {
   AuthTokenResponse,
@@ -26,6 +27,8 @@ import { normalizeOtpCode } from './otp-code';
  */
 @Injectable({ providedIn: 'root' })
 export class PhoneAuthApiService {
+  private readonly referralCode = inject(ReferralCodeService);
+
   constructor(
     private readonly api: BackendApiService,
     private readonly tokenStorage: TokenStorageService
@@ -70,11 +73,17 @@ export class PhoneAuthApiService {
         password: request.password,
         firstName: request.firstName.trim(),
         lastName: request.lastName.trim(),
-        ...channelField(request.channel)
+        ...channelField(request.channel),
+        // The invitation code kept from a "?ref=" link (and its journey id); the API links it to the new account.
+        ...this.referralCode.signUpFields()
       })
       .pipe(
         map(response => normalizePhoneWorkflowResult(response)),
-        tap(result => this.storeTokensIfPresent(result))
+        tap(result => {
+          this.storeTokensIfPresent(result);
+          // Signed up: the invitation has been used, so it must not leak to the next account on this device.
+          if (result.succeeded) this.referralCode.consume();
+        })
       );
   }
 
