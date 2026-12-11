@@ -19,6 +19,7 @@ import { PageMetaService } from '../../../core/services/page-meta.service';
 import { ListingViewTrackingService } from '../../../core/listing-views/listing-view-tracking.service';
 import { ListingTranslationService } from '../../../core/api/listing-translation.service';
 import { LanguageService, LangCode } from '../../../core/services/language.service';
+import { UiLanguageState, captureUiLanguageState, restoreUiLanguageState } from '../../../core/i18n/ui-language-state.testing';
 import { PricingBreakdown, RoomTypeDto, ShortStayListing } from '../../../core/models/short-stay.model';
 
 const Y = new Date().getFullYear() + 1;
@@ -98,6 +99,11 @@ describe('ShortStayDetailPage price and minimum stay (rendered)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  // LanguageService.use() writes <html lang/dir> and the rtl/ltr body class: put them back as found after each test
+  // (also when it fails), so nothing leaks to the next spec whatever the order and whichever specs are run.
+  let uiLanguage: UiLanguageState;
+  beforeEach(() => { uiLanguage = captureUiLanguageState(); });
+  afterEach(() => restoreUiLanguageState(uiLanguage));
 
   const text = (el: HTMLElement, sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
 

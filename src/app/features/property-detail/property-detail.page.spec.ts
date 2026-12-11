@@ -18,6 +18,7 @@ import { ListingTranslationService } from '../../core/api/listing-translation.se
 import { ListingViewTrackingService } from '../../core/listing-views/listing-view-tracking.service';
 import { PropertyMetaService } from '../../core/sharing/property-meta.service';
 import { LanguageService, LangCode } from '../../core/services/language.service';
+import { UiLanguageState, captureUiLanguageState, restoreUiLanguageState } from '../../core/i18n/ui-language-state.testing';
 import { Property } from '../../core/models/property.model';
 
 const sale = {
@@ -61,6 +62,12 @@ describe('PropertyDetailPage (rendered)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+
+  // LanguageService.use() writes <html lang/dir> and the rtl/ltr body class: put them back as found after each test
+  // (also when it fails), so nothing leaks to the next spec whatever the order and whichever specs are run.
+  let uiLanguage: UiLanguageState;
+  beforeEach(() => { uiLanguage = captureUiLanguageState(); });
+  afterEach(() => restoreUiLanguageState(uiLanguage));
 
   const txt = (el: HTMLElement, sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
 

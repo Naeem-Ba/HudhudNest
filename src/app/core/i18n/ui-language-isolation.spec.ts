@@ -10,31 +10,7 @@
 // before each spec and put back after it, also when it fails, exactly as it was (an absent attribute stays
 // absent). No spec has to remember to clean up and none depends on the order.
 
-interface UiLanguageState {
-  lang: string | null;
-  dir: string | null;
-  rtl: boolean;
-  ltr: boolean;
-}
-
-function capture(): UiLanguageState {
-  return {
-    lang: document.documentElement.getAttribute('lang'),
-    dir: document.documentElement.getAttribute('dir'),
-    rtl: document.body.classList.contains('rtl'),
-    ltr: document.body.classList.contains('ltr')
-  };
-}
-
-function restore(saved: UiLanguageState): void {
-  const root = document.documentElement;
-  for (const [name, value] of [['lang', saved.lang], ['dir', saved.dir]] as const) {
-    if (value === null) root.removeAttribute(name);
-    else root.setAttribute(name, value);
-  }
-  document.body.classList.toggle('rtl', saved.rtl);
-  document.body.classList.toggle('ltr', saved.ltr);
-}
+import { UiLanguageState, captureUiLanguageState as capture, restoreUiLanguageState as restore } from './ui-language-state.testing';
 
 let beforeSpec: UiLanguageState;
 beforeEach(() => { beforeSpec = capture(); });
