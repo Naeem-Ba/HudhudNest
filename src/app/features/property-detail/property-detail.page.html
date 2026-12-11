@@ -126,7 +126,7 @@
             <strong class="price-value">{{ formatPrice(p.purchasePrice) }}
             </strong>
           </div>
-          <div class="summary-card__price" *ngIf="isRentListing()">
+          <div class="summary-card__price" *ngIf="isRentListing() && hasRentPrice(p)" data-testid="rent-headline">
             <span class="price-label" data-testid="rent-headline-label">{{ rentHeadline(p).labelKey | translate }}</span>
             <strong class="price-value" data-testid="rent-headline-value">{{ formatPrice(rentHeadline(p).amount) }}
               <small>/{{ 'COMMON.MONTH' | translate }}</small>

@@ -1,5 +1,5 @@
 import {
-  furnishingLabelKey, hasFloor, heatingLabelKey, ownershipLabelKey, rentHeadline, rentalDurationKey, showNegotiable, showRentDeposit
+  furnishingLabelKey, hasFloor, hasRentPrice, heatingLabelKey, ownershipLabelKey, rentHeadline, rentalDurationKey, showNegotiable, showRentDeposit
 } from './listing-detail-display';
 
 describe('listing-detail-display', () => {
@@ -101,6 +101,20 @@ describe('listing-detail-display', () => {
       expect(showRentDeposit({ listingType: 'ForRentAndSale', deposit: 500 })).toBeTrue();
       expect(showRentDeposit({ listingType: 'ForSale', deposit: 500 })).toBeFalse();
       expect(showRentDeposit({ listingType: 'ForRent' })).toBeFalse();
+    });
+  });
+
+  describe('hasRentPrice (F-3)', () => {
+    it('is true for a base rent, a total rent or both', () => {
+      expect(hasRentPrice({ coldRent: 700 })).toBeTrue();
+      expect(hasRentPrice({ warmRent: 850 })).toBeTrue();
+      expect(hasRentPrice({ coldRent: 700, warmRent: 850 })).toBeTrue();
+    });
+    it('is false for null, undefined and 0 ("not set")', () => {
+      expect(hasRentPrice({})).toBeFalse();
+      expect(hasRentPrice({ coldRent: null as never, warmRent: null as never })).toBeFalse();
+      expect(hasRentPrice({ coldRent: 0, warmRent: 0 })).toBeFalse();
+      expect(hasRentPrice({ coldRent: undefined, warmRent: undefined })).toBeFalse();
     });
   });
 });

@@ -52,7 +52,7 @@ import { ListingTranslationController } from './listing-translation.controller';
 import { TranslationNoticeComponent } from './translation-notice.component';
 import { PriceHistoryComponent } from './price-history.component';
 import {
-  furnishingLabelKey, hasFloor, heatingLabelKey, isRentType, isSaleType, ownershipLabelKey, rentHeadline, rentalDurationKey,
+  furnishingLabelKey, hasFloor, hasRentPrice, heatingLabelKey, isRentType, isSaleType, ownershipLabelKey, rentHeadline, rentalDurationKey,
   showNegotiable, showRentDeposit
 } from './listing-detail-display';
 import { ListingStatusPanelComponent } from './listing-status-panel.component';
@@ -997,6 +997,7 @@ export class PropertyDetailPage implements OnInit {
 
   // Display rules (see listing-detail-display.ts); exposed for the template.
   readonly rentHeadline = rentHeadline;
+  readonly hasRentPrice = hasRentPrice;
   readonly showNegotiable = showNegotiable;
   readonly ownershipLabelKey = ownershipLabelKey;
   readonly hasFloor = hasFloor;

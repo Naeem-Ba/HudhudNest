@@ -14,6 +14,15 @@ describe('ShortStayReviewDialogComponent', () => {
   let api: jasmine.SpyObj<ShortStayReviewApiService>;
   let toast: jasmine.SpyObj<ToastService>;
 
+  // <html lang> before the test, put back after it (also when the test fails), so setting it here leaks nowhere.
+  let originalLang: string | null;
+  function setUiLanguage(lang: string): void { document.documentElement.setAttribute('lang', lang); }
+  beforeEach(() => { originalLang = document.documentElement.getAttribute('lang'); });
+  afterEach(() => {
+    if (originalLang === null) document.documentElement.removeAttribute('lang');
+    else document.documentElement.setAttribute('lang', originalLang);
+  });
+
   function create() {
     TestBed.configureTestingModule({
       imports: [ShortStayReviewDialogComponent, TranslateModule.forRoot()],
@@ -66,6 +75,9 @@ describe('ShortStayReviewDialogComponent', () => {
   });
 
   it('shows the API refusal inside the dialog and stays open', () => {
+    // The API's Arabic sentence is shown only while the page itself is Arabic (apiErrorText), so the test states
+    // that precondition instead of inheriting whatever language an earlier spec left on <html>.
+    setUiLanguage('ar');
     api.create.and.returnValue(throwError(() => new HttpErrorResponse({ status: 400, error: { message: 'لا يمكن التقييم: لا توجد خطة فعالة للمضيف' } })));
     const dialog = create();
     const reviewed: string[] = [];

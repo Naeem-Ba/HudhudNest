@@ -98,7 +98,6 @@ describe('ShortStayDetailPage price and minimum stay (rendered)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  afterEach(() => TestBed.inject(LanguageService).use('en', 'ephemeral'));
 
   const text = (el: HTMLElement, sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
