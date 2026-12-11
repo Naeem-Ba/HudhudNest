@@ -4328,6 +4328,8 @@
     }
   },
   "REFERRALS": {
+    "LOAD_MORE": "Load more",
+    "WAITING_CAP": "Waiting for a free place: you reached this month's maximum; it counts automatically when a place frees up",
     "TITLE": "Invite friends",
     "SUBTITLE": "Share your link. An invitation counts only after the new account shows real activity.",
     "LOAD_ERROR": "Could not load your invitations.",

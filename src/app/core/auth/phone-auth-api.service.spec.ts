@@ -9,6 +9,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../environments/environment';
 import { TokenStorageService } from '../services/token-storage.service';
+import { ReferralCodeService } from '../sharing/referral-code.service';
 import { PhoneAuthApiService } from './phone-auth-api.service';
 
 // Dummy values kept in variables: tools/frontend-audit-guard.mjs flags a literal password: '...' shape.
@@ -122,6 +123,37 @@ describe('PhoneAuthApiService', () => {
     req.flush({ succeeded: true, accessToken: 'jwt' });
 
     expect(tokenStorage.storeTokens).toHaveBeenCalledWith({ accessToken: 'jwt' });
+  });
+
+  it('register carries the kept invitation code and journey id, and forgets them once the account exists (P1-01)', () => {
+    const referral = TestBed.inject(ReferralCodeService);
+    referral.clear();
+    referral.captureFromUrl('https://hudhudnest.com/auth/register?ref=ABCD2345');
+    const journey = referral.journeyId();
+
+    service.register({ challengeId: 'c1', code: '123456', password: TEST_CREDENTIAL, firstName: 'A', lastName: 'B' }).subscribe();
+    const req = httpMock.expectOne(`${base}/auth/phone/registration/verify`);
+    expect(req.request.body.referralCode).toBe('ABCD2345');
+    expect(req.request.body.referralJourneyId).toBe(journey);
+    req.flush({ succeeded: true, accessToken: 'jwt' });
+
+    expect(referral.current()).toBeNull();
+  });
+
+  it('a failed phone registration keeps the invitation code so the retry still carries it', () => {
+    const referral = TestBed.inject(ReferralCodeService);
+    referral.clear();
+    referral.captureFromUrl('https://hudhudnest.com/?ref=ABCD2345');
+
+    service.register({ challengeId: 'c1', code: '123456', password: TEST_CREDENTIAL, firstName: 'A', lastName: 'B' }).subscribe();
+    httpMock.expectOne(`${base}/auth/phone/registration/verify`).flush({ succeeded: false, errorCode: 'OTP_WRONG' });
+    expect(referral.current()).toBe('ABCD2345');
+
+    service.register({ challengeId: 'c2', code: '654321', password: TEST_CREDENTIAL, firstName: 'A', lastName: 'B' }).subscribe();
+    const retry = httpMock.expectOne(`${base}/auth/phone/registration/verify`);
+    expect(retry.request.body.referralCode).toBe('ABCD2345');
+    retry.flush({ succeeded: true, accessToken: 'jwt' });
+    referral.clear();
   });
 
   it('sends a code typed with Arabic-Indic digits as ASCII digits (P26-D03)', () => {

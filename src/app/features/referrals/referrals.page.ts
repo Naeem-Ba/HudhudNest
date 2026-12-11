@@ -58,8 +58,12 @@ import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.compone
             <span>{{ item.joinedAt | localDate:'dd/MM/yyyy' }}</span>
             <span class="chip">{{ ('REFERRALS.STATUS.' + item.status) | translate }}</span>
             <span *ngIf="item.rewarded" class="chip chip--ok">{{ 'REFERRALS.REWARDED' | translate }}</span>
+            <span *ngIf="item.status === 'Pending' && item.reason === 'waiting_referrer_cap'" class="muted">{{ 'REFERRALS.WAITING_CAP' | translate }}</span>
           </li>
         </ul>
+        <button type="button" class="btn btn--secondary" data-testid="ref-load-more" *ngIf="d.items.length < d.total" [disabled]="loadingMore()" (click)="loadMore()">
+          {{ 'REFERRALS.LOAD_MORE' | translate }} ({{ d.items.length }}/{{ d.total }})
+        </button>
         <ng-template #empty><p class="muted">{{ 'REFERRALS.EMPTY' | translate }}</p></ng-template>
       </ng-container>
     </section>
@@ -96,6 +100,7 @@ export class ReferralsPage implements OnInit {
 
   readonly data = signal<MyReferrals | null>(null);
   readonly loading = signal(false);
+  readonly loadingMore = signal(false);
   readonly error = signal(false);
   readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -119,6 +124,20 @@ export class ReferralsPage implements OnInit {
     this.api.getMine().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: d => { this.data.set(d); this.loading.set(false); },
       error: () => { this.error.set(true); this.loading.set(false); }
+    });
+  }
+
+  /** Appends the next page of invitations. The counters above come from the database and never change here. */
+  loadMore(): void {
+    const current = this.data();
+    if (!current || this.loadingMore()) return;
+    this.loadingMore.set(true);
+    this.api.getMine(current.page + 1, current.pageSize).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: next => {
+        this.data.set({ ...next, items: [...current.items, ...next.items] });
+        this.loadingMore.set(false);
+      },
+      error: () => { this.toast.error(this.translate.instant('REFERRALS.LOAD_ERROR')); this.loadingMore.set(false); }
     });
   }
 

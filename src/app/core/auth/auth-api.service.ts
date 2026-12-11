@@ -38,7 +38,11 @@ export class AuthApiService {
   register(request: RegisterRequest): Observable<RegisterResponse> {
     return this.api
       .post<RegisterResponse>('/auth/register', withUiLanguage(this.withAcquisition(request)))
-      .pipe(timeout(AUTH_REQUEST_TIMEOUT_MS));
+      .pipe(
+        timeout(AUTH_REQUEST_TIMEOUT_MS),
+        // The account exists now, so the invitation has been used; it must not leak to the next sign-up on this device.
+        tap(() => this.referralCode.consume())
+      );
   }
 
   login(request: LoginRequest): Observable<AuthTokenResponse> {
@@ -51,16 +55,18 @@ export class AuthApiService {
   }
 
   loginWithGoogle(request: GoogleLoginRequest): Observable<AuthTokenResponse> {
-    return this.api.post<unknown>('/auth/social/google', request).pipe(
+    return this.api.post<unknown>('/auth/social/google', { ...request, ...this.referralCode.signUpFields() }).pipe(
       map(response => normalizeAuthTokenResponse(response)),
-      tap(response => this.tokenStorage.storeTokens(response))
+      tap(response => this.tokenStorage.storeTokens(response)),
+      tap(() => this.referralCode.consume())
     );
   }
 
   loginWithApple(request: AppleLoginRequest): Observable<AuthTokenResponse> {
-    return this.api.post<unknown>('/auth/social/apple', request).pipe(
+    return this.api.post<unknown>('/auth/social/apple', { ...request, ...this.referralCode.signUpFields() }).pipe(
       map(response => normalizeAuthTokenResponse(response)),
-      tap(response => this.tokenStorage.storeTokens(response))
+      tap(response => this.tokenStorage.storeTokens(response)),
+      tap(() => this.referralCode.consume())
     );
   }
 
@@ -124,10 +130,7 @@ export class AuthApiService {
    * the sign-up, so the API can count where new accounts come from. Nothing is added for a direct visit.
    */
   private withAcquisition(request: RegisterRequest): RegisterRequest {
-    const referralCode = this.referralCode.current();
-    if (referralCode) {
-      request = { ...request, referralCode };
-    }
+    request = { ...request, ...this.referralCode.signUpFields() };
     const first = this.attribution.getFirstTouchContext();
     if (!first?.source) {
       return request;
