@@ -23,6 +23,14 @@ export function rentHeadline(p: Pick<Property, 'warmRent' | 'coldRent'>): { labe
   return { labelKey: 'PROPERTY.COLD_RENT', amount: p.coldRent || null };
 }
 
+/**
+ * True when the listing has a rent to show: 0 and null both mean "not set" (see primaryListingPrice), so an old
+ * rental without any rent value shows no rent block at all instead of a label, a dash and "/ month".
+ */
+export function hasRentPrice(p: Pick<Property, 'warmRent' | 'coldRent'>): boolean {
+  return rentHeadline(p).amount !== null;
+}
+
 /** True when the "price negotiable" note has a real price (of a type the listing is offered as) to qualify. */
 export function showNegotiable(p: PriceFields): boolean {
   if (!p.isPriceNegotiable) return false;

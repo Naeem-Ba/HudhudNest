@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { provideLocationNamesStub } from '../api/location-names.service.testing';
 import en from '../../../../public/i18n/en.json';
 import ar from '../../../../public/i18n/ar.json';
+import { UiLanguageState, captureUiLanguageState, restoreUiLanguageState } from '../i18n/ui-language-state.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
@@ -94,6 +95,10 @@ describe('PropertyPrintService', () => {
 // LD-13: the printout says what the detail page says — same rules, same labels, nothing of the other listing type.
 describe('PropertyPrintService — detail-page parity (LD-13)', () => {
   let service: PropertyPrintService;
+  // These tests set <html lang> directly: put it back as found after each, whichever specs run.
+  let uiLanguage: UiLanguageState;
+  beforeEach(() => { uiLanguage = captureUiLanguageState(); });
+  afterEach(() => restoreUiLanguageState(uiLanguage));
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideLocationNamesStub()] });

@@ -18,6 +18,7 @@ import { ListingTranslationService } from '../../core/api/listing-translation.se
 import { ListingViewTrackingService } from '../../core/listing-views/listing-view-tracking.service';
 import { PropertyMetaService } from '../../core/sharing/property-meta.service';
 import { LanguageService, LangCode } from '../../core/services/language.service';
+import { UiLanguageState, captureUiLanguageState, restoreUiLanguageState } from '../../core/i18n/ui-language-state.testing';
 import { Property } from '../../core/models/property.model';
 
 const sale = {
@@ -61,7 +62,12 @@ describe('PropertyDetailPage (rendered)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  afterEach(() => TestBed.inject(LanguageService).use('en', 'ephemeral'));
+
+  // LanguageService.use() writes <html lang/dir> and the rtl/ltr body class: put them back as found after each test
+  // (also when it fails), so nothing leaks to the next spec whatever the order and whichever specs are run.
+  let uiLanguage: UiLanguageState;
+  beforeEach(() => { uiLanguage = captureUiLanguageState(); });
+  afterEach(() => restoreUiLanguageState(uiLanguage));
 
   const txt = (el: HTMLElement, sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -185,5 +191,51 @@ describe('PropertyDetailPage (rendered)', () => {
     TestBed.resetTestingModule();
     el = await render({ ...rent, listingType: 'ForRentAndSale', purchasePrice: 90000, deposit: 1400 } as Property);
     expect(el.querySelectorAll('[data-testid=deposit-row]').length).toBe(1);
+  });
+
+  // F-3: a rental without any rent value shows no rent block (no label, no dash, no "/ month").
+  describe('F-3 rent block without a rent', () => {
+    const noRent = (o: Record<string, unknown>) => ({ ...rent, coldRent: undefined, warmRent: undefined, ...o }) as unknown as Property;
+    const block = (el: HTMLElement) => el.querySelector('[data-testid=rent-headline]');
+
+    for (const [name, o] of [
+      ['both absent', {}],
+      ['both null', { coldRent: null, warmRent: null }],
+      ['both zero (0 means "not set")', { coldRent: 0, warmRent: 0 }],
+      ['zero and null', { coldRent: 0, warmRent: null }]
+    ] as const) {
+      it(`hides the block when ${name}`, async () => {
+        const el = await render(noRent(o));
+        expect(block(el)).toBeNull();
+        expect(el.querySelector('[data-testid=rent-headline-label]')).toBeNull();
+        expect(el.querySelector('[data-testid=rent-headline-value]')).toBeNull();
+        expect(txt(el, '.summary-card')).not.toContain('/month');
+        expect(txt(el, '.summary-card')).not.toContain('—');
+      });
+    }
+
+    it('shows the block with the base rent only, the total rent only, or both', async () => {
+      let el = await render(noRent({ coldRent: 700 }));
+      expect(txt(el, '[data-testid=rent-headline]')).toContain('Base rent');
+      expect(txt(el, '[data-testid=rent-headline]')).toContain('/month');
+      TestBed.resetTestingModule();
+      el = await render(noRent({ warmRent: 850 }));
+      expect(txt(el, '[data-testid=rent-headline]')).toContain('Total rent');
+      expect(txt(el, '[data-testid=rent-headline-value]')).toContain('850');
+      TestBed.resetTestingModule();
+      el = await render(noRent({ coldRent: 700, warmRent: 850 }));
+      expect(txt(el, '[data-testid=rent-headline]')).toContain('Total rent');
+      expect(txt(el, '[data-testid=rent-headline-value]')).toContain('850');
+    });
+
+    it('leaves a sale and a combined listing with a sale price alone', async () => {
+      let el = await render(sale);
+      expect(block(el)).toBeNull();
+      expect(txt(el, '.summary-card')).toContain('$120,000');
+      TestBed.resetTestingModule();
+      el = await render({ ...rent, listingType: 'ForRentAndSale', purchasePrice: 90000, coldRent: undefined, warmRent: undefined } as unknown as Property);
+      expect(block(el)).toBeNull();
+      expect(txt(el, '.summary-card')).toContain('$90,000');
+    });
   });
 });
