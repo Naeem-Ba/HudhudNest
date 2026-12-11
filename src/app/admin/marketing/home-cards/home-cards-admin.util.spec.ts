@@ -209,5 +209,13 @@ describe('home-cards admin util', () => {
       expect(problemMessage('TRANSLATION_TOO_LONG:tr')).toContain('Türkçe');
       expect(problemMessage('TRANSLATION_NEEDS_ARABIC')).toContain('عربيًا');
     });
+
+    it('explains an exhausted monthly translation budget, naming the language, instead of the generic message', () => {
+      const generic = problemMessage('SOMETHING_UNKNOWN');
+      const quota = problemMessage('TRANSLATION_QUOTA:de');
+      expect(quota).not.toBe(generic);
+      expect(quota).toContain('Deutsch');
+      expect(quota).toContain('حصة');
+    });
   });
 });
