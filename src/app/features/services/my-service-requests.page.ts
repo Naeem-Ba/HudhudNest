@@ -21,6 +21,8 @@ import {
   ServiceRequestStatus,
   canExchangeMessages,
   canReview,
+  SERVICE_RATING_CRITERIA,
+  ServiceRatingCriterion,
   needsRequesterFeedback
 } from '../../core/models/service.model';
 import { ToastService } from '../../shared/services/toast.service';
@@ -55,6 +57,9 @@ export class MyServiceRequestsPage implements OnInit {
   readonly reviewingId = signal<string | null>(null);
   readonly reviewRating = signal(5);
   readonly reviewComment = signal('');
+  /** Optional per-criterion answers; absent = not rated. */
+  readonly reviewCriteria = signal<Partial<Record<ServiceRatingCriterion, number>>>({});
+  readonly ratingCriteria = SERVICE_RATING_CRITERIA;
 
   // ── Cancel with the customer's own reason (feeds the admin statistics) ─────
   readonly requesterReasons = SERVICE_REQUESTER_REASONS;
@@ -292,13 +297,29 @@ export class MyServiceRequestsPage implements OnInit {
     this.reviewingId.set(request.id);
     this.reviewRating.set(5);
     this.reviewComment.set('');
+    this.reviewCriteria.set({});
+  }
+
+  setCriterion(criterion: ServiceRatingCriterion, value: number | null): void {
+    const next = { ...this.reviewCriteria() };
+    if (value === null) delete next[criterion]; else next[criterion] = value;
+    this.reviewCriteria.set(next);
   }
 
   closeReviewForm(): void { this.reviewingId.set(null); }
 
   submitReview(request: ServiceRequestDto): void {
     this.processingId.set(request.id);
-    this.requestsApi.addReview(request.id, { rating: this.reviewRating(), comment: this.reviewComment().trim() || null })
+    const criteria = this.reviewCriteria();
+    this.requestsApi.addReview(request.id, {
+      rating: Number(this.reviewRating()),
+      comment: this.reviewComment().trim() || null,
+      qualityRating: criteria.quality ?? null,
+      punctualityRating: criteria.punctuality ?? null,
+      professionalismRating: criteria.professionalism ?? null,
+      valueRating: criteria.value ?? null,
+      responsivenessRating: criteria.responsiveness ?? null
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

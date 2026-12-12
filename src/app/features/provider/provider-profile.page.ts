@@ -14,12 +14,13 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ServiceProviderService } from '../../core/api/service-provider.service';
 import { ServiceProviderDto } from '../../core/models/service.model';
 import { ToastService } from '../../shared/services/toast.service';
+import { ServiceRatingPanelComponent } from '../services/service-rating-panel.component';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
 
 @Component({
   selector: 'app-provider-profile-page',
   standalone: true,
-  imports: [ LocalizedNumberPipe,CommonModule, FormsModule, RouterLink, TranslateModule],
+  imports: [ LocalizedNumberPipe,CommonModule, FormsModule, RouterLink, TranslateModule, ServiceRatingPanelComponent],
   templateUrl: './provider-profile.page.html',
   styleUrls: ['./provider-profile.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -16,6 +16,7 @@ import {
 import { SERVICE_CATEGORIES, ServiceCategory, ServiceRequestStatus } from '../../core/models/service.model';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
+import { AdminServiceReviewReportsComponent } from './admin-service-review-reports.component';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
 
@@ -36,7 +37,7 @@ const ALL_STATUSES: ServiceRequestStatus[] = [
   selector: 'app-admin-services-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ LocalizedDatePipe, LocalizedNumberPipe,CommonModule, FormsModule, RouterLink, TranslateModule, LoadingSpinnerComponent, EmptyStateComponent],
+  imports: [ LocalizedDatePipe, LocalizedNumberPipe,CommonModule, FormsModule, RouterLink, TranslateModule, LoadingSpinnerComponent, EmptyStateComponent, AdminServiceReviewReportsComponent],
   templateUrl: './admin-services.page.html',
   styleUrls: ['./admin-services.page.scss']
 })

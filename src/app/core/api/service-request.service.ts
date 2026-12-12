@@ -127,7 +127,15 @@ export class ServiceRequestService {
   }
 
   addReview(id: string, payload: AddServiceReviewPayload): Observable<ServiceReviewDto> {
-    const body = { Rating: payload.rating, Comment: payload.comment ?? null };
+    const body = {
+      Rating: payload.rating,
+      Comment: payload.comment ?? null,
+      QualityRating: payload.qualityRating ?? null,
+      PunctualityRating: payload.punctualityRating ?? null,
+      ProfessionalismRating: payload.professionalismRating ?? null,
+      ValueRating: payload.valueRating ?? null,
+      ResponsivenessRating: payload.responsivenessRating ?? null
+    };
     return this.api.post<unknown>(`${this.endpoint}/${id}/review`, body).pipe(map(response => this.toReview(response)));
   }
 
@@ -286,7 +294,12 @@ export class ServiceRequestService {
       reviewerName: String(v['reviewerName'] ?? ''),
       rating: Number(v['rating'] ?? 0),
       comment: v['comment'] as string | null | undefined,
-      createdAt: String(v['createdAt'] ?? '')
+      createdAt: String(v['createdAt'] ?? ''),
+      qualityRating: (v['qualityRating'] as number | null | undefined) ?? null,
+      punctualityRating: (v['punctualityRating'] as number | null | undefined) ?? null,
+      professionalismRating: (v['professionalismRating'] as number | null | undefined) ?? null,
+      valueRating: (v['valueRating'] as number | null | undefined) ?? null,
+      responsivenessRating: (v['responsivenessRating'] as number | null | undefined) ?? null
     };
   }
 }

@@ -229,14 +229,22 @@
               data-testid="request-rent">
               <span aria-hidden="true">🔑</span> {{ 'PUBLIC_REQUEST.CTA_RENT' | translate }}
             </a>
+            <!-- Service request. Shown to everyone (a guest is sent to sign in and returns with the form open) as
+                 long as a provider covers this property's governorate; when none does, a note says so instead of
+                 a button that leads nowhere. While the availability is unknown the button stays. -->
             <button type="button" class="btn btn--outline"
-              *ngIf="isLoggedIn()"
+              *ngIf="servicesOfferedHere() !== false"
+              data-testid="request-service"
               (click)="toggleServiceForm()">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 1l2 4 4.5.6-3.3 3.1.8 4.5L8 11l-4 2.2.8-4.5L1.5 5.6 6 5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
               </svg>
               {{ 'SERVICE_REQUEST.CTA' | translate }}
             </button>
+            <p class="service-none-note" *ngIf="servicesOfferedHere() === false" data-testid="service-none-note">
+              {{ 'SERVICE_REQUEST.NONE_FOR_PROPERTY_AREA' | translate }}
+              <a routerLink="/services">{{ 'SERVICE_REQUEST.BROWSE_SERVICES' | translate }}</a>
+            </p>
             <button type="button" class="btn btn--outline"
               *ngIf="isLoggedIn() && !isOwner()"
               (click)="toggleMessageForm()">

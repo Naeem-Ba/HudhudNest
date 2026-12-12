@@ -209,7 +209,32 @@ export interface ServiceReviewDto {
   rating: number;
   comment?: string | null;
   createdAt: string;
+  /** Optional per-criterion answers (1..5); null when the customer skipped them or the review predates them. */
+  qualityRating?: number | null;
+  punctualityRating?: number | null;
+  professionalismRating?: number | null;
+  valueRating?: number | null;
+  responsivenessRating?: number | null;
 }
+
+export const SERVICE_RATING_CRITERIA = ['quality', 'punctuality', 'professionalism', 'value', 'responsiveness'] as const;
+export type ServiceRatingCriterion = typeof SERVICE_RATING_CRITERIA[number];
+
+/** Average, count, star distribution and criteria averages of a provider's visible reviews. */
+export interface ServiceReviewSummaryDto {
+  serviceProviderId: string;
+  average: number | null;
+  count: number;
+  /** Five entries: the number of reviews with 1, 2, 3, 4 and 5 stars. */
+  distribution: number[];
+  qualityAverage: number | null;
+  punctualityAverage: number | null;
+  professionalismAverage: number | null;
+  valueAverage: number | null;
+  responsivenessAverage: number | null;
+}
+
+export type ServiceReviewSort = 'Newest' | 'Highest' | 'Lowest';
 
 export interface CreateServiceRequestPayload {
   propertyId: string;
@@ -222,6 +247,11 @@ export interface CreateServiceRequestPayload {
 export interface AddServiceReviewPayload {
   rating: number;
   comment?: string | null;
+  qualityRating?: number | null;
+  punctualityRating?: number | null;
+  professionalismRating?: number | null;
+  valueRating?: number | null;
+  responsivenessRating?: number | null;
 }
 
 /** Client-side mirror of CreateServiceRequestCommandValidator — a fast, friendly check
