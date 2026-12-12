@@ -232,7 +232,22 @@ export interface ServiceReviewSummaryDto {
   professionalismAverage: number | null;
   valueAverage: number | null;
   responsivenessAverage: number | null;
+  /** Reviews grouped by service category; a category without reviews is absent. */
+  categories?: ServiceCategoryRatingDto[];
 }
+
+/** One provider's reviews inside one service category. `average` is null until the category has enough reviews. */
+export interface ServiceCategoryRatingDto {
+  category: string;
+  count: number;
+  average: number | null;
+}
+
+/** Fewer reviews than this in a category: show the count, not an average (mirrors the API's threshold). */
+export const MIN_REVIEWS_FOR_CATEGORY_AVERAGE = 3;
+
+export const SERVICE_REVIEW_REPORT_REASONS = ['Abusive', 'FalseOrNotACustomer', 'Spam', 'PersonalInformation', 'Other'] as const;
+export type ServiceReviewReportReason = typeof SERVICE_REVIEW_REPORT_REASONS[number];
 
 export type ServiceReviewSort = 'Newest' | 'Highest' | 'Lowest';
 

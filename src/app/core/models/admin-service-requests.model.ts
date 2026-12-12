@@ -140,6 +140,7 @@ export interface AdminServiceReviewReportDto {
   serviceProviderId: string;
   reporterName: string;
   reason: string;
+  note?: string | null;
   status: 'Open' | 'Dismissed' | 'ReviewHidden';
   reviewRating: number;
   reviewComment?: string | null;

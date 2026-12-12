@@ -633,6 +633,9 @@ html.scroll-locked body {
   overflow: hidden;
 }
 body { min-width: 320px; }
+/* A fixed consent bar along the bottom edge (core/ui/bottom-overlay.directive.ts) reserves its own height here, so the
+   last buttons of every page can be scrolled above it instead of staying hidden behind it. 0px when no bar is showing. */
+body { padding-bottom: var(--bottom-overlay-inset, 0px); }
 img, video, canvas, svg { max-width: 100%; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 @media (pointer: coarse) {

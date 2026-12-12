@@ -23,7 +23,7 @@
   <div *ngIf="!loading() && !error() && filteredRequests().length === 0" class="state">{{ 'SERVICE_REQUESTS.EMPTY' | translate }}</div>
 
   <div class="cards" *ngIf="!loading() && !error()">
-    <article class="request-card" *ngFor="let request of filteredRequests(); trackBy: trackById">
+    <article class="request-card" *ngFor="let request of filteredRequests(); trackBy: trackById" [id]="'req-' + request.id" [class.highlight]="request.id === highlightId()">
       <div class="card-main">
         <div>
           <p class="request-number">{{ request.requestNumber }}</p>

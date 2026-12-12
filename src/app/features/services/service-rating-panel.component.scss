@@ -22,3 +22,14 @@
 .muted, .empty { color: var(--gray-500); font-size: .85rem; margin: 0; }
 .report-form { display: grid; gap: .4rem; textarea { width: 100%; } }
 .state { color: var(--gray-500); }
+
+.categories { margin-block: .75rem; }
+.categories h4 { margin: 0 0 .4rem; font-size: .95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; min-height: 44px; padding: .4rem .8rem;
+  border: 1px solid var(--gray-300, #d1d5db); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.chip.active { border-color: var(--primary, #0f766e); background: color-mix(in srgb, var(--primary, #0f766e) 10%, transparent); }
+.chip__name { font-weight: 600; }
+.chip__count, .chip__few { font-size: .8rem; color: var(--gray-600, #4b5563); }

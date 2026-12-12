@@ -31,7 +31,8 @@ import { ToastService } from '../../shared/services/toast.service';
             <span class="muted"> · {{ 'SERVICE_RATING.ADMIN.REPORTED_BY' | translate }}: {{ r.reporterName }} · {{ r.createdAt | localDate }}</span>
           </div>
           <p dir="auto" class="comment" *ngIf="r.reviewComment">{{ r.reviewComment }}</p>
-          <p dir="auto" class="reason">{{ r.reason }}</p>
+          <p class="reason"><strong>{{ ('SERVICE_RATING.REPORT_REASONS.' + r.reason) | translate }}</strong></p>
+          <p dir="auto" class="reason" *ngIf="r.note">{{ r.note }}</p>
           <label>
             {{ 'SERVICE_RATING.ADMIN.NOTE' | translate }}
             <input type="text" maxlength="300" [ngModel]="notes()[r.id] ?? ''" (ngModelChange)="setNote(r.id, $event)" [name]="'note-' + r.id" />

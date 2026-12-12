@@ -13,7 +13,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, map, tap } from 'rxjs';
 import { BackendApiService } from './backend-api.service';
 import {
-  ServiceProviderDto, ServiceReviewDto, ServiceReviewSort, ServiceReviewSummaryDto, UpdateServiceProviderProfilePayload
+  ServiceProviderDto, ServiceReviewDto, ServiceReviewReportReason, ServiceReviewSort, ServiceReviewSummaryDto, UpdateServiceProviderProfilePayload
 } from '../models/service.model';
 
 @Injectable({ providedIn: 'root' })
@@ -49,13 +49,13 @@ export class ServiceProviderService {
   }
 
   /** GET /{id}/reviews — public, paged, sorted. */
-  getReviews(providerId: string, page: number, pageSize: number, sort: ServiceReviewSort): Observable<ServiceReviewDto[]> {
-    return this.api.get<ServiceReviewDto[]>(`${this.endpoint}/${providerId}/reviews`, { page, pageSize, sort });
+  getReviews(providerId: string, page: number, pageSize: number, sort: ServiceReviewSort, category?: string | null): Observable<ServiceReviewDto[]> {
+    return this.api.get<ServiceReviewDto[]>(`${this.endpoint}/${providerId}/reviews`, category ? { page, pageSize, sort, category } : { page, pageSize, sort });
   }
 
   /** POST /reviews/{id}/report — queues the review for an admin; hides nothing. */
-  reportReview(reviewId: string, reason: string): Observable<void> {
-    return this.api.post<void>(`${this.endpoint}/reviews/${reviewId}/report`, { reason: reason.trim() });
+  reportReview(reviewId: string, reason: ServiceReviewReportReason, note?: string | null): Observable<void> {
+    return this.api.post<void>(`${this.endpoint}/reviews/${reviewId}/report`, { reason, note: note?.trim() || null });
   }
 
   clearCache(): void {

@@ -35,6 +35,22 @@
         </ng-container>
       </ul>
 
+      <div class="categories" *ngIf="s.categories?.length" data-testid="rating-categories">
+        <h4>{{ 'SERVICE_RATING.BY_CATEGORY' | translate }}</h4>
+        <div class="chips" role="group" [attr.aria-label]="'SERVICE_RATING.BY_CATEGORY' | translate">
+          <button type="button" class="chip" [class.active]="category() === null" [attr.aria-pressed]="category() === null" (click)="setCategory(null)">
+            {{ 'SERVICE_RATING.ALL_CATEGORIES' | translate }}
+          </button>
+          <button type="button" class="chip" *ngFor="let c of s.categories" data-testid="rating-category"
+                  [class.active]="category() === c.category" [attr.aria-pressed]="category() === c.category" (click)="setCategory(c.category)">
+            <span class="chip__name">{{ 'SERVICES.CATEGORY.' + c.category | translate }}</span>
+            <span class="chip__rating" *ngIf="c.average !== null">★ {{ c.average | localNumber:'1.1-1' }}</span>
+            <span class="chip__count">{{ 'SERVICE_RATING.REVIEWS_COUNT' | translate: { count: c.count } }}</span>
+            <span class="chip__few" *ngIf="c.average === null">{{ 'SERVICE_RATING.NOT_ENOUGH' | translate: { min: minForCategoryAverage } }}</span>
+          </button>
+        </div>
+      </div>
+
       <label class="sort">
         {{ 'SERVICE_RATING.SORT' | translate }}
         <select [ngModel]="sort()" (ngModelChange)="setSort($event)" name="reviewSort">
@@ -66,10 +82,17 @@
           <form class="report-form" *ngIf="reportingId() === review.id" (ngSubmit)="submitReport(review)">
             <label>
               {{ 'SERVICE_RATING.REPORT_REASON' | translate }}
-              <textarea rows="2" maxlength="500" [(ngModel)]="reportReason" name="reportReason" required></textarea>
+              <select [(ngModel)]="reportReason" name="reportReason" required data-testid="report-reason">
+                <option value="" disabled>{{ 'SERVICE_RATING.REPORT_CHOOSE' | translate }}</option>
+                <option *ngFor="let r of reportReasons" [value]="r">{{ 'SERVICE_RATING.REPORT_REASONS.' + r | translate }}</option>
+              </select>
+            </label>
+            <label>
+              {{ (reportReason === 'Other' ? 'SERVICE_RATING.REPORT_NOTE_REQUIRED' : 'SERVICE_RATING.REPORT_NOTE') | translate }}
+              <textarea rows="2" maxlength="500" [(ngModel)]="reportNote" name="reportNote" [required]="reportReason === 'Other'"></textarea>
             </label>
             <div class="form-actions">
-              <button type="submit" class="btn" [disabled]="sending() || !reportReason.trim()">{{ 'SERVICE_RATING.REPORT_SEND' | translate }}</button>
+              <button type="submit" class="btn" [disabled]="sending() || !canSendReport">{{ 'SERVICE_RATING.REPORT_SEND' | translate }}</button>
               <button type="button" class="btn secondary" (click)="reportingId.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
             </div>
           </form>

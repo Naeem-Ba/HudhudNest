@@ -7,7 +7,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ServiceProviderService } from '../../core/api/service-provider.service';
 import { AuthService } from '../../core/auth/auth.service';
 import {
-  SERVICE_RATING_CRITERIA, ServiceRatingCriterion, ServiceReviewDto, ServiceReviewSort, ServiceReviewSummaryDto
+  MIN_REVIEWS_FOR_CATEGORY_AVERAGE, SERVICE_RATING_CRITERIA, SERVICE_REVIEW_REPORT_REASONS, ServiceRatingCriterion,
+  ServiceReviewDto, ServiceReviewReportReason, ServiceReviewSort, ServiceReviewSummaryDto
 } from '../../core/models/service.model';
 import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
@@ -41,6 +42,8 @@ export class ServiceRatingPanelComponent implements OnChanges {
   @Input() allowReport = true;
 
   readonly criteria = SERVICE_RATING_CRITERIA;
+  readonly reportReasons = SERVICE_REVIEW_REPORT_REASONS;
+  readonly minForCategoryAverage = MIN_REVIEWS_FOR_CATEGORY_AVERAGE;
   readonly stars = [5, 4, 3, 2, 1];
   readonly summary = signal<ServiceReviewSummaryDto | null>(null);
   readonly reviews = signal<ServiceReviewDto[]>([]);
@@ -49,10 +52,13 @@ export class ServiceRatingPanelComponent implements OnChanges {
   readonly loadingMore = signal(false);
   readonly hasMore = signal(false);
   readonly sort = signal<ServiceReviewSort>('Newest');
+  /** The category the review list is narrowed to (null = all of the provider's reviews). */
+  readonly category = signal<string | null>(null);
   readonly reportingId = signal<string | null>(null);
   readonly reportedIds = signal<ReadonlySet<string>>(new Set());
   readonly sending = signal(false);
-  reportReason = '';
+  reportReason: ServiceReviewReportReason | '' = '';
+  reportNote = '';
   private page = 1;
 
   readonly isLoggedIn = this.auth.getAccessToken() !== null;
@@ -82,6 +88,12 @@ export class ServiceRatingPanelComponent implements OnChanges {
     this.fetch(true);
   }
 
+  setCategory(category: string | null): void {
+    this.category.set(this.category() === category ? null : category);
+    this.page = 1;
+    this.fetch(true);
+  }
+
   more(): void {
     this.page += 1;
     this.fetch(false);
@@ -89,7 +101,7 @@ export class ServiceRatingPanelComponent implements OnChanges {
 
   private fetch(reset: boolean): void {
     if (!reset) this.loadingMore.set(true);
-    this.api.getReviews(this.providerId, this.page, PAGE_SIZE, this.sort()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.getReviews(this.providerId, this.page, PAGE_SIZE, this.sort(), this.category()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: items => {
         this.reviews.set(reset ? items : [...this.reviews(), ...items]);
         this.hasMore.set(items.length === PAGE_SIZE);
@@ -139,13 +151,18 @@ export class ServiceRatingPanelComponent implements OnChanges {
   openReport(review: ServiceReviewDto): void {
     this.reportingId.set(review.id);
     this.reportReason = '';
+    this.reportNote = '';
+  }
+
+  /** "Other" needs a few words of explanation; the other reasons stand on their own. */
+  get canSendReport(): boolean {
+    return this.reportReason !== '' && (this.reportReason !== 'Other' || this.reportNote.trim().length > 0);
   }
 
   submitReport(review: ServiceReviewDto): void {
-    const reason = this.reportReason.trim();
-    if (!reason || this.sending()) return;
+    if (this.reportReason === '' || !this.canSendReport || this.sending()) return;
     this.sending.set(true);
-    this.api.reportReview(review.id, reason).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.reportReview(review.id, this.reportReason, this.reportNote).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.sending.set(false);
         this.reportingId.set(null);

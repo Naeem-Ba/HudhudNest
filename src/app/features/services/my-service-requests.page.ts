@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -44,6 +44,7 @@ export class MyServiceRequestsPage implements OnInit {
   private readonly offeringsApi = inject(ServiceOfferingService);
   private readonly propertyApi = inject(PropertyApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
@@ -53,6 +54,8 @@ export class MyServiceRequestsPage implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly selectedStatus = signal<ServiceRequestStatus | 'All'>('All');
+  /** The request a notification pointed at (route param): scrolled into view and highlighted once the list is loaded. */
+  readonly highlightId = signal<string | null>(null);
   readonly processingId = signal<string | null>(null);
   readonly reviewingId = signal<string | null>(null);
   readonly reviewRating = signal(5);
@@ -151,9 +154,22 @@ export class MyServiceRequestsPage implements OnInit {
     this.requestsApi.getMine()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: requests => { this.requests.set(requests); this.loading.set(false); },
+        next: requests => {
+          this.requests.set(requests);
+          this.loading.set(false);
+          this.revealHighlighted(requests);
+        },
         error: () => { this.error.set('SERVICE_REQUESTS.LOAD_ERROR'); this.loading.set(false); }
       });
+  }
+
+  /** Brings the request named in the URL into view; an id that is not one of the caller's requests is simply ignored. */
+  private revealHighlighted(requests: ServiceRequestDto[]): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id || !requests.some(r => r.id === id)) { this.highlightId.set(null); return; }
+    this.selectedStatus.set('All');
+    this.highlightId.set(id);
+    setTimeout(() => document.getElementById('req-' + id)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 0);
   }
 
   selectStatus(status: ServiceRequestStatus | 'All'): void { this.selectedStatus.set(status); }

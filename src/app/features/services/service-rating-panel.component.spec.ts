@@ -69,7 +69,7 @@ describe('ServiceRatingPanelComponent', () => {
   it('re-fetches from page 1 with the chosen sort', async () => {
     const f = await create();
     f.componentInstance.setSort('Highest');
-    expect(api.getReviews.calls.mostRecent().args).toEqual(['p1', 1, 10, 'Highest']);
+    expect(api.getReviews.calls.mostRecent().args).toEqual(['p1', 1, 10, 'Highest', null]);
   });
 
   it('renders a hostile comment as text, never as markup', async () => {
@@ -88,12 +88,56 @@ describe('ServiceRatingPanelComponent', () => {
     const buttons = el.querySelectorAll('.link-btn');
     expect(buttons.length).toBe(1);
     (buttons[0] as HTMLButtonElement).click();
-    f.componentInstance.reportReason = 'fake review';
+    f.componentInstance.reportReason = 'FalseOrNotACustomer';
+    f.componentInstance.reportNote = 'never used the service';
     f.componentInstance.submitReport(review('2', 1));
-    expect(api.reportReview).toHaveBeenCalledOnceWith('2', 'fake review');
+    expect(api.reportReview).toHaveBeenCalledOnceWith('2', 'FalseOrNotACustomer', 'never used the service');
     f.detectChanges();
     expect(el.querySelectorAll('.link-btn').length).toBe(0);
     expect(toast.success).toHaveBeenCalled();
+  });
+
+  it('needs a reason from the list, and a note only for "Other"; nothing is sent without them', async () => {
+    const f = await create();
+    const c = f.componentInstance;
+    c.reportReason = '';
+    expect(c.canSendReport).toBeFalse();
+    c.submitReport(review('2', 1));
+    expect(api.reportReview).not.toHaveBeenCalled();
+    c.reportReason = 'Spam';
+    expect(c.canSendReport).toBeTrue();          // a listed reason stands on its own
+    c.reportReason = 'Other';
+    expect(c.canSendReport).toBeFalse();         // "Other" needs a few words
+    c.reportNote = '   ';
+    expect(c.canSendReport).toBeFalse();
+    c.reportNote = 'details';
+    expect(c.canSendReport).toBeTrue();
+  });
+
+  it('shows each category with its own count, an average only from three reviews, and narrows the list to one category', async () => {
+    api.getReviewSummary.and.returnValue(of(summary({
+      count: 4,
+      categories: [{ category: 'Cleaning', count: 3, average: 4.3 }, { category: 'Legal', count: 1, average: null }]
+    })));
+    const f = await create();
+    const el = f.nativeElement as HTMLElement;
+    const chips = Array.from(el.querySelectorAll('[data-testid=rating-category]')) as HTMLElement[];
+    expect(chips.length).toBe(2);
+    expect(chips[0].textContent).toContain('4.3');
+    expect(chips[0].textContent).toContain('3 reviews');
+    expect(chips[1].textContent).toContain('1 reviews');
+    expect(chips[1].textContent).not.toContain('★');                 // no average from a single review
+    expect(chips[1].textContent).toContain('Fewer than 3 reviews');
+
+    chips[1].click();
+    expect(api.getReviews.calls.mostRecent().args).toEqual(['p1', 1, 10, 'Newest', 'Legal']);
+    f.componentInstance.setCategory('Legal');                          // the same chip again clears the filter
+    expect(api.getReviews.calls.mostRecent().args).toEqual(['p1', 1, 10, 'Newest', null]);
+  });
+
+  it('shows no category block when the provider has none', async () => {
+    const el = (await create()).nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=rating-categories]')).toBeNull();
   });
 
   it('offers no report to a guest, nor on the provider’s own profile', async () => {
