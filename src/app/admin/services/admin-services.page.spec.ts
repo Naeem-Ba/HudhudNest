@@ -47,8 +47,9 @@ describe('AdminServicesPage', () => {
   }
 
   beforeEach(() => {
-    api = jasmine.createSpyObj('AdminServiceRequestsService', ['stats', 'search']);
+    api = jasmine.createSpyObj('AdminServiceRequestsService', ['stats', 'search', 'getReviewReports', 'resolveReviewReport']);
     api.stats.and.returnValue(of(stats));
+    api.getReviewReports.and.returnValue(of([]));
     api.search.and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 20 }));
   });
 

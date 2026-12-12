@@ -161,6 +161,13 @@
     padding-top: .5rem;
 
     .btn { width: 100%; }
+
+    .service-none-note {
+      margin: 0;
+      font-size: .85rem;
+      color: var(--gray-500);
+      text-align: center;
+    }
   }
 }
 

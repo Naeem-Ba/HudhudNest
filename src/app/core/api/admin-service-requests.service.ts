@@ -17,6 +17,7 @@ import {
   AdminServiceRequestFilter,
   AdminServiceRequestPage,
   AdminServiceReviewDto,
+  AdminServiceReviewReportDto,
   AdminSetOutcomePayload,
   ServiceStatsDto
 } from '../models/admin-service-requests.model';
@@ -59,6 +60,16 @@ export class AdminServiceRequestsService {
       providerNote: payload.providerNote?.trim() || null,
       adminNote: payload.adminNote.trim()
     });
+  }
+
+  /** The abuse-report queue for service reviews. */
+  getReviewReports(status: string | null, page = 1, pageSize = 20): Observable<AdminServiceReviewReportDto[]> {
+    return this.api.get<AdminServiceReviewReportDto[]>(`${this.endpoint}/review-reports`, status ? { status, page, pageSize } : { page, pageSize });
+  }
+
+  /** Dismiss (leave the review visible) or hide it with a reason; both are audited server-side. */
+  resolveReviewReport(reportId: string, hideReview: boolean, note: string | null): Observable<void> {
+    return this.api.put<void>(`${this.endpoint}/review-reports/${reportId}/resolve`, { hideReview, note: note?.trim() || null });
   }
 
   setReviewVisibility(reviewId: string, hidden: boolean, reason?: string | null): Observable<AdminServiceReviewDto> {

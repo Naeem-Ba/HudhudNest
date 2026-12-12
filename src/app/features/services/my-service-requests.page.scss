@@ -44,3 +44,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .stage-note--expired{background:var(--gray-100);color:var(--gray-600)}
 .thread-toggle{margin-top:.75rem}
 .thread-toggle .badge{display:inline-block;min-width:1.2rem;margin-inline-start:.4rem;padding:0 .35rem;border-radius:999px;background: var(--danger-solid);color: #fff;font-size:.75rem;line-height:1.2rem;text-align:center}
+
+.review-form .criteria{display:grid;gap:.5rem;border:1px solid var(--border);border-radius:var(--r-md,.5rem);padding:.5rem .75rem;legend{font-size:.85rem;color:var(--gray-500)}}
+
+.request-card.highlight{outline:3px solid var(--primary);outline-offset:2px}

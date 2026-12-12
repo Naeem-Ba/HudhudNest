@@ -31,7 +31,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription, map } from 'rxjs';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { PropertyApiService } from '../../core/api/property-api.service';
@@ -213,7 +213,10 @@ export class PropertyDetailPage implements OnInit {
   readonly showMessageForm = signal(false);
   /** بعد إرسال رسالة بنجاح: يعرض تأكيدًا ورابط المحادثة بدل إغلاق البطاقة بصمت. */
   readonly messageSent = signal(false);
-  readonly isLoggedIn     = computed(() => !!this.authService.getAccessToken());
+  // Reactive on purpose: the token is not a signal, so a computed() over getAccessToken() was evaluated once and
+  // kept hiding the signed-in actions (service request, message, review) when the session was restored after
+  // the first render, which is what a phone does when the app wakes from the background.
+  readonly isLoggedIn     = toSignal(this.authService.isLoggedIn$, { initialValue: !!this.authService.getAccessToken() });
 
   // ── Computed ──────────────────────────────────────────────────────────
   /** Photos for the shared gallery, in the order the API returns them. */
@@ -301,6 +304,14 @@ export class PropertyDetailPage implements OnInit {
   readonly createdServiceRequest = signal<ServiceRequestDto | null>(null);
   readonly availableServiceCategories = computed(() =>
     this.serviceAvailability().filter(item => item.offeringCount > 0).map(item => item.category));
+  /** True once the availability for this property's governorate answered. */
+  readonly serviceAvailabilityKnown = signal(false);
+  /**
+   * null while unknown (loading or failed: the button stays, the form explains), true when at least one active
+   * provider offers a service in this property's governorate, false when none does (no dead button, a note instead).
+   */
+  readonly servicesOfferedHere = computed<boolean | null>(() =>
+    this.serviceAvailabilityKnown() ? this.availableServiceCategories().length > 0 : null);
   readonly selectedOffering = computed(() =>
     this.serviceOfferings().find(offering => offering.id === this.selectedOfferingId()) ?? null);
   private servicePreselect: ServiceCategory | null = null;
@@ -456,53 +467,76 @@ export class PropertyDetailPage implements OnInit {
    */
   private openServiceFormFromQuery(): void {
     const raw = this.route.snapshot.queryParamMap.get('service');
+    // 'open' is what a guest's return URL carries: open the form without choosing a category.
     const category = SERVICE_CATEGORIES.find(item => item === raw) ?? null;
-    if (!category || !this.isLoggedIn()) return;
+    if ((!category && raw !== 'open') || !this.isLoggedIn()) return;
 
     this.servicePreselect = category;
     this.createdServiceRequest.set(null);
     this.showServiceForm.set(true);
-    this.loadServiceCategoriesIfNeeded();
-    if (this.serviceAvailability().length > 0) this.selectServiceCategory(category);
+    this.loadServiceCategoriesIfNeeded(true);
+    if (category && this.serviceAvailability().length > 0) this.selectServiceCategory(category);
     this.scrollToElement('service-form-section');
   }
 
   toggleServiceForm(): void {
+    // A guest is sent to sign in and comes back with the form open: the request needs an account (the
+    // provider answers a person, and the server refuses anonymous creation).
+    if (!this.isLoggedIn()) {
+      const url = this.router.url.split('#')[0]!;
+      const returnUrl = url.includes('service=') ? url : `${url}${url.includes('?') ? '&' : '?'}service=open`;
+      void this.router.navigate(['/auth/login'], { queryParams: { returnUrl } });
+      return;
+    }
     const opening = !this.showServiceForm();
     this.showServiceForm.set(opening);
     if (opening) this.createdServiceRequest.set(null);
 
     if (opening) {
-      this.loadServiceCategoriesIfNeeded();
+      this.loadServiceCategoriesIfNeeded(true);
       this.scrollToElement('service-form-section');
     }
   }
 
-  private loadServiceCategoriesIfNeeded(): void {
-    if (this.serviceAvailability().length > 0 || this.loadingServiceCategories()) {
+  /**
+   * Loads which categories have an active offering covering THIS property's governorate. Called once when the
+   * property arrives (silent: it only decides whether the entry point is shown) and again, with autoSelect,
+   * when the panel opens.
+   */
+  private loadServiceCategoriesIfNeeded(autoSelect: boolean): void {
+    if (this.serviceAvailabilityKnown() || this.loadingServiceCategories()) {
+      if (autoSelect && this.serviceAvailabilityKnown() && !this.serviceCategory()) this.autoSelectServiceCategory();
       return;
     }
 
+    const forId = this.currentId;
     this.loadingServiceCategories.set(true);
     this.serviceLoadFailed.set(false);
-    this.serviceOfferingApi.getAvailability()
+    this.serviceOfferingApi.getAvailability(this.property()?.governorateId ?? null)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: items => {
+          if (forId !== this.currentId) return;
           this.serviceAvailability.set(items);
+          this.serviceAvailabilityKnown.set(true);
           this.loadingServiceCategories.set(false);
-          const available = this.availableServiceCategories();
-          const wanted = this.servicePreselect && available.includes(this.servicePreselect)
-            ? this.servicePreselect
-            : (available.includes('Verification') ? 'Verification' : available[0] ?? null);
-          this.servicePreselect = null;
-          if (wanted) this.selectServiceCategory(wanted);
+          if (autoSelect || this.showServiceForm()) this.autoSelectServiceCategory();
         },
         error: () => {
-          this.serviceLoadFailed.set(true);
+          if (forId !== this.currentId) return;
+          if (autoSelect || this.showServiceForm()) this.serviceLoadFailed.set(true);
           this.loadingServiceCategories.set(false);
         }
       });
+  }
+
+  private autoSelectServiceCategory(): void {
+    const available = this.availableServiceCategories();
+    const wanted = this.servicePreselect && available.includes(this.servicePreselect)
+      ? this.servicePreselect
+      : (available.includes('Verification') ? 'Verification' : available[0] ?? null);
+    this.servicePreselect = null;
+    if (wanted) this.selectServiceCategory(wanted);
   }
 
   selectServiceCategory(category: ServiceCategory): void {
@@ -557,6 +591,9 @@ export class PropertyDetailPage implements OnInit {
 
     // Clear the previous listing's state so nothing stale shows while (or after failing) to load.
     this.showServiceForm.set(false);
+    this.serviceAvailability.set([]);
+    this.serviceAvailabilityKnown.set(false);
+    this.loadingServiceCategories.set(false);
     this.serviceCategory.set(null);
     this.serviceOfferings.set([]);
     this.selectedOfferingId.set(null);
@@ -597,6 +634,7 @@ export class PropertyDetailPage implements OnInit {
           this.property.set(data);
           this.loading.set(false);
           this.openServiceFormFromQuery();
+          this.loadServiceCategoriesIfNeeded(false);
           this.loadOwnerProfile(data.ownerId);
           // Social Sharing & Distribution (section 6) — dynamic <title>/OG/Twitter/canonical
           // tags for this specific listing. See PropertyMetaService's doc comment for why this

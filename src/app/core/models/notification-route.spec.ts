@@ -26,7 +26,10 @@ describe('routeForNotification', () => {
 
   it('sends provider-side service events to the provider request and requester events to my services', () => {
     expect(routeForNotification({ type: 'ServiceRequestSubmitted', target: { kind: 'service-request', id: ENTITY } })).toEqual(['/provider/requests', ENTITY]);
-    expect(routeForNotification({ type: 'ServiceRequestAccepted', target: { kind: 'service-request', id: ENTITY } })).toEqual(['/my-services']);
+    expect(routeForNotification({ type: 'ServiceRequestAccepted', target: { kind: 'service-request', id: ENTITY } })).toEqual(['/my-services', ENTITY]);
+    expect(routeForNotification({ type: 'ServiceRequestStarted', target: { kind: 'service-request', id: ENTITY } })).toEqual(['/my-services', ENTITY]);
+    expect(routeForNotification({ type: 'ServiceRequestStarted', target: { kind: 'service-request', id: '../x' } })).toEqual(['/my-services']);
+    expect(routeForNotification({ type: 'ServiceRequestCompleted', target: { kind: 'service-request' } })).toEqual(['/my-services']);
   });
 
   it('maps visits, bookings, listings, agency, valuation and phone verification', () => {

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -21,6 +21,8 @@ import {
   ServiceRequestStatus,
   canExchangeMessages,
   canReview,
+  SERVICE_RATING_CRITERIA,
+  ServiceRatingCriterion,
   needsRequesterFeedback
 } from '../../core/models/service.model';
 import { ToastService } from '../../shared/services/toast.service';
@@ -42,6 +44,7 @@ export class MyServiceRequestsPage implements OnInit {
   private readonly offeringsApi = inject(ServiceOfferingService);
   private readonly propertyApi = inject(PropertyApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
@@ -51,10 +54,15 @@ export class MyServiceRequestsPage implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly selectedStatus = signal<ServiceRequestStatus | 'All'>('All');
+  /** The request a notification pointed at (route param): scrolled into view and highlighted once the list is loaded. */
+  readonly highlightId = signal<string | null>(null);
   readonly processingId = signal<string | null>(null);
   readonly reviewingId = signal<string | null>(null);
   readonly reviewRating = signal(5);
   readonly reviewComment = signal('');
+  /** Optional per-criterion answers; absent = not rated. */
+  readonly reviewCriteria = signal<Partial<Record<ServiceRatingCriterion, number>>>({});
+  readonly ratingCriteria = SERVICE_RATING_CRITERIA;
 
   // ── Cancel with the customer's own reason (feeds the admin statistics) ─────
   readonly requesterReasons = SERVICE_REQUESTER_REASONS;
@@ -146,9 +154,22 @@ export class MyServiceRequestsPage implements OnInit {
     this.requestsApi.getMine()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: requests => { this.requests.set(requests); this.loading.set(false); },
+        next: requests => {
+          this.requests.set(requests);
+          this.loading.set(false);
+          this.revealHighlighted(requests);
+        },
         error: () => { this.error.set('SERVICE_REQUESTS.LOAD_ERROR'); this.loading.set(false); }
       });
+  }
+
+  /** Brings the request named in the URL into view; an id that is not one of the caller's requests is simply ignored. */
+  private revealHighlighted(requests: ServiceRequestDto[]): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id || !requests.some(r => r.id === id)) { this.highlightId.set(null); return; }
+    this.selectedStatus.set('All');
+    this.highlightId.set(id);
+    setTimeout(() => document.getElementById('req-' + id)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 0);
   }
 
   selectStatus(status: ServiceRequestStatus | 'All'): void { this.selectedStatus.set(status); }
@@ -292,13 +313,29 @@ export class MyServiceRequestsPage implements OnInit {
     this.reviewingId.set(request.id);
     this.reviewRating.set(5);
     this.reviewComment.set('');
+    this.reviewCriteria.set({});
+  }
+
+  setCriterion(criterion: ServiceRatingCriterion, value: number | null): void {
+    const next = { ...this.reviewCriteria() };
+    if (value === null) delete next[criterion]; else next[criterion] = value;
+    this.reviewCriteria.set(next);
   }
 
   closeReviewForm(): void { this.reviewingId.set(null); }
 
   submitReview(request: ServiceRequestDto): void {
     this.processingId.set(request.id);
-    this.requestsApi.addReview(request.id, { rating: this.reviewRating(), comment: this.reviewComment().trim() || null })
+    const criteria = this.reviewCriteria();
+    this.requestsApi.addReview(request.id, {
+      rating: Number(this.reviewRating()),
+      comment: this.reviewComment().trim() || null,
+      qualityRating: criteria.quality ?? null,
+      punctualityRating: criteria.punctuality ?? null,
+      professionalismRating: criteria.professionalism ?? null,
+      valueRating: criteria.value ?? null,
+      responsivenessRating: criteria.responsiveness ?? null
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

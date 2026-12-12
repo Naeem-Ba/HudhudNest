@@ -50,9 +50,12 @@ export class ServiceOfferingService {
   }
 
   /** GET /categories/availability — every category with the number of bookable offerings behind it. */
-  getAvailability(): Observable<ServiceCategoryAvailabilityDto[]> {
+  getAvailability(governorateId?: number | null): Observable<ServiceCategoryAvailabilityDto[]> {
+    // With a governorate the server counts only offerings whose provider covers it, so "available" matches
+    // what the request form will then list.
+    const params = governorateId != null ? { governorateId } : undefined;
     return this.api
-      .get<ServiceCategoryAvailabilityDto[]>(`${this.endpoint}/categories/availability`)
+      .get<ServiceCategoryAvailabilityDto[]>(`${this.endpoint}/categories/availability`, params)
       .pipe(map(items => (items ?? []).map(i => ({ category: i.category, offeringCount: Number(i.offeringCount ?? 0) }))));
   }
 
@@ -108,7 +111,10 @@ export class ServiceOfferingService {
       estimatedDurationDays: o['estimatedDurationDays'] as number | null | undefined,
       isActive: Boolean(o['isActive']),
       providerCoverageGovernorateIds: (o['providerCoverageGovernorateIds'] as number[] | null | undefined) ?? [],
-      createdAt: String(o['createdAt'] ?? '')
+      createdAt: String(o['createdAt'] ?? ''),
+      // The server sends the visible-review average and count; they were dropped here, so no list ever showed a rating.
+      averageRating: o['averageRating'] == null ? null : Number(o['averageRating']),
+      reviewCount: Number(o['reviewCount'] ?? 0)
     };
   }
 }

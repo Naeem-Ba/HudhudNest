@@ -10,6 +10,7 @@ import { ServiceOfferingService } from '../../core/api/service-offering.service'
 import { AuthService } from '../../core/auth/auth.service';
 import { ServiceCategoryAvailabilityDto } from '../../core/models/provider-onboarding.model';
 import { SERVICE_CATEGORIES, ServiceCategory, ServiceOfferingDto } from '../../core/models/service.model';
+import { ServiceRatingPanelComponent } from './service-rating-panel.component';
 import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
 
 /**
@@ -21,7 +22,7 @@ import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
 @Component({
   selector: 'app-services-catalog-page',
   standalone: true,
-  imports: [ LocalizedNumberPipe,CommonModule, RouterLink, TranslateModule],
+  imports: [ LocalizedNumberPipe,CommonModule, RouterLink, TranslateModule, ServiceRatingPanelComponent],
   templateUrl: './services-catalog.page.html',
   styleUrls: ['./services-catalog.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +40,8 @@ export class ServicesCatalogPage implements OnInit {
   readonly selectedCategory = signal<ServiceCategory>('Verification');
   readonly offerings = signal<ServiceOfferingDto[]>([]);
   readonly loading = signal(false);
+  /** The provider whose reviews are expanded (one at a time). */
+  readonly reviewsOpenFor = signal<string | null>(null);
   readonly error = signal(false);
   readonly isLoggedIn = this.auth.isLoggedIn$;
   /** Offering count per category, from what is really bookable; unknown until it loads. */

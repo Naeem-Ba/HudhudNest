@@ -32,7 +32,8 @@ export function routeForNotification(item: Pick<NotificationItem, 'type' | 'targ
       if (item.type && PROVIDER_SIDE_TYPES.has(item.type)) {
         return entityId ? ['/provider/requests', entityId] : ['/provider/requests'];
       }
-      return ['/my-services'];
+      // The requester's side: the request itself when the notification names one (the page highlights it), else the list.
+      return entityId ? ['/my-services', entityId] : ['/my-services'];
     case 'provider-application':
       return ['/services/join'];
     case 'admin-listing-report':
