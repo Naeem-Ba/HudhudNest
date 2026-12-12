@@ -23,7 +23,7 @@
   <div *ngIf="!loading() && !error() && filteredRequests().length === 0" class="state">{{ 'SERVICE_REQUESTS.EMPTY' | translate }}</div>
 
   <div class="cards" *ngIf="!loading() && !error()">
-    <article class="request-card" *ngFor="let request of filteredRequests(); trackBy: trackById">
+    <article class="request-card" *ngFor="let request of filteredRequests(); trackBy: trackById" [id]="'req-' + request.id" [class.highlight]="request.id === highlightId()">
       <div class="card-main">
         <div>
           <p class="request-number">{{ request.requestNumber }}</p>
@@ -144,9 +144,19 @@
         <label>
           {{ 'REVIEW.RATING' | translate }}
           <select [ngModel]="reviewRating()" (ngModelChange)="reviewRating.set($event)" name="rating">
-            <option *ngFor="let n of [1,2,3,4,5]" [value]="n">{{ n }}</option>
+            <option *ngFor="let n of [1,2,3,4,5]" [ngValue]="n">{{ n }}</option>
           </select>
         </label>
+        <fieldset class="criteria">
+          <legend>{{ 'SERVICE_RATING.CRITERIA_HINT' | translate }}</legend>
+          <label *ngFor="let c of ratingCriteria">
+            {{ 'SERVICE_RATING.CRITERIA.' + c | translate }}
+            <select [ngModel]="reviewCriteria()[c] ?? null" (ngModelChange)="setCriterion(c, $event)" [name]="'criterion-' + c">
+              <option [ngValue]="null">{{ 'SERVICE_RATING.SKIP' | translate }}</option>
+              <option *ngFor="let n of [1,2,3,4,5]" [ngValue]="n">{{ n }}</option>
+            </select>
+          </label>
+        </fieldset>
         <label>
           {{ 'REVIEW.COMMENT' | translate }}
           <textarea rows="3" [ngModel]="reviewComment()" (ngModelChange)="reviewComment.set($event)" name="comment"

@@ -137,8 +137,10 @@ describe('ShortStayDetailPage (rendered)', () => {
   it('shows a fee with its unit when there is one', async () => {
     const el = await render({ ...base, cleaningFee: 15, extraGuestFee: 5 } as ShortStayListing, 'en');
     const fees = text(el, '[data-testid="fees"]');
-    expect(fees).toContain('Cleaning fee: 15');
-    expect(fees).toContain('USD (per stay)');
+    // Money goes through the shared formatter (symbol, once) in the language on screen; the code is not appended.
+    expect(fees).toMatch(/Cleaning fee: \D*15/);
+    expect(fees).not.toContain('USD');
+    expect(fees).toContain('(per stay)');
     expect(fees).toContain('(per extra guest, per night)');
   });
 

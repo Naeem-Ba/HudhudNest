@@ -816,7 +816,14 @@
       "TO": "→",
       "NOTE": "İlan yayına girdikten sonra ilan sahibinin yaptığı değişiklikler. İstenen fiyat, gerçekleşmiş bir satışın fiyatı değildir."
     },
-    "APPROXIMATE_LOCATION": "Yaklaşık konum (yaklaşık 500 m). İlan sahibi tam konumu gizledi."
+    "APPROXIMATE_LOCATION": "Yaklaşık konum (yaklaşık 500 m). İlan sahibi tam konumu gizledi.",
+    "OWNERSHIP_TYPE": "Mülkiyet türü",
+    "FLOOR_GROUND": "Zemin kat",
+    "RENTAL_DURATION": "Kira süresi",
+    "RENTAL_START_DATE": "Kira başlangıcı",
+    "RENTAL_END_DATE": "Kira bitişi",
+    "FURNISHING": "Eşya durumu",
+    "HEATING": "Isıtma"
   },
   "SHARE": {
     "BUTTON_LABEL": "Paylaş",
@@ -1153,7 +1160,8 @@
     "LOGIN_REQUIRED": "Bu ilanı kaydetmek için lütfen giriş yapın.",
     "ADD_SUCCESS": "Favorilerinize eklendi.",
     "REMOVE_SUCCESS": "Favorilerinizden çıkarıldı.",
-    "TOGGLE_ERROR": "Favoriler güncellenemedi."
+    "TOGGLE_ERROR": "Favoriler güncellenemedi.",
+    "PRICE_NOT_SET": "Fiyat belirtilmemiş"
   },
   "NOTIFICATIONS": {
     "TITLE": "Bildirimler",
@@ -1546,6 +1554,60 @@
     "PHONE_INVALID": "Geçersiz telefon numarası; + işaretiyle ve ülke koduyla başlamalıdır (ör. +90...).",
     "FORM_INVALID": "Göndermeden önce lütfen tüm zorunlu alanları (* ile işaretli) doldurun."
   },
+  "SERVICE_RATING": {
+    "TITLE": "Hizmet sağlayıcı puanı",
+    "NO_REVIEWS": "Henüz değerlendirme yok. Değerlendirme yalnızca tamamlanan bir hizmetten sonra görünür.",
+    "REVIEWS_COUNT": "{{count}} değerlendirme",
+    "DISTRIBUTION": "Yıldız dağılımı",
+    "LOAD_ERROR": "Değerlendirmeler yüklenemedi.",
+    "SORT": "Sırala",
+    "SORT_NEWEST": "En yeni",
+    "SORT_HIGHEST": "En yüksek puan",
+    "SORT_LOWEST": "En düşük puan",
+    "LOAD_MORE": "Daha fazla değerlendirme göster",
+    "REPORT": "Bu değerlendirmeyi bildir",
+    "REPORTED": "Bildirildi, teşekkürler",
+    "REPORT_REASON": "Bildirim nedeni",
+    "REPORT_CHOOSE": "Bir neden seçin",
+    "REPORT_NOTE": "Ek ayrıntılar (isteğe bağlı)",
+    "REPORT_NOTE_REQUIRED": "Ayrıntılar (“Diğer” için zorunlu)",
+    "REPORT_REASONS": {
+      "Abusive": "Hakaret veya uygunsuz içerik",
+      "FalseOrNotACustomer": "Yanlış veya gerçek bir müşteri değil",
+      "Spam": "Spam veya reklam",
+      "PersonalInformation": "Kişisel bilgi içeriyor",
+      "Other": "Diğer neden"
+    },
+    "BY_CATEGORY": "Hizmet türüne göre puan",
+    "ALL_CATEGORIES": "Tüm hizmetler",
+    "NOT_ENOUGH": "{{min}} değerlendirmeden az: henüz ortalama yok",
+    "REPORT_SEND": "Bildirimi gönder",
+    "REPORT_SENT": "Bildirim gönderildi. Bir yönetici inceleyecek.",
+    "REPORT_FAILED": "Bildirim gönderilemedi.",
+    "SHOW_REVIEWS": "Değerlendirmeleri göster",
+    "HIDE_REVIEWS": "Değerlendirmeleri gizle",
+    "CRITERIA_HINT": "İsteğe bağlı: ayrıntıları puanlayın (istediğinizi atlayın)",
+    "OVERALL": "Genel puan",
+    "SKIP": "Puanlanmadı",
+    "CRITERIA": {
+      "quality": "Hizmet kalitesi",
+      "punctuality": "Zamanında olma",
+      "professionalism": "Profesyonellik",
+      "value": "Hizmet karşılığı fiyat",
+      "responsiveness": "Yanıt hızı"
+    },
+    "ADMIN": {
+      "TITLE": "Bildirilen değerlendirmeler",
+      "EMPTY": "Bekleyen bildirim yok.",
+      "REPORTED_BY": "Bildiren",
+      "DISMISS": "Değerlendirmeyi tut",
+      "HIDE": "Değerlendirmeyi gizle",
+      "NOTE": "Neden (gizlemek için gerekli)",
+      "DONE": "Bildirim kapatıldı.",
+      "FAILED": "Bildirim kapatılamadı.",
+      "LOAD_ERROR": "Bildirimler yüklenemedi."
+    }
+  },
   "SERVICE_REQUEST": {
     "CTA": "Bu mülk için hizmet talep et",
     "PROVIDER": "Hizmet sağlayıcı",
@@ -1561,6 +1623,8 @@
     "CATEGORY": "Hizmet türü",
     "CHOOSE_OFFERING": "Bir teklif seçin",
     "NONE_FOR_AREA": "Şu anda bu mülkün bulunduğu ilde bu hizmeti sunan onaylı bir hizmet sağlayıcı yok.",
+    "NONE_FOR_PROPERTY_AREA": "Bu mülkün bulunduğu ilde şu anda hizmet bulunmuyor.",
+    "BROWSE_SERVICES": "Hizmetlere göz at",
     "LOAD_ERROR": "Hizmetler yüklenemedi. Lütfen tekrar deneyin.",
     "SENT_TITLE": "{{number}} numaralı talebiniz onaylandı",
     "SENT_BODY": "“{{provider}}” talebinizi yanıtlayacak. Kabul ettiğinde iletişim numarası talepler sayfanızda görünür.",
@@ -1818,7 +1882,7 @@
     "LISTINGS": "Ofis ilanları",
     "STAYS": "Kısa süreli konaklama",
     "INVESTMENTS": "Yatırım projeleri",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / gece",
+    "STAY_PER_NIGHT": "{{price}} / gece",
     "NO_LISTINGS": "Bu ofisin şu anda yayında ilanı yok.",
     "LOAD_MORE": "Daha fazla göster",
     "TAB_ACTIVE": "Müsait ilanlar",
@@ -1974,7 +2038,10 @@
     "GAS": "Doğal gaz ile ısıtma",
     "ELECTRIC": "Elektrikli ısıtma",
     "OIL": "Fuel-oil ile ısıtma",
-    "OTHER": "Diğer"
+    "OTHER": "Diğer",
+    "FIREPLACE": "Şömine",
+    "SOLAR": "Güneş enerjili ısıtma",
+    "HEAT_PUMP": "Isı pompası"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Kayıtlı aramalar",
@@ -2454,7 +2521,20 @@
       "CANCELLATION_TERMS": "Ev sahibinin iptal koşulları",
       "HOST_TITLE": "İlan sahibi",
       "HOST_VIEW": "Ofis sayfasını görüntüle",
-      "PER_EXTRA_GUEST_NIGHT": "fazladan misafir başına, gecelik"
+      "PER_EXTRA_GUEST_NIGHT": "fazladan misafir başına, gecelik",
+      "PRICE_FROM": "Başlangıç",
+      "PRICE_VARIES": "Bazı tarihlerde fiyat değişir; toplam, tarihleri seçince gösterilir.",
+      "MIN_NIGHTS_SEASONAL": "Bazı dönemlerde daha uzun bir en az konaklama süresi geçerlidir; tarihleri seçince gösterilir.",
+      "MIN_NIGHTS_FROM_DATE": "Bu giriş tarihinden itibaren en az konaklama {{nights}} gecedir.",
+      "POOL_TITLE": "Havuz",
+      "POOL_PRIVATE": "Özel havuz",
+      "POOL_SHARED": "Ortak havuz",
+      "POOL_INDOOR": "Kapalı",
+      "POOL_OUTDOOR": "Açık",
+      "POOL_SEASONAL": "Mevsimlik",
+      "POOL_ALL_YEAR": "Yıl boyu açık",
+      "POOL_HEATED": "Isıtmalı",
+      "POOL_NOT_HEATED": "Isıtmasız"
     },
     "BOOKINGS": {
       "EYEBROW": "Günlük kiralık",
@@ -4304,6 +4384,8 @@
     }
   },
   "REFERRALS": {
+    "LOAD_MORE": "Daha fazla yükle",
+    "WAITING_CAP": "Boş yer bekleniyor: bu ayki üst sınıra ulaştınız; yer açıldığında otomatik olarak sayılır",
     "TITLE": "Arkadaşlarını davet et",
     "SUBTITLE": "Bağlantınızı paylaşın. Davet, yeni hesap gerçek bir etkinlik gösterdikten sonra sayılır.",
     "LOAD_ERROR": "Davetleriniz yüklenemedi.",

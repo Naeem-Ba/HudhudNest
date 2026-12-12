@@ -816,7 +816,14 @@
       "TO": "to",
       "NOTE": "Changes the advertiser made after the listing went live. An asking price is not the price of a completed sale."
     },
-    "APPROXIMATE_LOCATION": "Approximate location (about 500 m). The advertiser hid the exact spot."
+    "APPROXIMATE_LOCATION": "Approximate location (about 500 m). The advertiser hid the exact spot.",
+    "OWNERSHIP_TYPE": "Ownership type",
+    "FLOOR_GROUND": "Ground floor",
+    "RENTAL_DURATION": "Lease term",
+    "RENTAL_START_DATE": "Lease starts",
+    "RENTAL_END_DATE": "Lease ends",
+    "FURNISHING": "Furnishing",
+    "HEATING": "Heating"
   },
   "SHARE": {
     "BUTTON_LABEL": "Share",
@@ -1153,7 +1160,8 @@
     "LOGIN_REQUIRED": "Please log in to save this property.",
     "ADD_SUCCESS": "Added to your favorites.",
     "REMOVE_SUCCESS": "Removed from your favorites.",
-    "TOGGLE_ERROR": "Could not update favorites."
+    "TOGGLE_ERROR": "Could not update favorites.",
+    "PRICE_NOT_SET": "Price not set"
   },
   "NOTIFICATIONS": {
     "TITLE": "Notifications",
@@ -1546,6 +1554,60 @@
     "PHONE_INVALID": "Invalid phone number — it must start with + followed by the country code (e.g. +963...).",
     "FORM_INVALID": "Please fill in all required fields (marked with *) before submitting."
   },
+  "SERVICE_RATING": {
+    "TITLE": "Provider rating",
+    "NO_REVIEWS": "No reviews yet. A review appears only after a completed service.",
+    "REVIEWS_COUNT": "{{count}} reviews",
+    "DISTRIBUTION": "Star distribution",
+    "LOAD_ERROR": "Could not load the reviews.",
+    "SORT": "Sort by",
+    "SORT_NEWEST": "Newest",
+    "SORT_HIGHEST": "Highest rated",
+    "SORT_LOWEST": "Lowest rated",
+    "LOAD_MORE": "Show more reviews",
+    "REPORT": "Report this review",
+    "REPORTED": "Reported, thank you",
+    "REPORT_REASON": "Reason for the report",
+    "REPORT_CHOOSE": "Choose a reason",
+    "REPORT_NOTE": "More details (optional)",
+    "REPORT_NOTE_REQUIRED": "Details (required for \"Other\")",
+    "REPORT_REASONS": {
+      "Abusive": "Abusive or offensive",
+      "FalseOrNotACustomer": "False, or not a real customer",
+      "Spam": "Spam or advertising",
+      "PersonalInformation": "Contains personal information",
+      "Other": "Other reason"
+    },
+    "BY_CATEGORY": "Rating by service type",
+    "ALL_CATEGORIES": "All services",
+    "NOT_ENOUGH": "Fewer than {{min}} reviews: no average yet",
+    "REPORT_SEND": "Send report",
+    "REPORT_SENT": "Report sent. An admin will review it.",
+    "REPORT_FAILED": "Could not send the report.",
+    "SHOW_REVIEWS": "Show reviews",
+    "HIDE_REVIEWS": "Hide reviews",
+    "CRITERIA_HINT": "Optional: rate the details (skip any you prefer)",
+    "OVERALL": "Overall rating",
+    "SKIP": "Not rated",
+    "CRITERIA": {
+      "quality": "Service quality",
+      "punctuality": "Punctuality",
+      "professionalism": "Professionalism",
+      "value": "Price for the service",
+      "responsiveness": "Response speed"
+    },
+    "ADMIN": {
+      "TITLE": "Reported reviews",
+      "EMPTY": "No reports waiting.",
+      "REPORTED_BY": "Reported by",
+      "DISMISS": "Keep the review",
+      "HIDE": "Hide the review",
+      "NOTE": "Reason (required to hide)",
+      "DONE": "Report closed.",
+      "FAILED": "Could not close the report.",
+      "LOAD_ERROR": "Could not load the reports."
+    }
+  },
   "SERVICE_REQUEST": {
     "CTA": "Request a service for this property",
     "PROVIDER": "Service provider",
@@ -1561,6 +1623,8 @@
     "CATEGORY": "Service type",
     "CHOOSE_OFFERING": "Choose an offering",
     "NONE_FOR_AREA": "No approved provider offers this service in this property's governorate right now.",
+    "NONE_FOR_PROPERTY_AREA": "No services are available in this property's governorate yet.",
+    "BROWSE_SERVICES": "Browse services",
     "LOAD_ERROR": "Could not load the services. Please try again.",
     "SENT_TITLE": "Your request {{number}} is confirmed",
     "SENT_BODY": "“{{provider}}” will answer your request. Their contact number appears on your requests page once they accept.",
@@ -1818,7 +1882,7 @@
     "LISTINGS": "Agency listings",
     "STAYS": "Short stays",
     "INVESTMENTS": "Investment projects",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / night",
+    "STAY_PER_NIGHT": "{{price}} / night",
     "NO_LISTINGS": "This agency has no published listings right now.",
     "LOAD_MORE": "Show more",
     "TAB_ACTIVE": "Available listings",
@@ -1974,7 +2038,10 @@
     "GAS": "Gas heating",
     "ELECTRIC": "Electric heating",
     "OIL": "Oil heating",
-    "OTHER": "Other"
+    "OTHER": "Other",
+    "FIREPLACE": "Fireplace",
+    "SOLAR": "Solar heating",
+    "HEAT_PUMP": "Heat pump"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Saved Searches",
@@ -2454,7 +2521,20 @@
       "CANCELLATION_TERMS": "The host’s cancellation terms",
       "HOST_TITLE": "Offered by",
       "HOST_VIEW": "View office page",
-      "PER_EXTRA_GUEST_NIGHT": "per extra guest, per night"
+      "PER_EXTRA_GUEST_NIGHT": "per extra guest, per night",
+      "PRICE_FROM": "From",
+      "PRICE_VARIES": "Prices change on some dates; the total is shown once you choose your dates.",
+      "MIN_NIGHTS_SEASONAL": "A longer minimum stay applies in some periods; it is shown once you choose your dates.",
+      "MIN_NIGHTS_FROM_DATE": "The minimum stay from this check-in date is {{nights}} night(s).",
+      "POOL_TITLE": "Swimming pool",
+      "POOL_PRIVATE": "Private pool",
+      "POOL_SHARED": "Shared pool",
+      "POOL_INDOOR": "Indoor",
+      "POOL_OUTDOOR": "Outdoor",
+      "POOL_SEASONAL": "Seasonal",
+      "POOL_ALL_YEAR": "Open all year",
+      "POOL_HEATED": "Heated",
+      "POOL_NOT_HEATED": "Not heated"
     },
     "BOOKINGS": {
       "EYEBROW": "Short Stay",
@@ -4304,6 +4384,8 @@
     }
   },
   "REFERRALS": {
+    "LOAD_MORE": "Load more",
+    "WAITING_CAP": "Waiting for a free place: you reached this month's maximum; it counts automatically when a place frees up",
     "TITLE": "Invite friends",
     "SUBTITLE": "Share your link. An invitation counts only after the new account shows real activity.",
     "LOAD_ERROR": "Could not load your invitations.",

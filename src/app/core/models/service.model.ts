@@ -209,7 +209,47 @@ export interface ServiceReviewDto {
   rating: number;
   comment?: string | null;
   createdAt: string;
+  /** Optional per-criterion answers (1..5); null when the customer skipped them or the review predates them. */
+  qualityRating?: number | null;
+  punctualityRating?: number | null;
+  professionalismRating?: number | null;
+  valueRating?: number | null;
+  responsivenessRating?: number | null;
 }
+
+export const SERVICE_RATING_CRITERIA = ['quality', 'punctuality', 'professionalism', 'value', 'responsiveness'] as const;
+export type ServiceRatingCriterion = typeof SERVICE_RATING_CRITERIA[number];
+
+/** Average, count, star distribution and criteria averages of a provider's visible reviews. */
+export interface ServiceReviewSummaryDto {
+  serviceProviderId: string;
+  average: number | null;
+  count: number;
+  /** Five entries: the number of reviews with 1, 2, 3, 4 and 5 stars. */
+  distribution: number[];
+  qualityAverage: number | null;
+  punctualityAverage: number | null;
+  professionalismAverage: number | null;
+  valueAverage: number | null;
+  responsivenessAverage: number | null;
+  /** Reviews grouped by service category; a category without reviews is absent. */
+  categories?: ServiceCategoryRatingDto[];
+}
+
+/** One provider's reviews inside one service category. `average` is null until the category has enough reviews. */
+export interface ServiceCategoryRatingDto {
+  category: string;
+  count: number;
+  average: number | null;
+}
+
+/** Fewer reviews than this in a category: show the count, not an average (mirrors the API's threshold). */
+export const MIN_REVIEWS_FOR_CATEGORY_AVERAGE = 3;
+
+export const SERVICE_REVIEW_REPORT_REASONS = ['Abusive', 'FalseOrNotACustomer', 'Spam', 'PersonalInformation', 'Other'] as const;
+export type ServiceReviewReportReason = typeof SERVICE_REVIEW_REPORT_REASONS[number];
+
+export type ServiceReviewSort = 'Newest' | 'Highest' | 'Lowest';
 
 export interface CreateServiceRequestPayload {
   propertyId: string;
@@ -222,6 +262,11 @@ export interface CreateServiceRequestPayload {
 export interface AddServiceReviewPayload {
   rating: number;
   comment?: string | null;
+  qualityRating?: number | null;
+  punctualityRating?: number | null;
+  professionalismRating?: number | null;
+  valueRating?: number | null;
+  responsivenessRating?: number | null;
 }
 
 /** Client-side mirror of CreateServiceRequestCommandValidator — a fast, friendly check

@@ -4,6 +4,9 @@ import { PropertyPrintService, escapeHtml } from './property-print.service';
 import { Property } from '../models/property.model';
 import { environment } from '../../../environments/environment';
 import { provideLocationNamesStub } from '../api/location-names.service.testing';
+import en from '../../../../public/i18n/en.json';
+import ar from '../../../../public/i18n/ar.json';
+import { UiLanguageState, captureUiLanguageState, restoreUiLanguageState } from '../i18n/ui-language-state.testing';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return {
@@ -86,5 +89,79 @@ describe('PropertyPrintService', () => {
     const rows = service.prices(makeProperty());
     expect(rows.length).toBe(1);
     expect(rows[0].value).toContain('75');
+  });
+});
+
+// LD-13: the printout says what the detail page says — same rules, same labels, nothing of the other listing type.
+describe('PropertyPrintService — detail-page parity (LD-13)', () => {
+  let service: PropertyPrintService;
+  // These tests set <html lang> directly: put it back as found after each, whichever specs run.
+  let uiLanguage: UiLanguageState;
+  beforeEach(() => { uiLanguage = captureUiLanguageState(); });
+  afterEach(() => restoreUiLanguageState(uiLanguage));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideLocationNamesStub()] });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', en as never);
+    translate.setTranslation('ar', ar as never);
+    translate.use('en');
+    document.documentElement.lang = 'en';
+    (environment as { siteUrl: string }).siteUrl = 'https://hudhudnest.com';
+    service = TestBed.inject(PropertyPrintService);
+  });
+
+  const labels = (p: Property) => service.rows(p).map(r => `${r.label}: ${r.value}`);
+  const rent = (o: Partial<Property> = {}) => makeProperty({
+    listingType: 'ForRent', purchasePrice: undefined, coldRent: 700, floor: 2, ...o
+  } as Partial<Property>);
+
+  it('a sale prints the ownership type (Unknown included), the negotiable note and no rent fields', () => {
+    const sale = makeProperty({ legalStatus: 'GreenDeed', isPriceNegotiable: true, deposit: 5000, rentalDurationType: 'OneYear' } as Partial<Property>);
+    expect(labels(sale)).toContain('Ownership type: Green Deed (Tabu)');
+    expect(labels({ ...sale, legalStatus: 'Unknown' } as Property)).toContain('Ownership type: Unknown');
+    expect(service.negotiableNote(sale)).toBe('Price negotiable');
+    expect(service.buildDocument(sale)).toContain('class="negotiable"');
+    expect(service.prices(sale).map(r => r.label)).toEqual(['Purchase price']);
+    expect(labels(sale).join('|')).not.toContain('Lease');
+  });
+
+  it('a rental prints no ownership, the lease term and dates, and its own prices only', () => {
+    const r = rent({ legalStatus: 'GreenDeed', purchasePrice: 99999, rentalDurationType: 'OneYear', rentalStartDate: '2027-01-05', rentalEndDate: '2027-12-31', deposit: 1400 } as Partial<Property>);
+    const rows = labels(r).join('|');
+    expect(rows).not.toContain('Ownership type');
+    expect(rows).toContain('Lease term: 1 Year');
+    expect(rows).toContain('05/01/2027');
+    expect(rows).toContain('31/12/2027');
+    expect(service.prices(r).map(x => x.label)).toEqual(['Base rent', 'Deposit']);
+  });
+
+  it('prints the ground floor as such, and no floor when there is none', () => {
+    expect(labels(rent({ floor: 0 }))).toContain('Floor: Ground floor');
+    expect(labels(rent({ floor: 3 }))).toContain('Floor: 3');
+    expect(labels(rent({ floor: undefined })).join('|')).not.toContain('Floor');
+  });
+
+  it('prints furnishing and heating only when they are an explicit answer', () => {
+    expect(labels(rent({ furnishingStatus: 'Furnished', heatingType: 'Gas' } as Partial<Property>))).toEqual(
+      jasmine.arrayContaining(['Furnishing: Furnished', 'Heating: Gas heating']));
+    const none = labels(rent({ furnishingStatus: 'Unfurnished', heatingType: 'Unknown' } as Partial<Property>)).join('|');
+    expect(none).not.toContain('Furnishing');
+    expect(none).not.toContain('Heating');
+  });
+
+  it('never prints a deposit on a sale, and states a negotiable rent only with a rent to qualify', () => {
+    expect(service.prices(makeProperty({ deposit: 5000 })).map(r => r.label)).not.toContain('Deposit');
+    expect(service.negotiableNote(rent({ isPriceNegotiable: true }))).toBe('Price negotiable');
+    expect(service.negotiableNote(rent({ isPriceNegotiable: true, coldRent: undefined }))).toBeNull();
+    expect(service.negotiableNote(makeProperty({ isPriceNegotiable: false }))).toBeNull();
+  });
+
+  it('prints the Arabic labels for an Arabic listing', () => {
+    document.documentElement.lang = 'ar';
+    TestBed.inject(TranslateService).use('ar');
+    const text = service.rows(makeProperty({ legalStatus: 'GreenDeed', floor: 0 } as Partial<Property>)).map(r => `${r.label}: ${r.value}`).join('|');
+    expect(text).toContain('طابو أخضر');
+    expect(text).toContain('أرضي');
   });
 });

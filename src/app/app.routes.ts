@@ -401,6 +401,14 @@ export const routes: Routes = [
           import('./features/services/my-service-requests.page')
             .then(m => m.MyServiceRequestsPage)
       },
+      // A notification opens the exact request: the same page, with that request scrolled into view and highlighted.
+      {
+        path: 'my-services/:id',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/services/my-service-requests.page')
+            .then(m => m.MyServiceRequestsPage)
+      },
       // لوحة تحكم مزوّد الخدمة — الصندوق الوارد + تفاصيل الطلب + الملف الشخصي. ProviderGuard
       // (لا AuthGuard وحده) لأن الوصول هنا يتطلب ملف ServiceProvider فعلياً، لا مجرد تسجيل
       // دخول فقط.

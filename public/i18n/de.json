@@ -816,7 +816,14 @@
       "TO": "auf",
       "NOTE": "Änderungen, die der Anbieter nach der Veröffentlichung vorgenommen hat. Ein Angebotspreis ist kein tatsächlich erzielter Verkaufspreis."
     },
-    "APPROXIMATE_LOCATION": "Ungefährer Standort (etwa 500 m). Der Anbieter hat den genauen Ort ausgeblendet."
+    "APPROXIMATE_LOCATION": "Ungefährer Standort (etwa 500 m). Der Anbieter hat den genauen Ort ausgeblendet.",
+    "OWNERSHIP_TYPE": "Eigentumsart",
+    "FLOOR_GROUND": "Erdgeschoss",
+    "RENTAL_DURATION": "Mietdauer",
+    "RENTAL_START_DATE": "Mietbeginn",
+    "RENTAL_END_DATE": "Mietende",
+    "FURNISHING": "Möblierung",
+    "HEATING": "Heizung"
   },
   "SHARE": {
     "BUTTON_LABEL": "Teilen",
@@ -1153,7 +1160,8 @@
     "LOGIN_REQUIRED": "Bitte melden Sie sich an, um diese Immobilie zu speichern.",
     "ADD_SUCCESS": "Zu Favoriten hinzugefügt.",
     "REMOVE_SUCCESS": "Aus Favoriten entfernt.",
-    "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden."
+    "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden.",
+    "PRICE_NOT_SET": "Preis nicht angegeben"
   },
   "MESSAGES": {
     "TITLE": "Nachrichten",
@@ -1546,6 +1554,60 @@
     "PHONE_INVALID": "Ungültige Telefonnummer — sie muss mit + und der Landesvorwahl beginnen (z. B. +963...).",
     "FORM_INVALID": "Bitte füllen Sie alle Pflichtfelder (mit * markiert) aus, bevor Sie absenden."
   },
+  "SERVICE_RATING": {
+    "TITLE": "Bewertung des Anbieters",
+    "NO_REVIEWS": "Noch keine Bewertungen. Eine Bewertung erscheint erst nach einer abgeschlossenen Leistung.",
+    "REVIEWS_COUNT": "{{count}} Bewertungen",
+    "DISTRIBUTION": "Sterneverteilung",
+    "LOAD_ERROR": "Bewertungen konnten nicht geladen werden.",
+    "SORT": "Sortieren nach",
+    "SORT_NEWEST": "Neueste",
+    "SORT_HIGHEST": "Beste zuerst",
+    "SORT_LOWEST": "Schlechteste zuerst",
+    "LOAD_MORE": "Weitere Bewertungen anzeigen",
+    "REPORT": "Bewertung melden",
+    "REPORTED": "Gemeldet, danke",
+    "REPORT_REASON": "Grund der Meldung",
+    "REPORT_CHOOSE": "Grund wählen",
+    "REPORT_NOTE": "Weitere Details (optional)",
+    "REPORT_NOTE_REQUIRED": "Details (bei „Sonstiges“ erforderlich)",
+    "REPORT_REASONS": {
+      "Abusive": "Beleidigend oder unangemessen",
+      "FalseOrNotACustomer": "Falsch oder kein echter Kunde",
+      "Spam": "Spam oder Werbung",
+      "PersonalInformation": "Enthält persönliche Daten",
+      "Other": "Sonstiges"
+    },
+    "BY_CATEGORY": "Bewertung nach Serviceart",
+    "ALL_CATEGORIES": "Alle Services",
+    "NOT_ENOUGH": "Weniger als {{min}} Bewertungen: noch kein Durchschnitt",
+    "REPORT_SEND": "Meldung senden",
+    "REPORT_SENT": "Meldung gesendet. Ein Administrator prüft sie.",
+    "REPORT_FAILED": "Die Meldung konnte nicht gesendet werden.",
+    "SHOW_REVIEWS": "Bewertungen anzeigen",
+    "HIDE_REVIEWS": "Bewertungen ausblenden",
+    "CRITERIA_HINT": "Optional: Details bewerten (beliebig überspringen)",
+    "OVERALL": "Gesamtbewertung",
+    "SKIP": "Nicht bewertet",
+    "CRITERIA": {
+      "quality": "Qualität der Leistung",
+      "punctuality": "Pünktlichkeit",
+      "professionalism": "Professionalität",
+      "value": "Preis-Leistung",
+      "responsiveness": "Reaktionsgeschwindigkeit"
+    },
+    "ADMIN": {
+      "TITLE": "Gemeldete Bewertungen",
+      "EMPTY": "Keine Meldungen offen.",
+      "REPORTED_BY": "Gemeldet von",
+      "DISMISS": "Bewertung behalten",
+      "HIDE": "Bewertung ausblenden",
+      "NOTE": "Grund (zum Ausblenden erforderlich)",
+      "DONE": "Meldung geschlossen.",
+      "FAILED": "Die Meldung konnte nicht geschlossen werden.",
+      "LOAD_ERROR": "Meldungen konnten nicht geladen werden."
+    }
+  },
   "SERVICE_REQUEST": {
     "CTA": "Leistung für diese Immobilie anfragen",
     "PROVIDER": "Dienstleister",
@@ -1561,6 +1623,8 @@
     "CATEGORY": "Leistungsart",
     "CHOOSE_OFFERING": "Angebot wählen",
     "NONE_FOR_AREA": "Derzeit bietet kein freigegebener Anbieter diese Leistung im Gouvernement dieser Immobilie an.",
+    "NONE_FOR_PROPERTY_AREA": "Im Gouvernement dieser Immobilie sind derzeit keine Leistungen verfügbar.",
+    "BROWSE_SERVICES": "Leistungen ansehen",
     "LOAD_ERROR": "Die Leistungen konnten nicht geladen werden. Bitte erneut versuchen.",
     "SENT_TITLE": "Ihr Auftrag {{number}} ist bestätigt",
     "SENT_BODY": "„{{provider}}“ wird Ihren Auftrag beantworten. Die Kontaktnummer erscheint auf Ihrer Seite, sobald er angenommen wurde.",
@@ -1818,7 +1882,7 @@
     "LISTINGS": "Anzeigen des Büros",
     "STAYS": "Kurzzeitmiete",
     "INVESTMENTS": "Investitionsprojekte",
-    "STAY_PER_NIGHT": "{{price}} {{currency}} / Nacht",
+    "STAY_PER_NIGHT": "{{price}} / Nacht",
     "NO_LISTINGS": "Dieses Büro hat derzeit keine veröffentlichten Anzeigen.",
     "LOAD_MORE": "Mehr anzeigen",
     "TAB_ACTIVE": "Verfügbare Anzeigen",
@@ -1974,7 +2038,10 @@
     "GAS": "Gasheizung",
     "ELECTRIC": "Elektroheizung",
     "OIL": "Ölheizung",
-    "OTHER": "Sonstige"
+    "OTHER": "Sonstige",
+    "FIREPLACE": "Kamin",
+    "SOLAR": "Solarheizung",
+    "HEAT_PUMP": "Wärmepumpe"
   },
   "SAVED_SEARCHES": {
     "TITLE": "Gespeicherte Suchen",
@@ -2454,7 +2521,20 @@
       "CANCELLATION_TERMS": "Stornobedingungen des Gastgebers",
       "HOST_TITLE": "Angeboten von",
       "HOST_VIEW": "Büroseite ansehen",
-      "PER_EXTRA_GUEST_NIGHT": "pro zusätzlichem Gast und Nacht"
+      "PER_EXTRA_GUEST_NIGHT": "pro zusätzlichem Gast und Nacht",
+      "PRICE_FROM": "Ab",
+      "PRICE_VARIES": "Die Preise ändern sich an manchen Tagen; die Summe sehen Sie nach der Datumsauswahl.",
+      "MIN_NIGHTS_SEASONAL": "In manchen Zeiträumen gilt ein längerer Mindestaufenthalt; er wird nach der Datumsauswahl angezeigt.",
+      "MIN_NIGHTS_FROM_DATE": "Der Mindestaufenthalt ab diesem Anreisetag beträgt {{nights}} Nacht/Nächte.",
+      "POOL_TITLE": "Schwimmbad",
+      "POOL_PRIVATE": "Privater Pool",
+      "POOL_SHARED": "Gemeinschaftspool",
+      "POOL_INDOOR": "Innen",
+      "POOL_OUTDOOR": "Außen",
+      "POOL_SEASONAL": "Saisonal",
+      "POOL_ALL_YEAR": "Ganzjährig geöffnet",
+      "POOL_HEATED": "Beheizt",
+      "POOL_NOT_HEATED": "Nicht beheizt"
     },
     "BOOKINGS": {
       "EYEBROW": "Kurzaufenthalt",
@@ -4304,6 +4384,8 @@
     }
   },
   "REFERRALS": {
+    "LOAD_MORE": "Mehr laden",
+    "WAITING_CAP": "Wartet auf einen freien Platz: Das Monatsmaximum ist erreicht; sie zählt automatisch, sobald ein Platz frei wird",
     "TITLE": "Freunde einladen",
     "SUBTITLE": "Teilen Sie Ihren Link. Eine Einladung zählt erst, wenn das neue Konto wirklich aktiv ist.",
     "LOAD_ERROR": "Ihre Einladungen konnten nicht geladen werden.",

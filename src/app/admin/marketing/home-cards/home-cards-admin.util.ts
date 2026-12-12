@@ -64,6 +64,7 @@ export function problemMessage(code: string): string {
     case 'TRANSLATION_NEEDS_ARABIC': return 'الترجمة التلقائية تحتاج نصًا عربيًا مكتملًا (العنوان والوصف).';
     case 'TRANSLATION_UNAVAILABLE': return `الترجمة التلقائية غير مفعّلة على الخادم (${language}): اكتب النص يدويًا أو فعّل مزوّد الترجمة.`;
     case 'TRANSLATION_FAILED': return `تعذّرت الترجمة التلقائية إلى ${language}: أعد المحاولة أو اكتب النص يدويًا.`;
+    case 'TRANSLATION_QUOTA': return `استُنفدت حصة الترجمة التلقائية لهذا الشهر (${language}): لم يُرسل شيء للترجمة. اكتب هذه اللغة يدويًا أو أعد المحاولة مع بداية الشهر القادم (بتوقيت UTC).`;
     case 'TRANSLATION_TOO_LONG': return `الترجمة إلى ${language} أطول من المسموح: اختصر النص العربي أو اكتب هذه اللغة يدويًا.`;
     case 'CARD_MUST_BE_ARCHIVED': return 'لا يُحذف إلا ما كان مؤرشفًا: أرشف البطاقة أولًا.';
     default: return 'تعذّر تنفيذ الطلب: راجع الحقول.';

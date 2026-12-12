@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
@@ -24,12 +24,13 @@ describe('MyServiceRequestsPage', () => {
   let offerings: jasmine.SpyObj<ServiceOfferingService>;
   let properties: jasmine.SpyObj<PropertyApiService>;
 
-  function create() {
+  function create(routeId: string | null = null) {
     TestBed.configureTestingModule({
       imports: [MyServiceRequestsPage, TranslateModule.forRoot()],
       providers: [
         provideLocationNamesStub(),
         provideRouter([]),
+        ...(routeId ? [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: routeId }) } } }] : []),
         { provide: ServiceRequestService, useValue: requests },
         { provide: ServiceOfferingService, useValue: offerings },
         { provide: PropertyApiService, useValue: properties },
@@ -333,5 +334,20 @@ describe('MyServiceRequestsPage', () => {
     requests.getMine.and.returnValue(of([{ ...request, status: 'Accepted' }]));
     const accepted: HTMLElement = create().nativeElement;
     expect(accepted.querySelector('.contact-missing')?.textContent).toContain('SERVICE_REQUEST.NO_CONTACT_YET');
+  });
+
+  it('opens the request a notification pointed at: highlighted, even when another status filter was selected; unknown ids are ignored', () => {
+    requests.getMine.and.returnValue(of([{ ...request, status: 'Completed' }, { ...request, id: 'r2', requestNumber: 'SR-2' }]));
+    const fixture = create('r2');
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(page.highlightId()).toBe('r2');
+    const marked = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.request-card.highlight'));
+    expect(marked.length).toBe(1);
+    expect(marked[0].id).toBe('req-r2');
+
+    TestBed.resetTestingModule();
+    const other = create('not-mine').componentInstance;
+    expect(other.highlightId()).toBeNull();
   });
 });

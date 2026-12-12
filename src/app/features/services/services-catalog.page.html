@@ -49,6 +49,12 @@
         ★ {{ offering.averageRating | localNumber:'1.1-1' }} · {{ 'SERVICES_CATALOG.REVIEWS_COUNT' | translate: { count: offering.reviewCount } }}
       </p>
       <p class="meta" *ngIf="!offering.reviewCount">{{ 'SERVICE_REQUEST.NO_REVIEWS_YET' | translate }}</p>
+      <button type="button" class="link-btn" *ngIf="offering.reviewCount"
+              [attr.aria-expanded]="reviewsOpenFor() === offering.id"
+              (click)="reviewsOpenFor.set(reviewsOpenFor() === offering.id ? null : offering.id)">
+        {{ (reviewsOpenFor() === offering.id ? 'SERVICE_RATING.HIDE_REVIEWS' : 'SERVICE_RATING.SHOW_REVIEWS') | translate }}
+      </button>
+      <app-service-rating-panel *ngIf="reviewsOpenFor() === offering.id" [providerId]="offering.serviceProviderId" />
       <p *ngIf="offering.description" class="description">{{ offering.description }}</p>
       <p *ngIf="coverageOf(offering) as coverage" class="meta">
         {{ 'SERVICES_CATALOG.COVERAGE' | translate }}: {{ coverage }}

@@ -23,6 +23,9 @@ import { currentUiLanguage, listSeparator, uiNumberLocale } from '../i18n/ui-lan
 import { areaUnitKey } from '../../shared/pipes/area-unit-label.pipe';
 import { formatListingPrice } from '../../shared/utils/listing-price';
 import { LocationNamesService } from '../api/location-names.service';
+import {
+  furnishingLabelKey, hasFloor, heatingLabelKey, isRentType, isSaleType, ownershipLabelKey, rentalDurationKey, showNegotiable, showRentDeposit
+} from '../../features/property-detail/listing-detail-display';
 
 export const PRINT_QUERY_PARAM = 'print';
 
@@ -98,7 +101,23 @@ export class PropertyPrintService {
       rows.push({ label: t('PRINT.AREA'), value: `${num(property.area)} ${unit}` });
     }
     if (property.rooms) rows.push({ label: t('PRINT.ROOMS'), value: num(property.rooms) });
-    if (property.floor !== undefined && property.floor !== null) rows.push({ label: t('PRINT.FLOOR'), value: num(property.floor) });
+    if (hasFloor(property)) rows.push({ label: t('PRINT.FLOOR'), value: property.floor === 0 ? t('PROPERTY_DETAIL.FLOOR_GROUND') : num(property.floor as number) });
+
+    // Same rules as the detail page (listing-detail-display.ts), so the printout never says more or less than the screen.
+    const ownership = ownershipLabelKey(property);
+    if (ownership) rows.push({ label: t('PROPERTY_DETAIL.OWNERSHIP_TYPE'), value: t(ownership) });
+    const furnishing = furnishingLabelKey(property);
+    if (furnishing) rows.push({ label: t('PROPERTY_DETAIL.FURNISHING'), value: t(furnishing) });
+    const heating = heatingLabelKey(property);
+    if (heating) rows.push({ label: t('PROPERTY_DETAIL.HEATING'), value: t(heating) });
+    if (isRentType(lt)) {
+      const duration = rentalDurationKey(property);
+      if (duration) rows.push({ label: t('PROPERTY_DETAIL.RENTAL_DURATION'), value: t(duration) });
+      const start = this.date(property.rentalStartDate);
+      if (start) rows.push({ label: t('PROPERTY_DETAIL.RENTAL_START_DATE'), value: start });
+      const end = this.date(property.rentalEndDate);
+      if (end) rows.push({ label: t('PROPERTY_DETAIL.RENTAL_END_DATE'), value: end });
+    }
 
     const location = [this.locations.city(property), this.locations.region(property)].map(v => v?.trim()).filter(Boolean).join(listSeparator());
     if (location) rows.push({ label: t('PRINT.LOCATION'), value: location });
@@ -110,11 +129,28 @@ export class PropertyPrintService {
     const t = (key: string) => this.translate.instant(key) as string;
     const cur = property.currencyCode;
     const out: PrintRow[] = [];
-    if (property.purchasePrice) out.push({ label: t('PROPERTY.PURCHASE_PRICE'), value: formatListingPrice(property.purchasePrice, cur) });
-    if (property.coldRent) out.push({ label: t('PROPERTY.COLD_RENT'), value: formatListingPrice(property.coldRent, cur) });
-    if (property.warmRent) out.push({ label: t('PROPERTY.WARM_RENT'), value: formatListingPrice(property.warmRent, cur) });
-    if (property.deposit) out.push({ label: t('PROPERTY.DEPOSIT'), value: formatListingPrice(property.deposit, cur) });
+    // A price of the other type is never printed (a stale sale price on a rental, or the reverse).
+    if (isSaleType(property.listingType) && property.purchasePrice) {
+      out.push({ label: t('PROPERTY.PURCHASE_PRICE'), value: formatListingPrice(property.purchasePrice, cur) });
+    }
+    if (isRentType(property.listingType)) {
+      if (property.coldRent) out.push({ label: t('PROPERTY.COLD_RENT'), value: formatListingPrice(property.coldRent, cur) });
+      if (property.warmRent) out.push({ label: t('PROPERTY.WARM_RENT'), value: formatListingPrice(property.warmRent, cur) });
+      if (property.additionalCosts) out.push({ label: t('PROPERTY.ADDITIONAL_COSTS'), value: formatListingPrice(property.additionalCosts, cur) });
+    }
+    if (showRentDeposit(property)) out.push({ label: t('PROPERTY.DEPOSIT'), value: formatListingPrice(property.deposit as number, cur) });
     return out;
+  }
+
+  /** "Price negotiable" — only when there is a price it can qualify (same rule as the detail page). */
+  negotiableNote(property: Property): string | null {
+    return showNegotiable(property) ? (this.translate.instant('PROPERTY_DETAIL.PRICE_NEGOTIABLE') as string) : null;
+  }
+
+  /** A calendar date (yyyy-MM-dd…) as dd/MM/yyyy, exactly like the detail page; no time-zone shift, null on a bad value. */
+  private date(value: string | null | undefined): string | null {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : null;
   }
 
   buildDocument(property: Property): string {
@@ -137,6 +173,7 @@ export class PropertyPrintService {
       .filter(Boolean);
 
     const prices = this.prices(property);
+    const negotiable = this.negotiableNote(property);
     const rowsHtml = this.rows(property)
       .map(r => `<tr><th>${escapeHtml(r.label)}</th><td>${escapeHtml(r.value)}</td></tr>`).join('');
     const pricesHtml = prices
@@ -161,8 +198,10 @@ export class PropertyPrintService {
   .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
   .thumbs img { width: 100%; height: 34mm; object-fit: cover; border-radius: 4px; }
   .prices { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 8px 0 12px; }
-  .price span { display: block; color: #475569; font-size: 10pt; }
+  .price span, p.negotiable { color: #475569; }
+  .price span { display: block; font-size: 10pt; }
   .price strong { font-size: 16pt; color: #0f2742; }
+  p.negotiable { margin: -6px 0 12px; font-size: 10pt; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
   th, td { text-align: start; padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }
   th { width: 34%; color: #475569; font-weight: 600; }
@@ -179,6 +218,7 @@ export class PropertyPrintService {
 ${main ? `<img class="hero" src="${escapeHtml(main)}" alt="">` : ''}
 ${rest.length ? `<div class="thumbs">${rest.map(u => `<img src="${escapeHtml(u)}" alt="">`).join('')}</div>` : ''}
 ${pricesHtml ? `<div class="prices">${pricesHtml}</div>` : ''}
+${negotiable ? `<p class="negotiable">${escapeHtml(negotiable)}</p>` : ''}
 <table>${rowsHtml}</table>
 ${description ? `<h2>${escapeHtml(t('PRINT.DESCRIPTION'))}</h2><p class="desc">${escapeHtml(description)}</p>` : ''}
 ${amenities.length ? `<h2>${escapeHtml(t('PRINT.AMENITIES'))}</h2><ul class="amenities">${amenities.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}

@@ -126,14 +126,14 @@
             <strong class="price-value">{{ formatPrice(p.purchasePrice) }}
             </strong>
           </div>
-          <div class="summary-card__price" *ngIf="isRentListing()">
-            <span class="price-label">{{ 'PROPERTY.WARM_RENT' | translate }}</span>
-            <strong class="price-value">{{ formatPrice(p.warmRent ?? p.coldRent) }}
+          <div class="summary-card__price" *ngIf="isRentListing() && hasRentPrice(p)" data-testid="rent-headline">
+            <span class="price-label" data-testid="rent-headline-label">{{ rentHeadline(p).labelKey | translate }}</span>
+            <strong class="price-value" data-testid="rent-headline-value">{{ formatPrice(rentHeadline(p).amount) }}
               <small>/{{ 'COMMON.MONTH' | translate }}</small>
             </strong>
           </div>
           <p class="summary-card__negotiable" data-testid="price-negotiable-badge"
-             *ngIf="p.isPriceNegotiable && (isSaleListing() || isRentListing())">
+             *ngIf="showNegotiable(p)">
             {{ 'PROPERTY_DETAIL.PRICE_NEGOTIABLE' | translate }}
           </p>
 
@@ -152,11 +152,11 @@
               </svg>
               {{ p.rooms }} {{ 'PROPERTY.ROOMS' | translate }}
             </div>
-            <div class="spec-chip" *ngIf="p.floor">
+            <div class="spec-chip" *ngIf="hasFloor(p)" data-testid="floor-chip">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                 <path d="M2 12h10M4 9v3M7 6v6M10 3v9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
               </svg>
-              {{ 'PROPERTY_DETAIL.FLOOR' | translate }} {{ p.floor }}
+              {{ p.floor === 0 ? ('PROPERTY_DETAIL.FLOOR_GROUND' | translate) : (('PROPERTY_DETAIL.FLOOR' | translate) + ' ' + p.floor) }}
             </div>
             <div class="spec-chip" *ngIf="p.hasBalcony">🏡 {{ 'PROPERTY.HAS_BALCONY' | translate }}</div>
             <div class="spec-chip" *ngIf="p.hasElevator">🛗 {{ 'PROPERTY.HAS_ELEVATOR' | translate }}</div>
@@ -229,14 +229,22 @@
               data-testid="request-rent">
               <span aria-hidden="true">🔑</span> {{ 'PUBLIC_REQUEST.CTA_RENT' | translate }}
             </a>
+            <!-- Service request. Shown to everyone (a guest is sent to sign in and returns with the form open) as
+                 long as a provider covers this property's governorate; when none does, a note says so instead of
+                 a button that leads nowhere. While the availability is unknown the button stays. -->
             <button type="button" class="btn btn--outline"
-              *ngIf="isLoggedIn()"
+              *ngIf="servicesOfferedHere() !== false"
+              data-testid="request-service"
               (click)="toggleServiceForm()">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 1l2 4 4.5.6-3.3 3.1.8 4.5L8 11l-4 2.2.8-4.5L1.5 5.6 6 5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
               </svg>
               {{ 'SERVICE_REQUEST.CTA' | translate }}
             </button>
+            <p class="service-none-note" *ngIf="servicesOfferedHere() === false" data-testid="service-none-note">
+              {{ 'SERVICE_REQUEST.NONE_FOR_PROPERTY_AREA' | translate }}
+              <a routerLink="/services">{{ 'SERVICE_REQUEST.BROWSE_SERVICES' | translate }}</a>
+            </p>
             <button type="button" class="btn btn--outline"
               *ngIf="isLoggedIn() && !isOwner()"
               (click)="toggleMessageForm()">
@@ -638,10 +646,39 @@
                 <dt>{{ 'PROPERTY_DETAIL.ROOMS' | translate }}</dt>
                 <dd>{{ p.rooms }}</dd>
               </div>
-              <div class="info-row" *ngIf="p.floor">
+              <div class="info-row" *ngIf="hasFloor(p)" data-testid="floor-row">
                 <dt>{{ 'PROPERTY_DETAIL.FLOOR' | translate }}</dt>
-                <dd>{{ p.floor }}</dd>
+                <dd>{{ p.floor === 0 ? ('PROPERTY_DETAIL.FLOOR_GROUND' | translate) : p.floor }}</dd>
               </div>
+              <!-- Ownership type: asked (and required) for a sale only; "Unknown" is a declared answer and is shown. -->
+              <div class="info-row" *ngIf="ownershipLabelKey(p) as ownershipKey" data-testid="ownership-row">
+                <dt>{{ 'PROPERTY_DETAIL.OWNERSHIP_TYPE' | translate }}</dt>
+                <dd>{{ ownershipKey | translate }}</dd>
+              </div>
+              <!-- Furnishing / heating: shown only when they are an explicit answer (the stored defaults are not). -->
+              <div class="info-row" *ngIf="furnishingLabelKey(p) as furnishingKey" data-testid="furnishing-row">
+                <dt>{{ 'PROPERTY_DETAIL.FURNISHING' | translate }}</dt>
+                <dd>{{ furnishingKey | translate }}</dd>
+              </div>
+              <div class="info-row" *ngIf="heatingLabelKey(p) as heatingKey" data-testid="heating-row">
+                <dt>{{ 'PROPERTY_DETAIL.HEATING' | translate }}</dt>
+                <dd>{{ heatingKey | translate }}</dd>
+              </div>
+              <!-- Lease term (rent): asked and required when the listing is created. -->
+              <ng-container *ngIf="isRentListing()">
+                <div class="info-row" *ngIf="rentalDurationKey(p) as durationKey" data-testid="rental-duration-row">
+                  <dt>{{ 'PROPERTY_DETAIL.RENTAL_DURATION' | translate }}</dt>
+                  <dd>{{ durationKey | translate }}</dd>
+                </div>
+                <div class="info-row" *ngIf="p.rentalStartDate" data-testid="rental-start-row">
+                  <dt>{{ 'PROPERTY_DETAIL.RENTAL_START_DATE' | translate }}</dt>
+                  <dd>{{ p.rentalStartDate | localDate:'dd/MM/yyyy' }}</dd>
+                </div>
+                <div class="info-row" *ngIf="p.rentalEndDate" data-testid="rental-end-row">
+                  <dt>{{ 'PROPERTY_DETAIL.RENTAL_END_DATE' | translate }}</dt>
+                  <dd>{{ p.rentalEndDate | localDate:'dd/MM/yyyy' }}</dd>
+                </div>
+              </ng-container>
               <div class="info-row" *ngIf="p.availableFrom">
                 <dt>{{ 'PROPERTY_DETAIL.AVAILABLE_FROM' | translate }}</dt>
                 <dd>{{ p.availableFrom | localDate:'dd/MM/yyyy' }}</dd>
@@ -658,10 +695,8 @@
                   <dt>{{ 'PROPERTY.PURCHASE_PRICE' | translate }}</dt>
                   <dd>{{ formatPrice(p.purchasePrice) }}</dd>
                 </div>
-                <div class="info-row" *ngIf="p.deposit">
-                  <dt>{{ 'PROPERTY.DEPOSIT' | translate }}</dt>
-                  <dd>{{ formatPrice(p.deposit) }}</dd>
-                </div>
+                <!-- No deposit row on a sale: the sale form's "deposit" writes the rental Kaution column and nothing
+                     proves it is earnest money, so it is not shown here under that name (data is kept). -->
               </ng-container>
               <ng-container *ngIf="isRentListing()">
                 <div class="info-row" *ngIf="p.coldRent">
@@ -676,12 +711,15 @@
                   <dt>{{ 'PROPERTY.ADDITIONAL_COSTS' | translate }}</dt>
                   <dd>{{ formatPrice(p.additionalCosts) }}</dd>
                 </div>
-                <div class="info-row" *ngIf="p.deposit">
+                <div class="info-row" *ngIf="showRentDeposit(p)" data-testid="deposit-row">
                   <dt>{{ 'PROPERTY.DEPOSIT' | translate }}</dt>
                   <dd>{{ formatPrice(p.deposit) }}</dd>
                 </div>
               </ng-container>
             </dl>
+            <p class="price-card__negotiable" data-testid="price-card-negotiable" *ngIf="showNegotiable(p)">
+              {{ 'PROPERTY_DETAIL.PRICE_NEGOTIABLE' | translate }}
+            </p>
           </div>
 
           <!-- Price history (growth engine P1): renders nothing until a real change exists -->

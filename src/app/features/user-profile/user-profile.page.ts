@@ -10,6 +10,7 @@
 // بهذا المشروع لصفحات الميزات متوسطة الحجم (property-messages.page.ts).
 // =============================================================
 
+import { formatListingPrice, isMonthlyRentPrice } from '../../shared/utils/listing-price';
 import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -284,7 +285,7 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
               <div class="listing-card__body">
                 <p class="listing-card__title">{{ listing.title }}</p>
                 <p class="listing-card__city">{{ locations.city(listing) }}</p>
-                <p class="listing-card__price">{{ listingPrice(listing) }}</p>
+                <p class="listing-card__price">{{ listingPrice(listing) }}<small class="price-period" *ngIf="isMonthlyPrice(listing)"> / {{ 'COMMON.MONTH' | translate }}</small></p>
               </div>
             </a>
           </div>
@@ -649,8 +650,11 @@ export class UserProfilePage implements OnInit {
   }
 
   listingPrice(listing: Property): string {
-    const currency = listing.currencyCode ?? '';
     const price = listing.purchasePrice ?? listing.coldRent ?? listing.warmRent;
-    return price ? `${price} ${currency}`.trim() : '';
+    return price ? formatListingPrice(price, listing.currencyCode) : '';
+  }
+
+  isMonthlyPrice(listing: Property): boolean {
+    return isMonthlyRentPrice(listing);
   }
 }

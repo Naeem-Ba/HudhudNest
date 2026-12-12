@@ -19,6 +19,11 @@
       ⭐ {{ p.averageRating | localNumber:'1.1-1' }} · {{ 'PROVIDER.PROFILE.REVIEW_COUNT' | translate:{ count: p.reviewCount } }}
     </p>
 
+    <section class="panel">
+      <h2>{{ 'SERVICE_RATING.TITLE' | translate }}</h2>
+      <app-service-rating-panel [providerId]="p.id" [allowReport]="false" />
+    </section>
+
     <form class="panel" (ngSubmit)="save()">
       <label>
         {{ 'PROVIDER.PROFILE.DISPLAY_NAME' | translate }}

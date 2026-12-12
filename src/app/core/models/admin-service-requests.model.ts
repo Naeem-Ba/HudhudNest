@@ -132,3 +132,20 @@ export interface AdminSetOutcomePayload {
   providerNote?: string | null;
   adminNote: string;
 }
+
+export interface AdminServiceReviewReportDto {
+  id: string;
+  serviceReviewId: string;
+  serviceRequestId: string;
+  serviceProviderId: string;
+  reporterName: string;
+  reason: string;
+  note?: string | null;
+  status: 'Open' | 'Dismissed' | 'ReviewHidden';
+  reviewRating: number;
+  reviewComment?: string | null;
+  reviewHidden: boolean;
+  createdAt: string;
+  resolvedAt?: string | null;
+  resolutionNote?: string | null;
+}

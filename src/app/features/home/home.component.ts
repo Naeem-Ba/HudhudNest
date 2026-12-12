@@ -20,7 +20,7 @@ import {
 } from '../../core/api/lookups-api.service';
 import { LanguageService } from '../../core/services/language.service';
 import { PageMetaService } from '../../core/services/page-meta.service';
-import { formatListingPrice, primaryListingPrice } from '../../shared/utils/listing-price';
+import { formatListingPrice, isMonthlyRentPrice, primaryListingPrice } from '../../shared/utils/listing-price';
 import { isReservedListing } from '../../shared/utils/listing-status';
 import { AreaUnitLabelPipe } from '../../shared/pipes/area-unit-label.pipe';
 import { ListingTitlePipe } from '../../shared/pipes/listing-title.pipe';
@@ -174,6 +174,10 @@ export class HomeComponent implements OnInit {
   /** Same price rule and format as the list and detail pages (see shared/utils/listing-price.ts). */
   getPrice(property: Property): string {
     return formatListingPrice(primaryListingPrice(property), property.currencyCode);
+  }
+
+  isMonthlyPrice(property: Property): boolean {
+    return isMonthlyRentPrice(property);
   }
 
   propertyImageUrl(property: Property, width = 640): string {

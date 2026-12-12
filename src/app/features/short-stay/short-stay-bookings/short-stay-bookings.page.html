@@ -55,9 +55,9 @@
       </p>
 
       <div class="ssb__amounts">
-        <span>{{ 'SHORTSTAY.BOOKINGS.TOTAL' | translate }}: {{ booking.totalAmount | localNumber:'1.0-2' }} {{ booking.currencyCode }}</span>
+        <span>{{ 'SHORTSTAY.BOOKINGS.TOTAL' | translate }}: <bdi dir="ltr">{{ money(booking.totalAmount, booking.currencyCode) }}</bdi></span>
         <span *ngIf="booking.depositAmount > 0">
-          {{ 'SHORTSTAY.BOOKINGS.DEPOSIT' | translate }}: {{ booking.depositAmount | localNumber:'1.0-2' }} {{ booking.currencyCode }}
+          {{ 'SHORTSTAY.BOOKINGS.DEPOSIT' | translate }}: <bdi dir="ltr">{{ money(booking.depositAmount, booking.currencyCode) }}</bdi>
         </span>
       </div>
 

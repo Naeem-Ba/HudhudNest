@@ -10,6 +10,7 @@
 // الفروع (P2): قائمة بالمحافظة/المنطقة والعنوان والهاتف، وخريطة صغيرة لما له إحداثيات فقط (لا موقع افتراضي).
 //
 // نفس نمط الملف الواحد المستخدم في user-profile.page.ts.
+import { formatListingPrice, isMonthlyRentPrice } from '../../shared/utils/listing-price';
 import { FoundingOfficeBadgeComponent } from '../../shared/ui/founding-office-badge.component';
 import { StarRatingInputComponent } from '../../shared/ui/star-rating-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
@@ -369,7 +370,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
             <div class="listing-card__body listing-muted__text">
               <p class="listing-card__title">{{ listing.title }}</p>
               <p class="listing-card__city">{{ locations.city(listing) }}</p>
-              <p class="listing-card__price">{{ listingPrice(listing) }}</p>
+              <p class="listing-card__price">{{ listingPrice(listing) }}<small class="price-period" *ngIf="isMonthlyPrice(listing)"> / {{ 'COMMON.MONTH' | translate }}</small></p>
               <app-listing-view-count class="card-views" [compact]="true" [count]="listing.viewCount"></app-listing-view-count>
             </div>
           </a>
@@ -392,7 +393,7 @@ const OFFICE_JSON_LD_ID = 'ld-office';
                 <p class="listing-card__title">{{ stay.title }}</p>
                 <p class="listing-card__city">{{ locations.city(stay) }}</p>
                 <p class="listing-card__price" *ngIf="stay.fromPricePerNight != null">
-                  {{ 'AGENCY_PUBLIC.STAY_PER_NIGHT' | translate:{ price: stay.fromPricePerNight, currency: stay.currencyCode } }}
+                  {{ 'AGENCY_PUBLIC.STAY_PER_NIGHT' | translate:{ price: stayPrice(stay) } }}
                 </p>
                 <app-listing-view-count class="card-views" [compact]="true" [count]="stay.viewCount"></app-listing-view-count>
               </div>
@@ -1077,8 +1078,15 @@ export class AgencyPublicPage implements OnInit {
   }
 
   listingPrice(listing: Property): string {
-    const currency = listing.currencyCode ?? '';
     const price = listing.purchasePrice ?? listing.coldRent ?? listing.warmRent;
-    return price ? `${price} ${currency}`.trim() : '';
+    return price ? formatListingPrice(price, listing.currencyCode) : '';
+  }
+
+  stayPrice(stay: { fromPricePerNight?: number | null; currencyCode: string }): string {
+    return formatListingPrice(stay.fromPricePerNight, stay.currencyCode, 2);
+  }
+
+  isMonthlyPrice(listing: Property): boolean {
+    return isMonthlyRentPrice(listing);
   }
 }

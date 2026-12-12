@@ -24,14 +24,18 @@ export interface MyReferrals {
   rewardEn: string | null;
   rewardDe: string | null;
   items: MyReferralItem[];
+  /** All invitations of this user, counted by the database (not the length of `items`). */
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ReferralApiService {
   private readonly api = inject(BackendApiService);
 
-  getMine(): Observable<MyReferrals> {
-    return this.api.get<MyReferrals>('/referrals/me');
+  getMine(page = 1, pageSize = 100): Observable<MyReferrals> {
+    return this.api.get<MyReferrals>(`/referrals/me?page=${page}&pageSize=${pageSize}`);
   }
 }
 
