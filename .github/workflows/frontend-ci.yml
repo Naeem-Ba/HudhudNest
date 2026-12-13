@@ -189,7 +189,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     # دفع tag إصدار (v*)، أو تشغيل يدوي (workflow_dispatch) للتحقق من التوقيع على فرع قبل الدمج.
-    if: (github.event_name == 'push' && github.ref_type == 'tag') || github.event_name == 'workflow_dispatch'
+    # A manual run that only produces candidate screenshots for the home page (regenerate_visual_baselines) must not build or
+    # publish a release: the dispatch trigger is shared with the signing check described above.
+    if: (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && !inputs.regenerate_visual_baselines)
     # contents: write لنشر الـ AAB كـ Release asset (خطوة "Publish signed AAB" أدناه) بدل الاعتماد
     # وحده على حصة Actions artifacts.
     # pull-requests: write لخطوة فتح PR اعتماد الـ APK أدناه (يتطلب أيضًا تفعيل
