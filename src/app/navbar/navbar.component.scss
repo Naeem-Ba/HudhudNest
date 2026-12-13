@@ -10,17 +10,23 @@
 
 @use '../../styles/breakpoints' as bp;
 
+/* The header sticks to the top of the page.
+   Why the host and not .navbar: a sticky box can only move inside its containing block. With position: sticky on
+   .navbar the containing block was this host, which is exactly as tall as the bar, so there was no room to stick
+   and the header scrolled away with the page (measured on the live site: top = -900 after a 900px scroll). The host
+   itself is now the sticky box and its parent (the layout) spans the whole page. The host stays a real box, so the
+   bar keeps its height in the flow (no jump) and its z-index keeps the menus and drawer above the content. */
 :host {
   display: block;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 1000;
 }
 
 /* ── Navbar shell ── */
 
 .navbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1000;
   width: 100%;
   background: var(--surface);
@@ -49,27 +55,9 @@
   text-decoration: none;
 }
 
-.navbar__logo {
-  display: block;
-  width: auto;
-  max-width: 190px;
-  height: 42px;
-  object-fit: contain;
-}
-
-/* Two logo files: dark lettering for the light theme, light lettering for the dark theme. */
-.navbar__logo--dark {
-  display: none;
-}
-
-:host-context([data-theme="dark"]) {
-  .navbar__logo--light {
-    display: none;
-  }
-
-  .navbar__logo--dark {
-    display: block;
-  }
+/* The logo is the shared <app-brand-logo>; the width below sets its size, the height follows from the aspect ratio. */
+.navbar__brand app-brand-logo {
+  --brand-logo-width: 134px;
 }
 
 /* ── Desktop navigation ── */
@@ -1040,9 +1028,8 @@
     gap: 0.5rem;
   }
 
-  .navbar__logo {
-    max-width: 145px;
-    height: 36px;
+  .navbar__brand app-brand-logo {
+    --brand-logo-width: 114px;
   }
 
   .lang-dropdown {
@@ -1078,10 +1065,6 @@
   .navbar__brand {
     flex-shrink: 1;
     min-width: 0;
-  }
-
-  .navbar__logo {
-    max-width: 100%;
   }
 
   .navbar__actions {

@@ -26,7 +26,7 @@ jobs:
     name: Audit + Build Angular Production
     # مثبَّت صراحةً (بدل ubuntu-latest) لنفس سبب مهمة Android أدناه؛ يُتحقَّق منه بتشغيل هذا الـ PR.
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     # هل يمسّ التغيير مشروع iOS؟ تقرؤه مهمة ios-build أدناه (دقيقة macOS أغلى بنحو 10 أضعاف Linux:
     # 0.062$ مقابل 0.006$؛ وفي المستودعات الخاصة حصة الدقائق المجانية 2000 شهريًا للحساب كله).
     outputs:
@@ -88,6 +88,22 @@ jobs:
 
       - name: Build production
         run: npm run build:prod
+
+      # Home-page protection tests (sticky header, search on the first screen, one promotion per goal, no overflow,
+      # logo ratio, ar/en/de/tr, quality). They serve the production build just made, with the API stubbed in the
+      # browser: no network, no backend. Geometry checks only, so they are stable across machines: they block.
+      - name: Install Chromium for the home protection tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Home protection tests (layout, search, duplicates, languages, quality)
+        run: npm run test:home -- header search duplicates responsive i18n quality
+
+      # Pixel comparison against the approved reference screenshots (e2e/home/__screenshots__). The references were
+      # rendered on another machine, so until they are confirmed on this runner this step reports but does not block.
+      # Make it blocking (remove continue-on-error) once it has passed here a few times.
+      - name: Home visual regression (report only)
+        continue-on-error: true
+        run: npm run test:home -- visual
 
   # BLK-04: يبني ويوقّع Android App Bundle باستخدام مفتاح الإنتاج الحقيقي
   # المخزَّن في GitHub Secrets (لا يُنشأ أو يُخزَّن هنا). يتطلّب الأسرار الأربعة

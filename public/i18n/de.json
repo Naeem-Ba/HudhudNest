@@ -518,7 +518,8 @@
       "INVESTMENTS": "Immobilien-Investitionsmöglichkeiten",
       "SERVICES": "Immobilienservices von Anbietern",
       "OFFICES": "Immobilienbüros und ihre Angaben",
-      "VALUATION": "Ein Richtwert für Ihre Immobilie"
+      "VALUATION": "Ein Richtwert für Ihre Immobilie",
+      "ALL_SERVICES": "Alle Services ansehen"
     },
     "cards": {
       "REGION": "Empfohlene Immobilien und Angebote",
@@ -573,6 +574,11 @@
       "BUY": "Kaufanfrage",
       "RENT": "Mietanfrage",
       "CHIP": "Anfrage ohne Konto senden"
+    },
+    "owners": {
+      "OFFICE_TITLE": "Führen Sie ein Immobilienbüro?",
+      "OFFICE_TEXT": "Registrieren Sie Ihr Büro bei HudhudNest, erhalten Sie Anfragen von Suchenden in Ihrer Region und verwalten Sie Ihre Inserate an einem Ort.",
+      "OFFICE_CTA": "Büro registrieren"
     }
   },
   "KONTAKT": {

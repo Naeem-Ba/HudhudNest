@@ -23,7 +23,9 @@ export const routes: Routes = [
         path: 'home',
         loadComponent: () =>
           import('./features/home/home.component')
-            .then(m => m.HomeComponent)
+            .then(m => m.HomeComponent),
+        // The home page draws full-width bands inside its own containers (see LayoutComponent).
+        data: { layoutWidth: 'full' }
       },
 
       // /wohnungen duplicated /properties (same component, two URLs for identical content --

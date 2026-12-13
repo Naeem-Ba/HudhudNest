@@ -518,7 +518,8 @@
       "INVESTMENTS": "Gayrimenkul yatırım fırsatları",
       "SERVICES": "Sağlayıcılardan emlak hizmetleri",
       "OFFICES": "Emlak ofisleri ve bilgileri",
-      "VALUATION": "Mülkünüz için gösterge niteliğinde değer"
+      "VALUATION": "Mülkünüz için gösterge niteliğinde değer",
+      "ALL_SERVICES": "Tüm hizmetleri incele"
     },
     "cards": {
       "REGION": "Öne çıkan emlaklar ve fırsatlar",
@@ -573,6 +574,11 @@
       "BUY": "Satın alma talebi",
       "RENT": "Kiralama talebi",
       "CHIP": "Hesapsız talep gönder"
+    },
+    "owners": {
+      "OFFICE_TITLE": "Bir emlak ofisi mi işletiyorsunuz?",
+      "OFFICE_TEXT": "Ofisinizi HudhudNest’e kaydedin, bölgenizde arama yapanların taleplerini alın ve ilanlarınızı tek yerden yönetin.",
+      "OFFICE_CTA": "Ofisinizi kaydedin"
     }
   },
   "KONTAKT": {

@@ -32,6 +32,12 @@ describe('SiteFooterComponent', () => {
   describe('without social links', () => {
     beforeEach(() => setup([]));
 
+    it('shows the real logo (same component as the header), linking home, lazy because it is below the fold', () => {
+      const logo = root().querySelector('[data-testid="footer-logo"]')!;
+      expect(logo.getAttribute('href')).toBe('/home');
+      expect(logo.querySelector('app-brand-logo img[src="/images/horizontal-logo-480.webp"]')?.getAttribute('loading')).toBe('lazy');
+    });
+
     it('shows privacy, terms and imprint links in their own legal group, with no sign-in condition', () => {
       expect(hrefs()).toEqual(['/privacy-policy', '/terms-of-service', '/impressum', '/account-deletion']);
     });

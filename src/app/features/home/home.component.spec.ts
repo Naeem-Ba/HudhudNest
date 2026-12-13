@@ -104,16 +104,59 @@ describe('HomeComponent — latest listings', () => {
     expect(hero.textContent).not.toContain('HOME.hero_subtitle');
   });
 
-  it('offers the buy/rent request without an account in the hero and in its own band, with the kind preselected', () => {
+  it('offers the buy/rent request without an account in ONE band, with the kind preselected, and nowhere else', () => {
     const fixture = create();
     api.getProperties.and.returnValue(of([]));
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('[data-testid="home-request-chip"]')?.getAttribute('href')).toBe('/request');
-    expect(root.querySelector('[data-testid="home-request"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="home-request-chip"]')).toBeNull();
     expect(root.querySelector('[data-testid="home-request-buy"]')?.getAttribute('href')).toBe('/request?kind=buy');
     expect(root.querySelector('[data-testid="home-request-rent"]')?.getAttribute('href')).toBe('/request?kind=rent');
+    const requestLinks = Array.from(root.querySelectorAll('a[href^="/request"]'));
+    expect(requestLinks.length).toBe(2);
+    expect(requestLinks.every(a => !!a.closest('[data-testid="home-request"]'))).toBe(true);
+  });
+
+  describe('one promotional slot per goal', () => {
+    const hrefs = (root: HTMLElement) => Array.from(root.querySelectorAll('a[href]')).map(a => a.getAttribute('href') ?? '');
+    const times = (all: string[], href: string) => all.filter(h => h === href).length;
+
+    for (const withListings of [true, false]) {
+      it(`${withListings ? 'with' : 'without'} listings: add-property, valuation and browse-all each appear once`, () => {
+        const fixture = create();
+        api.getProperties.and.returnValue(of(withListings ? [listing('a', '2026-01-01T00:00:00Z')] : []));
+        fixture.detectChanges();
+        const all = hrefs(fixture.nativeElement as HTMLElement).filter(h => !h.startsWith('/properties/'));
+
+        expect(times(all, '/property-form')).toBe(1);
+        expect(times(all, '/valuation')).toBe(1);
+        expect(times(all, '/properties')).toBe(1); // the one "view all"; the sale/rent shortcuts carry a filter
+        expect(times(all, '/properties?listingType=ForSale')).toBe(1);
+        expect(times(all, '/properties?listingType=ForRent')).toBe(1);
+        expect(times(all, '/services')).toBe(1);
+        expect(times(all, '/offices')).toBe(1);
+        expect(times(all, '/short-stay')).toBe(1);
+        expect(times(all, '/investments')).toBe(1);
+      });
+    }
+
+    it('the hero holds the search and no stack of call-to-action buttons', () => {
+      const fixture = create();
+      api.getProperties.and.returnValue(of([]));
+      fixture.detectChanges();
+      const hero = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="home-hero"]')!;
+      expect(hero.querySelector('[data-testid="home-search"]')).not.toBeNull();
+      expect(hero.querySelectorAll('a.btn, a.btn--outline').length).toBe(0);
+    });
+
+    it('the search is the first block of the page', () => {
+      const fixture = create();
+      api.getProperties.and.returnValue(of([]));
+      fixture.detectChanges();
+      const home = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="home"]')!;
+      expect(home.firstElementChild?.getAttribute('data-testid')).toBe('home-hero');
+    });
   });
 
   it('asks the server for the six to show, with the visitor\'s areas', () => {

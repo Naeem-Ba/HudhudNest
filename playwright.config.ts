@@ -7,6 +7,8 @@ import { defineConfig, devices } from '@playwright/test';
 // real CORS/CSRF wiring, not a mock.
 export default defineConfig({
   testDir: './e2e',
+  // e2e/home has its own config (playwright.home.config.ts): local production build + stubbed API, no Staging.
+  testIgnore: ['home/**'],
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0, // deterministic or it doesn't ship — no masking flakiness with retries.

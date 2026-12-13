@@ -1,134 +1,102 @@
 ﻿/* ================================================================
-   home.component.scss — Homepage Styles
+   home.component.scss — Homepage ("Premium PropTech 2.1")
 
-   [Phase 0] نقطة الكسر الوحيدة في هذا الملف كانت 768px، وتم ترحيلها
-   إلى bp.tablet (980px) الموحّدة عبر _breakpoints.scss.
-
-   ⚠️ هذا تغيير سلوك حقيقي وليس ترحيلاً حرفياً 1:1 — تم إخبارك به
-   صراحة قبل التنفيذ: شبكة العقارات (.property-grid) ستتحول لعمود
-   واحد عند عرض أوسع مما كانت عليه (تبدأ عند 980px بدل 768px).
-   إذا كنت تفضّل إبقاء نقطة التحول عند 768px تحديداً بدل توحيدها مع
-   bp.tablet، أخبرني لأستبدلها بـ bp.mobile مع تعديل قيمتها، أو
-   لإنشاء متغير مخصص إضافي بدل الثلاثة الأساسية.
+   The page runs full width inside the shell (route data layoutWidth: 'full'): every band draws its own background
+   edge to edge and keeps its content inside a global .container, which also carries the responsive side padding.
+   Breakpoints come from src/styles/_breakpoints.scss; colours and radii from the tokens only.
    ================================================================ */
 
 @use '../../../styles/breakpoints' as bp;
 
-/* ── Hero ──
-   تخطيط "HudhudNest": عنوان كبير + بطاقة بحث زجاجية عائمة، بنفس روح
-   الموك-اب المرجعي (Luxora hero) — لكن ملوّن بالكامل عبر التوكنز
-   (var(--page-bg) / var(--gray-900) / var(--surface) / var(--border))
-   بدل ألوان ثابتة، لذلك ينعكس تلقائيًا وبشكل صحيح بكلا الوضعين:
-   داكن = خلفية سوداء + كتابة فاتحة (كما كان)، فاتح = خلفية بيضاء +
-   كتابة داكنة (بدل ما تبقى الكتابة الفاتحة عالقة فوق خلفية بيضاء). */
+/* ── Hero: short promise + the search, smart cards beside it (wide screens) or below it (phones) ── */
 .home-hero {
   position: relative;
-  background: var(--page-bg);
-  min-height: clamp(520px, 68vw, 680px);
-  display: flex;
-  align-items: center;
-  /* Not hidden: the dropdown of the search fields opens below the card and must not be cut off at the hero's edge. */
-  overflow: visible;
-  padding-bottom: 4.5rem;
+  background:
+    radial-gradient(ellipse 55% 70% at 85% 10%, rgba(214, 168, 79, .16) 0%, transparent 70%),
+    linear-gradient(180deg, var(--surface) 0%, var(--page-bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding-block: 2.5rem 3rem;
 
-  &__bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 60% 50% at 78% 30%, rgba(214,168,79,.16) 0%, transparent 70%),
-      var(--page-bg);
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem 3rem;
+    align-items: start;
   }
 
-  &__overlay {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 20% 85%, rgba(214,168,79,.09) 0%, transparent 60%);
+  &__main {
+    min-width: 0;
   }
 
-  &__content {
-    position: relative;
-    z-index: 1;
-    padding-block: 4rem;
-    width: 100%;
-    max-width: 820px;
-    margin-inline: auto;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  &__aside {
+    min-width: 0;
+    align-self: center;
   }
 
   &__title {
-    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
     font-weight: 900;
-    color: var(--gray-900);
-    line-height: 1.18;
-    margin-bottom: 1rem;
+    color: var(--text-strong);
+    line-height: 1.2;
+    margin: 0 0 .75rem;
     font-family: var(--font-display);
     letter-spacing: -.01em;
+    text-wrap: balance;
   }
 
   &__desc {
-    font-size: clamp(.95rem, 2vw, 1.1rem);
+    font-size: clamp(.95rem, 1.6vw, 1.1rem);
     color: var(--gray-600);
-    line-height: 1.75;
-    margin-bottom: 2.25rem;
-    max-width: 560px;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .85rem;
-    margin-top: 1.75rem;
+    line-height: 1.7;
+    margin: 0 0 1.5rem;
+    max-width: 52ch;
   }
 }
 
-/* ── Hero Search Card (بطاقة البحث الزجاجية) ── */
+/* ── Search card: two columns of fields, one wide button ── */
 .hero-search {
-  /* Above the quick links that follow it, so an open dropdown is not drawn under them. */
   position: relative;
-  z-index: 5;
-  width: 100%;
-  display: flex;
-  align-items: stretch;
-  gap: 0;
+  z-index: 5; /* an open dropdown must draw above the cards below the form */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .25rem .75rem;
   background: var(--surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: .6rem;
-  box-shadow: var(--shadow-xl);
+  border-radius: var(--r-xl);
+  padding: .9rem;
+  box-shadow: var(--shadow-lg);
 
+  /* The grey tile is the visual field; the control inside it fills the lower part of the tile and is at least 44px
+     tall, so the whole tile is something a thumb can hit (the controls used to be 24-26px strips inside it). */
   &__field {
-    flex: 1 1 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: .3rem;
-    padding: .5rem 1rem;
+    gap: 0;
+    padding: 0;
+    border-radius: var(--r-md);
+    background: var(--gray-50);
     text-align: start;
 
     label {
-      font-size: .68rem;
+      font-size: .7rem;
       font-weight: 700;
-      letter-spacing: .07em;
-      text-transform: uppercase;
+      letter-spacing: .06em;
       color: var(--gold-text);
       margin: 0;
+      padding: .5rem .85rem 0;
     }
 
     select,
     input[type='text'] {
       border: none;
       background: transparent;
-      padding: 0;
-      min-height: auto;
+      padding: .1rem .85rem .4rem;
+      min-height: 44px;
+      border-radius: var(--r-md);
       color: var(--gray-800);
       font-weight: 600;
-      font-size: .92rem;
+      font-size: .95rem;
       cursor: pointer;
       width: 100%;
 
@@ -139,8 +107,8 @@
       /* Keyboard focus must stay visible (the field has no border of its own to change). */
       &:focus-visible {
         outline: 2px solid var(--gold-text);
-        outline-offset: 4px;
-        border-radius: 4px;
+        outline-offset: -2px;
+        border-radius: var(--r-md);
       }
 
       option {
@@ -148,6 +116,14 @@
         background: var(--surface);
       }
     }
+
+    /* The combo box draws its own input inside a child component: give it the same hit area. */
+    ::ng-deep .combo--plain .combo__input.combo__input {
+      min-height: 44px;
+      padding-block: .1rem .4rem;
+      padding-inline-start: .85rem;
+    }
+    ::ng-deep .combo--plain .combo__input.combo__input:focus-visible { outline-offset: -2px; border-radius: var(--r-md); }
 
     input[type='text'] {
       cursor: text;
@@ -160,116 +136,37 @@
     }
   }
 
-  &__divider {
-    width: 1px;
-    align-self: center;
-    height: 2rem;
-    background: var(--border);
-    flex-shrink: 0;
-  }
-
   &__submit {
-    flex-shrink: 0;
+    grid-column: 1 / -1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .45rem;
-    padding: 0 1.6rem;
-    margin-inline-start: .4rem;
+    gap: .5rem;
+    min-height: 52px;
+    margin-top: .5rem;
     border: none;
     border-radius: var(--r-md);
-    background: var(--gold);
-    color: #1a1206;
+    background: var(--navy);
+    color: var(--text-on-navy);
     font-weight: 800;
-    font-size: .88rem;
+    font-size: 1rem;
     cursor: pointer;
-    transition: background-color .18s ease, transform .18s ease;
+    transition: background-color .18s ease;
 
     &:hover {
-      background: var(--gold-light);
-      transform: translateY(-1px);
+      background: var(--navy-600);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
     }
   }
 }
 
-@include bp.tablet {
-  .hero-search {
-    flex-wrap: wrap;
-
-    &__field {
-      flex: 1 1 45%;
-    }
-
-    &__divider {
-      display: none;
-    }
-
-    &__submit {
-      width: 100%;
-      margin-inline-start: 0;
-      margin-top: .5rem;
-      min-height: 46px;
-    }
-  }
-}
-
-/* ملاحظة: كان هذا الزر يفترض خلفية داكنة ثابتة دومًا (نص/حدود بيضاء ثابتة)
-   وهذا بالضبط سبب مشكلة "الكتابة الداكنة على خلفية بيضاء" بالوضع الفاتح —
-   الآن يتبع التوكنز فينعكس صح بكلا الوضعين. */
-.btn--outline-light {
-  background: transparent;
-  color: var(--gray-800);
-  border: 1.5px solid var(--border);
-
-  &:hover:not(:disabled) {
-    background: var(--gray-50);
-    border-color: var(--gray-300);
-  }
-}
-
-/* ── Explore band ── */
-.home-explore {
-  background: var(--surface);
-  border-block: 1px solid var(--border);
-  padding-block: 1.25rem;
-}
-
-.explore-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: .75rem;
-}
-
-.explore-card {
-  display: flex;
-  flex-direction: column;
-  gap: .2rem;
-  height: 100%;
-  padding: .85rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  text-decoration: none;
-  color: var(--gray-600);
-  transition: border-color .15s ease, background-color .15s ease;
-
-  strong { color: var(--text-strong); font-size: .95rem; }
-  span { font-size: .8rem; line-height: 1.5; }
-
-  &:hover { border-color: var(--gold); background: var(--gray-50); }
-  &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-}
-
-@media (max-width: 1100px) { .explore-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .explore-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 380px) { .explore-grid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .explore-card { transition: none; } }
-
-/* ── Home Sections ── */
+/* ── Section scaffolding ── */
 .home-section {
-  padding-block: 3.5rem;
+  padding-block: 3rem;
 
   &__header {
     display: flex;
@@ -277,31 +174,48 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
   }
 
   &__eyebrow {
     font-size: .75rem;
     font-weight: 700;
     color: var(--gold-text);
-    text-transform: uppercase;
     letter-spacing: .1em;
     display: block;
-    margin-bottom: .3rem;
+    margin: 0 0 .3rem;
   }
 
   &__title {
-    font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+    font-size: clamp(1.35rem, 2.6vw, 1.8rem);
     font-weight: 800;
     color: var(--text-strong);
     margin: 0;
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--text-strong);
+    border-bottom: 1.5px solid var(--gold);
+
+    &:hover { color: var(--gold-text); }
+    &:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  }
+
+  &__arrow {
+    [dir='rtl'] & { transform: scaleX(-1); }
   }
 }
 
 /* ── Property Grid ── */
 .property-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* The server sends six: three columns make two full rows (auto-fill gave 4 + 2 at the 1200px container, an orphan row). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
@@ -444,83 +358,295 @@
   }
 }
 
-/* ── CTA Section ── */
-.home-cta {
+
+/* ── Request without an account (the only one on the page) ── */
+.home-request {
   background: linear-gradient(135deg, var(--navy) 0%, var(--navy-600) 100%);
-  padding-block: 3.5rem;
+  color: var(--text-on-navy);
+  padding-block: 2.5rem;
 
   &__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: 1.25rem 3rem;
     flex-wrap: wrap;
   }
 
   &__text {
+    flex: 1 1 24rem;
+
     h2 {
-      font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+      margin: 0 0 .5rem;
+      font-size: clamp(1.3rem, 2.6vw, 1.8rem);
       font-weight: 800;
-      color: #fff;
-      margin-bottom: .5rem;
+      color: var(--text-on-navy);
     }
 
     p {
-      font-size: .92rem;
-      color: rgba(255,255,255,.7);
-      line-height: 1.7;
-      max-width: 480px;
+      margin: 0;
+      color: var(--text-on-navy-muted);
+      max-width: 58ch;
     }
+  }
+
+  &__actions {
+    display: flex;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+}
+
+.btn--outline-on-navy {
+  background: transparent;
+  color: var(--text-on-navy);
+  border: 1.5px solid rgba(255, 255, 255, .55);
+
+  &:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+}
+
+/* ── Explore: one heavy group (specialised services), four lighter tiles ── */
+.home-explore {
+  padding-block: 3.5rem;
+}
+
+.explore {
+  display: grid;
+  /* minmax(0, …): a long compound word (German "Immobilien-Investitionsmöglichkeiten") must wrap inside its tile, not widen the page. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  gap: 1rem;
+
+  > * { min-width: 0; overflow-wrap: anywhere; }
+
+  &__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--gold-soft);
+    color: var(--gold-dark);
+    flex-shrink: 0;
+  }
+
+  /* The heavy block: navy, two columns wide, two rows tall. */
+  &__services {
+    grid-column: span 2;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: 1.75rem;
+    border-radius: var(--r-xl);
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-600) 100%);
+    color: var(--text-on-navy);
+
+    .explore__icon { background: rgba(214, 168, 79, .2); color: var(--gold); }
+
+    h3 { margin: .4rem 0 0; font-size: 1.5rem; font-weight: 800; color: var(--text-on-navy); }
+    p { margin: 0; color: var(--text-on-navy-muted); max-width: 44ch; }
+  }
+
+  &__list {
+    list-style: none;
+    margin: .6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: .6rem;
+
+    a {
+      display: flex;
+      flex-direction: column;
+      gap: .1rem;
+      min-height: 56px;
+      padding: .7rem 1rem;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: var(--r-lg);
+      background: rgba(255, 255, 255, .06);
+      color: var(--text-on-navy);
+      transition: border-color .15s ease, background-color .15s ease;
+
+      span { font-weight: 700; }
+      small { color: var(--text-on-navy-muted); font-size: .82rem; }
+
+      &:hover { border-color: var(--gold); background: rgba(255, 255, 255, .1); }
+      &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    }
+  }
+
+  &__all {
+    margin-top: auto;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--gold-light);
+    border-bottom: 1.5px solid var(--gold);
+
+    &:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  }
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+
+    strong { color: var(--text-strong); font-size: 1.05rem; margin-top: .3rem; }
+    > span:not(.explore__icon) { color: var(--gray-600); font-size: .88rem; line-height: 1.5; }
+
+    &:is(a):hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+    &:is(a):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  }
+
+  /* Two medium tiles next to the heavy block, two small ones under them. */
+  &__tile--stay,
+  &__tile--invest { min-height: 190px; }
+
+  &__split {
+    display: flex !important;
+    gap: .5rem;
+    flex-wrap: wrap;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      font-weight: 700;
+      font-size: .88rem;
+      color: var(--text-strong);
+
+      &:hover { border-color: var(--gold); color: var(--gold-text); }
+      &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    }
+  }
+}
+
+/* ── Owners and offices (the only listing call to action on the page) ── */
+.home-owners {
+  background: var(--page-bg);
+  border-top: 1px solid var(--border);
+  padding-block: 3.5rem;
+
+  &__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: 2rem;
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-inline-start: 4px solid var(--gold);
+
+    h2 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.8rem); font-weight: 800; color: var(--text-strong); }
+    p { margin: 0 0 .5rem; color: var(--gray-600); max-width: 52ch; }
+  }
+
+  &__office {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: 2rem 1.5rem;
+
+    h3 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--text-strong); }
+    p { margin: 0; color: var(--gray-600); }
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--text-strong);
+    border-bottom: 1.5px solid var(--gold);
+
+    &:hover { color: var(--gold-text); }
+    &:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   }
 }
 
 /* ================================================================
    Responsive
-   [Phase 0] استُبدلت @media (max-width: 768px) بـ @include bp.tablet
-   (980px) — تغيير سلوك واعٍ وموثّق أعلى الملف، وليس مجرد إعادة تسمية.
    ================================================================ */
 @include bp.tablet {
-  .home-hero__actions {
-    flex-direction: column;
+  .home-hero__grid { grid-template-columns: minmax(0, 1fr); }
+  .home-hero { padding-block: 1.5rem 2rem; }
 
-    .btn { width: 100%; }
+  .property-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .explore {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+
+    &__services { grid-column: 1 / -1; grid-row: auto; }
+    &__tile--stay, &__tile--invest { min-height: 0; }
   }
 
-  .property-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .home-cta__inner {
-    flex-direction: column;
-    text-align: center;
-
-    .btn { width: 100%; }
-  }
+  .home-owners__inner { grid-template-columns: minmax(0, 1fr); }
 }
 
-.home-request {
-  background: var(--gold-soft, var(--surface));
-  border-block: 1px solid var(--border);
-  padding-block: 1.25rem;
-}
+@include bp.mobile {
+  .home-hero { padding-block: 1rem 1.5rem; }
+  .home-hero__title { margin-bottom: .5rem; }
+  .home-hero__desc { margin-bottom: 1rem; font-size: .92rem; line-height: 1.6; }
 
-.home-request__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  flex-wrap: wrap;
-}
+  .hero-search { padding: .6rem; gap: .2rem .5rem; }
+  .hero-search__field label { padding: .4rem .7rem 0; }
+  .hero-search__field select, .hero-search__field input[type='text'] { padding-inline: .7rem; }
+  .hero-search__submit { margin-top: .35rem; }
 
-.home-request__text { flex: 1 1 22rem; }
-.home-request__text h2 { margin: 0 0 .25rem; font-size: 1.15rem; color: var(--text-strong); }
-.home-request__text p { margin: 0; color: var(--gray-600); }
-.home-request__actions { display: flex; gap: .6rem; flex-wrap: wrap; }
-
-@media (max-width: 600px) {
+  .home-section { padding-block: 2rem; }
+  .home-explore { padding-block: 2.25rem; }
+  .home-request { padding-block: 1.75rem; }
   .home-request__actions { width: 100%; }
   .home-request__actions .btn { flex: 1 1 0; justify-content: center; }
+  .home-owners { padding-block: 2.25rem; }
+  .home-owners__main { padding: 1.5rem 1.25rem; }
+  .home-owners__main .btn { width: 100%; }
+  .explore__services { padding: 1.25rem; }
+  .explore__tile { padding: 1rem; }
+
+  /* Listings become a swipeable row instead of a long column. */
+  .property-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    grid-template-columns: none;
+    gap: .85rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: .5rem;
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+    scroll-padding-inline: var(--space-4);
+
+    > .prop-card { scroll-snap-align: start; min-width: 0; }
+  }
 }
 
-.home-hero__request { margin: .25rem 0 1rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .prop-card, .explore__tile, .explore__list a, .hero-search__submit { transition: none; }
+  .prop-card:hover { transform: none; }
+}
