@@ -102,7 +102,7 @@ jobs:
     # https://github.com/actions/runner-images/issues/14748) كي لا يتغيّر البناء بصمت. اختُبر
     # توقيع AAB كاملًا على ubuntu-26.04 بنجاح (run 35427580310).
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     # دفع tag إصدار (v*)، أو تشغيل يدوي (workflow_dispatch) للتحقق من التوقيع على فرع قبل الدمج.
     if: (github.event_name == 'push' && github.ref_type == 'tag') || github.event_name == 'workflow_dispatch'
     # contents: write لنشر الـ AAB كـ Release asset (خطوة "Publish signed AAB" أدناه) بدل الاعتماد
@@ -479,6 +479,35 @@ jobs:
               --title "chore(download): approve direct APK ${version_name}" \
               --body "The signed APK ${version_name} was uploaded to the public releases repository by CI and its SHA-256 was verified against the file served from the public URL. Merging this PR makes the direct-download button appear on /download (after the site publishes). After the site is published run: npm run android-release -- check-remote"
           fi
+
+      # رفع الـ APK نفسه إلى Huawei AppGallery عند tag الإصدار، حتى لا يبقى المتجر على نسخة أقدم من Play. يأتي آخرًا عمدًا:
+      # فشله لا يمنع رفع Play ولا التنزيل المباشر. بلا السرّين AGC_CLIENT_ID وAGC_CLIENT_SECRET يُتخطى بإشعار.
+      # الإرسال للمراجعة (الذي ينشر للعامة بعد الموافقة) لا يحدث إلا إذا كان المتغير HUAWEI_SUBMIT يساوي true؛
+      # بدونه يُرفع الملف إلى المسودة فقط. انظر docs/HUAWEI-APPGALLERY-AR.md.
+      - name: Check Huawei AppGallery credentials
+        id: huawei
+        if: steps.signing.outputs.enabled == 'true' && github.ref_type == 'tag'
+        env:
+          AGC_CLIENT_ID: ${{ secrets.AGC_CLIENT_ID }}
+          AGC_CLIENT_SECRET: ${{ secrets.AGC_CLIENT_SECRET }}
+        run: |
+          if [ -n "$AGC_CLIENT_ID" ] && [ -n "$AGC_CLIENT_SECRET" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::AGC_CLIENT_ID / AGC_CLIENT_SECRET are not configured; the APK was not uploaded to Huawei AppGallery."
+          fi
+
+      - name: Upload the APK to Huawei AppGallery
+        if: steps.huawei.outputs.enabled == 'true'
+        env:
+          AGC_CLIENT_ID: ${{ secrets.AGC_CLIENT_ID }}
+          AGC_CLIENT_SECRET: ${{ secrets.AGC_CLIENT_SECRET }}
+          HUAWEI_SUBMIT: ${{ vars.HUAWEI_SUBMIT }}
+        run: |
+          set -euo pipefail
+          # الفرع chore/android-apk-* الذي قد تكون الخطوة السابقة انتقلت إليه لا يغيّر الملف المبني.
+          node tools/huawei-publish.mjs "$(ls android/app/build/outputs/apk-publish/HudhudNest-*.apk)"
 
   ios-build:
     name: iOS Unsigned Simulator Build

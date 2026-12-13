@@ -84,7 +84,8 @@ test('the page URL comes from the config host and nothing else', () => {
 // ---- unpublished: nothing to link to ----------------------------------------------------------------------
 
 test('unpublished: no store address and no button anywhere in the page', () => {
-  const { html } = buildDownloadPage(config);
+  // Google Play and App Store only; the other Android stores are covered below.
+  const { html } = buildDownloadPage(withStores({ android: config.stores.android, ios: config.stores.ios }));
   assert.doesNotMatch(html, /play\.google\.com|apps\.apple\.com/);
   assert.doesNotMatch(html, /<a class="btn"/);
   assert.doesNotMatch(html, /aria-disabled|disabled/);
@@ -253,9 +254,16 @@ test('selectOfferedRelease: no file, a draft or an approved manifest', () => {
 
 const withAlt = alt => ({ ...config, stores: { ...config.stores, ...alt } });
 
-test('other stores: hidden by default, so the committed page names none of them in a card', () => {
-  assert.deepEqual(resolveAltStores(config), []);
-  assert.doesNotMatch(bodyOf(buildDownloadPage(config).html), /card--huawei|card--palm|card--uptodown/);
+test('other stores: the committed page shows Huawei AppGallery (live listing) and no other', () => {
+  const html = bodyOf(buildDownloadPage(config).html);
+  assert.match(html, /https:\/\/appgallery\.huawei\.com\/app\/C120205567/);
+  assert.doesNotMatch(html, /card--palm|card--uptodown/);
+});
+
+test('other stores: hidden ones are not named in any card', () => {
+  const hidden = withStores({ android: config.stores.android, ios: config.stores.ios, huawei: { status: 'hidden' } });
+  assert.deepEqual(resolveAltStores(hidden), []);
+  assert.doesNotMatch(bodyOf(buildDownloadPage(hidden).html), /card--huawei|card--palm|card--uptodown/);
 });
 
 test('other stores: in review or unavailable says so and links nowhere', () => {
