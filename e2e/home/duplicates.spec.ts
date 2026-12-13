@@ -113,6 +113,29 @@ test('a campaign: the card shows and leads to the campaign, not to the listings;
   expect(Math.abs(s.y - c.y) < 400 && (c.x + c.width <= s.x + 1 || s.x + s.width <= c.x + 1), 'card beside the search').toBe(true);
 });
 
+test('card links come from the server, not from the page: internal path with a query, https address, no address, and the listing id', async ({ page }) => {
+  // Internal path with a query string: followed inside the app, not opened in a new tab.
+  await openPage(page, { ...DESKTOPS[1], lang: 'en', cards: 'campaign', campaignLink: '/properties?governorateId=2&listingType=ForRent' });
+  const internal = page.getByTestId('home-slide');
+  await expect(internal).toHaveAttribute('href', '/properties?governorateId=2&listingType=ForRent');
+  expect(await internal.getAttribute('target')).toBeNull();
+
+  // An https address: new tab, opener cut.
+  await openPage(page, { ...DESKTOPS[1], lang: 'en', cards: 'campaign', campaignLink: 'https://www.hudhudnest.com/ar/blog' });
+  const external = page.getByTestId('home-slide');
+  await expect(external).toHaveAttribute('href', 'https://www.hudhudnest.com/ar/blog');
+  await expect(external).toHaveAttribute('target', '_blank');
+  expect(await external.getAttribute('rel')).toContain('noopener');
+
+  // A campaign with no address is a card, not a link.
+  await openPage(page, { ...DESKTOPS[1], lang: 'en', cards: 'campaign', campaignLink: null });
+  expect(await page.getByTestId('home-slide').evaluate(e => e.tagName)).not.toBe('A');
+
+  // The listing card links to the id the server sent.
+  await openPage(page, { ...DESKTOPS[1], lang: 'en', cards: 'listing', listingId: 'f3a1c2d4-0000-4000-8000-123456789abc' });
+  await expect(page.getByTestId('home-slide')).toHaveAttribute('href', '/properties/f3a1c2d4-0000-4000-8000-123456789abc');
+});
+
 test('a matched listing: the card links to that listing', async ({ page }) => {
   await openPage(page, { ...PHONES[3], lang: 'en', cards: 'listing' });
   await expect(page.getByTestId('home-slide')).toHaveAttribute('href', /\/properties\/p1/);

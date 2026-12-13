@@ -8,7 +8,7 @@ import { HomeCardsQuery, HomeCardsResponse, HomeSlide } from '../../core/models/
 import { LanguageService } from '../../core/services/language.service';
 import { RecentAreasService } from '../../core/services/recent-areas.service';
 import {
-  HOME_CARDS_LAST_STORAGE_KEY, HOME_GEO_STORAGE_KEY, HomeSmartCardsComponent, deviceKind, listingTypeValue, roundCoordinate
+  HOME_GEO_STORAGE_KEY, HomeSmartCardsComponent, deviceKind, listingTypeValue, roundCoordinate
 } from './home-smart-cards.component';
 
 const promoSlide = (id: string): HomeSlide => ({
@@ -64,7 +64,6 @@ describe('HomeSmartCardsComponent', () => {
 
   function setup(opts: { reply?: () => Observable<HomeCardsResponse>; recent?: number[]; permission?: PermissionState | 'missing'; storedDenied?: boolean } = {}) {
     localStorage.removeItem(HOME_GEO_STORAGE_KEY);
-    localStorage.removeItem(HOME_CARDS_LAST_STORAGE_KEY);
     if (opts.storedDenied) localStorage.setItem(HOME_GEO_STORAGE_KEY, 'denied');
     permission = opts.permission ?? 'prompt';
     recent$ = new BehaviorSubject<number[]>(opts.recent ?? []);
@@ -109,7 +108,6 @@ describe('HomeSmartCardsComponent', () => {
     (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = originalObserver;
     fixture?.destroy();
     localStorage.removeItem(HOME_GEO_STORAGE_KEY);
-    localStorage.removeItem(HOME_CARDS_LAST_STORAGE_KEY);
   });
 
   it('asks the server at once with the language and device, and sends nothing it does not know', fakeAsync(() => {
@@ -170,7 +168,7 @@ describe('HomeSmartCardsComponent', () => {
     expect(el().classList).not.toContain('hsc--bare');
   }));
 
-  it('while the first answer is on its way it keeps a placeholder of the card\'s height, then remembers what came', fakeAsync(() => {
+  it('while the first answer is on its way it keeps a placeholder of the card\'s height, then removes it when nothing comes and stores nothing', fakeAsync(() => {
     const later = new Subject<HomeCardsResponse>();
     setup({ reply: () => later });
     fixture.detectChanges();
@@ -182,20 +180,8 @@ describe('HomeSmartCardsComponent', () => {
     tick(0);
     fixture.detectChanges();
     expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
-    expect(localStorage.getItem(HOME_CARDS_LAST_STORAGE_KEY)).toBe('none');
-  }));
-
-  it('reserves nothing while waiting when the last answer on this device was "no cards"', fakeAsync(() => {
-    const later = new Subject<HomeCardsResponse>();
-    setup({ reply: () => later });
-    localStorage.setItem(HOME_CARDS_LAST_STORAGE_KEY, 'none');
-    fixture = TestBed.createComponent(HomeSmartCardsComponent);
-    fixture.detectChanges();
-    tick(0);
-    fixture.detectChanges();
-    expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
     expect(el().classList).toContain('hsc--bare');
-    flush();
+    expect(Object.keys(localStorage).filter(k => k.startsWith('hn.homeCards'))).toEqual([]);
   }));
 
   it('draws NO card when the server has none: no stand-in "browse properties" link, no skeleton, no height of its own', fakeAsync(() => {

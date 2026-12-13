@@ -41,6 +41,12 @@ export interface StubOptions {
   cards?: 'none' | 'campaign' | 'listing';
   /** How many governorates the lookup returns (6 by default; the real list has 14). */
   governorates?: number;
+  /** How long /home-cards takes to answer, in ms (0 by default; real networks are slower). */
+  cardsDelayMs?: number;
+  /** The address the campaign card carries (from the server, as an admin typed it): internal path, https address, or none. */
+  campaignLink?: string | null;
+  /** The id of the matched listing (the card must link to exactly this id). */
+  listingId?: string;
 }
 
 const GOVERNORATES = [
@@ -87,7 +93,7 @@ export async function stubApi(page: Page, opts: StubOptions = {}): Promise<PageL
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#cdbb9c"/><circle cx="400" cy="300" r="110" fill="#fff" opacity=".5"/></svg>'
   }));
 
-  await page.route(API, route => {
+  await page.route(API, async route => {
     const req = route.request();
     const path = new URL(req.url()).pathname.replace(/^\/api/, '');
     const cors = { 'access-control-allow-origin': req.headers()['origin'] ?? '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -107,7 +113,10 @@ export async function stubApi(page: Page, opts: StubOptions = {}): Promise<PageL
       { id: 2, code: 'villa', nameAr: 'فيلا', nameEn: 'Villa', category: 'Residential', icon: null }
     ]);
     if (path === '/ai/status') return json({ enabled: ai, guestsEnabled: ai, modelAvailable: ai, maxMessageCharacters: 800 });
-    if (path === '/home-cards') return json({ slides: cards === 'campaign' ? [CAMPAIGN_SLIDE] : cards === 'listing' ? [LISTING_SLIDE] : [], rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '2026-01-01T00:00:00Z' });
+    if (path === '/home-cards' && (opts.cardsDelayMs ?? 0) > 0) await new Promise(r => setTimeout(r, opts.cardsDelayMs));
+    const campaign = { ...CAMPAIGN_SLIDE, promo: { ...CAMPAIGN_SLIDE.promo, linkUrl: opts.campaignLink === undefined ? CAMPAIGN_SLIDE.promo.linkUrl : opts.campaignLink, linkIsExternal: (opts.campaignLink ?? '').startsWith('https://') } };
+    const matched = { ...LISTING_SLIDE, id: opts.listingId ?? LISTING_SLIDE.id, property: { ...LISTING_SLIDE.property, id: opts.listingId ?? LISTING_SLIDE.property.id } };
+    if (path === '/home-cards') return json({ slides: cards === 'campaign' ? [campaign] : cards === 'listing' ? [matched] : [], rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '2026-01-01T00:00:00Z' });
     if (/unread|count/i.test(path)) return json({ count: 0, unread: 0 });
     return json(req.method() === 'GET' ? [] : {});
   });

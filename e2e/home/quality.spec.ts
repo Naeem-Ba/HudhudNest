@@ -51,37 +51,39 @@ test('images below the first screen are lazy, so they are not fetched early', as
   expect(eager, 'below-the-fold images that load eagerly').toEqual([]);
 });
 
-// Every case in its own page, so the "last answer" layout hint (hn.homeCards.last) never leaks from one case to the next.
-// first visit: a card may or may not come; "none+none": a returning visitor whose last answer was empty and still is.
+// Nothing is stored for layout: every case is a first visit. The card answer is also delayed (0, 700 and 2500 ms) because the
+// shift happens when the answer lands, and a stub that answers at once would hide it.
 const CLS_CASES = [
-  { name: 'phone, no card (first visit)', size: PHONES[3], cards: 'none', seed: null },
-  { name: 'desktop, no card (first visit)', size: DESKTOPS[1], cards: 'none', seed: null },
-  { name: 'phone, campaign (first visit)', size: PHONES[3], cards: 'campaign', seed: null },
-  { name: 'desktop, campaign (first visit)', size: DESKTOPS[1], cards: 'campaign', seed: null },
-  { name: 'desktop, matched listing (first visit)', size: DESKTOPS[1], cards: 'listing', seed: null },
-  { name: 'phone, no card (returning, last answer was none)', size: PHONES[3], cards: 'none', seed: 'none' },
-  { name: 'desktop, no card (returning, last answer was none)', size: DESKTOPS[1], cards: 'none', seed: 'none' },
-  { name: 'phone, campaign (returning, last answer was cards)', size: PHONES[3], cards: 'campaign', seed: 'cards' }
+  { name: 'phone, no card', size: PHONES[3], cards: 'none' },
+  { name: 'desktop, no card', size: DESKTOPS[1], cards: 'none' },
+  { name: 'phone, campaign', size: PHONES[3], cards: 'campaign' },
+  { name: 'desktop, campaign', size: DESKTOPS[1], cards: 'campaign' },
+  { name: 'desktop, matched listing', size: DESKTOPS[1], cards: 'listing' },
+  { name: 'phone, matched listing', size: PHONES[3], cards: 'listing' },
+  { name: 'small phone 320, no card', size: PHONES[0], cards: 'none' },
+  { name: 'desktop 1280, no card', size: DESKTOPS[0], cards: 'none' }
 ] as const;
 
 for (const c of CLS_CASES) {
-  test(`layout shift while loading and scrolling stays under 0.1: ${c.name}`, async ({ page }) => {
-    await page.addInitScript(seed => {
-      (window as unknown as { __cls: number }).__cls = 0;
-      if (seed) localStorage.setItem('hn.homeCards.last', seed);
-      new PerformanceObserver(list => {
-        for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
-      }).observe({ type: 'layout-shift', buffered: true });
-    }, c.seed);
-    await openPage(page, { ...c.size, lang: 'ar', ai: true, cards: c.cards });
-    for (let y = 0; y <= 3000; y += 600) { await page.evaluate(v => window.scrollTo(0, v), y); await page.waitForTimeout(60); }
-    await page.waitForTimeout(300);
-    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
-  });
+  for (const delay of [0, 700, 2500]) {
+    test(`layout shift while loading and scrolling stays under 0.1: ${c.name}, answer after ${delay} ms`, async ({ page }) => {
+      await page.addInitScript(() => {
+        (window as unknown as { __cls: number }).__cls = 0;
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await openPage(page, { ...c.size, lang: 'ar', ai: true, cards: c.cards, cardsDelayMs: delay });
+      await page.waitForTimeout(delay + 300);
+      for (let y = 0; y <= 3000; y += 600) { await page.evaluate(v => window.scrollTo(0, v), y); await page.waitForTimeout(60); }
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.1);
+    });
+  }
 }
 
 test('keyboard: Tab reaches the search button early, and focus is never hidden behind the sticky header', async ({ page }) => {
-  await openPage(page, { ...PHONES[3], lang: 'en' });
+  await openPage(page, { ...PHONES[3], lang: 'en', governorates: 14 });
   const hidden: string[] = [];
   let reachedSubmitAt = -1;
   let stopsWithoutOptions = 0;
@@ -101,10 +103,10 @@ test('keyboard: Tab reaches the search button early, and focus is never hidden b
     if (f.id === 'home-search-submit') { reachedSubmitAt = i; expect(f.outline || f.shadow, 'the focused search button shows a focus ring').toBe(true); break; }
   }
   expect(reachedSubmitAt, 'Tab presses to reach the search button').toBeGreaterThan(0);
-  // The shared combo box keeps every option focusable, so the raw Tab count grows with the number of
-  // governorates/types in the data. What matters for the page is that nothing else sits in front of the search:
-  // header (brand + menu) + the five search controls + the button.
-  expect(stopsWithoutOptions, 'Tab stops before the search button, combo options not counted').toBeLessThanOrEqual(9);
+  // Options of the combo box are not Tab stops (arrows move through them), so the count does not grow with the data:
+  // header (brand + menu) + the search controls + the button, with the real 14 governorates in the list.
+  expect(reachedSubmitAt, 'Tab presses to the search button').toBeLessThanOrEqual(9);
+  expect(stopsWithoutOptions, 'no option of a list was a Tab stop').toBe(reachedSubmitAt);
   expect(hidden, 'focused elements hidden behind the header').toEqual([]);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/properties/);
@@ -183,3 +185,58 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('combo box (city field): Tab in and out, arrows, Enter, Escape, focus never lost, ARIA', async ({ page }) => {
+  await openPage(page, { ...DESKTOPS[1], lang: 'en', governorates: 14 });
+  const field = page.locator('#heroSearchCity');
+  const state = () => field.evaluate(e => ({
+    expanded: e.getAttribute('aria-expanded'),
+    controls: e.getAttribute('aria-controls'),
+    controlsExists: !!document.getElementById(e.getAttribute('aria-controls') ?? '-'),
+    active: document.getElementById(e.getAttribute('aria-activedescendant') ?? '-')?.textContent?.trim() ?? null,
+    popup: e.getAttribute('aria-haspopup'),
+    role: e.getAttribute('role'),
+    options: document.querySelectorAll('.combo__panel [role="option"]').length,
+    tabbableOptions: Array.from(document.querySelectorAll('.combo__option')).filter(o => (o as HTMLElement).tabIndex >= 0).length
+  }));
+  const focused = () => page.evaluate(() => { const a = document.activeElement as HTMLElement | null; return a ? (a.id || a.tagName) : 'none'; });
+
+  // Tab into the field: it opens the whole list; role and popup are announced; no option is focusable by Tab.
+  await field.focus();
+  expect(await state()).toMatchObject({ role: 'combobox', popup: 'listbox', expanded: 'true', controlsExists: true, options: 14, tabbableOptions: 0 });
+
+  // Arrow Down/Up move the highlight (aria-activedescendant) and wrap; focus stays in the field.
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  expect((await state()).active).toBe('Aleppo');
+  await page.keyboard.press('ArrowUp');
+  expect((await state()).active).toBe('Damascus');
+  await page.keyboard.press('ArrowUp');
+  expect((await state()).active).toBe('Quneitra');
+  expect(await focused()).toBe('heroSearchCity');
+
+  // Enter chooses, closes the list, keeps focus in the field and does not submit the search.
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveValue('Damascus');
+  expect(await state()).toMatchObject({ expanded: 'false', controls: null });
+  expect(await focused()).toBe('heroSearchCity');
+  expect(new URL(page.url()).pathname).toBe('/home');
+
+  // Escape closes without choosing.
+  await page.keyboard.press('ArrowDown');
+  expect((await state()).expanded).toBe('true');
+  await page.keyboard.press('Escape');
+  expect((await state()).expanded).toBe('false');
+  expect(await focused()).toBe('heroSearchCity');
+
+  // Tab out at a human pace: focus goes to the NEXT control (never to the page body) and the list closes.
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(400);
+  expect(await focused(), 'focus after Tab is the next field, not lost').toBe('heroSearchType');
+  expect((await state()).expanded).toBe('false');
+  await page.keyboard.press('Shift+Tab');
+  await page.waitForTimeout(300);
+  expect(await focused()).toBe('heroSearchCity');
+});

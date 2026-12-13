@@ -155,6 +155,24 @@ describe('ComboBoxComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(3);
   });
 
+  it('keeps the options out of the Tab order and points aria-controls at the list only while it exists', () => {
+    expect(input().getAttribute('aria-haspopup')).toBe('listbox');
+    expect(input().getAttribute('aria-controls')).toBeNull();
+    toggle().click();
+    fixture.detectChanges();
+    const options = Array.from(fixture.nativeElement.querySelectorAll('.combo__option') as NodeListOf<HTMLElement>);
+    expect(options.length).toBe(3);
+    expect(options.every(o => o.getAttribute('tabindex') === '-1')).toBeTrue();
+    expect(fixture.nativeElement.querySelector('[role="listbox"]').getAttribute('tabindex')).toBe('-1');
+    const listId = input().getAttribute('aria-controls');
+    expect(listId).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#' + listId)?.getAttribute('role')).toBe('listbox');
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+    const active = fixture.nativeElement.querySelector('#' + input().getAttribute('aria-activedescendant'));
+    expect(active?.getAttribute('role')).toBe('option');
+  });
+
   it('does not open when disabled', () => {
     host.disabled = true;
     fixture.detectChanges();

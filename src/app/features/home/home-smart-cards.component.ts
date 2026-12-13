@@ -14,7 +14,7 @@
 //   - nothing precise is kept: the position lives in memory for the page only.
 //
 // While the first answer is on its way a placeholder of the card's height is kept (so a card that arrives does not push the
-// page down), unless the last answer on this device was "no cards" (hn.homeCards.last): then nothing is reserved. When there
+// page down). Nothing is stored on the device for this. When there
 // is nothing to show, or the request fails, the card is simply absent: no stand-in "browse properties" card (the page already
 // has its own "view all" link, and a second call to action for the same goal is what the home must not have). The hero then
 // closes up on the search (see `cardsPresent`).
@@ -38,8 +38,6 @@ import { safeGetItem, safeSetItem } from '../../core/services/safe-storage';
 import { HomeCarouselComponent } from '../../shared/ui/home-carousel.component';
 
 export const HOME_GEO_STORAGE_KEY = 'hn.homeGeo';
-/** 'cards' | 'none': what the last answer held. Only a layout hint (reserve the card's height or not); no personal data. */
-export const HOME_CARDS_LAST_STORAGE_KEY = 'hn.homeCards.last';
 const DEFAULT_ROTATION_SECONDS = 7;
 const REQUERY_DELAY_MS = 500;
 
@@ -151,10 +149,8 @@ export class HomeSmartCardsComponent {
   /** The server's cards. Empty (nothing matched, no campaign, or the request failed) means no card is drawn. */
   readonly slides = computed<readonly HomeSlide[]>(() => this.response()?.slides ?? []);
 
-  /** The last answer on this device held no cards: do not reserve space for one while waiting. */
-  private readonly expectCards = safeGetItem(HOME_CARDS_LAST_STORAGE_KEY) !== 'none';
   /** Waiting for the first answer and a card is likely: keep a placeholder of its height. */
-  readonly reserving = computed(() => this.loading() && this.slides().length === 0 && this.expectCards);
+  readonly reserving = computed(() => this.loading() && this.slides().length === 0);
   /** A card, or the placeholder for one, takes room on the page. */
   readonly cardArea = computed(() => this.slides().length > 0 || this.reserving());
 
@@ -195,7 +191,6 @@ export class HomeSmartCardsComponent {
         // A failed refresh keeps what was already on screen; the first failure leaves no card.
         if (result.ok) {
           this.response.set(result.r);
-          safeSetItem(HOME_CARDS_LAST_STORAGE_KEY, result.r.slides.length > 0 ? 'cards' : 'none');
         }
       });
 
