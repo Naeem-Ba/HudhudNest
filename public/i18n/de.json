@@ -512,6 +512,9 @@
       "listing_type_any": "Alle",
       "submit": "Suchen"
     },
+    "areas": {
+      "TITLE": "Nach Provinz stöbern"
+    },
     "explore": {
       "TITLE": "HudhudNest entdecken",
       "SHORT_STAY": "Möblierte Aufenthalte pro Nacht",
@@ -558,11 +561,6 @@
         "match_area": "In Ihrer Gegend",
         "latest": "Neueste",
         "campaign": "Von HudhudNest"
-      },
-      "FALLBACK": {
-        "TITLE": "Finden Sie Ihr nächstes Zuhause",
-        "TEXT": "Stöbern Sie in den neuesten Anzeigen zur Miete und zum Kauf.",
-        "CTA": "Immobilien ansehen"
       },
       "NEAR_ME": "Anzeigen in meiner Nähe zeigen",
       "NEAR_ME_BUSY": "Standort wird ermittelt …",

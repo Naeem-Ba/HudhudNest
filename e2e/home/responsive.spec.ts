@@ -75,48 +75,70 @@ for (const size of ALL) {
       expect(problems).toEqual([]);
     });
 
-    test('the AI button never sits on a search field, a call to action or a footer link', async ({ page }) => {
-      await openPage(page, { ...size, lang: 'en', ai: true });
-      const fab = page.getByTestId('ai-fab');
-      await expect(fab).toBeVisible();
-      const targets = [
-        '#heroSearchCity', '#heroSearchType', '#home-searchMaxPrice', '#home-searchListingType', '[data-testid="home-search-submit"]',
-        '[data-testid="home-request-buy"]', '[data-testid="home-request-rent"]', '[data-testid="home-owners-cta"]', '[data-testid="home-owners-office"]',
-        '[data-testid="home-all-services"]', '[data-testid="home-view-all"]', '[data-testid="footer-privacy"]', '[data-testid="footer-terms"]', '[data-testid="footer-impressum"]'
-      ];
-      for (const t of targets) {
-        const el = page.locator(t).first();
-        await el.evaluate(e => e.scrollIntoView({ block: 'center' }));
-        const covered = await page.evaluate(sel => {
-          const el = document.querySelector(sel)!;
-          const fab = document.querySelector('[data-testid="ai-fab"]')!.getBoundingClientRect();
-          const r = el.getBoundingClientRect();
-          const w = Math.min(r.right, fab.right) - Math.max(r.left, fab.left); const h = Math.min(r.bottom, fab.bottom) - Math.max(r.top, fab.top);
-          return w > 0 && h > 0;
-        }, t);
-        expect(covered, `AI button covers ${t}`).toBe(false);
-      }
-      // …and at the very end of the page the last footer line is clear of it.
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      const lastClear = await page.evaluate(() => {
-        const fab = document.querySelector('[data-testid="ai-fab"]')!.getBoundingClientRect();
-        // Measure the text itself (a paragraph's box is wider than its words).
-        const walker = document.createTreeWalker(document.querySelector('[data-testid="site-footer"]')!, NodeFilter.SHOW_TEXT);
-        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          if (!(n.textContent ?? '').trim()) continue;
-          const range = document.createRange();
-          range.selectNodeContents(n);
-          for (const r of Array.from(range.getClientRects())) {
-            if (r.width < 1) continue;
-            if (Math.min(r.right, fab.right) - Math.max(r.left, fab.left) > 0 && Math.min(r.bottom, fab.bottom) - Math.max(r.top, fab.top) > 0) return false;
-          }
+    test('the AI button never sits on a search field, a call to action or a footer link (ar, en, de, tr)', async ({ page }) => {
+      for (const lang of LANGS) {
+        await openPage(page, { ...size, lang, ai: true });
+        const fab = page.getByTestId('ai-fab');
+        await expect(fab).toBeVisible();
+        const targets = [
+          '#heroSearchCity', '#heroSearchType', '#home-searchMaxPrice', '#home-searchListingType', '[data-testid="home-search-submit"]',
+          '[data-testid="home-request-buy"]', '[data-testid="home-request-rent"]', '[data-testid="home-owners-cta"]', '[data-testid="home-owners-office"]',
+          '[data-testid="home-all-services"]', '[data-testid="home-view-all"]', '[data-testid="footer-privacy"]', '[data-testid="footer-terms"]', '[data-testid="footer-impressum"]'
+        ];
+        for (const t of targets) {
+          const el = page.locator(t).first();
+          await el.evaluate(e => e.scrollIntoView({ block: 'center' }));
+          const covered = await page.evaluate(sel => {
+            const el = document.querySelector(sel)!;
+            const fab = document.querySelector('[data-testid="ai-fab"]')!.getBoundingClientRect();
+            const r = el.getBoundingClientRect();
+            const w = Math.min(r.right, fab.right) - Math.max(r.left, fab.left); const h = Math.min(r.bottom, fab.bottom) - Math.max(r.top, fab.top);
+            return w > 0 && h > 0;
+          }, t);
+          expect(covered, `AI button covers ${t}`).toBe(false);
         }
-        return true;
-      });
-      expect(lastClear, 'AI button covers footer text at the end of the page').toBe(true);
+        // …and at the very end of the page the last footer line is clear of it.
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const lastClear = await page.evaluate(() => {
+          const fab = document.querySelector('[data-testid="ai-fab"]')!.getBoundingClientRect();
+          // Measure the text itself (a paragraph's box is wider than its words).
+          const walker = document.createTreeWalker(document.querySelector('[data-testid="site-footer"]')!, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!(n.textContent ?? '').trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of Array.from(range.getClientRects())) {
+              if (r.width < 1) continue;
+              if (Math.min(r.right, fab.right) - Math.max(r.left, fab.left) > 0 && Math.min(r.bottom, fab.bottom) - Math.max(r.top, fab.top) > 0) return false;
+            }
+          }
+          return true;
+        });
+        expect(lastClear, 'AI button covers footer text at the end of the page').toBe(true);
+
+      }
     });
   });
 }
+
+test('the assistant button costs no page height: the footer clears it sideways, and only where it is on the page', async ({ page, context }) => {
+  for (const size of [PHONES[0], PHONES[3]]) {
+    for (const path of ['/home']) {
+      await openPage(page, { ...size, lang: 'de', ai: false, path });
+      const without = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(await page.evaluate(() => document.body.classList.contains('has-ai-fab')), 'no button, no class').toBe(false);
+
+      const other = await context.newPage();
+      await openPage(other, { ...size, lang: 'de', ai: true, path });
+      await expect(other.getByTestId('ai-fab')).toBeVisible();
+      expect(await other.evaluate(() => document.body.classList.contains('has-ai-fab'))).toBe(true);
+      const withButton = await other.evaluate(() => document.documentElement.scrollHeight);
+      await other.close();
+      // At most one extra wrapped line of the long German copyright text, never the old 80px block.
+      expect(withButton - without, `extra height at ${size.width}px on ${path}`).toBeLessThanOrEqual(24);
+    }
+  }
+});
 
 test('the home has no unjustified empty gap between its sections', async ({ page }) => {
   for (const size of [PHONES[3], DESKTOPS[1]]) {

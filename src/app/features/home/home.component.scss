@@ -28,11 +28,6 @@
     min-width: 0;
   }
 
-  &__aside {
-    min-width: 0;
-    align-self: center;
-  }
-
   &__title {
     font-size: clamp(1.9rem, 4.2vw, 3rem);
     font-weight: 900;
@@ -51,6 +46,53 @@
     margin: 0 0 1.5rem;
     max-width: 52ch;
   }
+}
+
+/* ── No smart card: a quiet "browse by governorate" panel on wide screens (nothing on phones: the hero stays short) ── */
+.home-areas {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 1.25rem 1.4rem;
+
+  &__title {
+    margin: 0 0 .8rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-strong);
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+
+  &__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: .25rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+    background: var(--gray-50);
+    color: var(--gray-800);
+    font-size: .88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .18s ease, border-color .18s ease;
+
+    &:hover { background: var(--gold-soft); border-color: var(--gold); }
+    &:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+  }
+}
+
+@media (min-width: 981px) {
+  .home-areas { display: block; }
 }
 
 /* ── Search card: two columns of fields, one wide button ── */

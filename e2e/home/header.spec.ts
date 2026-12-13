@@ -1,4 +1,4 @@
-import { expect, Locator, Page, test } from '@playwright/test';
+import { devices, expect, Locator, Page, test } from '@playwright/test';
 import { DESKTOPS, openPage, PHONES } from './support/stub';
 
 /**
@@ -129,3 +129,46 @@ test('the header height is the same on every page that uses the shell', async ({
     expect(Math.abs(b.height - home.height), `${path}: header height`).toBeLessThanOrEqual(0.5);
   }
 });
+
+// ── Phone conditions that can distort a logo ─────────────────────────────────────────────────────────────────────────────
+// NOT a WebView test: this runs in desktop Chromium. It covers what can be reproduced without a device: the screen sizes and
+// pixel densities of real phones (device profiles: size, density, touch, user agent), a very narrow screen, and the
+// large-text setting of Android/iOS (the root font size grows, the header gets crowded and its boxes shrink).
+// 320px is the supported floor: at 280px (a folded Galaxy Fold) the header is 320px wide on main too (found, not changed).
+// Android WebView and iOS WKWebView themselves are NOT covered here and the open logo problem stays open until a device is tried.
+const PROFILES = ['Pixel 7', 'Galaxy S9+', 'Pixel 5', 'iPhone 13', 'iPhone SE'] as const;
+
+for (const name of PROFILES) {
+  test.describe(`device profile (Chromium emulation only): ${name}`, () => {
+    const { defaultBrowserType: _ignored, ...profile } = devices[name];
+    void _ignored;
+    test.use(profile);
+
+    test('header logo keeps its ratio, header stays fixed, footer logo sound', async ({ page }) => {
+      const vp = profile.viewport!;
+      await openPage(page, { width: vp.width, height: vp.height, lang: 'ar' });
+      await expectSoundLogo(header(page));
+      await scrollTo(page, 900);
+      expect(Math.abs((await header(page).boundingBox())!.y)).toBeLessThanOrEqual(0.5);
+      await page.getByTestId('site-footer').scrollIntoViewIfNeeded();
+      await expectSoundLogo(page.getByTestId('footer-logo'));
+    });
+  });
+}
+
+for (const [width, fontPercent] of [[320, 100], [320, 130], [320, 160], [360, 130], [390, 160]] as const) {
+  test(`large text (${fontPercent}%) at ${width}px: the logo is never squeezed out of proportion, nothing overflows`, async ({ page }) => {
+    await openPage(page, { width, height: 740, lang: 'ar' });
+    await page.addStyleTag({ content: `html{font-size:${fontPercent}% !important}` });
+    await page.waitForTimeout(150);
+    const info = await header(page).locator('img').evaluateAll(imgs =>
+      imgs.map(i => ({ el: i as HTMLImageElement, r: i.getBoundingClientRect() })).filter(x => x.r.width > 0)
+        .map(({ el, r }) => ({ w: r.width, h: r.height, nw: el.naturalWidth, nh: el.naturalHeight })));
+    expect(info.length).toBe(1);
+    const ratio = info[0].w / info[0].h;
+    const natural = info[0].nw / info[0].nh;
+    expect(Math.abs(ratio - natural) / natural, `drawn ${ratio.toFixed(2)} vs file ${natural.toFixed(2)}`).toBeLessThan(0.02);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(Math.abs((await header(page).boundingBox())!.y)).toBeLessThanOrEqual(0.5);
+  });
+}

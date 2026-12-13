@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -29,9 +29,11 @@ describe('HomeComponent — latest listings', () => {
 
   let lang$: BehaviorSubject<string>;
   let translated = false;
+  let homeSlides: unknown[] = [];
 
   function create() {
     translated = false;
+    homeSlides = [];
     lang$ = new BehaviorSubject<string>('ar');
     api = jasmine.createSpyObj('PropertyApiService', ['getProperties']);
     interest$ = new BehaviorSubject<string | undefined>(undefined);
@@ -43,7 +45,7 @@ describe('HomeComponent — latest listings', () => {
         // The card heart (shared favorites set) is rendered for real; its services are stubbed here.
         { provide: FavoritesApiService, useValue: { favoriteIds: signal(new Set<string>()), loadState: signal('ready'), toggleFavorite: () => of(true) } },
         { provide: AuthService, useValue: { getAccessToken: () => null } },
-        { provide: HomeCardsApiService, useValue: { get: () => of({ slides: [], rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '' }), track: () => of({ counted: false }) } },
+        { provide: HomeCardsApiService, useValue: { get: () => of({ slides: homeSlides, rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '' }), track: () => of({ counted: false }) } },
         { provide: PropertyApiService, useValue: api },
         { provide: InterestAreasService, useValue: { param$: interest$.asObservable() } },
         {
@@ -149,6 +151,41 @@ describe('HomeComponent — latest listings', () => {
       expect(hero.querySelector('[data-testid="home-search"]')).not.toBeNull();
       expect(hero.querySelectorAll('a.btn, a.btn--outline').length).toBe(0);
     });
+
+    it('without a smart card the aside offers a search by governorate, never a second plain "view all"', fakeAsync(() => {
+      const fixture = create();
+      api.getProperties.and.returnValue(of([]));
+      fixture.detectChanges();
+      tick(0);
+      flush();
+      fixture.detectChanges();
+      flushMicrotasks();
+      fixture.detectChanges();
+      const hero = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="home-hero"]')!;
+      expect(hero.querySelector('[data-testid="home-slide"]')).toBeNull();
+      const links = Array.from(hero.querySelectorAll('a[href]')).map(a => a.getAttribute('href'));
+      expect(links.length).toBeGreaterThan(0);
+      expect(links.every(h => h!.startsWith('/properties?governorateId='))).toBeTrue();
+      expect(links).not.toContain('/properties');
+    }));
+
+    it('with a campaign the card shows its own link and the hero keeps the second column', fakeAsync(() => {
+      const fixture = create();
+      homeSlides = [{
+        kind: 'promo', id: 'c1', reason: 'campaign', property: null,
+        promo: { id: 'c1', badge: 'None', imageUrl: null, title: 'Winter offer', description: 'd', ctaLabel: 'Open', linkUrl: '/pricing', linkIsExternal: false, language: 'ar' }
+      }];
+      api.getProperties.and.returnValue(of([]));
+      fixture.detectChanges();
+      tick(0);
+      flush();
+      fixture.detectChanges();
+      flushMicrotasks();
+      fixture.detectChanges();
+      const hero = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="home-hero"]')!;
+      expect(hero.querySelector('[data-testid="home-slide"]')?.getAttribute('href')).toBe('/pricing');
+      expect(hero.querySelector('[data-testid="home-areas"]')).toBeNull();
+    }));
 
     it('the search is the first block of the page', () => {
       const fixture = create();

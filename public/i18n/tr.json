@@ -512,6 +512,9 @@
       "listing_type_any": "Tümü",
       "submit": "Ara"
     },
+    "areas": {
+      "TITLE": "İle göre göz at"
+    },
     "explore": {
       "TITLE": "HudhudNest’i keşfedin",
       "SHORT_STAY": "Gecelik eşyalı konaklamalar",
@@ -558,11 +561,6 @@
         "match_area": "Bölgenizde",
         "latest": "En yeni",
         "campaign": "HudhudNest'ten"
-      },
-      "FALLBACK": {
-        "TITLE": "Bir sonraki evinizi bulun",
-        "TEXT": "Kiralık ve satılık en yeni ilanlara göz atın.",
-        "CTA": "Emlaklara göz at"
       },
       "NEAR_ME": "Yakınımdaki ilanları göster",
       "NEAR_ME_BUSY": "Konum bulunuyor…",

@@ -1,4 +1,4 @@
-﻿import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+﻿import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { LocationNamesService } from '../../core/api/location-names.service';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -90,6 +90,9 @@ export class HomeComponent implements OnInit {
     { value: 2500, labelKey: 'HOME.search.price_2500' },
     { value: 5000, labelKey: 'HOME.search.price_5000' }
   ];
+
+  /** A smart card (campaign or matched listing) is on the page: the hero keeps its second column; without one it closes up on the search. */
+  readonly heroHasCards = signal(false);
 
   searchGovernorateId: number | null = null;
   searchPropertyTypeId: number | null = null;

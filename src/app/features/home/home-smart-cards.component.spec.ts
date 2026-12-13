@@ -1,14 +1,14 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 
 import { HomeCardsApiService } from '../../core/api/home-cards-api.service';
 import { HomeCardsQuery, HomeCardsResponse, HomeSlide } from '../../core/models/home-cards.model';
 import { LanguageService } from '../../core/services/language.service';
 import { RecentAreasService } from '../../core/services/recent-areas.service';
 import {
-  FALLBACK_SLIDE_ID, HOME_GEO_STORAGE_KEY, HomeSmartCardsComponent, deviceKind, listingTypeValue, roundCoordinate
+  HOME_CARDS_LAST_STORAGE_KEY, HOME_GEO_STORAGE_KEY, HomeSmartCardsComponent, deviceKind, listingTypeValue, roundCoordinate
 } from './home-smart-cards.component';
 
 const promoSlide = (id: string): HomeSlide => ({
@@ -64,6 +64,7 @@ describe('HomeSmartCardsComponent', () => {
 
   function setup(opts: { reply?: () => Observable<HomeCardsResponse>; recent?: number[]; permission?: PermissionState | 'missing'; storedDenied?: boolean } = {}) {
     localStorage.removeItem(HOME_GEO_STORAGE_KEY);
+    localStorage.removeItem(HOME_CARDS_LAST_STORAGE_KEY);
     if (opts.storedDenied) localStorage.setItem(HOME_GEO_STORAGE_KEY, 'denied');
     permission = opts.permission ?? 'prompt';
     recent$ = new BehaviorSubject<number[]>(opts.recent ?? []);
@@ -108,6 +109,7 @@ describe('HomeSmartCardsComponent', () => {
     (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = originalObserver;
     fixture?.destroy();
     localStorage.removeItem(HOME_GEO_STORAGE_KEY);
+    localStorage.removeItem(HOME_CARDS_LAST_STORAGE_KEY);
   });
 
   it('asks the server at once with the language and device, and sends nothing it does not know', fakeAsync(() => {
@@ -152,24 +154,76 @@ describe('HomeSmartCardsComponent', () => {
     flush();
   }));
 
-  it('shows the server cards, and a plain "browse" card (never an empty or broken area) when there are none', fakeAsync(() => {
-    setup({ reply: () => of(response([])) });
+  it('shows the server cards (campaign: its own link; listing: that listing)', fakeAsync(() => {
+    setup({ reply: () => of(response([promoSlide('c1')])) });
+    const present: boolean[] = [];
+    fixture.componentInstance.cardsPresent.subscribe(v => present.push(v));
     fixture.detectChanges();
     tick(0);
     flush();
     fixture.detectChanges();
+    flushMicrotasks();
     const slide = el().querySelector('[data-testid="home-slide"]') as HTMLAnchorElement;
     expect(slide).not.toBeNull();
-    expect(slide.getAttribute('href')).toBe('/properties');
+    expect(slide.getAttribute('href')).not.toBe('/properties');
+    expect(present[present.length - 1]).toBeTrue();
+    expect(el().classList).not.toContain('hsc--bare');
   }));
 
-  it('falls back the same way when the request fails, without throwing', fakeAsync(() => {
+  it('while the first answer is on its way it keeps a placeholder of the card\'s height, then remembers what came', fakeAsync(() => {
+    const later = new Subject<HomeCardsResponse>();
+    setup({ reply: () => later });
+    fixture.detectChanges();
+    tick(0);
+    fixture.detectChanges();
+    expect(el().querySelector('[data-testid="home-carousel-loading"]')).not.toBeNull();
+    later.next(response([]));
+    later.complete();
+    tick(0);
+    fixture.detectChanges();
+    expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
+    expect(localStorage.getItem(HOME_CARDS_LAST_STORAGE_KEY)).toBe('none');
+  }));
+
+  it('reserves nothing while waiting when the last answer on this device was "no cards"', fakeAsync(() => {
+    const later = new Subject<HomeCardsResponse>();
+    setup({ reply: () => later });
+    localStorage.setItem(HOME_CARDS_LAST_STORAGE_KEY, 'none');
+    fixture = TestBed.createComponent(HomeSmartCardsComponent);
+    fixture.detectChanges();
+    tick(0);
+    fixture.detectChanges();
+    expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
+    expect(el().classList).toContain('hsc--bare');
+    flush();
+  }));
+
+  it('draws NO card when the server has none: no stand-in "browse properties" link, no skeleton, no height of its own', fakeAsync(() => {
+    setup({ reply: () => of(response([])) });
+    const present: boolean[] = [];
+    fixture.componentInstance.cardsPresent.subscribe(v => present.push(v));
+    fixture.detectChanges();
+    tick(0);
+    flush();
+    fixture.detectChanges();
+    flushMicrotasks();
+    expect(el().querySelector('[data-testid="home-slide"]')).toBeNull();
+    expect(el().querySelector('app-home-carousel')).toBeNull();
+    expect(el().querySelector('a[href="/properties"]')).toBeNull();
+    expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
+    expect(present[present.length - 1]).toBeFalse();
+    expect(el().classList).toContain('hsc--bare');
+  }));
+
+  it('draws no card either when the request fails, and does not throw', fakeAsync(() => {
     setup({ reply: () => throwError(() => new Error('down')) });
     fixture.detectChanges();
     tick(0);
     flush();
     fixture.detectChanges();
-    expect((el().querySelector('[data-testid="home-slide"]') as HTMLAnchorElement).getAttribute('href')).toBe('/properties');
+    flushMicrotasks();
+    expect(el().querySelector('[data-testid="home-slide"]')).toBeNull();
+    expect(el().querySelector('a[href="/properties"]')).toBeNull();
     expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
   }));
 
@@ -307,16 +361,13 @@ describe('HomeSmartCardsComponent', () => {
       expect(api.track).toHaveBeenCalledTimes(1);
     }));
 
-    it('does not count a listing card or the fallback card', fakeAsync(() => {
+    it('does not count a listing card', fakeAsync(() => {
       setup({ reply: () => of(response([propertySlide('p1')])) });
       fixture.detectChanges();
       tick(0);
       flush();
       fixture.detectChanges();
       showCard(true);
-      expect(api.track).not.toHaveBeenCalled();
-      fixture.componentInstance.onShown({ ...promoSlide(FALLBACK_SLIDE_ID) });
-      fixture.componentInstance.onActivated({ ...promoSlide(FALLBACK_SLIDE_ID) });
       expect(api.track).not.toHaveBeenCalled();
     }));
 

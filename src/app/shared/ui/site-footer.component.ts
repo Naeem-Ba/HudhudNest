@@ -78,7 +78,16 @@ import { FooterSocialLinksComponent } from './footer-social-links.component';
     @media (max-width: 980px) { .site-footer__inner { grid-template-columns: 1fr 1fr; } .site-footer__brand { grid-column: 1 / -1; } }
     @media (max-width: 480px) { .site-footer__inner { grid-template-columns: 1fr; } .site-footer ul a { min-height: 44px; } }
     /* Room for the floating assistant button so it never covers the last row. */
-    @media (max-width: 640px) { .site-footer__rights { padding-bottom: 5rem; } }
+    /* The floating assistant button (see HudhudAiLauncherComponent) sits in the bottom corner of the screen. Only while it is
+       on the page (body.has-ai-fab) does the copyright line keep clear of it, SIDEWAYS: no extra page height, and nothing
+       changes on pages without the button (admin, sign-in, forms) or while the assistant is switched off. The room is the
+       button's width (round 52px on a phone, a pill of about 130px from 481px up) + its margin + the notch's safe area. */
+    @media (max-width: 640px) {
+      :host-context(body.has-ai-fab) .site-footer__rights { padding-inline-end: calc(8.75rem + env(safe-area-inset-right, 0px)); }
+    }
+    @media (max-width: 480px) {
+      :host-context(body.has-ai-fab) .site-footer__rights { padding-inline-end: calc(5rem + env(safe-area-inset-right, 0px)); }
+    }
   `]
 })
 export class SiteFooterComponent {

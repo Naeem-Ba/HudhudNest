@@ -10,6 +10,11 @@ on:
   pull_request:
     branches: [ main, master, develop ]
   workflow_dispatch:
+    inputs:
+      regenerate_visual_baselines:
+        description: 'Home page: produce CANDIDATE screenshots (artifact home-visual-candidates) instead of comparing. Nothing is committed.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,7 +31,7 @@ jobs:
     name: Audit + Build Angular Production
     # مثبَّت صراحةً (بدل ubuntu-latest) لنفس سبب مهمة Android أدناه؛ يُتحقَّق منه بتشغيل هذا الـ PR.
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 20
     # هل يمسّ التغيير مشروع iOS؟ تقرؤه مهمة ios-build أدناه (دقيقة macOS أغلى بنحو 10 أضعاف Linux:
     # 0.062$ مقابل 0.006$؛ وفي المستودعات الخاصة حصة الدقائق المجانية 2000 شهريًا للحساب كله).
     outputs:
@@ -89,21 +94,70 @@ jobs:
       - name: Build production
         run: npm run build:prod
 
-      # Home-page protection tests (sticky header, search on the first screen, one promotion per goal, no overflow,
-      # logo ratio, ar/en/de/tr, quality). They serve the production build just made, with the API stubbed in the
-      # browser: no network, no backend. Geometry checks only, so they are stable across machines: they block.
-      - name: Install Chromium for the home protection tests
-        run: npx playwright install --with-deps chromium
+  # Home-page protection tests (sticky header, search on the first screen, one promotion per goal, no overflow, logo ratio,
+  # ar/en/de/tr, quality, visual). They serve a production build made in the job, with the API stubbed in the browser:
+  # no network, no backend, no production data.
+  #
+  # ONE reference environment for the screenshots: the official Playwright image pinned to the installed @playwright/test
+  # version (browser, fonts and rendering are the same on every run and on a developer's machine that uses the same image).
+  #  - geometry/function tests: BLOCKING.
+  #  - visual regression: report-only until the references were produced and approved FROM THIS IMAGE; then set the
+  #    repository variable HOME_VISUAL_BLOCKING=true and it blocks (no code change needed).
+  #  - references are never updated by a run. To make new candidates: run this workflow by hand with
+  #    `regenerate_visual_baselines` on; the images come out as an artifact to review, then a person commits them.
+  home-protection:
+    name: Home protection tests (Playwright)
+    # After the main job: no point spending minutes on browser tests of a build that does not compile or pass its unit tests.
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Built here (not handed over as an artifact: that would need one more third-party action and storage quota).
+      - name: Build production
+        run: npm run build:prod
 
       - name: Home protection tests (layout, search, duplicates, languages, quality)
+        if: ${{ !inputs.regenerate_visual_baselines }}
         run: npm run test:home -- header search duplicates responsive i18n quality
 
-      # Pixel comparison against the approved reference screenshots (e2e/home/__screenshots__). The references were
-      # rendered on another machine, so until they are confirmed on this runner this step reports but does not block.
-      # Make it blocking (remove continue-on-error) once it has passed here a few times.
-      - name: Home visual regression (report only)
-        continue-on-error: true
+      - name: Home visual regression
+        if: ${{ !inputs.regenerate_visual_baselines }}
+        continue-on-error: ${{ vars.HOME_VISUAL_BLOCKING != 'true' }}
         run: npm run test:home -- visual
+
+      # Candidates for review. Nothing is committed or compared here: a person looks at the images, then commits them.
+      - name: Make candidate visual references (manual run only)
+        if: ${{ inputs.regenerate_visual_baselines }}
+        run: npm run test:home:update -- visual
+
+      - name: Upload candidate visual references
+        if: ${{ inputs.regenerate_visual_baselines }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: home-visual-candidates
+          path: e2e/home/__screenshots__
+          if-no-files-found: error
+          retention-days: 14
+
+      # On a failure: expected / actual / diff images, traces and the HTML report.
+      - name: Upload failure report (screenshots, diffs, traces)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: home-protection-failure
+          path: |
+            test-results/home
+            playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
 
   # BLK-04: يبني ويوقّع Android App Bundle باستخدام مفتاح الإنتاج الحقيقي
   # المخزَّن في GitHub Secrets (لا يُنشأ أو يُخزَّن هنا). يتطلّب الأسرار الأربعة

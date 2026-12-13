@@ -61,11 +61,25 @@
       <!-- Smart cards: listings matched to what the visitor is looking for, and campaigns. Beside the search on a wide
            screen, below it on a phone. -->
       <div class="home-hero__aside">
+        <!-- No campaign and no matched listing: a quiet way in instead of an empty column (wide screens only). Not a
+             promotion: each link is a search by governorate, a different goal from the plain "view all". -->
+        @if (!heroHasCards() && governorateOptions.length > 0) {
+          <nav class="home-areas" data-testid="home-areas" [attr.aria-label]="'HOME.areas.TITLE' | translate">
+            <h2 class="home-areas__title">{{ 'HOME.areas.TITLE' | translate }}</h2>
+            <ul class="home-areas__list">
+              <li *ngFor="let g of governorateOptions">
+                <a routerLink="/properties" [queryParams]="{ governorateId: g.value }">{{ g.label }}</a>
+              </li>
+            </ul>
+          </nav>
+        }
+
         <app-home-smart-cards
           [governorateId]="searchGovernorateId"
           [propertyTypeId]="searchPropertyTypeId"
           [listingType]="searchListingType"
-          [maxPrice]="searchMaxPrice" />
+          [maxPrice]="searchMaxPrice"
+          (cardsPresent)="heroHasCards.set($event)" />
       </div>
     </div>
   </section>

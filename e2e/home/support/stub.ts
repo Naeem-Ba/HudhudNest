@@ -37,7 +37,37 @@ export interface StubOptions {
   ai?: boolean;
   /** Guest by default. */
   signedIn?: boolean;
+  /** What /home-cards returns: nothing (default), one campaign (links to /pricing) or one matched listing. */
+  cards?: 'none' | 'campaign' | 'listing';
+  /** How many governorates the lookup returns (6 by default; the real list has 14). */
+  governorates?: number;
 }
+
+const GOVERNORATES = [
+      { id: 1, nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus', nameTr: 'Şam', parentId: null },
+      { id: 2, nameAr: 'حلب', nameEn: 'Aleppo', nameDe: 'Aleppo', nameTr: 'Halep', parentId: null },
+      { id: 3, nameAr: 'حمص', nameEn: 'Homs', nameDe: 'Homs', nameTr: 'Humus', parentId: null },
+      { id: 4, nameAr: 'حماة', nameEn: 'Hama', nameDe: 'Hama', nameTr: 'Hama', parentId: null },
+      { id: 5, nameAr: 'اللاذقية', nameEn: 'Latakia', nameDe: 'Latakia', nameTr: 'Lazkiye', parentId: null },
+      { id: 6, nameAr: 'طرطوس', nameEn: 'Tartus', nameDe: 'Tartus', nameTr: 'Tartus', parentId: null },
+  { id: 7, nameAr: 'ريف دمشق', nameEn: 'Rural Damascus', nameDe: 'Damaskus-Land', nameTr: 'Şam Kırsalı', parentId: null },
+  { id: 8, nameAr: 'إدلب', nameEn: 'Idlib', nameDe: 'Idlib', nameTr: 'İdlib', parentId: null },
+  { id: 9, nameAr: 'دير الزور', nameEn: 'Deir ez-Zor', nameDe: 'Deir ez-Zor', nameTr: 'Deyrizor', parentId: null },
+  { id: 10, nameAr: 'الرقة', nameEn: 'Raqqa', nameDe: 'Rakka', nameTr: 'Rakka', parentId: null },
+  { id: 11, nameAr: 'الحسكة', nameEn: 'Al-Hasakah', nameDe: 'Al-Hasakah', nameTr: 'Haseke', parentId: null },
+  { id: 12, nameAr: 'درعا', nameEn: 'Daraa', nameDe: 'Daraa', nameTr: 'Dera', parentId: null },
+  { id: 13, nameAr: 'السويداء', nameEn: 'As-Suwayda', nameDe: 'As-Suwayda', nameTr: 'Suveyda', parentId: null },
+  { id: 14, nameAr: 'القنيطرة', nameEn: 'Quneitra', nameDe: 'Quneitra', nameTr: 'Kuneytra', parentId: null }
+];
+
+const CAMPAIGN_SLIDE = {
+  kind: 'promo', id: 'c1', reason: 'campaign', property: null,
+  promo: { id: 'c1', badge: 'Offer', imageUrl: null, title: 'Winter offer', description: 'A campaign set by the admin', ctaLabel: 'See the offer', linkUrl: '/pricing', linkIsExternal: false, language: 'en' }
+};
+const LISTING_SLIDE = {
+  kind: 'property', id: 'p1', reason: 'near_you', promo: null,
+  property: { id: 'p1', title: 'Matched listing', listingType: 'ForRent', propertyTypeId: 1, governorateId: 1, districtId: null, neighborhoodId: null, mainImageUrl: null, price: 350, currencyCode: 'USD', priceIsMonthly: true, area: 95, rooms: 3, isFeatured: true, tier: 'SameDistrict' }
+};
 
 export interface PageLog {
   consoleErrors: string[];
@@ -48,7 +78,7 @@ export interface PageLog {
 }
 
 export async function stubApi(page: Page, opts: StubOptions = {}): Promise<PageLog> {
-  const { listings = 6, ai = false } = opts;
+  const { listings = 6, ai = false, cards = 'none' } = opts;
   const log: PageLog = { consoleErrors: [], pageErrors: [], failedRequests: [], badResponses: [], apiCalls: [] };
 
   // Listing photos: a 1 KB drawing per ad, so the image-weight checks measure the page's own assets, not the fixtures.
@@ -71,16 +101,13 @@ export async function stubApi(page: Page, opts: StubOptions = {}): Promise<PageL
       const items = Array.from({ length: listings }, (_, i) => listing(i + 1));
       return json({ items, page: 1, pageSize: 6, totalCount: items.length, totalPages: 1 });
     }
-    if (path === '/lookups/governorates') return json([
-      { id: 1, nameAr: 'دمشق', nameEn: 'Damascus', nameDe: 'Damaskus', nameTr: 'Şam', parentId: null },
-      { id: 2, nameAr: 'حلب', nameEn: 'Aleppo', nameDe: 'Aleppo', nameTr: 'Halep', parentId: null }
-    ]);
+    if (path === '/lookups/governorates') return json(GOVERNORATES.slice(0, opts.governorates ?? 6));
     if (path === '/lookups/property-type-catalog') return json([
       { id: 1, code: 'apartment', nameAr: 'شقة', nameEn: 'Apartment', category: 'Residential', icon: null },
       { id: 2, code: 'villa', nameAr: 'فيلا', nameEn: 'Villa', category: 'Residential', icon: null }
     ]);
     if (path === '/ai/status') return json({ enabled: ai, guestsEnabled: ai, modelAvailable: ai, maxMessageCharacters: 800 });
-    if (path === '/home-cards') return json({ slides: [], rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '2026-01-01T00:00:00Z' });
+    if (path === '/home-cards') return json({ slides: cards === 'campaign' ? [CAMPAIGN_SLIDE] : cards === 'listing' ? [LISTING_SLIDE] : [], rotationSeconds: 7, interestSource: 'None', generatedAtUtc: '2026-01-01T00:00:00Z' });
     if (/unread|count/i.test(path)) return json({ count: 0, unread: 0 });
     return json(req.method() === 'GET' ? [] : {});
   });

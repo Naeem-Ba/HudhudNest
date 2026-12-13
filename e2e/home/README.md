@@ -28,3 +28,13 @@ footer without the logo.
 
 Visual references are never rewritten by a normal run (`updateSnapshots: 'none'`). A changed screenshot is a failing
 test until a person reviews it and runs `test:home:update`, then commits the new images with the change.
+
+## In CI (job `home-protection`, not yet run on a runner)
+
+- Builds the production bundle inside the Playwright container, then runs `header search duplicates responsive i18n quality`
+  (blocking) and `visual` (non-blocking while the repository variable `HOME_VISUAL_BLOCKING` is not `true`).
+- Reference images are never updated automatically. To get candidates rendered on the runner, start the workflow by hand with
+  `regenerate_visual_baselines`; the images come back as the artifact `home-visual-candidates`. A person reviews them and commits
+  them. Only after that is `HOME_VISUAL_BLOCKING` set to `true`.
+- On failure the artifact `home-protection-failure` holds the screenshots, traces and the HTML report.
+- The header device-profile and large-text cases are Chromium emulation. They are not Android WebView or iOS WKWebView evidence.

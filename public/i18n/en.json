@@ -512,6 +512,9 @@
       "listing_type_any": "Any",
       "submit": "Search"
     },
+    "areas": {
+      "TITLE": "Browse by governorate"
+    },
     "explore": {
       "TITLE": "Explore HudhudNest",
       "SHORT_STAY": "Furnished stays by the night",
@@ -558,11 +561,6 @@
         "match_area": "In your area",
         "latest": "Newest",
         "campaign": "From HudhudNest"
-      },
-      "FALLBACK": {
-        "TITLE": "Find your next home",
-        "TEXT": "Browse the newest listings for rent and for sale.",
-        "CTA": "Browse properties"
       },
       "NEAR_ME": "Show listings near me",
       "NEAR_ME_BUSY": "Locating…",
