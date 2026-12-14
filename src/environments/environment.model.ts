@@ -196,6 +196,83 @@ export function backendOriginFromApiBaseUrl(apiBaseUrl: string): string {
   return normalizeApiBaseUrl(apiBaseUrl).replace(/\/api$/i, '');
 }
 
+/** Path of the Sign in with Apple web callback page, the same in every environment. */
+export const APPLE_CALLBACK_PATH = '/auth/apple/callback';
+
+/**
+ * Web origins that belong to Production. Staging must never end up with one of them as its Apple callback.
+ * This is a second line of defence only: the rule that actually decides is "the callback lives on the Staging
+ * site's own origin" (see resolveStagingAppleConfig), which needs no list of hosts.
+ */
+const PRODUCTION_WEB_HOSTS = ['hudhudnest.com', 'www.hudhudnest.com'];
+
+/**
+ * Apple Sign-In settings for a Staging bundle. Staging used to fall back to the Production callback
+ * (https://hudhudnest.com/auth/apple/callback) when APPLE_REDIRECT_URI was not set, so a Staging login could
+ * send Apple (and the authorization response) to the Production site. Now there is no default at all:
+ *
+ *  - no APPLE_CLIENT_ID: Apple sign-in is off and any APPLE_REDIRECT_URI is ignored;
+ *  - APPLE_CLIENT_ID without a valid callback: this throws, so the bundle refuses to start instead of offering a
+ *    login that completes on the wrong environment. (The build is already stopped earlier by
+ *    tools/check-staging-apple.mjs; this is the second line of defence, and tools/lib/apple-staging.mjs holds the
+ *    same rules, tested against the same table.)
+ *  - valid: https, no user info/query/fragment, path /auth/apple/callback, on the same origin as `siteUrl`, and
+ *    not a Production host.
+ *
+ * Pure function: no environment access, so it is unit tested directly.
+ */
+export function resolveStagingAppleConfig(input: {
+  clientId?: string;
+  redirectUri?: string;
+  siteUrl: string;
+}): { clientId: string; redirectUri: string } {
+  const clientId = (input.clientId ?? '').trim();
+  if (!clientId) {
+    return { clientId: '', redirectUri: '' };
+  }
+
+  const fail = (reason: string): never => {
+    throw new Error(
+      `environment.staging.ts: APPLE_CLIENT_ID is set but APPLE_REDIRECT_URI ${reason}. Staging never falls back ` +
+        `to the Production callback: set APPLE_REDIRECT_URI to https://<staging site>${APPLE_CALLBACK_PATH} ` +
+        '(and register it with Apple), or remove APPLE_CLIENT_ID from the Staging build to switch Apple sign-in off.'
+    );
+  };
+
+  const raw = (input.redirectUri ?? '').trim();
+  if (!raw) {
+    return fail('is missing');
+  }
+
+  let redirect: URL;
+  try {
+    redirect = new URL(raw);
+  } catch {
+    return fail('is not a valid URL');
+  }
+  if (redirect.protocol !== 'https:' || redirect.username || redirect.password || redirect.search || redirect.hash) {
+    return fail('must be a plain https URL without user info, query or fragment');
+  }
+  if (redirect.pathname !== APPLE_CALLBACK_PATH) {
+    return fail(`must end with ${APPLE_CALLBACK_PATH}`);
+  }
+  if (PRODUCTION_WEB_HOSTS.includes(redirect.hostname.toLowerCase())) {
+    return fail('points at the Production site');
+  }
+
+  let siteOrigin = '';
+  try {
+    siteOrigin = new URL(input.siteUrl).origin;
+  } catch {
+    // An unusable siteUrl never matches, which fails below.
+  }
+  if (redirect.origin !== siteOrigin) {
+    return fail("is not on the Staging site's own origin");
+  }
+
+  return { clientId, redirectUri: `${redirect.origin}${APPLE_CALLBACK_PATH}` };
+}
+
 export function createAppEnvironment(config: {
   production: boolean;
   environmentName: AppEnvironmentName;

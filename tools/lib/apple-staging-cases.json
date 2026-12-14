@@ -1,0 +1,168 @@
+{
+  "siteUrl": "https://staging--hudhudnest.netlify.app",
+  "cases": [
+    {
+      "name": "no client id, no callback -> Apple off",
+      "clientId": "",
+      "redirectUri": "",
+      "ok": true,
+      "expect": {
+        "clientId": "",
+        "redirectUri": ""
+      }
+    },
+    {
+      "name": "no client id ignores any callback",
+      "clientId": "",
+      "redirectUri": "https://hudhudnest.com/auth/apple/callback",
+      "ok": true,
+      "expect": {
+        "clientId": "",
+        "redirectUri": ""
+      }
+    },
+    {
+      "name": "blank client id is no client id",
+      "clientId": "   ",
+      "redirectUri": "https://staging--hudhudnest.netlify.app/auth/apple/callback",
+      "ok": true,
+      "expect": {
+        "clientId": "",
+        "redirectUri": ""
+      }
+    },
+    {
+      "name": "client id without callback fails",
+      "clientId": "svc.id",
+      "redirectUri": "",
+      "ok": false,
+      "error": "is missing"
+    },
+    {
+      "name": "client id with blank callback fails",
+      "clientId": "svc.id",
+      "redirectUri": "   ",
+      "ok": false,
+      "error": "is missing"
+    },
+    {
+      "name": "valid Staging callback",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app/auth/apple/callback",
+      "ok": true,
+      "expect": {
+        "clientId": "svc.id",
+        "redirectUri": "https://staging--hudhudnest.netlify.app/auth/apple/callback"
+      }
+    },
+    {
+      "name": "host case is not significant",
+      "clientId": "svc.id",
+      "redirectUri": "https://Staging--HudhudNest.netlify.app/auth/apple/callback",
+      "ok": true,
+      "expect": {
+        "clientId": "svc.id",
+        "redirectUri": "https://staging--hudhudnest.netlify.app/auth/apple/callback"
+      }
+    },
+    {
+      "name": "production callback",
+      "clientId": "svc.id",
+      "redirectUri": "https://hudhudnest.com/auth/apple/callback",
+      "ok": false,
+      "error": "Production site"
+    },
+    {
+      "name": "production www callback",
+      "clientId": "svc.id",
+      "redirectUri": "https://www.hudhudnest.com/auth/apple/callback",
+      "ok": false,
+      "error": "Production site"
+    },
+    {
+      "name": "production callback, upper case host",
+      "clientId": "svc.id",
+      "redirectUri": "https://HudhudNest.com/auth/apple/callback",
+      "ok": false,
+      "error": "Production site"
+    },
+    {
+      "name": "production callback even when the site url is production",
+      "clientId": "svc.id",
+      "redirectUri": "https://hudhudnest.com/auth/apple/callback",
+      "siteUrl": "https://hudhudnest.com",
+      "ok": false,
+      "error": "Production site"
+    },
+    {
+      "name": "other host",
+      "clientId": "svc.id",
+      "redirectUri": "https://other.netlify.app/auth/apple/callback",
+      "ok": false,
+      "error": "own origin"
+    },
+    {
+      "name": "staging only as a prefix of a foreign host",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app.evil.example/auth/apple/callback",
+      "ok": false,
+      "error": "own origin"
+    },
+    {
+      "name": "other port",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app:8443/auth/apple/callback",
+      "ok": false,
+      "error": "own origin"
+    },
+    {
+      "name": "not a url",
+      "clientId": "svc.id",
+      "redirectUri": "not a url",
+      "ok": false,
+      "error": "not a valid URL"
+    },
+    {
+      "name": "http",
+      "clientId": "svc.id",
+      "redirectUri": "http://staging--hudhudnest.netlify.app/auth/apple/callback",
+      "ok": false,
+      "error": "plain https"
+    },
+    {
+      "name": "query",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app/auth/apple/callback?next=1",
+      "ok": false,
+      "error": "plain https"
+    },
+    {
+      "name": "fragment",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app/auth/apple/callback#x",
+      "ok": false,
+      "error": "plain https"
+    },
+    {
+      "name": "user info",
+      "clientId": "svc.id",
+      "redirectUri": "https://u:p@staging--hudhudnest.netlify.app/auth/apple/callback",
+      "ok": false,
+      "error": "plain https"
+    },
+    {
+      "name": "wrong path",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app/login",
+      "ok": false,
+      "error": "must end with"
+    },
+    {
+      "name": "dot segments are resolved, then judged",
+      "clientId": "svc.id",
+      "redirectUri": "https://staging--hudhudnest.netlify.app/x/../auth/apple/callback/",
+      "ok": false,
+      "error": "must end with"
+    }
+  ]
+}
