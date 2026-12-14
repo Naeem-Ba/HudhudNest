@@ -80,6 +80,9 @@
                    the action buttons keep their place at the end of the row. -->
               <app-listing-view-count [count]="viewCountOf(p)"></app-listing-view-count>
               <app-listing-date [renewedAt]="p.renewedAt" [publishedAt]="p.publishedAt" [showOriginal]="true"></app-listing-date>
+              <!-- The three actions stay together: when the row is too narrow for the info chips plus
+                   the actions (a long date in German, 320-430 px), the chips wrap above, never the buttons apart. -->
+              <span class="summary-card__icons">
               <app-favorite-toggle-button
                 *ngIf="p.id"
                 [propertyId]="p.id"
@@ -94,6 +97,7 @@
                 [ownerId]="p.ownerId"
                 [listingTitle]="p.title"
               ></app-report-listing-button>
+              </span>
             </div>
           </div>
 
