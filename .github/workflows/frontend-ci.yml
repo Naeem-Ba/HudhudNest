@@ -568,28 +568,26 @@ jobs:
           fi
 
       # رفع الـ APK نفسه إلى Huawei AppGallery عند tag الإصدار، حتى لا يبقى المتجر على نسخة أقدم من Play. يأتي آخرًا عمدًا:
-      # فشله لا يمنع رفع Play ولا التنزيل المباشر. بلا السرّين AGC_CLIENT_ID وAGC_CLIENT_SECRET يُتخطى بإشعار.
+      # فشله لا يمنع رفع Play ولا التنزيل المباشر. بلا السر AGC_SERVICE_ACCOUNT_JSON يُتخطى بإشعار.
       # الإرسال للمراجعة (الذي ينشر للعامة بعد الموافقة) لا يحدث إلا إذا كان المتغير HUAWEI_SUBMIT يساوي true؛
       # بدونه يُرفع الملف إلى المسودة فقط. انظر docs/HUAWEI-APPGALLERY-AR.md.
       - name: Check Huawei AppGallery credentials
         id: huawei
         if: steps.signing.outputs.enabled == 'true' && github.ref_type == 'tag'
         env:
-          AGC_CLIENT_ID: ${{ secrets.AGC_CLIENT_ID }}
-          AGC_CLIENT_SECRET: ${{ secrets.AGC_CLIENT_SECRET }}
+          AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.AGC_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ -n "$AGC_CLIENT_ID" ] && [ -n "$AGC_CLIENT_SECRET" ]; then
+          if [ -n "$AGC_SERVICE_ACCOUNT_JSON" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::AGC_CLIENT_ID / AGC_CLIENT_SECRET are not configured; the APK was not uploaded to Huawei AppGallery."
+            echo "::notice::AGC_SERVICE_ACCOUNT_JSON is not configured; the APK was not uploaded to Huawei AppGallery."
           fi
 
       - name: Upload the APK to Huawei AppGallery
         if: steps.huawei.outputs.enabled == 'true'
         env:
-          AGC_CLIENT_ID: ${{ secrets.AGC_CLIENT_ID }}
-          AGC_CLIENT_SECRET: ${{ secrets.AGC_CLIENT_SECRET }}
+          AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.AGC_SERVICE_ACCOUNT_JSON }}
           HUAWEI_SUBMIT: ${{ vars.HUAWEI_SUBMIT }}
         run: |
           set -euo pipefail
