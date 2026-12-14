@@ -512,13 +512,17 @@
       "listing_type_any": "Alle",
       "submit": "Suchen"
     },
+    "areas": {
+      "TITLE": "Nach Provinz stöbern"
+    },
     "explore": {
       "TITLE": "HudhudNest entdecken",
       "SHORT_STAY": "Möblierte Aufenthalte pro Nacht",
       "INVESTMENTS": "Immobilien-Investitionsmöglichkeiten",
       "SERVICES": "Immobilienservices von Anbietern",
       "OFFICES": "Immobilienbüros und ihre Angaben",
-      "VALUATION": "Ein Richtwert für Ihre Immobilie"
+      "VALUATION": "Ein Richtwert für Ihre Immobilie",
+      "ALL_SERVICES": "Alle Services ansehen"
     },
     "cards": {
       "REGION": "Empfohlene Immobilien und Angebote",
@@ -558,11 +562,6 @@
         "latest": "Neueste",
         "campaign": "Von HudhudNest"
       },
-      "FALLBACK": {
-        "TITLE": "Finden Sie Ihr nächstes Zuhause",
-        "TEXT": "Stöbern Sie in den neuesten Anzeigen zur Miete und zum Kauf.",
-        "CTA": "Immobilien ansehen"
-      },
       "NEAR_ME": "Anzeigen in meiner Nähe zeigen",
       "NEAR_ME_BUSY": "Standort wird ermittelt …",
       "NEAR_ME_UNAVAILABLE": "Ihr Standort ist nicht verfügbar."
@@ -573,6 +572,11 @@
       "BUY": "Kaufanfrage",
       "RENT": "Mietanfrage",
       "CHIP": "Anfrage ohne Konto senden"
+    },
+    "owners": {
+      "OFFICE_TITLE": "Führen Sie ein Immobilienbüro?",
+      "OFFICE_TEXT": "Registrieren Sie Ihr Büro bei HudhudNest, erhalten Sie Anfragen von Suchenden in Ihrer Region und verwalten Sie Ihre Inserate an einem Ort.",
+      "OFFICE_CTA": "Büro registrieren"
     }
   },
   "KONTAKT": {

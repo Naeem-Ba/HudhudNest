@@ -22,7 +22,7 @@
     "android": { "published": false },
     "ios": { "published": false, "appStoreId": "" },
     "_otherStores": "status: hidden (nothing shown) | in-review (only after a real submission) | published (only after the listing was opened and checked) | unavailable. Huawei needs appId (C + digits), Uptodown needs slug (<slug>.en.uptodown.com); Palm Store has no link.",
-    "huawei": { "status": "hidden", "appId": "" },
+    "huawei": { "status": "published", "appId": "C120205567" },
     "palm": { "status": "hidden" },
     "uptodown": { "status": "hidden", "slug": "" }
   },

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,6 +11,9 @@ import { HudhudAiPanelComponent } from './hudhud-ai-panel.component';
 
 /** Pages where a floating assistant button would cover the work at hand. */
 const HIDDEN_ON = [/^\/admin(\/|$)/, /^\/(auth|login)(\/|$)/, /^\/property-form(\/|$)/, /^\/properties\/edit\//, /^\/checkout(\/|$)/];
+
+/** Set on <body> while the floating button is on the page. */
+export const FAB_BODY_CLASS = 'has-ai-fab';
 
 export function launcherHiddenOn(url: string): boolean {
   const path = url.split(/[?#]/)[0] ?? '';
@@ -75,6 +79,10 @@ export class HudhudAiLauncherComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    // Tells the page the button is on screen (body.has-ai-fab) so the footer keeps its last line clear of it, and only then.
+    const body = inject(DOCUMENT).body;
+    effect(() => body.classList.toggle(FAB_BODY_CLASS, !!this.status()?.enabled && !this.hidden() && !this.open()));
+    destroyRef.onDestroy(() => body.classList.remove(FAB_BODY_CLASS));
     // A failed status call simply leaves the button hidden: the assistant is optional.
     this.api.status().pipe(takeUntilDestroyed(destroyRef)).subscribe({ next: s => this.status.set(s), error: () => this.status.set(null) });
     this.router.events

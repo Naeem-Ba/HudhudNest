@@ -9,7 +9,7 @@
 
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink, UrlTree } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
 
@@ -58,7 +58,7 @@ import { HomeCardLabelMap, HomeCardLabelsService, formatLabel } from './home-car
               <ng-container [ngTemplateOutlet]="promoInner" [ngTemplateOutletContext]="{ $implicit: promo }" />
             </a>
           } @else {
-            <a class="hs-card hs-card--promo" data-testid="home-slide" data-kind="promo" [routerLink]="link" (click)="activated.emit(s)">
+            <a class="hs-card hs-card--promo" data-testid="home-slide" data-kind="promo" [routerLink]="internalTree()" (click)="activated.emit(s)">
               <ng-container [ngTemplateOutlet]="promoInner" [ngTemplateOutletContext]="{ $implicit: promo }" />
             </a>
           }
@@ -101,7 +101,19 @@ export class HomeSlideCardComponent {
   readonly activated = output<HomeSlide>();
 
   private readonly urls = inject(UrlService);
+  private readonly router = inject(Router);
   private readonly labelsService = inject(HomeCardLabelsService);
+
+  /**
+   * The address of an internal campaign link as the router understands it. The server stores it as one string that may carry a
+   * query and a fragment ("/properties?governorateId=2"); handing that string to routerLink would encode the "?" into the path
+   * ("/properties%3FgovernorateId%3D2"), so it is parsed into path, query and fragment first.
+   */
+  readonly internalTree = computed<UrlTree | null>(() => {
+    const s = this.slide();
+    const link = s.kind === 'promo' && s.promo && !s.promo.linkIsExternal ? s.promo.linkUrl : null;
+    return link ? this.router.parseUrl(link) : null;
+  });
 
   readonly direction = computed(() => (this.language().startsWith('ar') ? 'rtl' : 'ltr'));
 

@@ -512,13 +512,17 @@
       "listing_type_any": "Tümü",
       "submit": "Ara"
     },
+    "areas": {
+      "TITLE": "İle göre göz at"
+    },
     "explore": {
       "TITLE": "HudhudNest’i keşfedin",
       "SHORT_STAY": "Gecelik eşyalı konaklamalar",
       "INVESTMENTS": "Gayrimenkul yatırım fırsatları",
       "SERVICES": "Sağlayıcılardan emlak hizmetleri",
       "OFFICES": "Emlak ofisleri ve bilgileri",
-      "VALUATION": "Mülkünüz için gösterge niteliğinde değer"
+      "VALUATION": "Mülkünüz için gösterge niteliğinde değer",
+      "ALL_SERVICES": "Tüm hizmetleri incele"
     },
     "cards": {
       "REGION": "Öne çıkan emlaklar ve fırsatlar",
@@ -558,11 +562,6 @@
         "latest": "En yeni",
         "campaign": "HudhudNest'ten"
       },
-      "FALLBACK": {
-        "TITLE": "Bir sonraki evinizi bulun",
-        "TEXT": "Kiralık ve satılık en yeni ilanlara göz atın.",
-        "CTA": "Emlaklara göz at"
-      },
       "NEAR_ME": "Yakınımdaki ilanları göster",
       "NEAR_ME_BUSY": "Konum bulunuyor…",
       "NEAR_ME_UNAVAILABLE": "Konumunuz kullanılamıyor."
@@ -573,6 +572,11 @@
       "BUY": "Satın alma talebi",
       "RENT": "Kiralama talebi",
       "CHIP": "Hesapsız talep gönder"
+    },
+    "owners": {
+      "OFFICE_TITLE": "Bir emlak ofisi mi işletiyorsunuz?",
+      "OFFICE_TEXT": "Ofisinizi HudhudNest’e kaydedin, bölgenizde arama yapanların taleplerini alın ve ilanlarınızı tek yerden yönetin.",
+      "OFFICE_CTA": "Ofisinizi kaydedin"
     }
   },
   "KONTAKT": {
