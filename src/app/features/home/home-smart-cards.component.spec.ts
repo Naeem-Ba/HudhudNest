@@ -1,3 +1,4 @@
+import { ListingTitleTranslationService } from '../../core/api/listing-title-translation.service';
 import { ComponentFixture, TestBed, fakeAsync, flush, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
@@ -85,6 +86,7 @@ describe('HomeSmartCardsComponent', () => {
       imports: [HomeSmartCardsComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
+        { provide: ListingTitleTranslationService, useValue: { display: (_k: string, _id: string, title: string) => title } },
         { provide: HomeCardsApiService, useValue: api },
         { provide: LanguageService, useValue: { getCurrent: () => 'ar', currentLang$: of('ar') } },
         { provide: RecentAreasService, useValue: { areas$: recent$.asObservable(), list: () => recent$.value } },

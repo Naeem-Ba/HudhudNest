@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
+import { ListingTitleTranslationService } from '../../core/api/listing-title-translation.service';
 import { HomeSlide } from '../../core/models/home-cards.model';
 import { HomeSlideCardComponent } from './home-slide-card.component';
 
@@ -29,11 +30,30 @@ const promo = (extra: Partial<NonNullable<HomeSlide['promo']>> = {}): HomeSlide 
 describe('HomeSlideCardComponent', () => {
   let fixture: ComponentFixture<HomeSlideCardComponent>;
   let activated: HomeSlide[];
+  let translations: Record<string, string>;
+  let asked: Array<[string, string, string]>;
+
+  beforeEach(() => {
+    translations = {};
+    asked = [];
+  });
 
   function render(slide: HomeSlide, language = 'en'): HTMLElement {
     TestBed.configureTestingModule({
       imports: [HomeSlideCardComponent],
-      providers: [provideRouter([]), { provide: TranslateLoader, useValue: { getTranslation: () => of(LABELS) } }]
+      providers: [
+        provideRouter([]),
+        { provide: TranslateLoader, useValue: { getTranslation: () => of(LABELS) } },
+        {
+          provide: ListingTitleTranslationService,
+          useValue: {
+            display: (kind: string, id: string, title: string) => {
+              asked.push([kind, id, title]);
+              return translations[id] ?? title;
+            }
+          }
+        }
+      ]
     });
     fixture = TestBed.createComponent(HomeSlideCardComponent);
     activated = [];
@@ -56,6 +76,20 @@ describe('HomeSlideCardComponent', () => {
     expect(text).toContain('3 rooms');
     expect(text).toContain('90 m²');
     expect(text).toContain('/ month');
+  });
+
+  it('shows a listing title in the visitor language through the shared list translation, like the other listing lists', () => {
+    translations = { p1: 'Wohnung in Mazzeh' };
+    const el = render(property({ title: 'شقة في المزة' }), 'de');
+    const a = el.querySelector('a[data-testid="home-slide"]') as HTMLAnchorElement;
+    expect(a.querySelector('.hs-card__title')!.textContent!.trim()).toBe('Wohnung in Mazzeh');
+    expect(a.getAttribute('aria-label')).toBe('Wohnung in Mazzeh');
+    expect(asked).toContain(['property', 'p1', 'شقة في المزة']);
+  });
+
+  it('keeps the original title while no translation is known yet', () => {
+    const el = render(property({ title: 'شقة في المزة' }), 'de');
+    expect(el.querySelector('.hs-card__title')!.textContent!.trim()).toBe('شقة في المزة');
   });
 
   it('does not show a monthly suffix or a featured badge for a plain sale listing', () => {
