@@ -174,14 +174,13 @@ test.describe('smart card area', () => {
     await expect(page).toHaveURL(/\/pricing/);
   });
 
-  test('falls back to a plain browse card when the API fails: the page still works', async ({ page }) => {
+  test('API failure: no card (and no stand-in link), the search and the page still work', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
     await stub(page, { fail: true });
     await openHome(page, 1280, 'en');
-    const slide = page.locator('[data-testid="home-slide"]').first();
-    await expect(slide).toBeVisible();
-    await expect(slide).toHaveAttribute('href', '/properties');
+    await expect(page.locator('[data-testid="home-slide"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="home-search"]')).toBeVisible();
     expect(errors).toEqual([]);
   });
 

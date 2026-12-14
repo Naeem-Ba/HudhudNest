@@ -540,6 +540,31 @@ describe('NavbarComponent (Phase 6)', () => {
     });
   });
 
+  describe('the header stays at the top while the page scrolls', () => {
+    it('sticks on the host element, not on an inner box of the same height (that never sticks)', () => {
+      const host = el();
+      document.body.appendChild(host);
+      try {
+        const hostStyle = getComputedStyle(host);
+        expect(hostStyle.position).toBe('sticky');
+        expect(hostStyle.top).toBe('0px');
+        expect(hostStyle.display).toBe('block');
+        expect(+hostStyle.zIndex).toBeGreaterThanOrEqual(1000);
+        // The inner bar is a normal box inside the sticky host.
+        expect(getComputedStyle(el().querySelector('header.navbar')!).position).toBe('relative');
+      } finally {
+        host.remove();
+      }
+    });
+
+    it('draws the shared logo component once, linking home', () => {
+      const brand = el().querySelector('a.navbar__brand')!;
+      expect(brand.getAttribute('href')).toBe('/home');
+      expect(brand.querySelectorAll('app-brand-logo').length).toBe(1);
+      expect(el().querySelector('[data-testid="site-header"]')).not.toBeNull();
+    });
+  });
+
   describe('mobile drawer (P15-D05)', () => {
     const drawer = () => el().querySelector<HTMLElement>('#mobile-navigation-drawer')!;
 

@@ -76,6 +76,13 @@ describe('HomeSlideCardComponent', () => {
     expect(activated.map(s => s.id)).toEqual(['c1']);
   });
 
+  it('an internal link with a query and a fragment keeps them as a query and a fragment, not as part of the path', () => {
+    const el = render(promo({ linkUrl: '/properties?governorateId=2&listingType=ForRent#results' }));
+    const a = el.querySelector('a[data-testid="home-slide"]') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('/properties?governorateId=2&listingType=ForRent#results');
+    expect(a.getAttribute('target')).toBeNull();
+  });
+
   it('an external link opens in a new tab without leaking the opener', () => {
     const el = render(promo({ linkUrl: 'https://example.com/x', linkIsExternal: true }));
     const a = el.querySelector('a[data-testid="home-slide"]') as HTMLAnchorElement;

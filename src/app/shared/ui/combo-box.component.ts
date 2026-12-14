@@ -8,7 +8,10 @@
 //  - typing narrows the list (Arabic spellings folded together);
 //  - `allowCustom`: text that is not in the list is kept and reported through (customText) instead of being thrown
 //    away, so "a district that is not in the catalog" can still be typed;
-//  - keyboard (arrows, Enter, Escape) and screen-reader roles (combobox / listbox / option).
+//  - keyboard (arrows, Enter, Escape) and screen-reader roles (combobox / listbox / option). The options are NOT tab stops:
+//    Tab leaves the field (the list closes on blur), the arrows move through the options (aria-activedescendant), as in
+//    the ARIA combobox pattern. A tabbable option made Tab walk through the whole list and then lose focus when the list closed; the scrollable
+//    list itself would be a Tab stop in current Chrome, hence its tabindex=-1.
 // It is a ControlValueAccessor: the value is the chosen option's value, or null when nothing (or only custom text)
 // is chosen. Works with ngModel and with reactive forms.
 // =============================================================
@@ -60,8 +63,9 @@ export interface ComboOption {
         [attr.id]="inputId"
         [attr.name]="name"
         [attr.aria-label]="ariaLabel"
+        aria-haspopup="listbox"
         [attr.aria-expanded]="open()"
-        [attr.aria-controls]="listId"
+        [attr.aria-controls]="open() ? listId : null"
         [attr.aria-activedescendant]="activeIndex() >= 0 ? listId + '-' + activeIndex() : null"
         [placeholder]="placeholder"
         [value]="text()"
@@ -87,10 +91,10 @@ export interface ComboOption {
       </button>
 
       <div class="combo__panel" *ngIf="open() && !isDisabled()" (mousedown)="$event.preventDefault()">
-        <ul class="combo__list" role="listbox" [attr.id]="listId" *ngIf="visible().length; else none">
+        <ul class="combo__list" role="listbox" tabindex="-1" [attr.id]="listId" *ngIf="visible().length; else none">
           <li *ngFor="let opt of visible(); let i = index" role="option"
               [attr.id]="listId + '-' + i" [attr.aria-selected]="opt.value === value()">
-            <button type="button" class="combo__option"
+            <button type="button" class="combo__option" tabindex="-1"
                     [class.combo__option--active]="i === activeIndex()"
                     [class.combo__option--selected]="opt.value === value()"
                     (click)="choose(opt)">

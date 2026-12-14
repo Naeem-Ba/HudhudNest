@@ -13,18 +13,21 @@
 //     asks again, and the point is rounded to about 1 km and sent only when nothing stronger decides the area,
 //   - nothing precise is kept: the position lives in memory for the page only.
 //
-// While the first answer is on its way a placeholder of the same height is shown (no layout jump); when there is nothing to
-// show, or the request fails, a plain "browse properties" card takes the place, so the home page is never empty or broken.
+// While the first answer is on its way a placeholder of the card's height is kept (so a card that arrives does not push the
+// page down). Nothing is stored on the device for this. When there
+// is nothing to show, or the request fails, the card is simply absent: no stand-in "browse properties" card (the page already
+// has its own "view all" link, and a second call to action for the same goal is what the home must not have). The hero then
+// closes up on the search (see `cardsPresent`).
 // A campaign card is counted as shown once per page view, only while it is on screen and the tab is visible, and as clicked
 // when the visitor opens it; counting is best-effort and silent.
 // =============================================================
 
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, inject, input, signal
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, effect, inject, input, output, signal
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { catchError, distinctUntilChanged, map, of, switchMap, timer } from 'rxjs';
 
 import { HomeCardsApiService } from '../../core/api/home-cards-api.service';
@@ -35,7 +38,6 @@ import { safeGetItem, safeSetItem } from '../../core/services/safe-storage';
 import { HomeCarouselComponent } from '../../shared/ui/home-carousel.component';
 
 export const HOME_GEO_STORAGE_KEY = 'hn.homeGeo';
-export const FALLBACK_SLIDE_ID = 'fallback';
 const DEFAULT_ROTATION_SECONDS = 7;
 const REQUERY_DELAY_MS = 500;
 
@@ -58,14 +60,17 @@ export function listingTypeValue(value: string | null | undefined): number | nul
   standalone: true,
   imports: [HomeCarouselComponent, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.hsc--bare]': '!cardArea()' },
   template: `
-    <app-home-carousel
-      [slides]="slides()"
-      [language]="language()"
-      [rotationSeconds]="rotationSeconds()"
-      [loading]="loading()"
-      (slideShown)="onShown($event)"
-      (slideActivated)="onActivated($event)" />
+    @if (slides().length > 0 || reserving()) {
+      <app-home-carousel
+        [slides]="slides()"
+        [language]="language()"
+        [rotationSeconds]="rotationSeconds()"
+        [loading]="loading()"
+        (slideShown)="onShown($event)"
+        (slideActivated)="onActivated($event)" />
+    }
 
     @if (canOfferLocation()) {
       <button type="button" class="hsc__near" data-testid="home-near-me" [disabled]="locating()" (click)="useMyLocation()">
@@ -78,6 +83,8 @@ export function listingTypeValue(value: string | null | undefined): number | nul
   `,
   styles: [`
     :host { display: block; width: 100%; margin-bottom: 1.5rem; }
+    /* No card: the host keeps no height of its own (the optional "near me" chip carries its own margin). */
+    :host(.hsc--bare) { margin-bottom: 0; }
     .hsc__near {
       display: block; margin: .6rem auto 0; padding: .3rem .9rem; border-radius: var(--r-pill);
       border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
@@ -98,7 +105,6 @@ export class HomeSmartCardsComponent {
   private readonly api = inject(HomeCardsApiService);
   private readonly languageService = inject(LanguageService);
   private readonly recentAreas = inject(RecentAreasService);
-  private readonly translate = inject(TranslateService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -140,26 +146,16 @@ export class HomeSmartCardsComponent {
 
   readonly rotationSeconds = computed(() => this.response()?.rotationSeconds ?? DEFAULT_ROTATION_SECONDS);
 
-  private readonly fallbackTexts = toSignal(
-    this.translate.stream(['HOME.cards.FALLBACK.TITLE', 'HOME.cards.FALLBACK.TEXT', 'HOME.cards.FALLBACK.CTA']),
-    { initialValue: {} as Record<string, string> }
-  );
+  /** The server's cards. Empty (nothing matched, no campaign, or the request failed) means no card is drawn. */
+  readonly slides = computed<readonly HomeSlide[]>(() => this.response()?.slides ?? []);
 
-  /** The server's cards; when it has none or could not be reached, one plain card that always works. */
-  readonly slides = computed<readonly HomeSlide[]>(() => {
-    const served = this.response()?.slides ?? [];
-    if (served.length > 0 || this.loading()) return served;
+  /** Waiting for the first answer and a card is likely: keep a placeholder of its height. */
+  readonly reserving = computed(() => this.loading() && this.slides().length === 0);
+  /** A card, or the placeholder for one, takes room on the page. */
+  readonly cardArea = computed(() => this.slides().length > 0 || this.reserving());
 
-    const t = this.fallbackTexts();
-    return [{
-      kind: 'promo', id: FALLBACK_SLIDE_ID, reason: 'campaign', property: null,
-      promo: {
-        id: FALLBACK_SLIDE_ID, badge: 'None', imageUrl: null,
-        title: t['HOME.cards.FALLBACK.TITLE'] ?? '', description: t['HOME.cards.FALLBACK.TEXT'] ?? '',
-        ctaLabel: t['HOME.cards.FALLBACK.CTA'] ?? '', linkUrl: '/properties', linkIsExternal: false, language: this.language()
-      }
-    }];
-  });
+  /** Tells the hero whether a card is on the page, so it can close up on the search when there is none. */
+  readonly cardsPresent = output<boolean>();
 
   /** Offered only where it can matter and cannot nag: nothing stronger decided the area and the visitor never refused. */
   readonly canOfferLocation = computed(() =>
@@ -172,6 +168,12 @@ export class HomeSmartCardsComponent {
   private onScreen = false;
 
   constructor() {
+    effect(() => {
+      const present = this.cardArea();
+      // Outputs are emitted outside the change-detection pass that is running (the parent has already been checked).
+      queueMicrotask(() => this.cardsPresent.emit(present));
+    });
+
     toObservable(this.query)
       .pipe(
         distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
@@ -186,8 +188,10 @@ export class HomeSmartCardsComponent {
       .subscribe(result => {
         this.loading.set(false);
         this.failed.set(!result.ok);
-        // A failed refresh keeps what was already on screen; the first failure falls back to the plain card.
-        if (result.ok) this.response.set(result.r);
+        // A failed refresh keeps what was already on screen; the first failure leaves no card.
+        if (result.ok) {
+          this.response.set(result.r);
+        }
       });
 
     afterNextRender(() => {
@@ -197,12 +201,12 @@ export class HomeSmartCardsComponent {
   }
 
   onShown(slide: HomeSlide): void {
-    this.shownPromoId = slide.kind === 'promo' && slide.id !== FALLBACK_SLIDE_ID ? slide.id : null;
+    this.shownPromoId = slide.kind === 'promo' ? slide.id : null;
     this.trackImpression();
   }
 
   onActivated(slide: HomeSlide): void {
-    if (slide.kind !== 'promo' || slide.id === FALLBACK_SLIDE_ID) return;
+    if (slide.kind !== 'promo') return;
     this.api.track('click', slide.id, this.eventContext()).pipe(catchError(() => of(null))).subscribe();
   }
 

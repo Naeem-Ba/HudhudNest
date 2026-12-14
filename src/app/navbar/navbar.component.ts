@@ -23,7 +23,7 @@ import { PreferencesService } from '../core/services/preferences.service';
 import { PushRegistrationService } from '../core/push/push-registration.service';
 import { ToastService } from '../shared/services/toast.service';
 import { UrlService } from '../core/services/url.service';
-import { ImageFallbackDirective } from '../shared/directives/image-fallback.directive';
+import { BrandLogoComponent } from '../shared/ui/brand-logo.component';
 import { OverlayBackHandlerService } from '../core/services/overlay-back-handler.service';
 import { ScrollLockService } from '../core/services/scroll-lock.service';
 import { ThemeService } from '../core/services/theme.service';
@@ -130,7 +130,7 @@ export function secondaryLinksThatFit(m: NavMeasure, secondaryWidths: number[], 
     RouterLink,
     RouterLinkActive,
     TranslateModule,
-    ImageFallbackDirective
+    BrandLogoComponent
   ],
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss']

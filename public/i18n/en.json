@@ -512,13 +512,17 @@
       "listing_type_any": "Any",
       "submit": "Search"
     },
+    "areas": {
+      "TITLE": "Browse by governorate"
+    },
     "explore": {
       "TITLE": "Explore HudhudNest",
       "SHORT_STAY": "Furnished stays by the night",
       "INVESTMENTS": "Real estate investment opportunities",
       "SERVICES": "Property services from providers",
       "OFFICES": "Real estate agencies and their details",
-      "VALUATION": "An indicative value for your property"
+      "VALUATION": "An indicative value for your property",
+      "ALL_SERVICES": "Browse all services"
     },
     "cards": {
       "REGION": "Featured properties and offers",
@@ -558,11 +562,6 @@
         "latest": "Newest",
         "campaign": "From HudhudNest"
       },
-      "FALLBACK": {
-        "TITLE": "Find your next home",
-        "TEXT": "Browse the newest listings for rent and for sale.",
-        "CTA": "Browse properties"
-      },
       "NEAR_ME": "Show listings near me",
       "NEAR_ME_BUSY": "Locating…",
       "NEAR_ME_UNAVAILABLE": "Your location is not available."
@@ -573,6 +572,11 @@
       "BUY": "Buy request",
       "RENT": "Rent request",
       "CHIP": "Send a request, no account"
+    },
+    "owners": {
+      "OFFICE_TITLE": "Do you run a real estate office?",
+      "OFFICE_TEXT": "Register your office on HudhudNest, receive requests from people searching in your area and manage your listings in one place.",
+      "OFFICE_CTA": "Register your office"
     }
   },
   "KONTAKT": {

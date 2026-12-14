@@ -1,137 +1,100 @@
-<div class="home">
+<div class="home" data-testid="home">
 
-  <!-- ── Hero Search Banner (تخطيط HudhudNest — مطابق للموك-اب المرجعي) ── -->
-  <section class="home-hero">
-    <div class="home-hero__bg">
-      <div class="home-hero__overlay"></div>
-    </div>
-    <div class="container home-hero__content">
-      <!-- Smart cards: listings matched to what the visitor is looking for, and campaigns (replaces the static eyebrow phrase). -->
-      <app-home-smart-cards
-        class="home-hero__cards"
-        [governorateId]="searchGovernorateId"
-        [propertyTypeId]="searchPropertyTypeId"
-        [listingType]="searchListingType"
-        [maxPrice]="searchMaxPrice" />
-      <h1 class="home-hero__title">{{ 'HOME.hero_title' | translate }}</h1>
-      <p class="home-hero__desc">{{ 'HOME.hero_desc' | translate }}</p>
-      <!-- Visible on the first screen: a visitor with no account and no idea where to start can still ask for what they need. -->
-      <p class="home-hero__request">
-        <a routerLink="/request" class="btn btn--gold btn--sm" data-testid="home-request-chip">{{ 'HOME.request.CHIP' | translate }}</a>
-      </p>
+  <!-- ── Hero: a short promise, then the search straight away (it must be on the first screen of a phone). ── -->
+  <section class="home-hero" data-testid="home-hero" aria-labelledby="home-title">
+    <div class="container home-hero__grid">
+      <div class="home-hero__main">
+        <h1 id="home-title" class="home-hero__title">{{ 'HOME.hero_title' | translate }}</h1>
+        <p class="home-hero__desc">{{ 'HOME.hero_desc' | translate }}</p>
 
-      <!-- بطاقة البحث الزجاجية العائمة أسفل الـ hero -->
-      <form class="hero-search" (ngSubmit)="submitHeroSearch()">
-        <div class="hero-search__field">
-          <label for="heroSearchCity">{{ 'HOME.search.location' | translate }}</label>
-          <app-combo-box
-            inputId="heroSearchCity"
-            [plain]="true"
-            name="searchGovernorateId"
-            [options]="governorateOptions"
-            [(ngModel)]="searchGovernorateId"
-            [placeholder]="'HOME.search.location_any' | translate"
-          ></app-combo-box>
-        </div>
+        <form class="hero-search" data-testid="home-search" role="search" (ngSubmit)="submitHeroSearch()">
+          <div class="hero-search__field">
+            <label for="heroSearchCity">{{ 'HOME.search.location' | translate }}</label>
+            <app-combo-box
+              inputId="heroSearchCity"
+              [plain]="true"
+              name="searchGovernorateId"
+              [options]="governorateOptions"
+              [(ngModel)]="searchGovernorateId"
+              [placeholder]="'HOME.search.location_any' | translate"
+            ></app-combo-box>
+          </div>
 
-        <div class="hero-search__divider" aria-hidden="true"></div>
+          <div class="hero-search__field">
+            <label for="heroSearchType">{{ 'HOME.search.type' | translate }}</label>
+            <app-combo-box
+              inputId="heroSearchType"
+              [plain]="true"
+              name="searchPropertyTypeId"
+              [options]="propertyTypeOptions"
+              [(ngModel)]="searchPropertyTypeId"
+              [placeholder]="'HOME.search.type_any' | translate"
+            ></app-combo-box>
+          </div>
 
-        <div class="hero-search__field">
-          <label for="heroSearchType">{{ 'HOME.search.type' | translate }}</label>
-          <app-combo-box
-            inputId="heroSearchType"
-            [plain]="true"
-            name="searchPropertyTypeId"
-            [options]="propertyTypeOptions"
-            [(ngModel)]="searchPropertyTypeId"
-            [placeholder]="'HOME.search.type_any' | translate"
-          ></app-combo-box>
-        </div>
+          <div class="hero-search__field">
+            <label for="home-searchMaxPrice">{{ 'HOME.search.max_price' | translate }}</label>
+            <select id="home-searchMaxPrice" [(ngModel)]="searchMaxPrice" name="searchMaxPrice">
+              <option *ngFor="let p of priceOptions" [ngValue]="p.value">{{ p.labelKey | translate }}</option>
+            </select>
+          </div>
 
-        <div class="hero-search__divider" aria-hidden="true"></div>
+          <div class="hero-search__field">
+            <label for="home-searchListingType">{{ 'HOME.search.listing_type' | translate }}</label>
+            <select id="home-searchListingType" [(ngModel)]="searchListingType" name="searchListingType">
+              <option value="">{{ 'HOME.search.listing_type_any' | translate }}</option>
+              <option value="ForRent">{{ 'PROPERTY.MODE_RENT' | translate }}</option>
+              <option value="ForSale">{{ 'PROPERTY.MODE_SALE' | translate }}</option>
+            </select>
+          </div>
 
-        <div class="hero-search__field">
-          <label for="home-searchMaxPrice">{{ 'HOME.search.max_price' | translate }}</label>
-          <select id="home-searchMaxPrice" [(ngModel)]="searchMaxPrice" name="searchMaxPrice">
-            <option *ngFor="let p of priceOptions" [ngValue]="p.value">{{ p.labelKey | translate }}</option>
-          </select>
-        </div>
-
-        <div class="hero-search__divider" aria-hidden="true"></div>
-
-        <div class="hero-search__field">
-          <label for="home-searchListingType">{{ 'HOME.search.listing_type' | translate }}</label>
-          <select id="home-searchListingType" [(ngModel)]="searchListingType" name="searchListingType">
-            <option value="">{{ 'HOME.search.listing_type_any' | translate }}</option>
-            <option value="ForRent">{{ 'PROPERTY.MODE_RENT' | translate }}</option>
-            <option value="ForSale">{{ 'PROPERTY.MODE_SALE' | translate }}</option>
-          </select>
-        </div>
-
-        <button type="submit" class="hero-search__submit">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-          {{ 'HOME.search.submit' | translate }}
-        </button>
-      </form>
-
-      <div class="home-hero__actions">
-        <a routerLink="/properties" class="btn btn--outline-light btn--sm">
-          {{ 'HOME.browse_properties' | translate }}
-        </a>
-        <a routerLink="/property-form" class="btn btn--outline-light btn--sm">
-          {{ 'HOME.list_property' | translate }}
-        </a>
-        <a routerLink="/price-estimate" class="btn btn--outline-light btn--sm">
-          {{ 'HOME.price_estimate_cta' | translate }}
-        </a>
-        <a routerLink="/valuation" class="btn btn--outline-light btn--sm">
-          {{ 'HOME.valuation_cta' | translate }}
-        </a>
+          <button type="submit" class="hero-search__submit" data-testid="home-search-submit">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            {{ 'HOME.search.submit' | translate }}
+          </button>
+        </form>
       </div>
-    </div>
-  </section>
 
-  <!-- ── Buy / rent request without an account: the visitor who finds nothing (or does not want to sign up) must see this on the first screen after the search ── -->
-  <section class="home-request" data-testid="home-request" [attr.aria-label]="'HOME.request.TITLE' | translate">
-    <div class="container home-request__inner">
-      <div class="home-request__text">
-        <h2>{{ 'HOME.request.TITLE' | translate }}</h2>
-        <p>{{ 'HOME.request.TEXT' | translate }}</p>
-      </div>
-      <div class="home-request__actions">
-        <a routerLink="/request" [queryParams]="{ kind: 'buy' }" class="btn btn--primary" data-testid="home-request-buy">{{ 'HOME.request.BUY' | translate }}</a>
-        <a routerLink="/request" [queryParams]="{ kind: 'rent' }" class="btn btn--outline" data-testid="home-request-rent">{{ 'HOME.request.RENT' | translate }}</a>
-      </div>
-    </div>
-  </section>
+      <!-- Smart cards: listings matched to what the visitor is looking for, and campaigns. Beside the search on a wide
+           screen, below it on a phone. -->
+      <div class="home-hero__aside">
+        <!-- No campaign and no matched listing: a quiet way in instead of an empty column (wide screens only). Not a
+             promotion: each link is a search by governorate, a different goal from the plain "view all". -->
+        @if (!heroHasCards() && governorateOptions.length > 0) {
+          <nav class="home-areas" data-testid="home-areas" [attr.aria-label]="'HOME.areas.TITLE' | translate">
+            <h2 class="home-areas__title">{{ 'HOME.areas.TITLE' | translate }}</h2>
+            <ul class="home-areas__list">
+              <li *ngFor="let g of governorateOptions">
+                <a routerLink="/properties" [queryParams]="{ governorateId: g.value }">{{ g.label }}</a>
+              </li>
+            </ul>
+          </nav>
+        }
 
-  <!-- ── Explore: real entry points to the other product areas (no figures; the old band showed hard-coded counts) ── -->
-  <section class="home-explore" [attr.aria-label]="'HOME.explore.TITLE' | translate">
-    <div class="container">
-      <ul class="explore-grid">
-        <li><a routerLink="/short-stay" class="explore-card"><strong>{{ 'NAVBAR.SHORT_STAY' | translate }}</strong><span>{{ 'HOME.explore.SHORT_STAY' | translate }}</span></a></li>
-        <li><a routerLink="/investments" class="explore-card"><strong>{{ 'NAVBAR.INVESTMENTS' | translate }}</strong><span>{{ 'HOME.explore.INVESTMENTS' | translate }}</span></a></li>
-        <li><a routerLink="/services" class="explore-card"><strong>{{ 'NAVBAR.SERVICES' | translate }}</strong><span>{{ 'HOME.explore.SERVICES' | translate }}</span></a></li>
-        <li><a routerLink="/offices" class="explore-card"><strong>{{ 'NAVBAR.OFFICES' | translate }}</strong><span>{{ 'HOME.explore.OFFICES' | translate }}</span></a></li>
-        <li><a routerLink="/valuation" class="explore-card"><strong>{{ 'NAVBAR.VALUATION' | translate }}</strong><span>{{ 'HOME.explore.VALUATION' | translate }}</span></a></li>
-      </ul>
+        <app-home-smart-cards
+          [governorateId]="searchGovernorateId"
+          [propertyTypeId]="searchPropertyTypeId"
+          [listingType]="searchListingType"
+          [maxPrice]="searchMaxPrice"
+          (cardsPresent)="heroHasCards.set($event)" />
+      </div>
     </div>
   </section>
 
   <!-- ── Latest Properties ── -->
-  <section class="home-section">
+  <section class="home-section" data-testid="home-latest">
     <div class="container">
       <div class="home-section__header">
         <div>
           <p class="home-section__eyebrow">{{ 'HOME.latest_label' | translate }}</p>
           <h2 class="home-section__title">{{ 'HOME.latest_apartments' | translate }}</h2>
         </div>
-        <a routerLink="/properties" class="btn btn--outline">
+        <a routerLink="/properties" class="home-section__more" data-testid="home-view-all">
           {{ 'HOME.view_all' | translate }}
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" class="home-section__arrow">
             <path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
         </a>
@@ -216,28 +179,99 @@
         </a>
       </div>
 
-      <!-- Empty State -->
+      <!-- Empty State: no second "add a property" button here, the owners section below is the one place for it. -->
       <div class="home-empty" *ngIf="properties.length === 0">
-        <div class="home-empty__icon">🏠</div>
+        <div class="home-empty__icon" aria-hidden="true">🏠</div>
         <p>{{ 'HOME.no_properties' | translate }}</p>
-        <a routerLink="/property-form" class="btn btn--primary">
-          {{ 'HOME.be_first' | translate }}
-        </a>
       </div>
     </div>
   </section>
 
-  <!-- ── CTA: Add Your Property ── -->
-  <section class="home-cta">
+  <!-- ── Buy / rent request without an account: the only place on the page that asks for it. ── -->
+  <section class="home-request" data-testid="home-request" [attr.aria-label]="'HOME.request.TITLE' | translate">
+    <div class="container home-request__inner">
+      <div class="home-request__text">
+        <h2>{{ 'HOME.request.TITLE' | translate }}</h2>
+        <p>{{ 'HOME.request.TEXT' | translate }}</p>
+      </div>
+      <div class="home-request__actions">
+        <a routerLink="/request" [queryParams]="{ kind: 'buy' }" class="btn btn--gold" data-testid="home-request-buy">{{ 'HOME.request.BUY' | translate }}</a>
+        <a routerLink="/request" [queryParams]="{ kind: 'rent' }" class="btn btn--outline-on-navy" data-testid="home-request-rent">{{ 'HOME.request.RENT' | translate }}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Explore the platform: one group of specialised services (the heavy block), and one tile for each other area. ── -->
+  <section class="home-explore" data-testid="home-explore" aria-labelledby="home-explore-title">
     <div class="container">
-      <div class="home-cta__inner">
-        <div class="home-cta__text">
-          <h2>{{ 'HOME.cta_title' | translate }}</h2>
-          <p>{{ 'HOME.cta_desc' | translate }}</p>
+      <div class="home-section__header">
+        <h2 id="home-explore-title" class="home-section__title">{{ 'HOME.explore.TITLE' | translate }}</h2>
+      </div>
+
+      <div class="explore">
+        <div class="explore__services" data-testid="home-services-group">
+          <span class="explore__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14.5 6.5a4 4 0 005 5L9 22l-3-3L16.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 5l3 3M3 9l3-6 3 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>{{ 'NAVBAR.SERVICES' | translate }}</h3>
+          <p>{{ 'HOME.explore.SERVICES' | translate }}</p>
+          <ul class="explore__list">
+            <li><a routerLink="/valuation"><span>{{ 'NAVBAR.VALUATION' | translate }}</span><small>{{ 'HOME.explore.VALUATION' | translate }}</small></a></li>
+            <li><a routerLink="/price-estimate"><span>{{ 'NAVBAR.PRICE_ESTIMATE' | translate }}</span><small>{{ 'HOME.price_estimate_cta' | translate }}</small></a></li>
+          </ul>
+          <a routerLink="/services" class="explore__all" data-testid="home-all-services">{{ 'HOME.explore.ALL_SERVICES' | translate }}</a>
         </div>
-        <a routerLink="/property-form" class="btn btn--gold btn--lg">
-          {{ 'HOME.cta_button' | translate }}
+
+        <a routerLink="/short-stay" class="explore__tile explore__tile--stay">
+          <span class="explore__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 18v-8m0 4h18v4m0-4v-3a3 3 0 00-3-3h-8v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="10.5" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg>
+          </span>
+          <strong>{{ 'NAVBAR.SHORT_STAY' | translate }}</strong>
+          <span>{{ 'HOME.explore.SHORT_STAY' | translate }}</span>
         </a>
+
+        <a routerLink="/investments" class="explore__tile explore__tile--invest">
+          <span class="explore__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 20V4M4 20h16M8 15l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <strong>{{ 'NAVBAR.INVESTMENTS' | translate }}</strong>
+          <span>{{ 'HOME.explore.INVESTMENTS' | translate }}</span>
+        </a>
+
+        <a routerLink="/offices" class="explore__tile explore__tile--offices">
+          <span class="explore__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M8 11h2M14 11h2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </span>
+          <strong>{{ 'NAVBAR.OFFICES' | translate }}</strong>
+          <span>{{ 'HOME.explore.OFFICES' | translate }}</span>
+        </a>
+
+        <div class="explore__tile explore__tile--browse">
+          <span class="explore__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7M5.5 9.5V20h13V9.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </span>
+          <strong>{{ 'NAVBAR.PROPERTIES' | translate }}</strong>
+          <span class="explore__split">
+            <a routerLink="/properties" [queryParams]="{ listingType: 'ForSale' }" data-testid="home-browse-sale">{{ 'PROPERTY.MODE_SALE' | translate }}</a>
+            <a routerLink="/properties" [queryParams]="{ listingType: 'ForRent' }" data-testid="home-browse-rent">{{ 'PROPERTY.MODE_RENT' | translate }}</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Owners and offices: the one place on the page that asks for a new listing. ── -->
+  <section class="home-owners" data-testid="home-owners">
+    <div class="container home-owners__inner">
+      <div class="home-owners__main">
+        <h2>{{ 'HOME.cta_title' | translate }}</h2>
+        <p>{{ 'HOME.cta_desc' | translate }}</p>
+        <a routerLink="/property-form" class="btn btn--gold btn--lg" data-testid="home-owners-cta">{{ 'HOME.cta_button' | translate }}</a>
+      </div>
+      <div class="home-owners__office">
+        <h3>{{ 'HOME.owners.OFFICE_TITLE' | translate }}</h3>
+        <p>{{ 'HOME.owners.OFFICE_TEXT' | translate }}</p>
+        <a routerLink="/my-agency" class="home-owners__link" data-testid="home-owners-office">{{ 'HOME.owners.OFFICE_CTA' | translate }}</a>
       </div>
     </div>
   </section>
