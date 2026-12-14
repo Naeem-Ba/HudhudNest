@@ -169,6 +169,8 @@ describe('HomeSmartCardsComponent', () => {
   }));
 
   it('while the first answer is on its way it keeps a placeholder of the card\'s height, then removes it when nothing comes and stores nothing', fakeAsync(() => {
+    // Other specs (the admin home-cards screen) leave their own keys behind, so compare with what was there before.
+    const keysBefore = Object.keys(localStorage).sort();
     const later = new Subject<HomeCardsResponse>();
     setup({ reply: () => later });
     fixture.detectChanges();
@@ -181,7 +183,8 @@ describe('HomeSmartCardsComponent', () => {
     fixture.detectChanges();
     expect(el().querySelector('[data-testid="home-carousel-loading"]')).toBeNull();
     expect(el().classList).toContain('hsc--bare');
-    expect(Object.keys(localStorage).filter(k => k.startsWith('hn.homeCards'))).toEqual([]);
+    expect(Object.keys(localStorage).sort()).withContext('the smart card writes no storage key of its own').toEqual(keysBefore);
+    expect(localStorage.getItem('hn.homeCards.last')).toBeNull();
   }));
 
   it('draws NO card when the server has none: no stand-in "browse properties" link, no skeleton, no height of its own', fakeAsync(() => {
