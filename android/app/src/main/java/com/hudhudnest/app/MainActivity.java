@@ -13,6 +13,14 @@ public class MainActivity extends BridgeActivity {
         // Capacitor's SystemBars plugin (insetsHandling "css") passes them to the page, and the page uses
         // viewport-fit=cover with env(safe-area-inset-*). Called before super.onCreate so that the
         // status/navigation bar icon colours that SystemBars and ThemeService set later win.
+        //
+        // The theme must be the no-action-bar one BEFORE that call. EdgeToEdge.enable() touches window.decorView,
+        // which builds the window's decor layout from the theme that is active at that moment. Capacitor only
+        // switches to AppTheme.NoActionBar later (BridgeActivity.onCreate, after super.onCreate), which is too
+        // late: since 1.4.3 the decor was built with the platform action bar (decor_content_parent +
+        // action_bar_container + Toolbar), a brown 56dp bar titled "HudhudNest" covering the top of the web page.
+        // Same theme Capacitor applies later, so nothing else changes.
+        setTheme(R.style.AppTheme_NoActionBar);
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
     }

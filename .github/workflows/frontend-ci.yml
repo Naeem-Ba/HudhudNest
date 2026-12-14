@@ -15,6 +15,10 @@ on:
         description: 'Home page: produce CANDIDATE screenshots (artifact home-visual-candidates) instead of comparing. Nothing is committed.'
         type: boolean
         default: false
+      android_test_build:
+        description: 'Android: build and sign a TEST APK only and keep it as a private run artifact (hudhudnest-test-apk, 2 days). Nothing is published: no android-latest release, no Google Play, no direct-download files, no iOS build.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -373,7 +377,7 @@ jobs:
           fi
 
       - name: Build signed release AAB
-        if: steps.signing.outputs.enabled == 'true'
+        if: steps.signing.outputs.enabled == 'true' && !inputs.android_test_build
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -387,7 +391,7 @@ jobs:
       # Release لا تُحسب على تلك الحصة. يبقى Release واحد فقط (android-latest، pre-release): يُحذف
       # ويُعاد إنشاؤه عند كل بناء، فلا يتراكم شيء. الرابط: Releases ← "Android signed AAB".
       - name: Publish signed AAB as a release asset
-        if: steps.signing.outputs.enabled == 'true'
+        if: steps.signing.outputs.enabled == 'true' && !inputs.android_test_build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -411,7 +415,7 @@ jobs:
       # يأتي بعد نشر الـ AAB كـ Release عمدًا: فشل الرفع لا يمنع تسليم الملف. المسار يُغيَّر بالمتغير PLAY_TRACK (الافتراضي internal).
       - name: Check Google Play upload credentials
         id: play
-        if: steps.signing.outputs.enabled == 'true'
+        if: steps.signing.outputs.enabled == 'true' && !inputs.android_test_build
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -423,7 +427,7 @@ jobs:
           fi
 
       - name: Upload AAB to Google Play (Internal testing)
-        if: steps.signing.outputs.enabled == 'true' && steps.play.outputs.enabled == 'true'
+        if: steps.signing.outputs.enabled == 'true' && steps.play.outputs.enabled == 'true' && !inputs.android_test_build
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -435,7 +439,7 @@ jobs:
       # نسخة احتياطية فقط: فشلها (امتلاء الحصة) لا يُسقط البناء بعد أن نُشر الـ AAB كـ Release.
       # v6 يعمل على Node 24 (v4/v5 على Node 20 الذي تُزال دعمه نهائيًا من الـ runners في 2026-09-23).
       - name: Upload signed AAB
-        if: steps.signing.outputs.enabled == 'true'
+        if: steps.signing.outputs.enabled == 'true' && !inputs.android_test_build
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -488,12 +492,45 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Attach the APK, its SHA-256 and the draft manifest to the private release
-        if: steps.signing.outputs.enabled == 'true'
+        if: steps.signing.outputs.enabled == 'true' && !inputs.android_test_build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release upload android-latest android/app/build/outputs/apk-publish/* --clobber --repo "$GITHUB_REPOSITORY"
+
+      # Manual test build (android_test_build): the signed APK is kept ONLY as a private artifact of this run, for installing on a
+      # phone to test an Android code change before any release. The steps that publish (android-latest release, Google Play, the public
+      # releases repository, the /download approval PR, Huawei) are all skipped in this mode. The file is renamed so it cannot be
+      # mistaken for the official HudhudNest-<version>.apk.
+      - name: Keep the signed test APK as a private artifact (nothing is published)
+        if: steps.signing.outputs.enabled == 'true' && inputs.android_test_build
+        run: |
+          set -euo pipefail
+          version_name="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*"\([^"]*\)".*/\1/p' android/app/build.gradle | head -1)"
+          out="android/app/build/outputs/apk-test"
+          mkdir -p "$out"
+          cp "android/app/build/outputs/apk-publish/HudhudNest-${version_name}.apk" "$out/HudhudNest-${version_name}-test-${GITHUB_SHA::7}.apk"
+          (cd "$out" && sha256sum "HudhudNest-${version_name}-test-${GITHUB_SHA::7}.apk" > "HudhudNest-${version_name}-test-${GITHUB_SHA::7}.apk.sha256")
+          {
+            echo "### Test APK (private artifact, NOT published)"
+            echo
+            echo "Commit ${GITHUB_SHA}. Download the artifact hudhudnest-test-apk from this run (kept 2 days)."
+            echo "Nothing was published: no android-latest release, no Google Play upload, no direct-download files."
+            echo
+            echo '```'
+            cat "$out"/*.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the test APK (private run artifact)
+        if: steps.signing.outputs.enabled == 'true' && inputs.android_test_build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hudhudnest-test-apk
+          path: android/app/build/outputs/apk-test/*
+          if-no-files-found: error
+          retention-days: 2
 
       # النشر العلني للـ APK (كان يدويًا). يعمل على tag إصدار فقط (لا على workflow_dispatch) ويحتاج السر
       # RELEASES_REPO_TOKEN: fine-grained token محصور في المستودع العام للإصدارات فقط بصلاحية Contents: read/write،
@@ -601,7 +638,7 @@ jobs:
     # بناء أحمر. تغيير Angular وحده لا يمكن أن يكسر xcodebuild (مهمة build تتحقق منه). التشغيل اليدوي
     # (workflow_dispatch) يشغّله دائمًا.
     needs: build
-    if: needs.build.outputs.native == 'true' && github.ref_type != 'tag'
+    if: needs.build.outputs.native == 'true' && github.ref_type != 'tag' && !inputs.android_test_build
     # App Store Connect accepts only uploads built with Xcode 26 / the iOS 26 SDK since 2026-04-28
     # (https://developer.apple.com/news/upcoming-requirements/?id=04282026a), so CI builds with the same
     # Xcode the store build uses (codemagic.yaml). macos-26 ships Xcode 26; the version is still pinned below.
