@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { fetchLiveBuildInfo, main } from '../check-live-environment.mjs';
-import { createBuildInfo, parseBuildInfo, resolveEnvironmentName, validateBuildInfo } from './build-info.mjs';
+import { createBuildInfo, normalizeApiUrl, parseBuildInfo, resolveEnvironmentName, validateBuildInfo } from './build-info.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const stamp = join(root, 'tools', 'stamp-build-info.mjs');
@@ -184,6 +184,146 @@ test('the checker --commit flag compares the live commit and rejects a malformed
     assert.match(stale.lines.join("\n"), /but 1234567 was expected/);
 
     assert.equal(await main(['node', 'check', '--commit', 'main'], capture()), 2);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+// --- check:live --api: the API URL baked into the build must be exactly the expected one -----------------------
+
+const STAGING_API = 'https://propertyapi-staging-api.onrender.com/api';
+const stagingInfo = {
+  ...productionInfo,
+  environment: 'staging',
+  apiUrl: STAGING_API,
+  netlifyContext: 'branch-deploy',
+  branch: 'staging'
+};
+const checkApi = (info, expectedApiUrl, expectedEnvironment = 'staging') =>
+  validateBuildInfo(info, { expectedEnvironment, expectedApiUrl });
+
+test('--api: the expected API URL equals the one in the build (scheme/host case, default port, trailing slash ignored)', () => {
+  assert.deepEqual(checkApi(stagingInfo, STAGING_API), []);
+  assert.deepEqual(checkApi(stagingInfo, `${STAGING_API}/`), []);
+  assert.deepEqual(checkApi(stagingInfo, 'HTTPS://PropertyAPI-Staging-API.onrender.com:443/api//'), []);
+  assert.deepEqual(checkApi({ ...stagingInfo, apiUrl: `${STAGING_API}/` }, STAGING_API), []);
+});
+
+test('--api: a different API host is rejected and both URLs are named', () => {
+  const problems = checkApi({ ...stagingInfo, apiUrl: 'https://other-staging-api.onrender.com/api' }, STAGING_API);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /API_URL=https:\/\/other-staging-api\.onrender\.com\/api, but https:\/\/propertyapi-staging-api\.onrender\.com\/api was expected/);
+});
+
+test('--api: the Production API is rejected when Staging is expected, with and without --api', () => {
+  const prodApi = 'https://api.hudhudnest.com/api';
+  const info = { ...stagingInfo, apiUrl: prodApi };
+  // Expecting the Production API on a Staging site is no escape hatch: the Production-host rule still fires.
+  const sameAsExpected = checkApi(info, prodApi);
+  assert.equal(sameAsExpected.length, 1);
+  assert.match(sameAsExpected[0], /is the Production API/);
+  // And a mismatch reports both problems.
+  const mismatch = checkApi(info, STAGING_API);
+  assert.equal(mismatch.length, 2);
+  assert.ok(mismatch.some((problem) => /was expected/.test(problem)));
+  assert.ok(mismatch.some((problem) => /is the Production API/.test(problem)));
+});
+
+test('--api: "staging" somewhere that is not the host never makes a different host acceptable', () => {
+  const lookalikes = [
+    'https://propertyapi-staging-api.onrender.com.evil.example/api',
+    'https://evil.example/propertyapi-staging-api.onrender.com/api',
+    'https://evil.example/api?host=propertyapi-staging-api.onrender.com',
+    'https://staging.api.hudhudnest.com/api',
+    'https://propertyapi-staging-api.onrender.com@evil.example/api',
+    'https://evil.example:443/api#propertyapi-staging-api.onrender.com'
+  ];
+  for (const apiUrl of lookalikes) {
+    const problems = checkApi({ ...stagingInfo, apiUrl }, STAGING_API);
+    assert.ok(problems.length >= 1, `${apiUrl} must be rejected`);
+  }
+  // The same lookalikes are not accepted as the EXPECTED value either: a user-info/query/fragment URL is invalid.
+  assert.match(checkApi(stagingInfo, lookalikes[2])[0], /expected API URL is not a valid/);
+  assert.match(checkApi(stagingInfo, lookalikes[4])[0], /expected API URL is not a valid/);
+});
+
+test('--api: a different port is rejected', () => {
+  assert.equal(checkApi({ ...stagingInfo, apiUrl: 'https://propertyapi-staging-api.onrender.com:8443/api' }, STAGING_API).length, 1);
+  assert.equal(checkApi(stagingInfo, 'https://propertyapi-staging-api.onrender.com:8443/api').length, 1);
+  assert.equal(checkApi({ ...stagingInfo, apiUrl: 'http://propertyapi-staging-api.onrender.com/api' }, STAGING_API).length, 1, 'scheme matters');
+});
+
+test('--api: a different path is rejected, including a missing /api and dot segments', () => {
+  assert.equal(checkApi({ ...stagingInfo, apiUrl: 'https://propertyapi-staging-api.onrender.com' }, STAGING_API).length, 1);
+  assert.equal(checkApi({ ...stagingInfo, apiUrl: 'https://propertyapi-staging-api.onrender.com/api/v2' }, STAGING_API).length, 1);
+  assert.equal(checkApi({ ...stagingInfo, apiUrl: 'https://propertyapi-staging-api.onrender.com/API' }, STAGING_API).length, 1, 'paths are case-sensitive');
+  // A dot segment is not "repaired" into /api: the value is invalid, so it cannot match.
+  const dotted = checkApi({ ...stagingInfo, apiUrl: 'https://propertyapi-staging-api.onrender.com/x/../api' }, STAGING_API);
+  assert.match(dotted[0], /not a valid URL/);
+});
+
+test('--api: an invalid URL never becomes an accepted value', () => {
+  for (const bad of ['', '   ', 'not a url', 'propertyapi-staging-api.onrender.com/api', 'ftp://propertyapi-staging-api.onrender.com/api', 'https://', '//host/api', 'https://u:p@host.example/api', 'https://host.example/api?x=1', 'https://host.example\\api', null, 42]) {
+    assert.equal(normalizeApiUrl(bad), null, `${JSON.stringify(bad)} must not normalise`);
+  }
+  assert.match(checkApi(stagingInfo, 'not a url')[0], /expected API URL is not a valid/);
+  assert.match(checkApi({ ...stagingInfo, apiUrl: 'not a url' }, STAGING_API)[0], /not a valid URL, but https:\/\/propertyapi-staging-api/);
+  assert.match(checkApi({ ...stagingInfo, apiUrl: null }, STAGING_API)[0], /records no API URL/);
+  assert.match(checkApi({ ...stagingInfo, apiUrl: '' }, STAGING_API)[0], /records no API URL/);
+});
+
+test('--api: user info in the live API URL is never printed', () => {
+  const secret = 'hunter2-not-a-real-secret';
+  const problems = checkApi({ ...stagingInfo, apiUrl: `https://user:${secret}@api.hudhudnest.com/api?token=${secret}` }, STAGING_API);
+  assert.ok(problems.length >= 1);
+  assert.ok(!problems.join('\n').includes(secret));
+});
+
+test('no --api keeps the previous behaviour exactly', () => {
+  assert.deepEqual(validateBuildInfo(stagingInfo, { expectedEnvironment: 'staging' }), []);
+  assert.deepEqual(validateBuildInfo({ ...stagingInfo, apiUrl: null }, { expectedEnvironment: 'staging' }), []);
+  assert.deepEqual(validateBuildInfo({ ...stagingInfo, apiUrl: 'https://anything-else.example/api' }, { expectedEnvironment: 'staging' }), []);
+  assert.equal(validateBuildInfo({ ...stagingInfo, apiUrl: 'https://api.hudhudnest.com/api' }, { expectedEnvironment: 'staging' }).length, 1);
+  assert.deepEqual(validateBuildInfo(productionInfo, { expectedEnvironment: 'production', expectedApiUrl: null }), []);
+});
+
+test('the checker --api flag: match passes, mismatch fails with exit 1, a malformed value is a usage error (2) before any request', async () => {
+  const original = globalThis.fetch;
+  let requests = 0;
+  try {
+    globalThis.fetch = async () => {
+      requests += 1;
+      return { ok: true, status: 200, text: async () => JSON.stringify(stagingInfo) };
+    };
+    const site = 'https://staging--hudhudnest.netlify.app';
+
+    const ok = capture();
+    assert.equal(await main(['node', 'check', site, '--expect', 'staging', '--api', `${STAGING_API}/`], ok), 0);
+    assert.match(ok.lines[0], /OK .* is a staging build.*API URL https:\/\/propertyapi-staging-api\.onrender\.com\/api confirmed/);
+
+    // The flag may come before the URL; the site is still found.
+    assert.equal(await main(['node', 'check', '--api', STAGING_API, '--expect', 'staging', site], capture()), 0);
+
+    const wrong = capture();
+    assert.equal(await main(['node', 'check', site, '--expect', 'staging', '--api', 'https://propertyapi-staging-api.onrender.com/other'], wrong), 1);
+    assert.match(wrong.lines.join('\n'), /FAIL .*\+ API URL/);
+    assert.match(wrong.lines.join('\n'), /was expected/);
+
+    const before = requests;
+    for (const argv of [
+      ['--api', 'not a url'],
+      ['--api'],
+      ['--api', '--expect', 'staging'],
+      ['--api', 'https://user:pw@host.example/api']
+    ]) {
+      const bad = capture();
+      assert.equal(await main(['node', 'check', site, ...argv], bad), 2);
+      assert.ok(!bad.lines.join('\n').includes('pw@'), 'the rejected value is not echoed');
+    }
+    assert.equal(requests, before, 'a usage error makes no request');
+
+    // Without --api nothing changes.
+    assert.equal(await main(['node', 'check', site, '--expect', 'staging'], capture()), 0);
   } finally {
     globalThis.fetch = original;
   }

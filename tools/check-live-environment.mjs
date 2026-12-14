@@ -1,6 +1,12 @@
 // Asks a deployed site which build it is, and fails when it is the wrong one.
 //
-//   node tools/check-live-environment.mjs [url] [--expect production|staging] [--commit <sha>]
+//   node tools/check-live-environment.mjs [url] [--expect production|staging] [--commit <sha>] [--api <api-url>]
+//
+// --api is optional (existing callers keep working without it). When given, the API URL baked into the live
+// build (build-info.json "apiUrl") must be exactly that URL: same scheme, host, port and path, only a trailing
+// slash and the case of scheme/host being ignored. Pass the value exactly as the build recorded it. It is the only
+// check that proves WHICH API a Staging build talks to; without it the checker can only refuse the known
+// Production API hosts. Read-only: it fetches <url>/build-info.json and nothing else.
 //
 // Defaults: https://hudhudnest.com, production. Zero dependencies, so it also runs on a laptop
 // (`node tools/check-live-environment.mjs` in PowerShell) right after clicking "Publish deploy" in Netlify.
@@ -8,7 +14,7 @@
 
 import { pathToFileURL } from 'node:url';
 
-import { BUILD_INFO_FILE, ENVIRONMENT_NAMES, parseBuildInfo, validateBuildInfo } from './lib/build-info.mjs';
+import { BUILD_INFO_FILE, ENVIRONMENT_NAMES, normalizeApiUrl, parseBuildInfo, validateBuildInfo } from './lib/build-info.mjs';
 
 const ATTEMPTS = 3;
 const RETRY_DELAY_MS = 5_000;
@@ -51,9 +57,14 @@ export async function main(argv, log = console) {
   const commitIndex = args.indexOf('--commit');
   const commitValueIndex = commitIndex >= 0 ? commitIndex + 1 : -1;
   const expectedCommit = commitIndex >= 0 ? (args[commitValueIndex] ?? '') : null;
+  const apiIndex = args.indexOf('--api');
+  const apiValueIndex = apiIndex >= 0 ? apiIndex + 1 : -1;
+  const expectedApiUrl = apiIndex >= 0 ? (args[apiValueIndex] ?? '') : null;
   const siteUrl =
-    args.find((arg, index) => !arg.startsWith('--') && index !== expectValueIndex && index !== commitValueIndex) ??
-    'https://hudhudnest.com';
+    args.find(
+      (arg, index) =>
+        !arg.startsWith('--') && index !== expectValueIndex && index !== commitValueIndex && index !== apiValueIndex
+    ) ?? 'https://hudhudnest.com';
 
   if (!ENVIRONMENT_NAMES.includes(expectedEnvironment)) {
     log.error(`--expect must be one of: ${ENVIRONMENT_NAMES.join(', ')}`);
@@ -65,6 +76,12 @@ export async function main(argv, log = console) {
     return 2;
   }
 
+  // A usage error, reported before any request. The value is never echoed: it could have been typed with a credential.
+  if (expectedApiUrl !== null && normalizeApiUrl(expectedApiUrl) === null) {
+    log.error('--api must be a valid http(s) URL without user info, query or fragment.');
+    return 2;
+  }
+
   let info;
   try {
     info = await fetchLiveBuildInfo(siteUrl);
@@ -73,16 +90,17 @@ export async function main(argv, log = console) {
     return 2;
   }
 
-  const problems = validateBuildInfo(info, { expectedEnvironment, expectedCommit });
+  const problems = validateBuildInfo(info, { expectedEnvironment, expectedCommit, expectedApiUrl });
   if (problems.length > 0) {
-    log.error(`[live-env] FAIL ${siteUrl} (expected ${expectedEnvironment}${expectedCommit ? ` @ ${expectedCommit.slice(0, 7)}` : ''})`);
+    log.error(`[live-env] FAIL ${siteUrl} (expected ${expectedEnvironment}${expectedCommit ? ` @ ${expectedCommit.slice(0, 7)}` : ''}${expectedApiUrl !== null ? ' + API URL' : ''})`);
     for (const problem of problems) log.error(`  - ${problem}`);
     return 1;
   }
 
   log.log(
     `[live-env] OK ${siteUrl} is a ${info.environment} build` +
-      ` (context ${info.netlifyContext ?? '-'}, commit ${(info.commit ?? '-').slice(0, 7)}, built ${info.builtAt})`
+      ` (context ${info.netlifyContext ?? '-'}, commit ${(info.commit ?? '-').slice(0, 7)}, built ${info.builtAt}` +
+      `${expectedApiUrl !== null ? `, API URL ${normalizeApiUrl(expectedApiUrl)} confirmed` : ''})`
   );
   return 0;
 }

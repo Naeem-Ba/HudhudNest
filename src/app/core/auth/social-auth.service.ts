@@ -181,7 +181,17 @@ export class SocialAuthService {
       return false;
     }
 
-    return Boolean(environment.appleClientId?.trim());
+    if (!environment.appleClientId?.trim()) {
+      return false;
+    }
+
+    // Staging has no default callback (environment.staging.ts): without its own it must not offer Apple, rather
+    // than borrow another environment's. Production and local keep their behaviour: the client id alone decides.
+    if (environment.environmentName === 'staging' && !environment.appleRedirectUri?.trim()) {
+      return false;
+    }
+
+    return true;
   }
 
   loginWithGoogle(): Observable<AuthTokenResponse> {

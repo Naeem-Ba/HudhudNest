@@ -43,3 +43,48 @@ describe('SocialAuthService.isAppleAvailable (launch audit A7-001)', () => {
     expect(service.isAppleAvailable).toBe(Boolean(environment.appleClientId?.trim()));
   });
 });
+
+describe('SocialAuthService.isAppleAvailable per environment (Staging has no Production fallback)', () => {
+  const translate = { instant: (key: string) => key } as unknown as TranslateService;
+  const service = new SocialAuthService({} as AuthApiService, translate);
+  const original = {
+    environmentName: environment.environmentName,
+    appleClientId: environment.appleClientId,
+    appleRedirectUri: environment.appleRedirectUri
+  };
+
+  beforeEach(() => spyOn(Capacitor, 'getPlatform').and.returnValue('web'));
+  afterEach(() => Object.assign(environment, original));
+
+  function configure(environmentName: 'local' | 'staging' | 'production', appleClientId: string, appleRedirectUri: string): void {
+    Object.assign(environment, { environmentName, appleClientId, appleRedirectUri });
+  }
+
+  it('Staging without a client id has no Apple button, whatever the callback', () => {
+    configure('staging', '', '');
+    expect(service.isAppleAvailable).toBeFalse();
+    configure('staging', '  ', 'https://staging--hudhudnest.netlify.app/auth/apple/callback');
+    expect(service.isAppleAvailable).toBeFalse();
+  });
+
+  it('Staging without a callback has no Apple button, instead of borrowing another environment', () => {
+    configure('staging', 'svc.id', '');
+    expect(service.isAppleAvailable).toBeFalse();
+    configure('staging', 'svc.id', '   ');
+    expect(service.isAppleAvailable).toBeFalse();
+  });
+
+  it('Staging with a client id and its own callback offers Apple', () => {
+    configure('staging', 'svc.id', 'https://staging--hudhudnest.netlify.app/auth/apple/callback');
+    expect(service.isAppleAvailable).toBeTrue();
+  });
+
+  it('Production and local are unchanged: the client id alone decides', () => {
+    configure('production', 'svc.id', '');
+    expect(service.isAppleAvailable).toBeTrue();
+    configure('production', '', 'https://hudhudnest.com/auth/apple/callback');
+    expect(service.isAppleAvailable).toBeFalse();
+    configure('local', 'svc.id', '');
+    expect(service.isAppleAvailable).toBeTrue();
+  });
+});
