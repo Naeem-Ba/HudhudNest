@@ -1,11 +1,14 @@
 // Uploads a signed APK to Huawei AppGallery Connect and, when asked, submits it for review.
-// Publishing API (read 2026-12-13): token, upload-url/for-obs, app-file-info, package/compile/status, app-submit
+// Publishing API (read 2026-12-13): upload-url/for-obs, app-file-info, package/compile/status, app-submit
 // under https://developer.huawei.com/consumer/en/doc/AppGallery-connect-References/ .
+// Auth is a Service Account (read 2026-12-14, .../AppGallery-connect-Guides/agcapi-getstarted-0000001111845114):
+// a PS256 JWT signed with the account's private key is the bearer token; there is no token request.
 // Network, clock and log are injected so the tests run without Huawei.
 
-import { createHash } from 'node:crypto';
+import { constants, createHash, sign } from 'node:crypto';
 
 const API = 'https://connect-api.cloud.huawei.com/api';
+const TOKEN_AUDIENCE = 'https://oauth-login.cloud.huawei.com/oauth2/v3/token';
 // app-submit answers this while the package is still being processed.
 const STILL_PROCESSING = 204144660;
 const PACKAGE_OK = 0;
@@ -36,9 +39,41 @@ export function apiAppId(storeAppId) {
   return match[1];
 }
 
+/** Reads the credential file AppGallery Connect downloads when a Service Account is created. */
+export function parseServiceAccount(json) {
+  let account;
+  try {
+    account = JSON.parse(json);
+  } catch {
+    // The parser's own message quotes the input, which would put part of the key in the CI log.
+    throw new Error('service account: the value is not valid JSON; paste the whole downloaded file.');
+  }
+  const missing = ['key_id', 'private_key', 'sub_account'].filter(name => !account?.[name]);
+  if (missing.length) throw new Error(`service account: the file has no ${missing.join(', ')}.`);
+  return account;
+}
+
+/** The bearer token Huawei documents for Service Accounts, valid for one hour. */
+export function serviceAccountToken({ key_id: kid, private_key: privateKey, sub_account: iss }, nowMs = Date.now()) {
+  const iat = Math.floor(nowMs / 1000);
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const claims = { aud: TOKEN_AUDIENCE, iss, iat, exp: iat + 3600 };
+  const unsigned = `${encode({ kid, typ: 'JWT', alg: 'PS256' })}.${encode(claims)}`;
+  let signature;
+  try {
+    signature = sign('sha256', Buffer.from(unsigned), {
+      key: privateKey,
+      padding: constants.RSA_PKCS1_PSS_PADDING,
+      saltLength: constants.RSA_PSS_SALTLEN_DIGEST
+    });
+  } catch {
+    throw new Error('service account: private_key could not be used to sign.');
+  }
+  return `${unsigned}.${signature.toString('base64url')}`;
+}
+
 export async function publishToAppGallery({
-  clientId,
-  clientSecret,
+  serviceAccount,
   appId,
   apk,
   fileName,
@@ -49,16 +84,7 @@ export async function publishToAppGallery({
   pollSeconds = 30,
   maxPolls = 12
 }) {
-  const token = await call(fetchFn, 'token', `${API}/oauth2/v1/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ grant_type: 'client_credentials', client_id: clientId, client_secret: clientSecret })
-  });
-  if (!token.access_token) {
-    const ret = readRet(token);
-    throw new Error(`token: ${ret?.code ?? 'no access_token'} ${ret?.msg ?? ''}`.trim());
-  }
-  const headers = { client_id: clientId, Authorization: `Bearer ${token.access_token}` };
+  const headers = { Authorization: `Bearer ${serviceAccountToken(parseServiceAccount(serviceAccount))}` };
   const api = (what, path, query, init = {}) =>
     call(fetchFn, what, `${API}/publish/v2/${path}?${new URLSearchParams(query)}`, {
       ...init,
