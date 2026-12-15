@@ -148,6 +148,45 @@ describe('LanguageService first-visit behaviour', () => {
     expect(fetchCountryCode).not.toHaveBeenCalled();
   });
 
+  describe('known crawlers (SEO audit S-01)', () => {
+    const GOOGLEBOT = 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
+    afterEach(() => history.replaceState(null, '', location.pathname));
+
+    it('gets Arabic instead of the US/English guess, without a lookup and without storing anything', async () => {
+      deviceLanguages = ['en-US'];
+      const fetchCountryCode = jasmine.createSpy('fetchCountryCode').and.resolveTo('US');
+      const service = TestBed.inject(LanguageService);
+
+      await resolveInitialLanguage(service, { fetchCountryCode } as unknown as GeoCountryService, GOOGLEBOT)();
+
+      expect(service.getCurrent()).toBe('ar');
+      expect(document.documentElement.lang).toBe('ar');
+      expect(document.documentElement.dir).toBe('rtl');
+      expect(fetchCountryCode).not.toHaveBeenCalled();
+      expect(localStorage.getItem('lang')).toBeNull();
+      expect(localStorage.getItem('lang_auto')).toBeNull();
+    });
+
+    it('still honours an explicit ?lang= link', async () => {
+      history.replaceState(null, '', `${location.pathname}?lang=de`);
+      const service = TestBed.inject(LanguageService);
+
+      await resolveInitialLanguage(service, geo('US'), GOOGLEBOT)();
+
+      expect(service.getCurrent()).toBe('de');
+    });
+
+    it('does not change anything for an ordinary browser', async () => {
+      deviceLanguages = ['en-US'];
+      const service = TestBed.inject(LanguageService);
+
+      await resolveInitialLanguage(service, geo('US'), 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36')();
+
+      expect(service.getCurrent()).toBe('en');
+    });
+  });
+
   describe('a shared link with ?lang= (QA Phase 16, D10)', () => {
     afterEach(() => history.replaceState(null, '', location.pathname));
 

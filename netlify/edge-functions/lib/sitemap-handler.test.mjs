@@ -161,26 +161,66 @@ test('one failing list does not remove the others from the sitemap', async () =>
   assert.match(xml, /<loc>https:\/\/hudhudnest\.com\/short-stay<\/loc>/);
 });
 
-test('degrades to static pages only when the backend is unreachable', async () => {
+test('answers 503 with Retry-After (not a static-only 200) when the backend is unreachable', async () => {
   const response = await withNetlifyEnvStub({ SITE_URL: 'https://hudhudnest.com' }, () =>
     withFetchStub(async () => {
       throw new Error('network down');
     }, () => handler())
   );
 
-  assert.equal(response.status, 200);
-  const xml = await response.text();
-  assert.match(xml, /<loc>https:\/\/hudhudnest\.com\/<\/loc>/);
-  assert.doesNotMatch(xml, /\/properties\/p/);
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('retry-after'), '300');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.doesNotMatch(await response.text(), /<urlset/);
 });
 
-test('degrades to static pages only when the backend returns a non-OK status', async () => {
+test('answers 503 when every list returns a non-OK status', async () => {
   const response = await withNetlifyEnvStub({ SITE_URL: 'https://hudhudnest.com' }, () =>
     withFetchStub(async () => new Response('', { status: 500 }), () => handler())
   );
 
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('retry-after'), '300');
+});
+
+test('a partly failing sitemap is valid, short-cached and says which lists are missing', async () => {
+  const response = await withNetlifyEnvStub(
+    { SITE_URL: 'https://hudhudnest.com', API_URL: 'https://api.example.test/api' },
+    () =>
+      withFetchStub(async url => {
+        if (url.includes('/short-stay/listings') || url.includes('/agencies')) {
+          return new Response('', { status: 503 });
+        }
+        return new Response(JSON.stringify({ items: [{ id: 'p1' }], totalCount: 1 }), { status: 200 });
+      }, () => handler())
+  );
+
   assert.equal(response.status, 200);
-  const xml = await response.text();
-  assert.match(xml, /<loc>https:\/\/hudhudnest\.com\/<\/loc>/);
-  assert.doesNotMatch(xml, /\/properties\/p/);
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=300');
+  assert.deepEqual(response.headers.get('x-sitemap-degraded').split(',').sort(), ['offices', 'short-stay']);
+  assert.match(await response.text(), /\/properties\/p1</);
+});
+
+test('a healthy sitemap is cached for an hour and not marked degraded', async () => {
+  const response = await withNetlifyEnvStub(
+    { SITE_URL: 'https://hudhudnest.com', API_URL: 'https://api.example.test/api' },
+    () => withFetchStub(async () => new Response(JSON.stringify({ items: [], totalCount: 0 }), { status: 200 }), () => handler())
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=3600');
+  assert.equal(response.headers.get('x-sitemap-degraded'), null);
+});
+
+test('every backend request carries an abort signal (timeout)', async () => {
+  const signals = [];
+  await withNetlifyEnvStub({ SITE_URL: 'https://hudhudnest.com' }, () =>
+    withFetchStub(async (url, init) => {
+      signals.push(init?.signal);
+      return new Response(JSON.stringify({ items: [], totalCount: 0 }), { status: 200 });
+    }, () => handler())
+  );
+
+  assert.equal(signals.length, 4);
+  assert.ok(signals.every(signal => signal instanceof AbortSignal));
 });

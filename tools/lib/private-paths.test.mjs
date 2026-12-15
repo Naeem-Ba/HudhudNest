@@ -85,3 +85,18 @@ test('old-domain redirects come before the SPA catch-all in public/_redirects', 
     assert.match(line, /https:\/\/hudhudnest\.com\/:splat\s+301!/);
   }
 });
+
+test('a non-Production headers file marks the whole site noindex; the Production one does not (S-17)', () => {
+  const prod = buildHeadersFile();
+  const nonProd = buildHeadersFile(PRIVATE_PATHS, { blockAll: true });
+  assert.ok(!/^\/\*\n {2}X-Robots-Tag/m.test(prod), 'Production must never carry a site-wide noindex');
+  assert.match(nonProd, /^\/\*\n {2}X-Robots-Tag: noindex, nofollow$/m);
+  // The private-path blocks are still there in both.
+  assert.ok(nonProd.includes('/my-listings\n  X-Robots-Tag: noindex, nofollow'));
+});
+
+test('the generator only opts a build into indexing when CONTEXT is exactly "production" (S-17)', () => {
+  const fs = readFileSync(new URL('../generate-robots.mjs', import.meta.url), 'utf8');
+  assert.match(fs, /const isProduction = context === 'production';/);
+  assert.match(fs, /blockAll: !isProduction/);
+});

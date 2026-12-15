@@ -82,6 +82,14 @@ function notBlankIfPresent(control: AbstractControl): ValidationErrors | null {
 /** The office's own schema.org block; removed when leaving the page so it never describes the next one. */
 const OFFICE_JSON_LD_ID = 'ld-office';
 
+/** Marker for "the request failed for a reason other than a confirmed 404" (see the catchError above). */
+const TRANSIENT_LOAD_FAILURE = Symbol('agency-load-failure');
+
+/** True only for an HTTP 404 answer; any other failure (5xx, timeout, offline) is not evidence the office is gone. */
+function isConfirmedNotFound(err: unknown): boolean {
+  return (err as { status?: number } | null)?.status === 404;
+}
+
 @Component({
   selector: 'app-agency-public-page',
   standalone: true,
@@ -816,11 +824,23 @@ export class AgencyPublicPage implements OnInit {
         // catchError داخل switchMap: 404 لمكتب لا يُنهي الاشتراك، فيعمل الانتقال
         // إلى slug آخر بعده.
         switchMap(params =>
-          this.agenciesApi.getBySlug(params.get('slug') ?? '').pipe(catchError(() => of(null)))
+          this.agenciesApi.getBySlug(params.get('slug') ?? '').pipe(
+            // SEO audit S-03: only a confirmed 404 means "this office does not exist" (noindex). A 500, a
+            // timeout or a network error says nothing about the office, so it must not de-index a real page.
+            catchError((err: unknown) => of(isConfirmedNotFound(err) ? null : TRANSIENT_LOAD_FAILURE))
+          )
         ),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(agency => {
+          if (agency === TRANSIENT_LOAD_FAILURE) {
+            // Same on-screen state as before, but no noindex: the office may well exist (S-03).
+            this.notFound.set(true);
+            this.loading.set(false);
+            this.pageMeta.clear();
+            return;
+          }
+
           if (!agency) {
             this.notFound.set(true);
             this.loading.set(false);
