@@ -46,8 +46,9 @@ const content = isProduction
   : BLOCK_ALL_ROBOTS_TXT;
 
 writeFileSync(outFile, content, 'utf8');
-// Same private-path list, as a static noindex header -- identical in every deploy context.
-writeFileSync(headersFile, buildHeadersFile(), 'utf8');
+// Same private-path list, as a static noindex header. Outside Production the whole site is noindex as well
+// (S-17): robots.txt Disallow alone does not stop a linked Staging/preview URL from being listed.
+writeFileSync(headersFile, buildHeadersFile(PRIVATE_PATHS, { blockAll: !isProduction }), 'utf8');
 
 console.log(
   `[generate-robots] wrote ${outFile} — CONTEXT="${context || '(unset, e.g. local build)'}" → ` +
