@@ -22,6 +22,7 @@
 // =============================================================
 
 import { escapeHtml, sanitizeText, resolveShareLanguage, buildSummary } from './social-crawler.mjs';
+import { addClientIdentityHeaders } from './auth-proxy.mjs';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -50,7 +51,8 @@ export function parseSnapshotRoute(pathname) {
   const [, section] = match;
   if (section === 'offices') {
     // Office slugs are free-form (possibly Arabic); keep them to a sane, markup-free shape.
-    return key && key.length <= 120 && !/[<>"'\\\s]/.test(key) ? { kind: 'office', key } : null;
+    // "." and ".." are path segments, not slugs: fetch() would fold them into a different API URL.
+    return key && key.length <= 120 && key !== '.' && key !== '..' && !/[<>"'\\\s%/]/.test(key) ? { kind: 'office', key } : null;
   }
   if (!GUID.test(key)) return null;
   return { kind: section === 'properties' ? 'property' : section === 'short-stay' ? 'short-stay' : 'investment', key };
@@ -66,6 +68,16 @@ export function snapshotApiUrl(apiBaseUrl, route) {
     case 'office': return `${apiBaseUrl}/agencies/${key}`;
     default: return null;
   }
+}
+
+/**
+ * Headers of the API call. The visitor's address travels with the shared secret the auth proxy already uses
+ * (X-HN-Client-IP / X-HN-Edge-Secret), so the API's per-IP rate limit counts each visitor on his own instead of
+ * putting every page view of the site into the one bucket of the edge node's address. Without a secret nothing
+ * extra is sent and the call is exactly what it was.
+ */
+export function snapshotRequestHeaders(clientIp, edgeSecret) {
+  return addClientIdentityHeaders(new Headers({ accept: 'application/json' }), clientIp, edgeSecret);
 }
 
 /** The kill switch: the snapshot is off unless SEO_SNAPSHOT is exactly "on" (dark launch, see social-crawler-meta.mjs). */

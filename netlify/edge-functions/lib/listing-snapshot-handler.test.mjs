@@ -19,7 +19,7 @@ const PROPERTY = {
   ownerId: 'OWNER-ID-LEAK', ownerName: 'OWNER-NAME-LEAK', latitude: 33.123456789, longitude: 36.987654321, street: 'STREET-LEAK'
 };
 
-async function run({ ua = CHROME, path = `/properties/${ID}`, env = { SEO_SNAPSHOT: 'on' }, api }) {
+async function run({ ua = CHROME, path = `/properties/${ID}`, env = { SEO_SNAPSHOT: 'on' }, ip, api }) {
   const calls = [];
   const originalFetch = globalThis.fetch;
   const originalNetlify = globalThis.Netlify;
@@ -30,6 +30,7 @@ async function run({ ua = CHROME, path = `/properties/${ID}`, env = { SEO_SNAPSH
   globalThis.Netlify = { env: { get: key => env[key] } };
   let nextCalls = 0;
   const context = {
+    ip,
     next: async () => {
       nextCalls++;
       return new Response(SHELL, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } });
@@ -150,4 +151,20 @@ test('a non-HTML or non-200 shell is passed through, never rewritten', async () 
 test('the function is registered for all four detail sections', () => {
   const source = readFileSync(new URL('../social-crawler-meta.mjs', import.meta.url), 'utf8');
   assert.match(source, /path: \['\/properties\/\*', '\/landing', '\/offices\/\*', '\/short-stay\/\*', '\/investments\/\*'\]/);
+});
+
+test('snapshot on: the API call carries the visitor address and the shared secret when both exist, and nothing extra otherwise', async () => {
+  const withSecret = await run({ ip: '203.0.113.9', env: { SEO_SNAPSHOT: 'on', EDGE_PROXY_SECRET: 's'.repeat(32) }, api: ok(PROPERTY) });
+  const headers = new Headers(withSecret.calls[0].init.headers);
+  assert.equal(headers.get('x-hn-client-ip'), '203.0.113.9');
+  assert.equal(headers.get('x-hn-edge-secret'), 's'.repeat(32));
+  assert.equal(headers.get('accept'), 'application/json');
+  // Never part of what the visitor gets back.
+  assert.ok(!withSecret.body.includes('203.0.113.9'));
+  assert.ok(!withSecret.body.includes('s'.repeat(32)));
+
+  const without = await run({ ip: '203.0.113.9', api: ok(PROPERTY) });
+  const plain = new Headers(without.calls[0].init.headers);
+  assert.equal(plain.get('x-hn-client-ip'), null);
+  assert.equal(plain.get('x-hn-edge-secret'), null);
 });

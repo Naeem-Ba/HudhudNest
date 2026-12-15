@@ -8,6 +8,7 @@ import {
   snapshotApiUrl,
   buildSnapshot,
   injectSnapshot,
+  snapshotRequestHeaders,
   MAX_IMAGES
 } from './listing-snapshot.mjs';
 
@@ -50,7 +51,7 @@ test('parseSnapshotRoute accepts the four public detail routes and nothing else'
   assert.deepEqual(parseSnapshotRoute('/offices/al-amin'), { kind: 'office', key: 'al-amin' });
   assert.deepEqual(parseSnapshotRoute('/offices/%D9%85%D9%83%D8%AA%D8%A8'), { kind: 'office', key: 'مكتب' });
   for (const p of ['/', '/properties', '/properties/not-a-guid', '/properties/edit/' + ID, `/properties/${ID}/x`, '/short-stay/bookings',
-    '/short-stay/manage', '/short-stay/manage/new', '/investments/watchlist', '/offices', '/offices/a/b', '/offices/%E0%A4%A', '/admin/x', '/offices/a<b']) {
+    '/short-stay/manage', '/short-stay/manage/new', '/investments/watchlist', '/offices', '/offices/a/b', '/offices/%E0%A4%A', '/admin/x', '/offices/a<b', '/offices/..', '/offices/%2e%2e', '/offices/.', '/offices/a%2Fb']) {
     assert.equal(parseSnapshotRoute(p), null, p);
   }
 });
@@ -157,4 +158,18 @@ test('the injection keeps the rest of the shell intact', () => {
   assert.ok(html.includes('"@type": "Organization"') || html.includes('Organization'));
   assert.equal((html.match(/<app-root>/g) ?? []).length, 1);
   assert.equal((html.match(/<title>/g) ?? []).length, 1);
+});
+
+test('snapshotRequestHeaders sends the visitor address only together with the shared secret', () => {
+  const both = snapshotRequestHeaders('203.0.113.9', 'x'.repeat(32));
+  assert.equal(both.get('accept'), 'application/json');
+  assert.equal(both.get('x-hn-client-ip'), '203.0.113.9');
+  assert.equal(both.get('x-hn-edge-secret'), 'x'.repeat(32));
+
+  for (const [ip, secret] of [['203.0.113.9', undefined], ['203.0.113.9', ''], [undefined, 'x'.repeat(32)], ['', 'x'.repeat(32)]]) {
+    const h = snapshotRequestHeaders(ip, secret);
+    assert.equal(h.get('x-hn-client-ip'), null);
+    assert.equal(h.get('x-hn-edge-secret'), null);
+    assert.equal(h.get('accept'), 'application/json');
+  }
 });

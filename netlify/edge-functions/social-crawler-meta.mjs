@@ -63,7 +63,8 @@ import {
   parseSnapshotRoute,
   snapshotApiUrl,
   buildSnapshot,
-  injectSnapshot
+  injectSnapshot,
+  snapshotRequestHeaders
 } from './lib/listing-snapshot.mjs';
 
 const DEFAULT_API_BASE_URL = 'https://api.hudhudnest.com/api';
@@ -220,7 +221,7 @@ async function respondWithSnapshot(request, route, context) {
   let response;
   try {
     response = await fetch(snapshotApiUrl(apiBaseUrl, route), {
-      headers: { accept: 'application/json' },
+      headers: snapshotRequestHeaders(context.ip, Netlify.env.get('EDGE_PROXY_SECRET')),
       signal: AbortSignal.timeout(SNAPSHOT_TIMEOUT_MS)
     });
   } catch {
