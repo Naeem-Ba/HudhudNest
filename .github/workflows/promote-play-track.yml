@@ -1,0 +1,68 @@
+name: Promote Google Play release
+
+# Moves the release that is on the source track (default Internal testing) to the target track (default
+# Closed testing "alpha") and commits the edit, which sends it to Google for review. It uses the same
+# service account secret as the upload step. Run it with dry_run first: the edit is validated but not committed.
+#
+# Run it: Actions -> Promote Google Play release -> Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode to promote (empty = the newest completed release on the source track)"
+        required: false
+        default: ""
+      from_track:
+        description: "Source track"
+        required: false
+        default: "internal"
+      to_track:
+        description: "Target track (alpha = Closed testing)"
+        required: false
+        default: "alpha"
+      notes_en:
+        description: "Release notes in English (max 500 characters)"
+        required: false
+        default: ""
+      notes_ar:
+        description: "Release notes in Arabic (max 500 characters)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Validate only; do not commit the edit"
+        type: boolean
+        required: false
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: promote-play-track
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.from_track }} to ${{ inputs.to_track }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Promote the release
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: com.hudhudnest.app
+          FROM_TRACK: ${{ inputs.from_track }}
+          TO_TRACK: ${{ inputs.to_track }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          RELEASE_NOTES_EN: ${{ inputs.notes_en }}
+          RELEASE_NOTES_AR: ${{ inputs.notes_ar }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node tools/promote-play-track.mjs
