@@ -58,6 +58,14 @@ import {
   buildOfficeMetaHtml,
   buildOfficeNotFoundHtml
 } from './lib/social-crawler.mjs';
+import {
+  isSnapshotEnabled,
+  parseSnapshotRoute,
+  snapshotApiUrl,
+  buildSnapshot,
+  injectSnapshot,
+  snapshotRequestHeaders
+} from './lib/listing-snapshot.mjs';
 
 const DEFAULT_API_BASE_URL = 'https://api.hudhudnest.com/api';
 const FALLBACK_IMAGE_PATH = '/images/og-default.png';
@@ -70,6 +78,10 @@ const SEARCH_ENGINE_STATUS_CHECK_TIMEOUT_MS = 3000;
  *  rich preview is the whole point of this request, but bounded: a backend that is waking up (Render) or down must
  *  end in the generic preview, not in an unfurler giving up with no card at all (share-links audit L-03). */
 const SOCIAL_PREVIEW_TIMEOUT_MS = 8000;
+
+/** The snapshot sits in the path of every page view of a listing or office, so it waits far less than a crawler preview:
+ *  a slow or waking backend must cost a visitor at most this much before the normal SPA is served unchanged. */
+const SNAPSHOT_TIMEOUT_MS = 2000;
 
 /**
  * Search engines (Googlebot, Bingbot...) get the normal SPA body -- see social-crawler.mjs for why
@@ -187,10 +199,85 @@ async function respondForOfficeCrawler(request, slug, officeUrl, context) {
   }
 }
 
+/**
+ * SEO audit S-04 -- the edge snapshot. For /properties/:id, /offices/:slug, /short-stay/:id and /investments/:id the
+ * SPA shell gets this record's real title, description, canonical, photos, breadcrumb and JSON-LD before Angular boots.
+ *
+ * Same answer for EVERYONE: this function is reached for crawlers and visitors alike and never looks at the
+ * User-Agent, so there is no separate document for bots (no cloaking). Everything else is fail-open: a timeout, a
+ * 5xx, a 429 or an unexpected shell all serve the unmodified SPA. Only a definitive API 404 changes the status
+ * (a real 404 with the SPA body, so the app still renders its own "not found" page).
+ *
+ * Off unless SEO_SNAPSHOT=on (dark launch): the runtime glue below could not be run on Netlify from the build sandbox.
+ */
+async function respondWithSnapshot(request, route, context) {
+  const apiBaseUrl = (Netlify.env.get('API_URL') || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+  const url = new URL(request.url);
+  const canonicalOrigin = resolveCanonicalOrigin(request.url);
+  const lang = resolveShareLanguage(url.searchParams.get('lang'));
+  const section = route.kind === 'property' ? 'properties' : route.kind === 'office' ? 'offices' : route.kind === 'short-stay' ? 'short-stay' : 'investments';
+  const canonicalUrl = `${canonicalOrigin}/${section}/${encodeURIComponent(route.key)}`;
+
+  let response;
+  try {
+    response = await fetch(snapshotApiUrl(apiBaseUrl, route), {
+      headers: snapshotRequestHeaders(context.ip, Netlify.env.get('EDGE_PROXY_SECRET')),
+      signal: AbortSignal.timeout(SNAPSHOT_TIMEOUT_MS)
+    });
+  } catch {
+    return context.next();
+  }
+
+  if (response.status === 404) {
+    const spa = await context.next();
+    return new Response(spa.body, { status: 404, headers: spa.headers });
+  }
+  if (!response.ok) {
+    return context.next();
+  }
+
+  let snapshot;
+  try {
+    snapshot = buildSnapshot(route.kind, await response.json(), { canonicalUrl, canonicalOrigin, lang });
+  } catch {
+    return context.next();
+  }
+  if (!snapshot) {
+    return context.next();
+  }
+
+  const spa = await context.next();
+  const contentType = spa.headers.get('content-type') ?? '';
+  if (spa.status !== 200 || !contentType.includes('text/html')) {
+    return spa;
+  }
+
+  const html = injectSnapshot(await spa.text(), snapshot);
+  if (!html) {
+    return new Response(spa.body, { status: spa.status, headers: spa.headers });
+  }
+
+  const headers = new Headers(spa.headers);
+  headers.delete('content-length');
+  headers.set('x-seo-snapshot', route.kind);
+  return new Response(html, { status: 200, headers });
+}
+
 export default async (request, context) => {
   const userAgent = request.headers.get('user-agent') ?? '';
   const isSocialCrawler = isSocialCrawlerUserAgent(userAgent);
   const isSearchEngine = !isSocialCrawler && isSearchEngineCrawlerUserAgent(userAgent);
+
+  const url = new URL(request.url);
+
+  // The edge snapshot (S-04) answers everyone the same way -- visitors, search engines and unrecognized bots -- and
+  // only social unfurlers keep their own preview document below. Off unless SEO_SNAPSHOT=on.
+  if (!isSocialCrawler && typeof Netlify !== 'undefined' && isSnapshotEnabled(Netlify.env.get('SEO_SNAPSHOT'))) {
+    const route = parseSnapshotRoute(url.pathname);
+    if (route) {
+      return respondWithSnapshot(request, route, context);
+    }
+  }
 
   // Neither a social unfurler nor a search engine — every real visitor and any bot we don't
   // specifically recognize gets the normal Angular app, completely untouched (and without an
@@ -198,8 +285,6 @@ export default async (request, context) => {
   if (!isSocialCrawler && !isSearchEngine) {
     return context.next();
   }
-
-  const url = new URL(request.url);
 
   // /landing: a social crawler gets the live marketing offer's name/description as its preview.
   // Anything short of a clean 200 with a usable offer (no offer = 204, backend down, timeout)
@@ -280,5 +365,5 @@ export default async (request, context) => {
 };
 
 export const config = {
-  path: ['/properties/*', '/landing', '/offices/*']
+  path: ['/properties/*', '/landing', '/offices/*', '/short-stay/*', '/investments/*']
 };
