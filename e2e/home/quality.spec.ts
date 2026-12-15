@@ -221,7 +221,7 @@ test('combo box (city field): Tab in and out, arrows, Enter, Escape, focus never
   await expect(field).toHaveValue('Damascus');
   expect(await state()).toMatchObject({ expanded: 'false', controls: null });
   expect(await focused()).toBe('heroSearchCity');
-  expect(new URL(page.url()).pathname).toBe('/home');
+  expect(new URL(page.url()).pathname).toBe('/');
 
   // Escape closes without choosing.
   await page.keyboard.press('ArrowDown');

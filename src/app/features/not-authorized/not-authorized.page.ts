@@ -26,7 +26,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <p>{{ 'NOT_AUTHORIZED.MESSAGE' | translate }}</p>
 
         <div class="not-authorized__actions">
-          <a class="btn btn--primary" routerLink="/home">
+          <a class="btn btn--primary" routerLink="/">
             {{ 'NOT_AUTHORIZED.BACK_HOME' | translate }}
           </a>
           <a class="btn btn--outline" routerLink="/auth/login">
