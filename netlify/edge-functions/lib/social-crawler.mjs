@@ -381,7 +381,9 @@ function resolveAvailability(status) {
 function collectImageUrls(property) {
   const candidates = [
     property.mainImageUrl,
-    ...(Array.isArray(property.images) ? property.images.map(img => img && img.url) : [])
+    ...(Array.isArray(property.images) ? property.images.map(img => img && img.url) : []),
+    // The API's PropertyDto lists its photos as `imageUrls` (plain strings); `images` is kept for older payloads.
+    ...(Array.isArray(property.imageUrls) ? property.imageUrls : [])
   ];
   const seen = new Set();
   const urls = [];
@@ -419,11 +421,12 @@ export function buildListingJsonLd(property, canonicalUrl) {
         }
       : null;
 
-  const hasAddressData = Boolean(property.street || property.city || property.countryCode);
+  // SEO audit S-10 (2026-12-15): no streetAddress. The API blanks the street for a listing whose exact spot is hidden,
+  // but this document must stay safe whatever the API version behind it does: city and country are enough.
+  const hasAddressData = Boolean(property.city || property.countryCode);
   const address = hasAddressData
     ? {
         '@type': 'PostalAddress',
-        ...(property.street ? { streetAddress: sanitizeText(property.street) } : {}),
         ...(property.city ? { addressLocality: sanitizeText(property.city) } : {}),
         ...(property.countryCode ? { addressCountry: property.countryCode } : {})
       }
