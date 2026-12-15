@@ -48,7 +48,7 @@ http://www.realestateworld.world/*   https://hudhudnest.com/:splat   301!
 # (tools/generate-download-page.mjs) from downloads/android-release.json: an approved release redirects to its one
 # validated address; with none it returns to /download. Do not edit it by hand.
 # BEGIN generated:download-android (tools/generate-download-page.mjs; edit downloads/android-release.json instead)
-/download/android   https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.4.4/HudhudNest-1.4.4.apk   302!
+/download/android   https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.4.5/HudhudNest-1.4.5.apk   302!
 # END generated:download-android
 
 # Version history for people who download the APK directly (linked from /download).
