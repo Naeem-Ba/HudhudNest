@@ -17,19 +17,20 @@ import { HomePromoSlide, HomePropertySlide, HomeSlide } from '../../core/models/
 import { UrlService } from '../../core/services/url.service';
 import { formatListingPrice } from '../utils/listing-price';
 import { ImageFallbackDirective } from '../directives/image-fallback.directive';
+import { ListingTitlePipe } from '../pipes/listing-title.pipe';
 import { HomeCardLabelMap, HomeCardLabelsService, formatLabel } from './home-card-labels.service';
 
 @Component({
   selector: 'app-home-slide-card',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, ImageFallbackDirective],
+  imports: [RouterLink, NgTemplateOutlet, ImageFallbackDirective, ListingTitlePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.dir]': 'direction()', '[attr.lang]': 'language()' },
   template: `
     @if (slide(); as s) {
       @if (s.kind === 'property' && s.property; as p) {
         <a class="hs-card hs-card--property" data-testid="home-slide" data-kind="property"
-           [routerLink]="['/properties', p.id]" [attr.aria-label]="p.title" (click)="activated.emit(s)">
+           [routerLink]="['/properties', p.id]" [attr.aria-label]="p.title | listingTitle: 'property' : p.id" (click)="activated.emit(s)">
           <span class="hs-card__media">
             <img [src]="propertyImage(p)" [alt]="''" loading="eager" decoding="async" appImageFallback="/images/no-image.svg" />
           </span>
@@ -39,7 +40,9 @@ import { HomeCardLabelMap, HomeCardLabelsService, formatLabel } from './home-car
               @if (p.isFeatured) { <span class="hs-badge hs-badge--featured">{{ text('FEATURED') }}</span> }
             </span>
             <span class="hs-card__reason">{{ text('REASON.' + s.reason) }}</span>
-            <strong class="hs-card__title">{{ p.title }}</strong>
+            <!-- The same translated title as every other listing list (home, search): stored translation at once, else the
+                 original while one batched request asks the API; the original stays one tap away in the lists' bar. -->
+            <strong class="hs-card__title">{{ p.title | listingTitle: 'property' : p.id }}</strong>
             <span class="hs-card__meta">
               @if (p.rooms) { <span>{{ text('ROOMS', { n: p.rooms }) }}</span> }
               @if (p.area) { <span>{{ text('AREA', { n: p.area }) }}</span> }

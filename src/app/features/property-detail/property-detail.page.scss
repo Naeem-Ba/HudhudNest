@@ -98,10 +98,23 @@
   /* One group, one size, one gap: both buttons are the same 44px circle (a real touch target). */
   &__quick {
     display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    /* May shrink to the card and wrap; it used to be flex:none and pushed the page wider than the
+       screen when the view counter, a long date ("Veröffentlicht am …") and three buttons did not fit. */
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  &__icons {
+    display: inline-flex;
     align-items: center;
     gap: .5rem;
     flex: none;
-    margin-inline-start: auto;
   }
 
   &__title {

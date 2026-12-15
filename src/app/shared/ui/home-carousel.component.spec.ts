@@ -1,3 +1,4 @@
+import { ListingTitleTranslationService } from '../../core/api/listing-title-translation.service';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader } from '@ngx-translate/core';
@@ -38,6 +39,7 @@ describe('HomeCarouselComponent', () => {
       imports: [HomeCarouselComponent],
       providers: [
         provideRouter([]),
+        { provide: ListingTitleTranslationService, useValue: { display: (_k: string, _id: string, title: string) => title } },
         { provide: TranslateLoader, useValue: { getTranslation: () => of(LABELS) } },
       ]
     });

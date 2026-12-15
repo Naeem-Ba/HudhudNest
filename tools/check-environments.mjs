@@ -77,6 +77,13 @@ if (PRODUCTION_API_HOSTS.test(stagingCode)) {
   fail('environment.staging.ts must not reference a Production API host (no silent Production fallback).');
 }
 
+// Apple Sign-In: Staging has no default callback. A production web origin written into the Staging file (the
+// old `|| 'https://hudhudnest.com/auth/apple/callback'` fallback) would send a Staging login to Production.
+// `//` anchors the match, so `https://staging-api.hudhudnest.com` is not a hit.
+if (/\/\/(?:www\.)?hudhudnest\.com(?![\w.-])/i.test(stagingCode)) {
+  fail('environment.staging.ts must not reference a Production web origin (no silent Production Apple callback).');
+}
+
 if (!/environmentName\s*:\s*'staging'/.test(stagingCode)) {
   fail("environment.staging.ts must declare environmentName: 'staging'.");
 }

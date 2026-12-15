@@ -14,12 +14,14 @@
 ```
 PR ← Frontend CI (تدقيق، اختبارات، بناء) ← دمج إلى main
   ← sync-staging ينقل staging إلى الـ commit الناجح ← Netlify يبني Staging (مجاني)
-  ← npm run check:live -- https://staging--hudhudnest.netlify.app --expect staging --commit <sha>
+  ← npm run check:live -- https://staging--hudhudnest.netlify.app --expect staging --commit <sha> [--api <API_URL كما هو مسجّل في build-info>]
   ← Actions ← "Promote to production" (يرفض إن لم يكن Staging على الـ commit نفسه)
   ← Netlify يبني الإنتاج من release (15 رصيدًا) ← Publish deploy يدويًا
   ← npm run check:live -- https://hudhudnest.com --commit <sha>
 ```
 
+- `--api` اختياري (لا يكسر أي استخدام قائم): عند تمريره يجب أن يطابق `apiUrl` في `build-info.json` تماماً (المخطط والمضيف والمنفذ والمسار؛ يُتجاهل فقط حجم الأحرف في المخطط/المضيف والشرطة الأخيرة). بدونه يرفض الفحص عنواني الإنتاج المعروفين فقط ولا يثبت أي API يستخدمه Staging.
+- بناء Staging يتوقف (`tools/check-staging-apple.mjs`) إن وُجد `APPLE_CLIENT_ID` بلا `APPLE_REDIRECT_URI` صالح على نطاق Staging نفسه؛ بلا `APPLE_CLIENT_ID` يُعطَّل Apple في Staging. لا يوجد رجوع إلى نطاق الإنتاج.
 - "Promote to production" يتحقق من نجاح Frontend CI على الـ commit، ومن أنه على main، ولا يرجع للخلف ولا يفرض الدفع،
   ومن أن Staging الحي مبني من الـ commit نفسه. الخيار `skip_staging_check` للطوارئ فقط (Netlify Staging معطل).
 - `live-environment-check` يعمل كل 3 ساعات ويفشل إن كان الموقع الحي بناء Staging أو معاينة أو بلا علامة بناء.
