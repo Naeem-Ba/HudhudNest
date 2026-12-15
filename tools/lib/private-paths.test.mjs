@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -65,7 +66,15 @@ test('headerPatternsFor: prefix paths need the exact path and the subtree, slash
 });
 
 test('public/_headers matches what the generator writes from PRIVATE_PATHS', () => {
-  assert.equal(read('public/_headers').replace(/\r\n/g, '\n'), buildHeadersFile());
+  // `npm ci` runs the generator (postinstall) with no CONTEXT, i.e. as a non-Production build, so in CI the working copy
+  // is the block-all form; the committed file is the Production form. Either must equal its own generator output.
+  const actual = read('public/_headers').replace(/\r\n/g, '\n');
+  assert.equal(actual, buildHeadersFile(PRIVATE_PATHS, { blockAll: actual.includes('NON-PRODUCTION build') }));
+});
+
+test('the COMMITTED public/_headers is the Production form (no site-wide noindex)', () => {
+  const committed = execFileSync('git', ['show', 'HEAD:public/_headers'], { cwd: join(dirname(fileURLToPath(import.meta.url)), '..', '..'), encoding: 'utf8' });
+  assert.equal(committed.replace(/\r\n/g, '\n'), buildHeadersFile());
 });
 
 test('old-domain redirects come before the SPA catch-all in public/_redirects', () => {
