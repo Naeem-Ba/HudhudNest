@@ -219,6 +219,26 @@ describe('AgencyPublicPage', () => {
       expect(meta.markNotFound).toHaveBeenCalled();
       expect(document.getElementById('ld-office')).toBeNull();
     });
+
+    for (const [name, error] of [
+      ['a 500', { status: 500 }],
+      ['a 503', { status: 503 }],
+      ['a timeout / network failure (status 0)', { status: 0 }],
+      ['an error without a status', new Error('boom')]
+    ] as const) {
+      it(`${name} never marks the office noindex (SEO audit S-03)`, () => {
+        agencies.getBySlug.and.returnValue(throwError(() => error));
+        const page = create();
+        const meta = TestBed.inject(PageMetaService) as jasmine.SpyObj<PageMetaService>;
+
+        page.ngOnInit();
+        TestBed.tick();
+
+        expect(meta.markNotFound).not.toHaveBeenCalled();
+        expect(meta.clear).toHaveBeenCalled();
+        expect(page.loading()).toBeFalse();
+      });
+    }
   });
 
   describe('closed-deal tabs (P7-D08)', () => {

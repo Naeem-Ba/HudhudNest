@@ -53,17 +53,21 @@ export function buildStaticUrlEntries(siteUrl) {
     { loc: `${siteUrl}/properties`, changefreq: 'hourly', priority: '0.8' },
     // QA phase 20 (P20-D02): the other public sections. Each one sets its own title, description and
     // canonical (PageMetaService). Not listed on purpose: private routes (tools/lib/private-paths.mjs),
-    // /users/* (kept out of the index), /landing (a campaign page that changes with the live offer)
+    // /users/* (kept out of the index), /landing (a campaign page that changes with the live offer; revisit when the
+    // offer is stable -- SEO audit 2026-12-15 evaluated it and left it out on purpose), /map (an interactive viewer
+    // whose content is the same listings already listed below -- removed 2026-12-15, S-08)
     // Office profiles /offices/:slug are listed one by one below (buildOfficeUrlEntries).
     { loc: `${siteUrl}/short-stay`, changefreq: 'daily', priority: '0.7' },
     { loc: `${siteUrl}/investments`, changefreq: 'daily', priority: '0.7' },
     { loc: `${siteUrl}/services`, changefreq: 'weekly', priority: '0.6' },
     { loc: `${siteUrl}/offices`, changefreq: 'daily', priority: '0.6' },
-    { loc: `${siteUrl}/map`, changefreq: 'daily', priority: '0.5' },
     { loc: `${siteUrl}/price-estimate`, changefreq: 'weekly', priority: '0.5' },
     { loc: `${siteUrl}/valuation`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${siteUrl}/expats`, changefreq: 'monthly', priority: '0.5' },
     { loc: `${siteUrl}/pricing`, changefreq: 'monthly', priority: '0.5' },
+    // SEO audit 2026-12-15 (S-08): two public marketing pages, each with its own title, description and canonical.
+    { loc: `${siteUrl}/ueber-uns`, changefreq: 'monthly', priority: '0.4' },
+    { loc: `${siteUrl}/fuer-anbieter`, changefreq: 'monthly', priority: '0.4' },
     { loc: `${siteUrl}/kontakt`, changefreq: 'monthly', priority: '0.3' },
     { loc: `${siteUrl}/privacy-policy`, changefreq: 'yearly', priority: '0.2' },
     { loc: `${siteUrl}/terms-of-service`, changefreq: 'yearly', priority: '0.2' },
@@ -74,11 +78,12 @@ export function buildStaticUrlEntries(siteUrl) {
 }
 
 /** One <url> entry per published property. `properties` items are the raw API DTOs
- *  (camelCase JSON from PropertyDto) -- only `id` and `updatedAt`/`publishedAt` are read. */
+ *  (camelCase JSON from PropertyDto) -- only `id` and `updatedAt` are read. <lastmod> is the real modification date
+ *  or nothing: a publish or creation date is not "last modified" and is never substituted (SEO audit S-08). */
 export function buildPropertyUrlEntries(siteUrl, properties) {
   return properties.map(property => ({
     loc: `${siteUrl}/properties/${encodeURIComponent(property.id)}`,
-    lastmod: toLastmod(property.updatedAt ?? property.publishedAt),
+    lastmod: toLastmod(property.updatedAt),
     changefreq: 'daily',
     priority: '0.6'
   }));
@@ -92,7 +97,7 @@ export function buildShortStayUrlEntries(siteUrl, listings) {
     .filter(listing => listing && listing.id && listing.isPublished !== false && listing.isTakenDown !== true)
     .map(listing => ({
       loc: `${siteUrl}/short-stay/${encodeURIComponent(listing.id)}`,
-      lastmod: toLastmod(listing.updatedAt ?? listing.publishedAt),
+      lastmod: toLastmod(listing.updatedAt),
       changefreq: 'daily',
       priority: '0.6'
     }));
@@ -104,7 +109,7 @@ export function buildInvestmentUrlEntries(siteUrl, projects) {
     .filter(project => project && project.id)
     .map(project => ({
       loc: `${siteUrl}/investments/${encodeURIComponent(project.id)}`,
-      lastmod: toLastmod(project.updatedAt ?? project.publishedAt),
+      lastmod: toLastmod(project.updatedAt),
       changefreq: 'weekly',
       priority: '0.6'
     }));
@@ -173,16 +178,18 @@ export function buildEmptySitemapXml() {
  * protocol's own per-file URL limit) so a backend bug returning `hasNext: true` forever can
  * never turn this into an infinite loop or an unbounded-memory response.
  */
-export async function fetchAllPublishedProperties(fetchPage, { pageSize = 100, maxPages = 500 } = {}) {
+export async function fetchAllPublishedProperties(fetchPage, { pageSize = 100, maxPages = 500, onError } = {}) {
   const properties = [];
 
   for (let page = 1; page <= maxPages; page++) {
     let pageResult;
     try {
       pageResult = await fetchPage(page, pageSize);
-    } catch {
+    } catch (error) {
       // Partial result beats none: whatever was gathered so far is still a valid, useful
       // sitemap -- see ../sitemap.mjs's catch block for the same reasoning at the top level.
+      // The caller is told, so it can mark the answer as degraded instead of caching it like a healthy one.
+      if (typeof onError === 'function') onError(error, page);
       break;
     }
 

@@ -22,6 +22,7 @@ import { CsrfTokenService } from './core/services/csrf-token.service';
 import { GeoCountryService } from './core/services/geo-country.service';
 import { LanguageService } from './core/services/language.service';
 import { resolveFirstVisitLanguage, toSupportedLanguage } from './core/i18n/first-visit-language';
+import { isKnownCrawlerUserAgent } from './core/i18n/crawler-user-agents';
 import { browserStaleChunkReloadDeps, isChunkLoadError, reloadForStaleChunk } from './core/services/stale-chunk-reload';
 import { TokenStorageService } from './core/services/token-storage.service';
 import { NextPagePreloading } from './core/services/next-page-preloading';
@@ -59,7 +60,8 @@ export function httpLoaderFactory(http: HttpClient): TranslateHttpLoader {
  */
 export function resolveInitialLanguage(
   languageService: LanguageService,
-  geoCountry: GeoCountryService
+  geoCountry: GeoCountryService,
+  userAgent: string | null = typeof navigator === 'undefined' ? null : navigator.userAgent
 ): () => Promise<void> {
   return async () => {
     // A shared link carries the language of the person who shared it (?lang=de): it decides what a
@@ -73,6 +75,15 @@ export function resolveInitialLanguage(
     }
 
     if (languageService.hasStoredPreference()) {
+      return;
+    }
+
+    // SEO audit 2026-12-15 (S-01): a known crawler has no language signal of its own -- Googlebot comes from
+    // the US with an English device language, so every URL used to be indexed in English. With no ?lang and no
+    // stored choice it gets the site's own default language (Arabic, the same default a visitor with an
+    // unknown country gets). Nothing is stored, and a real visitor never reaches this branch.
+    if (isKnownCrawlerUserAgent(userAgent)) {
+      languageService.use('ar', 'ephemeral');
       return;
     }
 

@@ -43,12 +43,15 @@ test('toLastmod returns null for missing or unparseable input', () => {
 test('buildStaticUrlEntries lists every public page, once, and no private route', () => {
   const entries = buildStaticUrlEntries('https://hudhudnest.com');
   const locs = entries.map(e => e.loc);
-  for (const path of ['/', '/properties', '/short-stay', '/investments', '/services', '/offices', '/map', '/price-estimate',
-    '/valuation', '/expats', '/pricing', '/kontakt', '/privacy-policy', '/terms-of-service', '/impressum', '/download']) {
+  for (const path of ['/', '/properties', '/short-stay', '/investments', '/services', '/offices', '/price-estimate',
+    '/valuation', '/expats', '/pricing', '/ueber-uns', '/fuer-anbieter', '/kontakt', '/privacy-policy', '/terms-of-service', '/impressum', '/download']) {
     assert.ok(locs.includes(`https://hudhudnest.com${path}`), `missing ${path}`);
   }
   assert.equal(new Set(locs).size, locs.length, 'duplicate static entries');
   assert.ok(!locs.some(l => /\/(admin|dashboard|login|my-|account|messages)/.test(l)), 'private route leaked');
+  // S-08: /map is an interactive viewer of listings already listed; /landing is a campaign page.
+  assert.ok(!locs.includes('https://hudhudnest.com/map'));
+  assert.ok(!locs.includes('https://hudhudnest.com/landing'));
 });
 
 test('buildShortStayUrlEntries skips hidden, unpublished and id-less listings', () => {
@@ -81,7 +84,7 @@ test('buildSitemapXml never exceeds the 50000-URL protocol cap', () => {
   assert.equal((xml.match(/<url>/g) || []).length, MAX_SITEMAP_URLS);
 });
 
-test('buildPropertyUrlEntries builds one /properties/:id entry per property, falling back to publishedAt', () => {
+test('buildPropertyUrlEntries builds one /properties/:id entry per property; lastmod only from a real updatedAt', () => {
   const entries = buildPropertyUrlEntries('https://hudhudnest.com', [
     { id: 'p1', updatedAt: '2026-01-02T00:00:00Z' },
     { id: 'p2', publishedAt: '2026-03-04T00:00:00Z' },
@@ -91,7 +94,8 @@ test('buildPropertyUrlEntries builds one /properties/:id entry per property, fal
   assert.equal(entries[0].loc, 'https://hudhudnest.com/properties/p1');
   assert.equal(entries[0].lastmod, '2026-01-02');
   assert.equal(entries[1].loc, 'https://hudhudnest.com/properties/p2');
-  assert.equal(entries[1].lastmod, '2026-03-04');
+  // A publish date is not a modification date: no lastmod rather than a made-up one (S-08).
+  assert.equal(entries[1].lastmod, null);
   // A GUID never needs escaping in practice, but the id is still passed through encodeURIComponent.
   assert.equal(entries[2].loc, 'https://hudhudnest.com/properties/p%203');
   assert.equal(entries[2].lastmod, null);
