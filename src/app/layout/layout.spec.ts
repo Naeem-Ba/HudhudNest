@@ -97,6 +97,6 @@ describe('route table: only the home opts out of the gutter', () => {
     const { routes } = await import('../app.routes');
     const walk = (rs: typeof routes): typeof routes => rs.flatMap(r => [r, ...(r.children ? walk(r.children) : [])]);
     const withFlag = walk(routes).filter(r => r.data?.['layoutWidth'] === LAYOUT_WIDTH_FULL).map(r => r.path);
-    expect(withFlag).toEqual(['home']);
+    expect(withFlag).toEqual(['']);
   });
 });

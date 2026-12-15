@@ -12,7 +12,6 @@ export const routes: Routes = [
     path: '',
     component: LayoutComponent,
     children: [
-      { path: '', redirectTo: 'home', pathMatch: 'full' },
       {
         // Session audit (2026-10): HomeComponent was the one route in this entire file still
         // eagerly imported (a direct `component:` reference at the top of the file) instead of
@@ -20,13 +19,19 @@ export const routes: Routes = [
         // app ('/' redirects straight to it), which meant it paid for itself in the INITIAL
         // bundle rather than its own lazy chunk. That's most of why the initial bundle exceeded
         // angular.json's 600kB budget warning.
-        path: 'home',
+        // SEO (2026-12): '/' is the home page itself. It used to redirect (client side) to '/home', while the
+        // server redirects '/home' back to '/' (public/_redirects): a reload on '/home' bounced between the two.
+        path: '',
+        pathMatch: 'full',
         loadComponent: () =>
           import('./features/home/home.component')
             .then(m => m.HomeComponent),
         // The home page draws full-width bands inside its own containers (see LayoutComponent).
         data: { layoutWidth: 'full' }
       },
+      // The old URL keeps working for saved links, the installed apps and in-app navigation; the query string
+      // and fragment are kept by the router.
+      { path: 'home', redirectTo: '', pathMatch: 'full' },
 
       // /wohnungen duplicated /properties (same component, two URLs for identical content --
       // a duplicate-content SEO problem). /properties is canonical (it's what
@@ -40,7 +45,7 @@ export const routes: Routes = [
           import('./features/properties/property-list/property-list.page')
             .then(m => m.PropertyListPage),
         // Fetched while the home page is open (NextPagePreloading).
-        data: { prefetchFrom: ['/home'] }
+        data: { prefetchFrom: ['/', '/home'] }
       },
       {
         path: 'properties/:id',

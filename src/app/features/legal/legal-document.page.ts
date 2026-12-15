@@ -87,7 +87,7 @@ import { numberLocaleFor } from '../../core/i18n/supported-preferences';
           </ul>
         </nav>
 
-        <a class="legal__back" routerLink="/home">{{ 'LEGAL.BACK_HOME' | translate }}</a>
+        <a class="legal__back" routerLink="/">{{ 'LEGAL.BACK_HOME' | translate }}</a>
       </article>
     </section>
   `,
