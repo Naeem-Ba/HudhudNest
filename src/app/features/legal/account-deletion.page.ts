@@ -115,7 +115,7 @@ export function parseInline(input: string): InlineSegment[] {
           }
         }
 
-        <a class="legal__back" routerLink="/home">{{ content().back }}</a>
+        <a class="legal__back" routerLink="/">{{ content().back }}</a>
       </div>
     </section>
   `,

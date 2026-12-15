@@ -39,7 +39,7 @@ import { MetaService } from '../../core/services/meta.service';
         <p>{{ 'NOT_FOUND.MESSAGE' | translate }}</p>
 
         <div class="not-found__actions">
-          <a class="btn btn--primary" routerLink="/home">
+          <a class="btn btn--primary" routerLink="/">
             {{ 'NOT_FOUND.BACK_HOME' | translate }}
           </a>
           <a class="btn btn--outline" routerLink="/properties">

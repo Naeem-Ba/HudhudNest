@@ -34,7 +34,7 @@ describe('SiteFooterComponent', () => {
 
     it('shows the real logo (same component as the header), linking home, lazy because it is below the fold', () => {
       const logo = root().querySelector('[data-testid="footer-logo"]')!;
-      expect(logo.getAttribute('href')).toBe('/home');
+      expect(logo.getAttribute('href')).toBe('/');
       expect(logo.querySelector('app-brand-logo img[src="/images/horizontal-logo-480.webp"]')?.getAttribute('loading')).toBe('lazy');
     });
 
