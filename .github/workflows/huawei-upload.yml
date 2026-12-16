@@ -1,0 +1,63 @@
+name: Upload a release to Huawei AppGallery
+
+# Uploads the signed APK of an existing release to AppGallery (no Play upload, no new tag). Use it to resubmit a
+# version after a Huawei rejection. It downloads the APK from HudhudNest-Releases and checks its SHA-256 against
+# downloads/android-release.json on main before uploading. Submit=false leaves the draft for the owner to review.
+#
+# Run it: Actions -> Upload a release to Huawei AppGallery -> Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to upload, e.g. v1.4.5"
+        required: true
+      submit:
+        description: "Send the draft to Huawei review (true) or only upload the draft (false)"
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: huawei-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload ${{ inputs.version }} to Huawei
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Download the release APK and check its checksum
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME="${VERSION#v}"
+          mkdir -p apk
+          gh release download "$VERSION" -R Naeem-Ba/HudhudNest-Releases -p "HudhudNest-${VERSION_NAME}.apk" -D apk
+          EXPECTED=$(node -e 'const m=require("./downloads/android-release.json"); if(m.versionName!==process.argv[1]) {console.error("manifest is for "+m.versionName); process.exit(1)} console.log(m.sha256)' "$VERSION_NAME")
+          ACTUAL=$(sha256sum "apk/HudhudNest-${VERSION_NAME}.apk" | cut -d' ' -f1)
+          if [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::SHA-256 mismatch: expected $EXPECTED, got $ACTUAL"; exit 1
+          fi
+          echo "APK_PATH=apk/HudhudNest-${VERSION_NAME}.apk" >> "$GITHUB_ENV"
+
+      - name: Upload to AppGallery
+        env:
+          AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.AGC_SERVICE_ACCOUNT_JSON }}
+          HUAWEI_SUBMIT: ${{ inputs.submit && 'true' || 'false' }}
+        run: node tools/huawei-publish.mjs "$APK_PATH"
