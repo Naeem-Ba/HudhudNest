@@ -127,6 +127,29 @@ describe('NavbarComponent (Phase 6)', () => {
     expect(drawerLink!.textContent).not.toContain('➕');
   });
 
+  it('«إضافة عقار» لا يظهر كصفحة حالية إلا على /property-form (لون محايد على بقية الصفحات)', fakeAsync(() => {
+    auth.signIn({});
+    profile.profileSubject.next({ Id: 'u1', EmailConfirmed: true, PlanTier: 'Free' } as UserProfile);
+    void router.navigateByUrl('/');
+    tick();
+    fixture.detectChanges();
+
+    const add = el().querySelector<HTMLAnchorElement>('a.navbar__link--add')!;
+    const plain = el().querySelector<HTMLAnchorElement>('a.navbar__link[href="/properties"]')!;
+    const drawerAdd = el().querySelector<HTMLAnchorElement>('a.mobile-drawer__link--highlight[href="/property-form"]')!;
+    expect(add.classList).not.toContain('navbar__link--active');
+    expect(getComputedStyle(add).color).toBe(getComputedStyle(plain).color);
+    expect(drawerAdd.classList).not.toContain('mobile-drawer__link--active');
+    expect(drawerAdd.getAttribute('aria-current')).toBeNull();
+
+    void router.navigateByUrl('/property-form');
+    tick();
+    fixture.detectChanges();
+    expect(add.classList).toContain('navbar__link--active');
+    expect(drawerAdd.classList).toContain('mobile-drawer__link--active');
+    expect(drawerAdd.getAttribute('aria-current')).toBe('page');
+  }));
+
   it('القائمة الجانبية: روابط الخصوصية والشروط والـ Impressum تظهر لزائر غير مسجل ولمستخدم مسجل', () => {
     const legal = () => Array.from(el().querySelectorAll<HTMLAnchorElement>('[data-testid="drawer-legal"] a')).map(a => a.getAttribute('href'));
     fixture.detectChanges();

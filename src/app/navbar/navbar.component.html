@@ -728,6 +728,8 @@
       <a
         *ngIf="canAddProperty$ | async"
         routerLink="/property-form"
+        routerLinkActive="mobile-drawer__link--active"
+        ariaCurrentWhenActive="page"
         class="mobile-drawer__link mobile-drawer__link--highlight"
         (click)="closeMobileMenu()"
       >
