@@ -90,14 +90,18 @@ test('the privacy policy names the newsletter, the double opt-in and the right t
   }
 });
 
-test('the operator identity has no invented values: a field still unknown stays null until the owner gives it', () => {
+test('the operator identity has no invented values: values come from the owner and a null field is still reported', () => {
   const source = read('src/app/features/legal/controller-identity.ts');
   assert.match(source, /displayName: 'HudhudNest \(هدهد نيست\)'/);
   assert.match(source, /privacy: 'privacy@hudhudnest\.com'/);
   // While a field is open the production gate (check:legal) must fail; this pins the reader below to the real file.
-  // 2026-12-17: the owner gave legal form, representative and street; the postal code is still unknown (never guessed).
+  // 2026-12-17: the owner gave legal form, representative, street and the postal code (00000, his own value).
   assert.match(source, /operatorLegalName: 'Naeem Bazzazeh'/);
-  assert.deepEqual(missingOperatorFieldsFromSource(source), ['postalCode']);
+  assert.deepEqual(missingOperatorFieldsFromSource(source), []);
+  assert.deepEqual(placeholderOperatorValues(source), []);
+  assert.match(source, /legalForm: 'شركة محدودة المسؤولية'/);
+  // The reader still reports a field that is null.
+  assert.deepEqual(missingOperatorFieldsFromSource(source.replace("postalCode: '00000'", 'postalCode: null')), ['postalCode']);
   assert.deepEqual(missingOperatorFieldsFromSource("\n  operatorLegalName: 'X',\n  legalForm: 'Y',\n  authorisedRepresentative: 'Z',\n  streetAddress: 'S',\n  postalCode: '1'\n"), []);
 });
 

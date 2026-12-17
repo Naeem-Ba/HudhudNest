@@ -30,11 +30,20 @@ describe('ImpressumPage', () => {
     expect(text).not.toMatch(/GmbH|HRB|LLC/);
   });
 
-  it('says openly that the provider information is incomplete while mandatory fields are missing', () => {
+  it('shows the incomplete notice exactly when a mandatory field is missing, one entry per missing field', () => {
     const fixture = create('en');
     const notice = fixture.nativeElement.querySelector('[data-testid="impressum-incomplete"]');
-    expect(missingOperatorFields().length).toBeGreaterThan(0);
-    expect(notice).not.toBeNull();
-    expect(notice.querySelectorAll('li').length).toBe(missingOperatorFields().length);
+    const missing = missingOperatorFields();
+    if (missing.length === 0) {
+      expect(notice).toBeNull();
+    } else {
+      expect(notice).not.toBeNull();
+      expect(notice.querySelectorAll('li').length).toBe(missing.length);
+    }
+  });
+
+  it('flags a missing mandatory field and treats a blank one as missing', () => {
+    expect(missingOperatorFields({ ...CONTROLLER_IDENTITY, postalCode: null })).toEqual(['postalCode']);
+    expect(missingOperatorFields({ ...CONTROLLER_IDENTITY, legalForm: '  ' })).toEqual(['legalForm']);
   });
 });
