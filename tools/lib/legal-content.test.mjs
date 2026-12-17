@@ -90,19 +90,22 @@ test('the privacy policy names the newsletter, the double opt-in and the right t
   }
 });
 
-test('the operator identity has no invented values: the unknown legal fields are null until the owner gives them', () => {
+test('the operator identity has no invented values: a field still unknown stays null until the owner gives it', () => {
   const source = read('src/app/features/legal/controller-identity.ts');
   assert.match(source, /displayName: 'HudhudNest \(هدهد نيست\)'/);
   assert.match(source, /privacy: 'privacy@hudhudnest\.com'/);
-  // While these are open the production gate (check:legal) must fail; this pins the reader below to the real file.
+  // While a field is open the production gate (check:legal) must fail; this pins the reader below to the real file.
+  // 2026-12-17: the owner gave legal form, representative and street; the postal code is still unknown (never guessed).
   assert.match(source, /operatorLegalName: 'Naeem Bazzazeh'/);
-  assert.deepEqual(missingOperatorFieldsFromSource(source), ['legalForm','authorisedRepresentative', 'streetAddress', 'postalCode']);
+  assert.deepEqual(missingOperatorFieldsFromSource(source), ['postalCode']);
   assert.deepEqual(missingOperatorFieldsFromSource("\n  operatorLegalName: 'X',\n  legalForm: 'Y',\n  authorisedRepresentative: 'Z',\n  streetAddress: 'S',\n  postalCode: '1'\n"), []);
 });
 
-test('publication dates are never guessed: null until published, and the gate reports them', () => {
+test('publication dates come from the owner (2026-12-17), are real dates, and the gate reports a null one', () => {
   const source = read('src/app/core/models/consent-versions.ts');
-  assert.equal(missingPublicationDates(source).length, 4);
+  assert.deepEqual(missingPublicationDates(source), []);
+  assert.deepEqual(invalidPublicationDates(source), []);
+  assert.equal(missingPublicationDates(source.replaceAll("publishedDate: '2026-12-17'", 'publishedDate: null')).length, 2);
   assert.deepEqual(
     missingPublicationDates("PRIVACY_POLICY_META: X = {\n publishedDate: '2026-12-01',\n effectiveDate: '2026-12-15',\n}\nTERMS_OF_SERVICE_META: X = {\n publishedDate: '2026-12-01',\n effectiveDate: '2026-12-15',\n}"),
     []

@@ -61,9 +61,9 @@ export const CONTROLLER_IDENTITY: ControllerIdentity = {
     security: 'security@hudhudnest.com'
   },
   operatorLegalName: 'Naeem Bazzazeh',
-  legalForm: null,
-  authorisedRepresentative: null,
-  streetAddress: null,
+  legalForm: 'شركة',
+  authorisedRepresentative: 'Naeem Bazzazeh',
+  streetAddress: 'شارع مدرسة غالب مربية، جديدة عرطوز البلد، ريف دمشق، سوريا',
   postalCode: null,
   registerCourt: null,
   registerNumber: null,
