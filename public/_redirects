@@ -32,6 +32,21 @@ http://www.realestateworld.world/*   https://hudhudnest.com/:splat   301!
 /wohnungen        /properties         301!
 /wohnungen/:id    /properties/:id     301!
 #
+# SEO audit 2026-12-15 (S-02). Two aliases answered 200 with the SPA shell (a duplicate of another URL), and four
+# well-known "machine" files that do not exist answered 200 with the same shell -- a soft 404 that some AI agents
+# and crawlers read as a real (HTML) llms.txt. The aliases get a real 301 to their canonical page; the files get
+# a real 404. No empty placeholder files are created: a missing file is the honest answer. Only these exact paths
+# are touched -- there is deliberately NO extension-wide rule, so JS/CSS/images/fonts/i18n/manifest, App Links
+# and the SPA fallback keep working. /agencies/:slug is the old name of /offices/:slug.
+/agencies          /offices          301!
+/agencies/*        /offices/:splat   301!
+/home              /                 301!
+/llms.txt          /404.html         404!
+/llms-full.txt     /404.html         404!
+/ai.txt            /404.html         404!
+/feed.xml          /404.html         404!
+/sitemap_index.xml /404.html         404!
+#
 # /download is NOT an Angular route: it is a static page generated at build time
 # (tools/generate-download-page.mjs -> public/download/index.html) so it works without the app shell
 # and the QR code can point at one stable address. The explicit forced rewrite keeps `/download`
@@ -48,7 +63,7 @@ http://www.realestateworld.world/*   https://hudhudnest.com/:splat   301!
 # (tools/generate-download-page.mjs) from downloads/android-release.json: an approved release redirects to its one
 # validated address; with none it returns to /download. Do not edit it by hand.
 # BEGIN generated:download-android (tools/generate-download-page.mjs; edit downloads/android-release.json instead)
-/download/android   https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.4.4/HudhudNest-1.4.4.apk   302!
+/download/android   https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.4.5/HudhudNest-1.4.5.apk   302!
 # END generated:download-android
 
 # Version history for people who download the APK directly (linked from /download).

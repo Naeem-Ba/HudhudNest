@@ -292,9 +292,9 @@ test('/landing: real visitors and search engines never trigger a backend call', 
   }
 });
 
-test('the edge function is mounted on /properties/*, /landing and the office pages', async () => {
+test('the edge function is mounted on /properties/*, /landing, the office pages and (snapshot) short-stay and investments', async () => {
   const { config } = await import('../social-crawler-meta.mjs');
-  assert.deepEqual(config.path, ['/properties/*', '/landing', '/offices/*']);
+  assert.deepEqual(config.path, ['/properties/*', '/landing', '/offices/*', '/short-stay/*', '/investments/*']);
 });
 
 test('a crawler on a link with ?lang=de gets the German preview, with the canonical URL untouched', async () => {

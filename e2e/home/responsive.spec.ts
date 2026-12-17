@@ -123,7 +123,7 @@ for (const size of ALL) {
 
 test('the assistant button costs no page height: the footer clears it sideways, and only where it is on the page', async ({ page, context }) => {
   for (const size of [PHONES[0], PHONES[3]]) {
-    for (const path of ['/home']) {
+    for (const path of ['/', '/home']) {
       await openPage(page, { ...size, lang: 'de', ai: false, path });
       const without = await page.evaluate(() => document.documentElement.scrollHeight);
       expect(await page.evaluate(() => document.body.classList.contains('has-ai-fab')), 'no button, no class').toBe(false);

@@ -431,3 +431,13 @@ test('Viber, Snapchat, Bluesky and Mastodon fetchers get the pre-rendered previe
   assert.equal(isSocialCrawlerUserAgent('Bluesky Cardyb/1.1'), true);
   assert.equal(isSocialCrawlerUserAgent('http.rb/5.1 (Mastodon/4.2.0; +https://social.example/)'), true);
 });
+
+test('buildListingJsonLd never carries a street address and reads the API photo list (imageUrls)', () => {
+  const ld = buildListingJsonLd(
+    { title: 'T', city: 'دمشق', countryCode: 'SY', street: 'SECRET STREET 12', imageUrls: ['https://res.cloudinary.com/x/a.jpg'] },
+    'https://hudhudnest.com/properties/p1'
+  );
+  assert.equal(ld.address.streetAddress, undefined);
+  assert.ok(!JSON.stringify(ld).includes('SECRET STREET'));
+  assert.deepEqual(ld.image, ['https://res.cloudinary.com/x/a.jpg']);
+});

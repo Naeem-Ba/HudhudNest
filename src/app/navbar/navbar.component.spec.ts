@@ -127,6 +127,29 @@ describe('NavbarComponent (Phase 6)', () => {
     expect(drawerLink!.textContent).not.toContain('➕');
   });
 
+  it('«إضافة عقار» لا يظهر كصفحة حالية إلا على /property-form (لون محايد على بقية الصفحات)', fakeAsync(() => {
+    auth.signIn({});
+    profile.profileSubject.next({ Id: 'u1', EmailConfirmed: true, PlanTier: 'Free' } as UserProfile);
+    void router.navigateByUrl('/');
+    tick();
+    fixture.detectChanges();
+
+    const add = el().querySelector<HTMLAnchorElement>('a.navbar__link--add')!;
+    const plain = el().querySelector<HTMLAnchorElement>('a.navbar__link[href="/properties"]')!;
+    const drawerAdd = el().querySelector<HTMLAnchorElement>('a.mobile-drawer__link--highlight[href="/property-form"]')!;
+    expect(add.classList).not.toContain('navbar__link--active');
+    expect(getComputedStyle(add).color).toBe(getComputedStyle(plain).color);
+    expect(drawerAdd.classList).not.toContain('mobile-drawer__link--active');
+    expect(drawerAdd.getAttribute('aria-current')).toBeNull();
+
+    void router.navigateByUrl('/property-form');
+    tick();
+    fixture.detectChanges();
+    expect(add.classList).toContain('navbar__link--active');
+    expect(drawerAdd.classList).toContain('mobile-drawer__link--active');
+    expect(drawerAdd.getAttribute('aria-current')).toBe('page');
+  }));
+
   it('القائمة الجانبية: روابط الخصوصية والشروط والـ Impressum تظهر لزائر غير مسجل ولمستخدم مسجل', () => {
     const legal = () => Array.from(el().querySelectorAll<HTMLAnchorElement>('[data-testid="drawer-legal"] a')).map(a => a.getAttribute('href'));
     fixture.detectChanges();
@@ -447,7 +470,7 @@ describe('NavbarComponent (Phase 6)', () => {
       expect(secondary).toContain('/valuation');
       expect(secondary).toContain('/pricing');
       expect(secondary).toContain('/download');
-      expect(el().querySelector('.navbar__nav a[routerLink="/home"]')?.classList).not.toContain('navbar__link--secondary');
+      expect(el().querySelector('.navbar__nav a[routerLink="/"]')?.classList).not.toContain('navbar__link--secondary');
       expect(el().querySelector('.navbar__nav a[routerLink="/properties"]')?.classList).not.toContain('navbar__link--secondary');
     });
   });
@@ -468,7 +491,7 @@ describe('NavbarComponent (Phase 6)', () => {
       expect(login!.getAttribute('href')).toBe('/auth/login');
       expect(drawer().querySelectorAll('a[href="/auth/login"]').length).toBe(1);
 
-      const firstLink = drawer().querySelector<HTMLAnchorElement>('nav > a[href="/home"]')!;
+      const firstLink = drawer().querySelector<HTMLAnchorElement>('nav > a[href="/"]')!;
       expect(login!.compareDocumentPosition(firstLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
@@ -559,7 +582,7 @@ describe('NavbarComponent (Phase 6)', () => {
 
     it('draws the shared logo component once, linking home', () => {
       const brand = el().querySelector('a.navbar__brand')!;
-      expect(brand.getAttribute('href')).toBe('/home');
+      expect(brand.getAttribute('href')).toBe('/');
       expect(brand.querySelectorAll('app-brand-logo').length).toBe(1);
       expect(el().querySelector('[data-testid="site-header"]')).not.toBeNull();
     });

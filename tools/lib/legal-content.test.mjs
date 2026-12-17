@@ -10,9 +10,13 @@ import {
   LANGUAGES,
   arabicOutsideBrand,
   fabricatedEntityHints,
+  invalidPublicationDates,
+  isIsoCalendarDate,
+  legalStructureProblems,
   loadLegal,
   missingOperatorFieldsFromSource,
   missingPublicationDates,
+  placeholderOperatorValues,
   placeholders,
   strings,
   unknownTokens
@@ -86,19 +90,31 @@ test('the privacy policy names the newsletter, the double opt-in and the right t
   }
 });
 
-test('the operator identity has no invented values: the unknown legal fields are null until the owner gives them', () => {
+test('the operator identity has no invented values: values come from the owner and a null field is still reported', () => {
   const source = read('src/app/features/legal/controller-identity.ts');
   assert.match(source, /displayName: 'HudhudNest \(هدهد نيست\)'/);
   assert.match(source, /privacy: 'privacy@hudhudnest\.com'/);
-  // While these are open the production gate (check:legal) must fail; this pins the reader below to the real file.
-  assert.match(source, /operatorLegalName: 'Naeem Bazzazeh'/);
-  assert.deepEqual(missingOperatorFieldsFromSource(source), ['legalForm','authorisedRepresentative', 'streetAddress', 'postalCode']);
+  // While a field is open the production gate (check:legal) must fail; this pins the reader below to the real file.
+  // 2026-12-17: the owner gave legal form, representative, street and the postal code (00000, his own value).
+  assert.match(source, /operatorLegalName: 'هدهد نيست'/);
+  assert.match(source, /authorisedRepresentative: 'Naeem Bazzazeh'/);
+  assert.match(source, /registerCourt: 'مديرية الشركات'/);
+  // One place in all four languages: no language may still name the old Damascus-only address.
+  assert.doesNotMatch(source, /(ar|en|de|tr): '(دمشق|Damascus|Damaskus|Şam),/);
+  for (const lang of ['ar', 'en', 'de', 'tr']) assert.match(source, new RegExp(`${lang}: '[^']*(ريف دمشق|Rif Dimashq)`));
+  assert.deepEqual(missingOperatorFieldsFromSource(source), []);
+  assert.deepEqual(placeholderOperatorValues(source), []);
+  assert.match(source, /legalForm: 'شركة محدودة المسؤولية'/);
+  // The reader still reports a field that is null.
+  assert.deepEqual(missingOperatorFieldsFromSource(source.replace("postalCode: '00000'", 'postalCode: null')), ['postalCode']);
   assert.deepEqual(missingOperatorFieldsFromSource("\n  operatorLegalName: 'X',\n  legalForm: 'Y',\n  authorisedRepresentative: 'Z',\n  streetAddress: 'S',\n  postalCode: '1'\n"), []);
 });
 
-test('publication dates are never guessed: null until published, and the gate reports them', () => {
+test('publication dates come from the owner (2026-12-17), are real dates, and the gate reports a null one', () => {
   const source = read('src/app/core/models/consent-versions.ts');
-  assert.equal(missingPublicationDates(source).length, 4);
+  assert.deepEqual(missingPublicationDates(source), []);
+  assert.deepEqual(invalidPublicationDates(source), []);
+  assert.equal(missingPublicationDates(source.replaceAll("publishedDate: '2026-12-17'", 'publishedDate: null')).length, 2);
   assert.deepEqual(
     missingPublicationDates("PRIVACY_POLICY_META: X = {\n publishedDate: '2026-12-01',\n effectiveDate: '2026-12-15',\n}\nTERMS_OF_SERVICE_META: X = {\n publishedDate: '2026-12-01',\n effectiveDate: '2026-12-15',\n}"),
     []
@@ -112,4 +128,43 @@ test('/datenschutz and /imprint answer with a real 301 above the SPA catch-all',
   assert.match(lines[index('/datenschutz ')], /\/privacy-policy\?lang=de\s+301!/);
   assert.match(lines[index('/imprint ')], /\/impressum\s+301!/);
   assert.ok(index('/datenschutz ') < catchAll && index('/imprint ') < catchAll);
+});
+
+test('isIsoCalendarDate accepts real dates only', () => {
+  for (const ok of ['2026-12-17', '2028-02-29']) assert.equal(isIsoCalendarDate(ok), true, ok);
+  for (const bad of ['2026-02-30', '2026-13-01', '2027-02-29', '17/12/2026', '2026-1-1', '2026-12-17T00:00:00Z', '', null, undefined, 20261217]) {
+    assert.equal(isIsoCalendarDate(bad), false, String(bad));
+  }
+});
+
+const metaSource = (privacy, terms) => `
+export const PRIVACY_POLICY_META: LegalDocumentMeta = { version: '1', ${privacy}, lastUpdated: '2026-12-09', changeType: 'material' };
+export const TERMS_OF_SERVICE_META: LegalDocumentMeta = { version: '1', ${terms}, lastUpdated: '2026-11-13', changeType: 'material' };`;
+
+test('invalidPublicationDates: untouched null dates are not invented, wrong dates are reported', () => {
+  const unset = metaSource('publishedDate: null, effectiveDate: null', 'publishedDate: null, effectiveDate: null');
+  assert.deepEqual(invalidPublicationDates(unset), []);
+
+  const good = metaSource("publishedDate: '2026-12-20', effectiveDate: '2026-12-20'", "publishedDate: '2026-12-20', effectiveDate: '2027-01-05'");
+  assert.deepEqual(invalidPublicationDates(good), []);
+
+  const impossible = metaSource("publishedDate: '2026-02-30', effectiveDate: '2026-12-20'", 'publishedDate: null, effectiveDate: null');
+  assert.match(invalidPublicationDates(impossible).join('\n'), /PRIVACY_POLICY_META\.publishedDate.*real yyyy-MM-dd/);
+
+  const backwards = metaSource('publishedDate: null, effectiveDate: null', "publishedDate: '2026-12-20', effectiveDate: '2026-12-01'");
+  assert.match(invalidPublicationDates(backwards).join('\n'), /TERMS_OF_SERVICE_META: effectiveDate 2026-12-01 is before publishedDate 2026-12-20/);
+});
+
+test('placeholderOperatorValues flags stand-ins and leaves real values and nulls alone', () => {
+  const identity = values => Object.entries(values).map(([k, v]) => `\n  ${k}: ${v},`).join('');
+  const real = identity({ operatorLegalName: "'Naeem Example Trading'", legalForm: "'Einzelunternehmen'", streetAddress: "'Hauptstrasse 1'", postalCode: "'10115'", authorisedRepresentative: "'A. Person'" });
+  assert.deepEqual(placeholderOperatorValues(real), []);
+  assert.deepEqual(placeholderOperatorValues(identity({ legalForm: 'null', postalCode: 'null' })), []);
+  for (const bad of ['TODO', 'xxx', 'N/A', 'tbd', 'example', '-', '...', 'a', 'Street TODO 1', 'lorem ipsum']) {
+    assert.equal(placeholderOperatorValues(identity({ streetAddress: `'${bad}'` })).length, 1, bad);
+  }
+});
+
+test('the four languages of the real legal texts have the same structure and links', () => {
+  assert.deepEqual(legalStructureProblems(root), []);
 });

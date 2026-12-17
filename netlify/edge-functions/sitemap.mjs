@@ -26,8 +26,8 @@
 // backend's own max page size (100), each with a 50,000-URL hard cap, and the file as a whole is cut at
 // the sitemap protocol's own per-file limit of 50,000 URLs -- see fetchAllPublishedProperties in
 // ./lib/sitemap.mjs.
-// A backend outage mid-fetch degrades to whatever pages were already gathered rather than
-// failing the whole response, so a transient hiccup never takes the sitemap to empty.
+// A backend outage mid-fetch degrades to whatever pages were already gathered (the answer is then cached for
+// 5 minutes and carries x-sitemap-degraded); only when ALL four lists fail does it answer 503 + Retry-After.
 //
 // VERIFICATION NOTE (documented, not hidden): same caveat as social-crawler-meta.mjs -- the
 // pure logic (pagination, XML building, the Production gate) is covered by real, executable
@@ -54,6 +54,8 @@ import {
 } from './lib/sitemap.mjs';
 
 const DEFAULT_API_BASE_URL = 'https://api.hudhudnest.com/api';
+// Per request, so the worst case of one source is (pages x 8 s); the four sources run in parallel.
+const SOURCE_TIMEOUT_MS = 8000;
 
 export default async (request) => {
   const configuredSiteUrl = (Netlify.env.get('SITE_URL') || '').replace(/\/+$/, '');
@@ -78,24 +80,46 @@ export default async (request) => {
 
   // Each list is fetched independently: if one endpoint is down or rate-limited the others still
   // make it into the sitemap (fetchAllPublishedProperties keeps whatever pages it already has).
-  const fetchList = (path, options) =>
+  // Every request has its own timeout (S-08): a hung API must not hang the sitemap until the platform kills it.
+  const failedSources = [];
+  const fetchList = (name, path, options) =>
     fetchAllPublishedProperties(async (page, pageSize) => {
       const response = await fetch(`${apiBaseUrl}${path}?page=${page}&pageSize=${pageSize}`, {
-        headers: { accept: 'application/json' }
+        headers: { accept: 'application/json' },
+        signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS)
       });
       if (!response.ok) {
         throw new Error(`${path} page ${page} responded ${response.status}`);
       }
       return response.json();
-    }, options);
+    }, {
+      ...options,
+      onError: () => {
+        if (!failedSources.includes(name)) failedSources.push(name);
+      }
+    });
 
   const [properties, shortStayListings, investmentProjects, offices] = await Promise.all([
-    fetchList('/properties'),
-    fetchList('/short-stay/listings'),
-    fetchList('/investments/projects'),
+    fetchList('properties', '/properties'),
+    fetchList('short-stay', '/short-stay/listings'),
+    fetchList('investments', '/investments/projects'),
     // The directory refuses a page larger than its own maximum, so it is walked at that size.
-    fetchList('/agencies', { pageSize: OFFICE_DIRECTORY_PAGE_SIZE, maxPages: 1000 })
+    fetchList('offices', '/agencies', { pageSize: OFFICE_DIRECTORY_PAGE_SIZE, maxPages: 1000 })
   ]);
+
+  // Nothing at all could be read: the API is down. There is no durable "last known good" copy to serve (and a
+  // made-up one would be worse), so say so honestly. A 503 tells crawlers to come back; a static-pages-only 200
+  // cached for an hour would tell them the listings are gone.
+  if (failedSources.length === 4) {
+    return new Response('Sitemap temporarily unavailable', {
+      status: 503,
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'retry-after': '300',
+        'cache-control': 'no-store'
+      }
+    });
+  }
 
   const xml = buildSitemapXml([
     ...buildStaticUrlEntries(siteUrl),
@@ -105,14 +129,17 @@ export default async (request) => {
     ...buildOfficeUrlEntries(siteUrl, offices)
   ]);
 
+  const degraded = failedSources.length > 0;
   return new Response(xml, {
     status: 200,
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      // An hour is plenty fresh for a sitemap -- crawlers re-fetch it on their own schedule
-      // anyway -- and keeps a burst of crawler hits from repeatedly re-walking every page of
-      // the backend's property listing.
-      'cache-control': 'public, max-age=3600'
+      // A healthy answer: an hour is plenty fresh for a sitemap -- crawlers re-fetch it on their own schedule
+      // anyway -- and keeps a burst of crawler hits from repeatedly re-walking every page of the backend's
+      // listing. A degraded one (some list failed) is valid but incomplete, so it is cached only briefly and says
+      // which lists are missing.
+      'cache-control': degraded ? 'public, max-age=300' : 'public, max-age=3600',
+      ...(degraded ? { 'x-sitemap-degraded': failedSources.join(',') } : {})
     }
   });
 };

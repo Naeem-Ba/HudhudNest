@@ -19,7 +19,7 @@ import { FooterSocialLinksComponent } from './footer-social-links.component';
     <footer class="site-footer" data-testid="site-footer">
       <div class="site-footer__inner">
         <div class="site-footer__brand">
-          <a routerLink="/home" class="site-footer__logo" aria-label="HudhudNest" data-testid="footer-logo"><app-brand-logo loading="lazy"></app-brand-logo></a>
+          <a routerLink="/" class="site-footer__logo" aria-label="HudhudNest" data-testid="footer-logo"><app-brand-logo loading="lazy"></app-brand-logo></a>
           <p>{{ 'FOOTER.TAGLINE' | translate }}</p>
 
           <!-- Loaded after the page is idle: the footer is below the fold and the icons are not needed to read anything. -->

@@ -8,7 +8,8 @@ import { PublicSocialLink } from '../../core/models/public-lead.model';
 /**
  * Footer social icons. Only links an administrator entered and enabled reach this list (the code ships none), and
  * nothing is rendered, not even a heading, when there are none. Icons are simple inline glyphs drawn with
- * currentColor (not official brand artwork), so they follow the theme and need no extra request.
+ * currentColor (not official brand artwork) on a disc in the platform's brand colour (--brand-* tokens, light and dark),
+ * so no extra request is needed.
  */
 @Component({
   selector: 'app-footer-social-links',
@@ -61,14 +62,22 @@ import { PublicSocialLink } from '../../core/models/public-lead.model';
   styles: [`
     :host { display: block; }
     ul.site-footer__social { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 0; padding: 0; }
+    /* White glyph on a brand-coloured disc so each platform is recognisable at a glance. Colours come from the
+       --brand-* tokens (both themes); X and TikTok are black marks, so their disc is white in dark mode. */
     .site-footer__social-link {
       display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-      border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--gray-600);
-      text-decoration: none; transition: transform .18s ease, color .18s ease, border-color .18s ease, background-color .18s ease;
+      border: 0; border-radius: 50%; background: var(--gray-600); color: var(--brand-glyph);
+      text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
     }
-    a.site-footer__social-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .site-footer__social-link--facebook { background: var(--brand-facebook); }
+    .site-footer__social-link--youtube { background: var(--brand-youtube); }
+    .site-footer__social-link--instagram {
+      background: linear-gradient(45deg, var(--brand-instagram-1), var(--brand-instagram-2) 55%, var(--brand-instagram-3));
+    }
+    .site-footer__social-link--x, .site-footer__social-link--tiktok { background: var(--brand-mono-bg); color: var(--brand-mono-fg); }
+    a.site-footer__social-link:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 3px; }
     .site-footer__social-link:hover, .site-footer__social-link:focus-visible {
-      color: var(--text-strong); border-color: var(--gold); background: var(--gold-soft, var(--surface)); transform: translateY(-2px); text-decoration: none;
+      transform: translateY(-2px); filter: brightness(1.1); box-shadow: var(--shadow-md); text-decoration: none;
     }
     @media (prefers-reduced-motion: reduce) { .site-footer__social-link { transition: none; } .site-footer__social-link:hover { transform: none; } }
     @media (max-width: 480px) { a.site-footer__social-link { min-height: 44px; width: 44px; height: 44px; } }

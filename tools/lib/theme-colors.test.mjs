@@ -39,6 +39,14 @@ const PAIRS = [
   ['--error-icon', ['--surface'], 3, 'status icon'],
   ['--warning-icon', ['--surface'], 3, 'status icon'],
   ['--info-icon', ['--surface'], 3, 'status icon'],
+  // Footer social icons: white (or inverted) glyph on a brand disc, and the disc against the page surface
+  ['--brand-glyph', ['--brand-facebook', '--brand-youtube', '--brand-instagram-1', '--brand-instagram-2', '--brand-instagram-3'], 3, 'social glyph on brand disc'],
+  ['--brand-mono-fg', ['--brand-mono-bg'], 4.5, 'X / TikTok glyph on its disc'],
+  ['--brand-facebook', ['--surface'], 3, 'social disc on surface'],
+  ['--brand-youtube', ['--surface'], 3, 'social disc on surface'],
+  ['--brand-instagram-1', ['--surface'], 3, 'social disc on surface'],
+  ['--brand-instagram-3', ['--surface'], 3, 'social disc on surface'],
+  ['--brand-mono-bg', ['--surface'], 3, 'X / TikTok disc on surface'],
 ];
 
 for (const [name, vars] of [['light', light], ['dark', dark]]) {

@@ -4,7 +4,7 @@
     <!-- Logo -->
     <a
       #brandRef
-      routerLink="/home"
+      routerLink="/"
       class="navbar__brand"
       aria-label="HudhudNest"
     >
@@ -19,7 +19,7 @@
       [attr.aria-label]="'NAVBAR.MAIN_NAV' | translate"
     >
       <a
-        routerLink="/home"
+        routerLink="/"
         routerLinkActive="navbar__link--active"
         [routerLinkActiveOptions]="{ exact: true }"
         class="navbar__link"
@@ -628,7 +628,7 @@
       <div class="mobile-drawer__divider"></div>
 
       <a
-        routerLink="/home"
+        routerLink="/"
         class="mobile-drawer__link"
         (click)="closeMobileMenu()"
       >
@@ -728,6 +728,8 @@
       <a
         *ngIf="canAddProperty$ | async"
         routerLink="/property-form"
+        routerLinkActive="mobile-drawer__link--active"
+        ariaCurrentWhenActive="page"
         class="mobile-drawer__link mobile-drawer__link--highlight"
         (click)="closeMobileMenu()"
       >
