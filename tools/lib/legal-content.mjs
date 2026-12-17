@@ -91,3 +91,67 @@ export function missingPublicationDates(source) {
   }
   return missing;
 }
+
+/** True for a real calendar date written yyyy-MM-dd (2026-02-30 and 2026-13-01 are not). */
+export function isIsoCalendarDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * Dates that are set but wrong: not a real calendar date, or an effective date before the publication date.
+ * (Dates that are still null are reported by missingPublicationDates; nothing here invents or back-dates one.)
+ */
+export function invalidPublicationDates(source) {
+  const problems = [];
+  for (const name of ['PRIVACY_POLICY_META', 'TERMS_OF_SERVICE_META']) {
+    const block = source.match(new RegExp(`${name}[^=]*=\\s*\\{([\\s\\S]*?)\\}`));
+    if (!block) continue;
+    const read = field => block[1].match(new RegExp(`${field}:\\s*'([^']*)'`))?.[1];
+    const published = read('publishedDate');
+    const effective = read('effectiveDate');
+    const updated = read('lastUpdated');
+    for (const [field, value] of [['publishedDate', published], ['effectiveDate', effective], ['lastUpdated', updated]]) {
+      if (value !== undefined && !isIsoCalendarDate(value)) problems.push(`${name}.${field}: '${value}' is not a real yyyy-MM-dd date`);
+    }
+    if (isIsoCalendarDate(published) && isIsoCalendarDate(effective) && effective < published) {
+      problems.push(`${name}: effectiveDate ${effective} is before publishedDate ${published}`);
+    }
+  }
+  return problems;
+}
+
+/** Operator values that look filled but are only stand-ins ("TODO", "xxx", "N/A", "example", "...", a single character). */
+export function placeholderOperatorValues(source) {
+  const standIn = /^(todo|tbd|tba|xxx+|n\/?a|none|null|undefined|test|testing|example|sample|dummy|changeme|lorem.*|\?+|\.+|-+|_+|.)$/i;
+  const problems = [];
+  for (const field of MANDATORY_OPERATOR_FIELDS) {
+    const value = source.match(new RegExp(`\\n\\s*${field}:\\s*(['"])(.*?)\\1`))?.[2]?.trim();
+    if (value !== undefined && (standIn.test(value) || /\b(todo|xxx|lorem|example\.com|placeholder)\b/i.test(value))) {
+      problems.push(`${field}: '${value}' looks like a placeholder`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * The four languages of one document must keep the same sections, the same paragraph/list layout per section and the same
+ * links (a translation can never silently drop a clause). Same rule as scripts/check-legal-parity.mjs, available to the
+ * production gate itself.
+ */
+export function legalStructureProblems(root) {
+  const shape = d => JSON.stringify(d.sections.map(s => s.blocks.map(b => (b.ul ? `ul${b.ul.length}` : 'p')).join(',')));
+  const links = d => JSON.stringify(JSON.stringify(d).match(/\]\((\/[^)]*|mailto:[^)]*)\)/g) ?? []);
+  const problems = [];
+  for (const doc of DOCS) {
+    const reference = loadLegal(root, 'en', doc);
+    for (const lang of LANGUAGES) {
+      const data = loadLegal(root, lang, doc);
+      if (!data.title || !data.metaDescription) problems.push(`${lang}/${doc}: missing title or metaDescription`);
+      if (shape(data) !== shape(reference)) problems.push(`${lang}/${doc}: section/block structure differs from en`);
+      if (links(data) !== links(reference)) problems.push(`${lang}/${doc}: links differ from en`);
+    }
+  }
+  return problems;
+}

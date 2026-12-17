@@ -86,7 +86,7 @@ function makeRepos() {
     setRelease: (sha) => git(work, 'push', 'origin', `${sha}:refs/heads/release`),
     // `staging`: 'skip' (default) bypasses the Staging check; 'ok' / 'bad' install a stub checker that
     // exits 0 / 1 and records the arguments it was called with.
-    run: ({ requested = '', green = [], staging = 'skip' }) => {
+    run: ({ requested = '', green = [], staging = 'skip', legal = 'ok' }) => {
       mkdirSync(join(work, 'tools'), { recursive: true });
       if (staging !== 'skip') {
         writeFileSync(
@@ -105,6 +105,8 @@ function makeRepos() {
         FAKE_GREEN: green.join(' '),
         SKIP_STAGING_CHECK: staging === 'skip' ? 'true' : 'false',
         STAGING_URL: 'https://staging.example',
+        // The real default is `node tools/check-legal.mjs`; these throw-away repos have no such tool.
+        LEGAL_GATE_COMMAND: legal === 'ok' ? 'true' : 'echo "[check:legal] 8 open item(s)" >&2; false',
         GITHUB_STEP_SUMMARY: join(dir, 'summary.md')
       }
     });
@@ -237,4 +239,26 @@ test('every action is pinned to a full commit sha, and runs are serialised', () 
   assert.ok(uses.length >= 1);
   for (const u of uses) assert.match(u, /@[0-9a-f]{40}$/, u);
   assert.match(workflow, /concurrency:\n\s+group: promote-release\n\s+cancel-in-progress: false/);
+});
+
+test('refuses to promote while check:legal fails, and never moves release', () => scenario((r) => {
+  const [c1, , c3] = r.shas;
+  r.setRelease(c1);
+  const out = r.run({ green: [c3], legal: 'fail' });
+  assert.notEqual(out.status, 0, out.stdout);
+  assert.match(out.stdout + out.stderr, /legal pages of .* are not ready for production/);
+  assert.equal(r.releaseAt(), c1);
+}));
+
+test('the legal gate runs before Staging is asked and before anything is pushed', () => scenario((r) => {
+  const [, , c3] = r.shas;
+  const out = r.run({ green: [c3], legal: 'fail', staging: 'ok' });
+  assert.notEqual(out.status, 0);
+  assert.equal(r.checkerArgs(), null, 'Staging checker must not run when the legal gate already failed');
+  assert.equal(r.releaseAt(), null);
+}));
+
+test('in the real workflow the legal gate defaults to tools/check-legal.mjs and cannot be skipped by an input', () => {
+  assert.ok(workflow.includes('LEGAL_GATE="${LEGAL_GATE_COMMAND:-node tools/check-legal.mjs}"'));
+  assert.ok(!/legal/i.test(workflow.slice(workflow.indexOf('inputs:'), workflow.indexOf('permissions:'))), 'no workflow input may bypass the legal gate');
 });

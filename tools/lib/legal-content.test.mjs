@@ -10,9 +10,13 @@ import {
   LANGUAGES,
   arabicOutsideBrand,
   fabricatedEntityHints,
+  invalidPublicationDates,
+  isIsoCalendarDate,
+  legalStructureProblems,
   loadLegal,
   missingOperatorFieldsFromSource,
   missingPublicationDates,
+  placeholderOperatorValues,
   placeholders,
   strings,
   unknownTokens
@@ -112,4 +116,43 @@ test('/datenschutz and /imprint answer with a real 301 above the SPA catch-all',
   assert.match(lines[index('/datenschutz ')], /\/privacy-policy\?lang=de\s+301!/);
   assert.match(lines[index('/imprint ')], /\/impressum\s+301!/);
   assert.ok(index('/datenschutz ') < catchAll && index('/imprint ') < catchAll);
+});
+
+test('isIsoCalendarDate accepts real dates only', () => {
+  for (const ok of ['2026-12-17', '2028-02-29']) assert.equal(isIsoCalendarDate(ok), true, ok);
+  for (const bad of ['2026-02-30', '2026-13-01', '2027-02-29', '17/12/2026', '2026-1-1', '2026-12-17T00:00:00Z', '', null, undefined, 20261217]) {
+    assert.equal(isIsoCalendarDate(bad), false, String(bad));
+  }
+});
+
+const metaSource = (privacy, terms) => `
+export const PRIVACY_POLICY_META: LegalDocumentMeta = { version: '1', ${privacy}, lastUpdated: '2026-12-09', changeType: 'material' };
+export const TERMS_OF_SERVICE_META: LegalDocumentMeta = { version: '1', ${terms}, lastUpdated: '2026-11-13', changeType: 'material' };`;
+
+test('invalidPublicationDates: untouched null dates are not invented, wrong dates are reported', () => {
+  const unset = metaSource('publishedDate: null, effectiveDate: null', 'publishedDate: null, effectiveDate: null');
+  assert.deepEqual(invalidPublicationDates(unset), []);
+
+  const good = metaSource("publishedDate: '2026-12-20', effectiveDate: '2026-12-20'", "publishedDate: '2026-12-20', effectiveDate: '2027-01-05'");
+  assert.deepEqual(invalidPublicationDates(good), []);
+
+  const impossible = metaSource("publishedDate: '2026-02-30', effectiveDate: '2026-12-20'", 'publishedDate: null, effectiveDate: null');
+  assert.match(invalidPublicationDates(impossible).join('\n'), /PRIVACY_POLICY_META\.publishedDate.*real yyyy-MM-dd/);
+
+  const backwards = metaSource('publishedDate: null, effectiveDate: null', "publishedDate: '2026-12-20', effectiveDate: '2026-12-01'");
+  assert.match(invalidPublicationDates(backwards).join('\n'), /TERMS_OF_SERVICE_META: effectiveDate 2026-12-01 is before publishedDate 2026-12-20/);
+});
+
+test('placeholderOperatorValues flags stand-ins and leaves real values and nulls alone', () => {
+  const identity = values => Object.entries(values).map(([k, v]) => `\n  ${k}: ${v},`).join('');
+  const real = identity({ operatorLegalName: "'Naeem Example Trading'", legalForm: "'Einzelunternehmen'", streetAddress: "'Hauptstrasse 1'", postalCode: "'10115'", authorisedRepresentative: "'A. Person'" });
+  assert.deepEqual(placeholderOperatorValues(real), []);
+  assert.deepEqual(placeholderOperatorValues(identity({ legalForm: 'null', postalCode: 'null' })), []);
+  for (const bad of ['TODO', 'xxx', 'N/A', 'tbd', 'example', '-', '...', 'a', 'Street TODO 1', 'lorem ipsum']) {
+    assert.equal(placeholderOperatorValues(identity({ streetAddress: `'${bad}'` })).length, 1, bad);
+  }
+});
+
+test('the four languages of the real legal texts have the same structure and links', () => {
+  assert.deepEqual(legalStructureProblems(root), []);
 });

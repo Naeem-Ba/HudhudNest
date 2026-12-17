@@ -205,6 +205,34 @@ jobs:
       pull-requests: write
 
     steps:
+      # Release-path guard (audit 2026-12-17). A signed, PUBLISHING build (android-latest release, Google Play upload, public
+      # releases repo, download PR) is allowed only from a version tag (checked against main below) or from a manual run on
+      # `main`. Any other branch gets the private test build (android_test_build), which publishes nothing. This is a step that
+      # fails, not an `if:`: a skipped job reads as green. It stops a mistaken dispatch; it cannot stop someone who edits this
+      # workflow on their own branch: that needs the signing secrets moved into a GitHub environment limited to main and v* tags
+      # (Settings -> Environments), which only the repository owner can do.
+      - name: Require an approved ref for a publishing build
+        id: ref-guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_TYPE: ${{ github.ref_type }}
+          TEST_BUILD: ${{ inputs.android_test_build }}
+        run: |
+          set -euo pipefail
+          if [ "$TEST_BUILD" = "true" ]; then
+            echo "::notice::Test build from ${REF}: nothing will be published."
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF" = "refs/heads/main" ]; then
+            exit 0
+          fi
+          echo "::error::A publishing Android build may only run from a version tag or from main (got ${EVENT_NAME} on ${REF}). To try a branch on a phone, run this workflow with android_test_build=true: it publishes nothing."
+          exit 1
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
