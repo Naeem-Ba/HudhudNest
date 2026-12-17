@@ -4,6 +4,7 @@ import { BackendApiService, QueryValue, RequestOptions } from '../api/backend-ap
 import { ApiPagedResult, normalizePagedResult, PagedResult, unwrapItems } from '../models/api.model';
 import { AvailableFloors, DuplicateCheckResult, Property, PropertyFilterDto } from '../models/property.model';
 import { OwnerSelectableStatus } from '../../shared/utils/listing-status';
+import { photoKey } from '../../shared/utils/photo-key';
 
 /**
  * Mirrors HudhudNestApi.Application.Listings.DTOs.ListingExtensionQuoteDto exactly
@@ -335,7 +336,8 @@ export class PropertyApiService {
         url: String(image['url'] ?? ''),
         isMain: Boolean(image['isMain']),
         altText: image['altText'] === undefined || image['altText'] === null ? undefined : String(image['altText']),
-        sortOrder: typeof image['sortOrder'] === 'number' ? image['sortOrder'] : undefined
+        sortOrder: typeof image['sortOrder'] === 'number' ? image['sortOrder'] : undefined,
+        srcSet: typeof image['srcSet'] === 'string' ? image['srcSet'] : undefined
       }))
       .filter(image => !!image.url);
 
@@ -345,15 +347,26 @@ export class PropertyApiService {
       );
     }
 
+    // The main photo and the page-size list can carry the same photo at two sizes, so they are matched by the photo
+    // itself (provider id), not by URL; otherwise the first photo would appear twice.
+    const same = (left: string, right: string) => photoKey(left) === photoKey(right);
+    const srcSets = Array.isArray(property['imageSrcSets']) ? (property['imageSrcSets'] as unknown[]) : [];
+    const rawUrls = this.toStringArray(property['imageUrls']);
+
     const mainImageUrl = property['mainImageUrl'];
+    const mainSrcSet = typeof property['mainImageSrcSet'] === 'string' ? (property['mainImageSrcSet'] as string) : undefined;
     if (typeof mainImageUrl === 'string' && mainImageUrl.trim()
-      && !normalized.some(image => image.url === mainImageUrl)) {
-      normalized.unshift({ url: mainImageUrl, isMain: true });
+      && !normalized.some(image => same(image.url, mainImageUrl))) {
+      normalized.unshift({ url: mainImageUrl, isMain: true, srcSet: mainSrcSet });
     }
 
-    this.toStringArray(property['imageUrls']).forEach(url => {
-      if (!normalized.some(image => image.url === url)) {
-        normalized.push({ url, isMain: false });
+    rawUrls.forEach((url, index) => {
+      const existing = normalized.find(image => same(image.url, url));
+      const srcSet = typeof srcSets[index] === 'string' ? (srcSets[index] as string) : undefined;
+      if (!existing) {
+        normalized.push({ url, isMain: false, srcSet });
+      } else if (!existing.srcSet && srcSet) {
+        existing.srcSet = srcSet;   // the page-size entry brings the sizes the card-size one did not have
       }
     });
 

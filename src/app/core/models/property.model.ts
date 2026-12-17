@@ -34,6 +34,8 @@ export type PropertyCondition =
 export interface PropertyImage {
   id?: string;
   url: string;
+  /** Signed watermarked sizes for this photo ("url 480w, url 800w, ..."), supplied by the API on detail and management views. */
+  srcSet?: string | null;
   isMain?: boolean;
   altText?: string;
   sortOrder?: number;
@@ -109,7 +111,11 @@ export interface Property {
   energyEfficiency?: number | string;
   images?: PropertyImage[];
   mainImageUrl?: string;
+  /** Signed watermarked sizes of the main photo; absent for a legacy public photo (the client builds its own sizes). */
+  mainImageSrcSet?: string | null;
   imageUrls?: string[];
+  /** Parallel to imageUrls (detail and management views only). */
+  imageSrcSets?: (string | null)[];
   amenities?: Amenity[];
   ownerId?: string;
   ownerName?: string;

@@ -1264,7 +1264,7 @@ export class PropertyListPage implements OnInit {
   }
 
   getResponsiveSrcSet(property: Property): string | null {
-    return this.urlService.buildResponsiveSrcSet(this.getMainImage(property), [320, 480, 640, 800]);
+    return this.urlService.buildResponsiveSrcSet(this.getMainImage(property), [320, 480, 640, 800], property.mainImageSrcSet);
   }
 
   getMainImage(property: Property): string {

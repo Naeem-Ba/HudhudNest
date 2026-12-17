@@ -110,8 +110,8 @@ export class ShortStayDetailPage implements OnInit {
 
   readonly loading = signal(false);
   readonly error = signal('');
-  galleryImages(l: { photoUrls: string[] }): GalleryImage[] {
-    return (l.photoUrls ?? []).map(url => ({ url }));
+  galleryImages(l: { photoUrls: string[]; photoSrcSets?: (string | null)[] }): GalleryImage[] {
+    return (l.photoUrls ?? []).map((url, index) => ({ url, srcSet: l.photoSrcSets?.[index] ?? null }));
   }
   /** Values for the instant-booking hint; the API enforces the same limits (400/409 with its own message). */
   readonly instantLimits = { days: INSTANT_BOOKING_MAX_ADVANCE_DAYS, nights: INSTANT_BOOKING_MAX_NIGHTS };

@@ -25,6 +25,7 @@ import { ImageFallbackDirective } from '../../../shared/directives/image-fallbac
 import { DateRangePickerComponent, DateRangeValue } from '../../../shared/ui/date-range-picker.component';
 import { GeoPlaceFilterComponent } from '../../../shared/ui/geo/geo-place-filter.component';
 import { PageMetaService } from '../../../core/services/page-meta.service';
+import { UrlService } from '../../../core/services/url.service';
 import { formatListingPrice } from '../../../shared/utils/listing-price';
 import { AmenityLabelPipe } from '../../../pipes/amenity-label.pipe';
 import { ListingTitlePipe } from '../../../shared/pipes/listing-title.pipe';
@@ -60,6 +61,7 @@ export type ShortStaySort = '' | 'priceAsc' | 'priceDesc';
 })
 export class ShortStayListPage implements OnInit {
   private readonly api = inject(ShortStayListingApiService);
+  private readonly urls = inject(UrlService);
   readonly locations = inject(LocationNamesService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -84,6 +86,11 @@ export class ShortStayListPage implements OnInit {
   readonly hasPrevious = computed(() => this.currentPage() > 1);
 
   readonly fallbackImage = '/images/no-image.svg';
+
+  /** The API's signed watermarked sizes for a card photo, accepted only in their expected shape. */
+  cardSrcSet(listing: { mainPhotoSrcSet?: string | null }): string | null {
+    return this.urls.acceptApiSrcSet(listing.mainPhotoSrcSet);
+  }
   readonly datePickerOpen = signal(false);
 
   readonly amenities = signal<LookupAmenity[]>([]);
