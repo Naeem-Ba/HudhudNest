@@ -83,6 +83,18 @@
   --border:     #e2e8f0;
   --border-focus: var(--gold);
 
+  /* Social platform brand colours (footer social icons): white glyph on a brand-coloured disc. Each disc keeps >=3:1
+     against --surface in both themes (tools/lib/theme-colors.test.mjs). X and TikTok are black marks, so the disc
+     flips to white in dark mode (see the dark block). Instagram is a gradient between the three stops. */
+  --brand-glyph:        #ffffff;
+  --brand-facebook:     #1877f2;
+  --brand-youtube:      #e60000;
+  --brand-instagram-1:  #e6683c;
+  --brand-instagram-2:  #dc2743;
+  --brand-instagram-3:  #b02aa8;
+  --brand-mono-bg:      #000000;
+  --brand-mono-fg:      #ffffff;
+
   /* Typography
      -----------------------------------------------------------------
      Roboto أولاً ثم IBM Plex Sans Arabic — والترتيب هو الآلية نفسها لا تفضيلاً
@@ -288,6 +300,10 @@ html[data-theme="dark"] {
   --page-bg:      #0a0a0c;
   --border:       #2a2b31;
   --border-focus: var(--gold);
+
+  /* Black brand marks (X, TikTok) invert on dark surfaces */
+  --brand-mono-bg:      #ffffff;
+  --brand-mono-fg:      #000000;
 
   --gray-50:    #1c1d22;
   --gray-100:   #23242a;

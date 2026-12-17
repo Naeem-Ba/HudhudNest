@@ -51,6 +51,7 @@
 1. Need a new role? Add it to `_tokens.scss` **in both** `:root` and `html[data-theme="dark"]`, reference primitives, and add its pair(s) to `PAIRS` in the test.
 2. Run `node --test tools/lib/theme-colors.test.mjs`.
 3. Never copy a hex into a component. If a third-party/brand colour is unavoidable (e.g. Apple button), keep it as a documented exception and lower the baseline elsewhere.
+4. Social platform colours (footer icons) are the `--brand-*` tokens: a white glyph on a brand disc, with X/TikTok inverting to a white disc in dark mode. Their pairs are in `PAIRS`; add a platform by adding a token and its pair.
 
 ## Manual verification recipe
 
