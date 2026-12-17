@@ -325,6 +325,26 @@ export function cloudinaryPreviewUrl(value, mode = 'fill') {
   return `${base}${transform}/${rest}`;
 }
 
+/** Identifies one listing photo across sizes: the provider id after the version segment (a URL without it is its own key). */
+function photoKey(url) {
+  if (typeof url !== 'string') return '';
+  const match = /\/v\d{6,}\/(.+?)(?:\.[A-Za-z0-9]{2,5})?(?:[?#].*)?$/.exec(url);
+  return match ? match[1] : url;
+}
+
+/**
+ * The API delivers the main photo at card size (800px, signed and watermarked) and every photo at page size (1280px).
+ * A link preview wants the larger one, so when the page-size entry of the same photo exists it is used instead. Edge code
+ * never builds or signs a Cloudinary URL: it only chooses between URLs the API issued.
+ */
+function pageSizeMainImage(property) {
+  const main = property.mainImageUrl;
+  if (typeof main !== 'string' || !Array.isArray(property.imageUrls)) return main;
+  const key = photoKey(main);
+  const larger = property.imageUrls.find(url => typeof url === 'string' && photoKey(url) === key);
+  return larger || main;
+}
+
 /**
  * The preview image and whether its pixel size is known. Known = a Cloudinary image we resized, or the site's own
  * 1200x630 default; an image on any other host is used as is, without width/height tags it might contradict.
@@ -459,7 +479,7 @@ export function buildPropertyMetaHtml({ property, canonicalUrl, fallbackImageUrl
   const description = buildSummary(property, lang) || title;
   const image = previewImage(
     [
-      { url: property.mainImageUrl, mode: 'fill' },
+      { url: pageSizeMainImage(property), mode: 'fill' },
       ...(Array.isArray(property.images) ? property.images.map(img => ({ url: img && img.url, mode: 'fill' })) : [])
     ],
     fallbackImageUrl

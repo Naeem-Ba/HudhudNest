@@ -575,3 +575,25 @@ describe('PhotoGalleryComponent', () => {
     });
   });
 });
+
+describe('PhotoGalleryComponent watermarked photos', () => {
+  const signed = (w: number, id: string) =>
+    `https://res.cloudinary.com/demo/image/authenticated/s--My1MBfjq--/t_wm_v1_w${w}/f_auto,q_auto/v1766000000/${id}.jpg`;
+
+  it('shows one photo once when it arrives in two sizes, and uses the API srcset instead of building its own', () => {
+    TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] });
+    const set = `${signed(480, 'a/one')} 480w, ${signed(800, 'a/one')} 800w`;
+    const gallery = TestBed.createComponent(PhotoGalleryComponent);
+    gallery.componentRef.setInput('images', [
+      { url: signed(800, 'a/one'), srcSet: set },
+      { url: signed(1280, 'a/one') },
+      { url: signed(1280, 'a/two') }
+    ] as GalleryImage[]);
+    gallery.detectChanges();
+
+    expect(gallery.componentInstance.count()).toBe(2);
+    expect(gallery.componentInstance.heroSrcSet(gallery.componentInstance.items()[0])).toBe(set);
+    expect(gallery.componentInstance.heroSrc(gallery.componentInstance.items()[0])).toBe(signed(800, 'a/one'));
+    expect(gallery.componentInstance.heroSrcSet(gallery.componentInstance.items()[1])).toBeNull();
+  });
+});

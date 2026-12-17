@@ -223,7 +223,7 @@ export class PropertyDetailPage implements OnInit {
   readonly galleryImages = computed<GalleryImage[]>(() =>
     (this.property()?.images ?? [])
       .filter(img => !!img.url)
-      .map(img => ({ url: img.url, alt: img.altText }))
+      .map(img => ({ url: img.url, alt: img.altText, srcSet: img.srcSet }))
   );
   readonly isRTL = computed(() =>
     this.currentLang() === 'ar' || document.documentElement.dir === 'rtl'

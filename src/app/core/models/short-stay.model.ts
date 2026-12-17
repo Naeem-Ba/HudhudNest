@@ -98,6 +98,8 @@ export interface ShortStayListingSummary {
   /** True while an administrator has taken the listing down; the owner cannot publish it again. */
   isTakenDown?: boolean;
   mainPhotoUrl: string | null;
+  /** Signed watermarked sizes of the main photo (absent for a legacy public photo or an older API). */
+  mainPhotoSrcSet?: string | null;
   averageRating: number | null;
   reviewCount: number;
   /** Counted detail-page views from the server; absent from an older API. */
@@ -168,6 +170,8 @@ export interface ShortStayListing {
   takenDownReason?: string | null;
   roomTypes: RoomTypeDto[];
   photoUrls: string[];
+  /** Parallel to photoUrls: signed watermarked sizes per photo (absent for legacy photos or an older API). */
+  photoSrcSets?: (string | null)[];
   amenityIds: string[];
 }
 

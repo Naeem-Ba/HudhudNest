@@ -441,3 +441,32 @@ test('buildListingJsonLd never carries a street address and reads the API photo 
   assert.ok(!JSON.stringify(ld).includes('SECRET STREET'));
   assert.deepEqual(ld.image, ['https://res.cloudinary.com/x/a.jpg']);
 });
+
+// Watermark work (2026-12-17): signed, watermarked photos come from the API; the edge only chooses between them.
+const signedPhoto = (w, id) =>
+  `https://res.cloudinary.com/demo/image/authenticated/s--My1MBfjq--/t_wm_v1_w${w}/f_auto,q_auto/v1766000000/${id}.jpg`;
+
+test('buildPropertyMetaHtml prefers the page-size version of the main photo and never rewrites a signed URL', () => {
+  const html = buildPropertyMetaHtml({
+    property: {
+      id: 'p1', title: 'Flat', city: 'Berlin',
+      mainImageUrl: signedPhoto(800, 'a/one'),
+      imageUrls: [signedPhoto(1280, 'a/one'), signedPhoto(1280, 'a/two')]
+    },
+    canonicalUrl: 'https://hudhudnest.com/properties/p1',
+    fallbackImageUrl: 'https://hudhudnest.com/images/og-default.png',
+    lang: 'en'
+  });
+  assert.ok(html.includes(`<meta property="og:image" content="${signedPhoto(1280, 'a/one')}">`));
+  assert.ok(!html.includes('w_1200,h_630'), 'a signed URL must not get a client transformation (it would break the signature)');
+});
+
+test('buildPropertyMetaHtml keeps the card-size main photo when the page-size list does not hold it', () => {
+  const html = buildPropertyMetaHtml({
+    property: { id: 'p2', title: 'Flat', city: 'Berlin', mainImageUrl: signedPhoto(800, 'a/one'), imageUrls: [signedPhoto(1280, 'a/two')] },
+    canonicalUrl: 'https://hudhudnest.com/properties/p2',
+    fallbackImageUrl: 'https://hudhudnest.com/images/og-default.png',
+    lang: 'en'
+  });
+  assert.ok(html.includes(`<meta property="og:image" content="${signedPhoto(800, 'a/one')}">`));
+});

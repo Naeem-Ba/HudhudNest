@@ -9,11 +9,14 @@ import { ScrollLockService } from '../../../core/services/scroll-lock.service';
 import { UrlService } from '../../../core/services/url.service';
 import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
 import { getGallerySwipeNavigation } from './gallery-swipe';
+import { photoKey } from '../../utils/photo-key';
 
 /** One photo of a listing; `alt` is the owner's description when there is one. */
 export interface GalleryImage {
   url: string;
   alt?: string | null;
+  /** Signed watermarked sizes supplied by the API; absent for a legacy public photo. */
+  srcSet?: string | null;
 }
 
 const FALLBACK_IMAGE = '/images/no-image.svg';
@@ -81,9 +84,12 @@ export class PhotoGalleryComponent {
     const result: GalleryImage[] = [];
     for (const image of this.images() ?? []) {
       const url = image?.url?.trim();
-      if (!url || seen.has(url)) continue;
-      seen.add(url);
-      result.push({ url, alt: image.alt });
+      if (!url) continue;
+      // The same photo can arrive in two sizes (card and page); it is shown once.
+      const key = photoKey(url);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push({ url, alt: image.alt, srcSet: image.srcSet });
     }
     return result;
   });
@@ -178,13 +184,13 @@ export class PhotoGalleryComponent {
     return this.urlService.buildResponsiveUrl(image.url, HERO_FALLBACK_WIDTH) ?? image.url;
   }
   heroSrcSet(image: GalleryImage): string | null {
-    return this.urlService.buildResponsiveSrcSet(image.url, HERO_WIDTHS);
+    return this.urlService.buildResponsiveSrcSet(image.url, HERO_WIDTHS, image.srcSet);
   }
   tileSrc(image: GalleryImage): string {
     return this.urlService.buildResponsiveUrl(image.url, TILE_WIDTH) ?? image.url;
   }
   tileSrcSet(image: GalleryImage): string | null {
-    return this.urlService.buildResponsiveSrcSet(image.url, [320, TILE_WIDTH, 960]);
+    return this.urlService.buildResponsiveSrcSet(image.url, [320, TILE_WIDTH, 960], image.srcSet);
   }
   thumbSrc(image: GalleryImage): string {
     return this.urlService.buildResponsiveUrl(image.url, THUMB_WIDTH) ?? image.url;
@@ -193,7 +199,7 @@ export class PhotoGalleryComponent {
     return this.urlService.buildResponsiveUrl(image.url, LIGHTBOX_FALLBACK_WIDTH) ?? image.url;
   }
   viewerSrcSet(image: GalleryImage): string | null {
-    return this.urlService.buildResponsiveSrcSet(image.url, LIGHTBOX_WIDTHS);
+    return this.urlService.buildResponsiveSrcSet(image.url, LIGHTBOX_WIDTHS, image.srcSet);
   }
   readonly fallback = FALLBACK_IMAGE;
 
