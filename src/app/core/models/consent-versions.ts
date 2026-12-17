@@ -35,16 +35,16 @@ export interface LegalDocumentMeta {
  */
 export const PRIVACY_POLICY_META: LegalDocumentMeta = {
   version: '2026-12-07',
-  publishedDate: null,
-  effectiveDate: null,
+  publishedDate: '2026-12-17',
+  effectiveDate: '2026-12-17',
   lastUpdated: '2026-12-09',
   changeType: 'material'
 };
 
 export const TERMS_OF_SERVICE_META: LegalDocumentMeta = {
   version: '2026-11-13',
-  publishedDate: null,
-  effectiveDate: null,
+  publishedDate: '2026-12-17',
+  effectiveDate: '2026-12-17',
   lastUpdated: '2026-11-13',
   changeType: 'material'
 };

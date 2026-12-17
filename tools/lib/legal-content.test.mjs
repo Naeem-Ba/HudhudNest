@@ -90,19 +90,31 @@ test('the privacy policy names the newsletter, the double opt-in and the right t
   }
 });
 
-test('the operator identity has no invented values: the unknown legal fields are null until the owner gives them', () => {
+test('the operator identity has no invented values: values come from the owner and a null field is still reported', () => {
   const source = read('src/app/features/legal/controller-identity.ts');
   assert.match(source, /displayName: 'HudhudNest \(هدهد نيست\)'/);
   assert.match(source, /privacy: 'privacy@hudhudnest\.com'/);
-  // While these are open the production gate (check:legal) must fail; this pins the reader below to the real file.
-  assert.match(source, /operatorLegalName: 'Naeem Bazzazeh'/);
-  assert.deepEqual(missingOperatorFieldsFromSource(source), ['legalForm','authorisedRepresentative', 'streetAddress', 'postalCode']);
+  // While a field is open the production gate (check:legal) must fail; this pins the reader below to the real file.
+  // 2026-12-17: the owner gave legal form, representative, street and the postal code (00000, his own value).
+  assert.match(source, /operatorLegalName: 'هدهد نيست'/);
+  assert.match(source, /authorisedRepresentative: 'Naeem Bazzazeh'/);
+  assert.match(source, /registerCourt: 'مديرية الشركات'/);
+  // One place in all four languages: no language may still name the old Damascus-only address.
+  assert.doesNotMatch(source, /(ar|en|de|tr): '(دمشق|Damascus|Damaskus|Şam),/);
+  for (const lang of ['ar', 'en', 'de', 'tr']) assert.match(source, new RegExp(`${lang}: '[^']*(ريف دمشق|Rif Dimashq)`));
+  assert.deepEqual(missingOperatorFieldsFromSource(source), []);
+  assert.deepEqual(placeholderOperatorValues(source), []);
+  assert.match(source, /legalForm: 'شركة محدودة المسؤولية'/);
+  // The reader still reports a field that is null.
+  assert.deepEqual(missingOperatorFieldsFromSource(source.replace("postalCode: '00000'", 'postalCode: null')), ['postalCode']);
   assert.deepEqual(missingOperatorFieldsFromSource("\n  operatorLegalName: 'X',\n  legalForm: 'Y',\n  authorisedRepresentative: 'Z',\n  streetAddress: 'S',\n  postalCode: '1'\n"), []);
 });
 
-test('publication dates are never guessed: null until published, and the gate reports them', () => {
+test('publication dates come from the owner (2026-12-17), are real dates, and the gate reports a null one', () => {
   const source = read('src/app/core/models/consent-versions.ts');
-  assert.equal(missingPublicationDates(source).length, 4);
+  assert.deepEqual(missingPublicationDates(source), []);
+  assert.deepEqual(invalidPublicationDates(source), []);
+  assert.equal(missingPublicationDates(source.replaceAll("publishedDate: '2026-12-17'", 'publishedDate: null')).length, 2);
   assert.deepEqual(
     missingPublicationDates("PRIVACY_POLICY_META: X = {\n publishedDate: '2026-12-01',\n effectiveDate: '2026-12-15',\n}\nTERMS_OF_SERVICE_META: X = {\n publishedDate: '2026-12-01',\n effectiveDate: '2026-12-15',\n}"),
     []
