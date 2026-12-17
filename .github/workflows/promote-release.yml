@@ -100,6 +100,20 @@ jobs:
             PREVIOUS=$(git rev-parse --short origin/release)
           fi
 
+          # Legal readiness gate (audit 2026-12-17). The privacy policy, terms and Impressum must be complete before a
+          # production build: operator identity, publication/effective dates, no placeholders. `npm run check:legal` uses
+          # only Node built-ins, so it runs here without installing anything, on the exact commit being promoted. There is no
+          # skip input on purpose; the final wording still needs a lawyer's review (docs/legal/LEGAL-REVIEW-REQUIRED.md).
+          LEGAL_GATE="${LEGAL_GATE_COMMAND:-node tools/check-legal.mjs}"
+          START_COMMIT=$(git rev-parse HEAD)
+          git checkout -q --detach "$TARGET_SHA"
+          LEGAL_OK=true
+          bash -c "$LEGAL_GATE" || LEGAL_OK=false
+          git checkout -q --detach "$START_COMMIT"   # later steps (the Staging check) run the tools of main's tip, as before
+          if [ "$LEGAL_OK" != "true" ]; then
+            echo "::error::The legal pages of ${TARGET_SHA:0:7} are not ready for production (check:legal failed). Complete the open items listed above, merge them to main, then promote again."; exit 1
+          fi
+
           if [ "${SKIP_STAGING_CHECK:-}" = "true" ]; then
             echo "::warning::Staging check skipped by request."
           elif ! node tools/check-live-environment.mjs "${STAGING_URL:-https://staging--hudhudnest.netlify.app}" --expect staging --commit "$TARGET_SHA"; then
