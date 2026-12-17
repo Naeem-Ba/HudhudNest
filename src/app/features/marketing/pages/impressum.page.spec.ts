@@ -21,8 +21,9 @@ describe('ImpressumPage', () => {
   it('shows only confirmed facts: trading name, correspondence city, the four mailboxes', () => {
     const text: string = create('de').nativeElement.textContent;
     expect(text).toContain(CONTROLLER_IDENTITY.displayName);
+    expect(text).toContain('هدهد نيست');
     expect(text).toContain('Naeem Bazzazeh');
-    expect(text).toContain('Damaskus, Arabische Republik Syrien');
+    expect(text).toContain('Umland von Damaskus (Rif Dimashq), Arabische Republik Syrien');
     for (const mail of ['support@hudhudnest.com', 'legal@hudhudnest.com', 'privacy@hudhudnest.com', 'security@hudhudnest.com']) {
       expect(text).toContain(mail);
     }

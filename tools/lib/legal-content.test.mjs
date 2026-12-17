@@ -96,7 +96,12 @@ test('the operator identity has no invented values: values come from the owner a
   assert.match(source, /privacy: 'privacy@hudhudnest\.com'/);
   // While a field is open the production gate (check:legal) must fail; this pins the reader below to the real file.
   // 2026-12-17: the owner gave legal form, representative, street and the postal code (00000, his own value).
-  assert.match(source, /operatorLegalName: 'Naeem Bazzazeh'/);
+  assert.match(source, /operatorLegalName: 'هدهد نيست'/);
+  assert.match(source, /authorisedRepresentative: 'Naeem Bazzazeh'/);
+  assert.match(source, /registerCourt: 'مديرية الشركات'/);
+  // One place in all four languages: no language may still name the old Damascus-only address.
+  assert.doesNotMatch(source, /(ar|en|de|tr): '(دمشق|Damascus|Damaskus|Şam),/);
+  for (const lang of ['ar', 'en', 'de', 'tr']) assert.match(source, new RegExp(`${lang}: '[^']*(ريف دمشق|Rif Dimashq)`));
   assert.deepEqual(missingOperatorFieldsFromSource(source), []);
   assert.deepEqual(placeholderOperatorValues(source), []);
   assert.match(source, /legalForm: 'شركة محدودة المسؤولية'/);

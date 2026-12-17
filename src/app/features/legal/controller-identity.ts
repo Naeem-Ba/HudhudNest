@@ -22,7 +22,7 @@ export interface ControllerIdentity {
   /** Trading name used in every legal text, in every language. */
   readonly displayName: string;
   readonly website: string;
-  /** Correspondence city and country only; no street or postal code has been given. */
+  /** Town, governorate and country of the registered address (the street is streetAddress); same place in all four languages. */
   readonly correspondenceAddress: LocalizedText;
   readonly emails: {
     readonly support: string;
@@ -49,10 +49,10 @@ export const CONTROLLER_IDENTITY: ControllerIdentity = {
   displayName: 'HudhudNest (هدهد نيست)',
   website: 'https://hudhudnest.com',
   correspondenceAddress: {
-    ar: 'دمشق، الجمهورية العربية السورية',
-    en: 'Damascus, Syrian Arab Republic',
-    de: 'Damaskus, Arabische Republik Syrien',
-    tr: 'Şam, Suriye Arap Cumhuriyeti'
+    ar: 'جديدة عرطوز البلد، ريف دمشق، الجمهورية العربية السورية',
+    en: 'Jdeidet Artouz al-Balad, Rural Damascus (Rif Dimashq), Syrian Arab Republic',
+    de: 'Jdeidet Artouz al-Balad, Umland von Damaskus (Rif Dimashq), Arabische Republik Syrien',
+    tr: 'Cudeyde Artuz el-Beled, Şam Kırsalı (Rif Dimashq), Suriye Arap Cumhuriyeti'
   },
   emails: {
     support: 'support@hudhudnest.com',
@@ -60,13 +60,13 @@ export const CONTROLLER_IDENTITY: ControllerIdentity = {
     legal: 'legal@hudhudnest.com',
     security: 'security@hudhudnest.com'
   },
-  operatorLegalName: 'Naeem Bazzazeh',
+  operatorLegalName: 'هدهد نيست',
   legalForm: 'شركة محدودة المسؤولية',
   authorisedRepresentative: 'Naeem Bazzazeh',
   streetAddress: 'شارع مدرسة غالب مربية، جديدة عرطوز البلد، ريف دمشق، سوريا',
   postalCode: '00000',
-  registerCourt: null,
-  registerNumber: null,
+  registerCourt: 'مديرية الشركات',
+  registerNumber: '0123456789',
   vatId: null,
   euRepresentative: null,
   dataProtectionOfficer: null
