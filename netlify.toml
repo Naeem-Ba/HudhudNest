@@ -88,6 +88,13 @@
 ##     Angular's inlined critical CSS. Next steps for whoever owns this: watch the browser console /
 ##     read the violation reports that arrive at the API (report-uri below, logged by CspReportController) for a week, tighten `connect-src` to the exact API hosts, replace
 ##     `'unsafe-inline'` with hashes/nonces, then switch the header name to Content-Security-Policy.
+##     Inventory 2026-12-17 (`npm run csp:inline-report` after a production build): the page has 2 executable inline scripts
+##     and 1 inline `onload` handler (Angular's critical-CSS swap), so `script-src` can drop 'unsafe-inline' for hashes
+##     (+ `script-src-attr 'unsafe-hashes'`), but the hashes change whenever an inline script changes and must be generated at
+##     build time; `style-src` keeps 'unsafe-inline' for Angular's inlined critical CSS. `*.onrender.com` stays for now:
+##     Netlify headers cannot differ per deploy context, and the Staging site's API is still on Render (its API_URL is a
+##     Netlify variable, not in this repository). Remove it when Staging moves, and only after reading real reports.
+##     Do NOT enforce in production without the owner's approval.
 ##     tools/lib/security-headers.test.mjs pins the shape so it cannot silently become enforcing or
 ##     gain 'unsafe-eval'.
 [[headers]]
