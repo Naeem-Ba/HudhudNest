@@ -102,9 +102,8 @@
   background: var(--gray-50);
 }
 
-.navbar__link--add {
-  color: var(--primary-text);
-}
+/* «إضافة عقار» keeps the neutral link colour: the gold text is reserved for
+   the page you are on (navbar__link--active), so it must not be permanent. */
 
 /* ── Actions ── */
 
@@ -817,10 +816,6 @@
 
 .mobile-drawer__link:hover {
   background: var(--gray-50);
-  color: var(--primary-text);
-}
-
-.mobile-drawer__link--highlight {
   color: var(--primary-text);
 }
 
