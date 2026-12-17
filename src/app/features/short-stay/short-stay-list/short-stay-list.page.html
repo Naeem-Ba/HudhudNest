@@ -166,6 +166,8 @@
       <article class="ssl__card" *ngFor="let listing of listings(); trackBy: trackById" (click)="goToDetails(listing.id)">
         <img
           [src]="listing.mainPhotoUrl || fallbackImage"
+          [attr.srcset]="cardSrcSet(listing)"
+          sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 980px) calc(50vw - 2rem), 360px"
           [appImageFallback]="fallbackImage"
           [alt]="listing.title | listingTitle: 'short-stay' : listing.id"
           class="ssl__card-image"

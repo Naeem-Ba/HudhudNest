@@ -195,7 +195,8 @@ export class HomeComponent implements OnInit {
   propertyImageSrcSet(property: Property): string | null {
     return this.urlService.buildResponsiveSrcSet(
       this.propertyImageSource(property),
-      this.propertyImageWidths
+      this.propertyImageWidths,
+      property.mainImageSrcSet
     );
   }
 

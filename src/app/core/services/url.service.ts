@@ -1,10 +1,14 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { photoKey } from '../../shared/utils/photo-key';
 
 @Injectable({ providedIn: 'root' })
 export class UrlService {
 
   private readonly cloudinaryUploadSegment = '/upload/';
+  private readonly managedDeliverySegment = '/image/authenticated/';
+  /** Cloudinary's signature path segment (s--XXXXXXXX--); only the API can produce a valid one. */
+  private readonly signatureSegment = /\/s--[A-Za-z0-9_-]{8}--\//;
   private readonly baseUrl = environment.baseUrl.replace(/\/$/, '');
 
   /** بناء رابط كامل لأي مسار */
@@ -50,6 +54,13 @@ export class UrlService {
       ? Math.max(1, Math.round(width))
       : 1;
 
+    // Listing photos delivered by the API (watermarked, signed, fixed sizes) are used exactly as received: the signature
+    // covers the whole path, so any change would break the link, and the client never builds or signs a Cloudinary URL.
+    // An authenticated reference WITHOUT a signature cannot open at all; show the placeholder instead of a broken image.
+    if (this.isManagedUrl(url)) {
+      return this.isManagedDeliveryUrl(url) ? url : null;
+    }
+
     if (!this.isCloudinaryUploadUrl(url)) {
       return url;
     }
@@ -62,11 +73,20 @@ export class UrlService {
     );
   }
 
-  /** Builds a comma-separated srcset for responsive property images. */
+  /**
+   * The srcset for a listing photo. When the API supplied one (signed watermarked sizes) it is used as is, after a shape
+   * check; otherwise a legacy public photo gets the client-built Cloudinary srcset it always had, and anything else none.
+   */
   buildResponsiveSrcSet(
     path: string | null | undefined,
-    widths: readonly number[]
+    widths: readonly number[],
+    apiSrcSet?: string | null
   ): string | null {
+    const fromApi = this.acceptApiSrcSet(apiSrcSet);
+    if (fromApi) {
+      return fromApi;
+    }
+
     const baseUrl = this.build(path ?? undefined);
 
     if (!baseUrl || !this.isCloudinaryUploadUrl(baseUrl)) {
@@ -85,6 +105,51 @@ export class UrlService {
       .filter((candidate): candidate is string => candidate !== null);
 
     return candidates.length > 0 ? candidates.join(', ') : null;
+  }
+
+  /** A srcset whose every candidate is an API-signed delivery URL (never client-made), else null. */
+  acceptApiSrcSet(srcSet: string | null | undefined): string | null {
+    if (!srcSet || !srcSet.trim()) {
+      return null;
+    }
+
+    const candidates = srcSet.trim().split(/,\s+(?=https:\/\/)/);
+    const valid = candidates.every(candidate => {
+      const match = /^(\S+)\s+(\d{2,5})w$/.exec(candidate.trim());
+      return !!match && !!match[1] && this.isManagedDeliveryUrl(match[1]);
+    });
+
+    return valid ? candidates.map(candidate => candidate.trim()).join(', ') : null;
+  }
+
+  /** @see photoKey */
+  photoKey(url: string | null | undefined): string {
+    return photoKey(url);
+  }
+
+  /** A Cloudinary URL of the authenticated delivery type (an original reference or a signed derivative). */
+  private isManagedUrl(url: string): boolean {
+    try {
+      const parsedUrl = new URL(url);
+      return parsedUrl.hostname === 'res.cloudinary.com' && parsedUrl.pathname.includes(this.managedDeliverySegment);
+    } catch {
+      return false;
+    }
+  }
+
+  /** A signed delivery URL issued by the API: authenticated type plus the signature segment. */
+  private isManagedDeliveryUrl(url: string): boolean {
+    try {
+      const parsedUrl = new URL(url);
+      return (
+        parsedUrl.protocol === 'https:' &&
+        parsedUrl.hostname === 'res.cloudinary.com' &&
+        parsedUrl.pathname.includes(this.managedDeliverySegment) &&
+        this.signatureSegment.test(parsedUrl.pathname)
+      );
+    } catch {
+      return false;
+    }
   }
 
   private isCloudinaryUploadUrl(url: string): boolean {
