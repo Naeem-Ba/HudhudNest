@@ -17,6 +17,8 @@ const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const fakeJwt = () => `${b64({ alg: 'none' })}.${b64({ sub: 'u1', email: 'e2e@example.test', exp: Math.floor(Date.now() / 1000) + 1800 })}.sig`;
 
 interface Run {
+  /** What the stubbed API saw, in order: 'logout answered', 'login'. */
+  order: string[];
   logoutCalls: { body: string | null }[];
   apiCalls: string[];
   consoleErrors: string[];
@@ -27,13 +29,15 @@ interface Options {
   android?: false | 'ok' | 'hang';
   ios?: boolean;
   logoutStatus?: number;
+  /** The sign-out request is held (not answered) until this resolves. */
+  logoutGate?: Promise<void>;
   width: number;
   height: number;
 }
 
 /** Signed-in browser (or Android app) with the API stubbed. Returns what the page did. */
 async function open(page: Page, o: Options): Promise<Run> {
-  const run: Run = { logoutCalls: [], apiCalls: [], consoleErrors: [] };
+  const run: Run = { order: [], logoutCalls: [], apiCalls: [], consoleErrors: [] };
   await page.setViewportSize({ width: o.width, height: o.height });
 
   await page.addInitScript(
@@ -90,7 +94,13 @@ async function open(page: Page, o: Options): Promise<Run> {
     if (path === '/auth/refresh') return json({ accessToken: fakeJwt(), expiresIn: 1800, tokenType: 'Bearer' });
     if (path === '/auth/logout') {
       run.logoutCalls.push({ body: req.postData() });
+      if (o.logoutGate) await o.logoutGate;
+      run.order.push('logout answered');
       return route.fulfill({ status: o.logoutStatus ?? 204, headers: cors, body: '' });
+    }
+    if (path === '/auth/login') {
+      run.order.push('login');
+      return json({ success: true, statusCode: 200, message: 'ok', accessToken: fakeJwt(), expiresIn: 1800 });
     }
     if (path === '/users/me') {
       return json({ id: 'u1', email: 'e2e@example.test', displayName: 'E2E', firstName: 'E', lastName: 'User', role: 'User', HasChosenLanguage: true, PreferredLanguage: o.lang ?? 'en', HasChosenCurrency: true, PreferredCurrency: 'USD' });
@@ -315,5 +325,47 @@ test.describe('other platforms keep their header', () => {
     await expect.poll(() => run.logoutCalls.length).toBe(1);
     await expect(page.locator('.account__trigger')).toHaveCount(0);
     expect(noRealErrors(run)).toEqual([]);
+  });
+});
+
+test.describe('a sign-in right after a sign-out (R-04)', () => {
+  test('is held until the sign-out has been answered, then goes out; nobody waits for ever', async ({ page }) => {
+    let answerLogout!: () => void;
+    const logoutGate = new Promise<void>(resolve => { answerLogout = resolve; });
+    const run = await open(page, { width: 412, height: 915, logoutGate });
+
+    await openDrawer(page);
+    await page.getByTestId('drawer-logout').scrollIntoViewIfNeeded();
+    await page.getByTestId('drawer-logout').click();
+    await confirmButton(page).click();
+    await expect.poll(() => run.logoutCalls.length).toBe(1);
+
+    // The sign-out is still unanswered when somebody signs in again. A client-side navigation: a full page load would
+    // drop the pending request together with the page and prove nothing.
+    await page.evaluate(() => {
+      history.pushState({}, '', '/auth/login');
+      window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    });
+    await expect(page.locator('#login-email')).toBeVisible();
+    await page.locator('#login-email').fill('someone.else@example.test');
+    await page.locator('#login-password').fill('Not-a-real-password-1');
+    await page.locator('button.auth-submit').click();
+    await page.waitForTimeout(1500);
+    expect(run.order, 'sign-in must not overtake the unanswered sign-out').toEqual([]);
+
+    answerLogout();
+
+    await expect.poll(() => run.order).toEqual(['logout answered', 'login']);
+  });
+
+  test('with no sign-out pending a sign-in goes out at once', async ({ page }) => {
+    const run = await open(page, { width: 412, height: 915 });
+    await page.evaluate(() => { localStorage.setItem('hudhudnest-session-hint', 'no'); });
+    await page.goto('/auth/login');
+    await page.locator('#login-email').fill('someone@example.test');
+    await page.locator('#login-password').fill('Not-a-real-password-1');
+    await page.locator('button.auth-submit').click();
+
+    await expect.poll(() => run.order).toContain('login');
   });
 });

@@ -33,18 +33,23 @@ export class TokenStorageService {
    */
   private accessExpiresAtMs: number | null = null;
   /**
-   * Counts how many times the local session was ended. A refresh remembers the number it started under and its answer
-   * is thrown away when the number has moved on: a reply that arrives after sign-out must never write a token (or the
-   * "signed in" hint) back, or the person who just signed out is signed in again.
+   * Identifies the current session: it moves when the local session ends (clear()) and when somebody signs in
+   * (storeTokens()). Work that answers later for "this session" (a refresh, a push registration, a start-up check)
+   * remembers the number it started under and is thrown away, with no side effect at all, when the number has moved on:
+   * a reply that arrives after sign-out must never write a token (or the "signed in" hint) back, and one that arrives
+   * after somebody else signed in must never clear or replace THEIR session.
    */
   private sessionEpoch = 0;
 
-  /** Taken before a refresh request leaves; give it back to storeRefreshedTokens(). */
+  /** Taken before any work that answers later for "this session" (refresh, push registration, ...). */
   currentSessionEpoch(): number {
     return this.sessionEpoch;
   }
 
-  /** True when the session this epoch belongs to has ended since. */
+  /**
+   * True when the session this epoch belongs to is not the current one any more: it ended (sign-out, the server said
+   * so) or somebody signed in since. The ONE test every late answer must pass before it changes anything.
+   */
   isStaleEpoch(epoch: number): boolean {
     return epoch !== this.sessionEpoch;
   }
@@ -54,22 +59,36 @@ export class TokenStorageService {
     if (this.isStaleEpoch(epoch)) {
       return false;
     }
-    this.storeTokens(response);
+    this.writeTokens(response);
     return true;
   }
 
+  /**
+   * A sign-in (e-mail, phone, Google, Apple, or the session restored at start-up): the person holding this token is a
+   * new session, so everything still on its way for the previous one (or for "nobody") is stale from this moment.
+   * Renewing the token of the SAME session goes through storeRefreshedTokens, which does not move the epoch.
+   */
   storeTokens(response: AuthTokenResponse): void {
+    if (this.writeTokens(response)) {
+      this.sessionEpoch++;
+    }
+  }
+
+  private writeTokens(response: AuthTokenResponse): boolean {
     const accessToken =
       response?.accessToken ?? response?.AccessToken ??
       response?.token ?? response?.Token ?? null;
 
-    if (accessToken) {
-      this.accessToken = accessToken;
-      const lifetime = Number(response?.expiresIn ?? response?.ExpiresIn ?? 0);
-      this.accessExpiresAtMs = Number.isFinite(lifetime) && lifetime > 0 ? Date.now() + lifetime * 1000 : null;
-      // Every sign-in path stores its token here, so this is the one place that knows a session exists.
-      writeSessionHint('yes');
+    if (!accessToken) {
+      return false;
     }
+
+    this.accessToken = accessToken;
+    const lifetime = Number(response?.expiresIn ?? response?.ExpiresIn ?? 0);
+    this.accessExpiresAtMs = Number.isFinite(lifetime) && lifetime > 0 ? Date.now() + lifetime * 1000 : null;
+    // Every sign-in path stores its token here, so this is the one place that knows a session exists.
+    writeSessionHint('yes');
+    return true;
   }
 
   setAccessToken(token: string | null): void {
@@ -108,4 +127,20 @@ export class TokenStorageService {
       safeRemoveItem(key, 'session');
     }
   }
+}
+
+/**
+ * What a piece of work ends with when the session it was started for is no longer the current one. It carries no
+ * information about the server and must never be treated as "the session is over": the caller drops the work and
+ * touches nothing.
+ */
+export class StaleSessionError extends Error {
+  constructor() {
+    super('The session this work was started for has ended.');
+    this.name = 'StaleSessionError';
+  }
+}
+
+export function isStaleSessionError(error: unknown): error is StaleSessionError {
+  return error instanceof StaleSessionError;
 }

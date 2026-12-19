@@ -5,6 +5,7 @@ import { AuthApiService } from './auth-api.service';
 import { LOGIN_METHOD_STORAGE_KEY, LoginMethod } from './login-identifier';
 import { writeSessionHint } from './session-hint';
 import { CsrfTokenService } from '../services/csrf-token.service';
+import { LogoutBarrierService } from './logout-barrier.service';
 import { ProfileService } from '../api/profile.service';
 import { ServiceProviderService } from '../api/service-provider.service';
 import { RecentAreasService } from '../services/recent-areas.service';
@@ -49,6 +50,7 @@ export class AuthService {
   private readonly tokenStorage = inject(TokenStorageService);
   private readonly authApi = inject(AuthApiService);
   private readonly csrfTokenService = inject(CsrfTokenService);
+  private readonly logoutBarrier = inject(LogoutBarrierService);
   private readonly profileService = inject(ProfileService);
   private readonly serviceProviderService = inject(ServiceProviderService);
   private readonly recentAreas = inject(RecentAreasService);
@@ -310,6 +312,8 @@ export class AuthService {
   logout(pushToken?: string | null): Observable<boolean> {
     const server$ = this.authApi.logout(pushToken).pipe(shareReplay({ bufferSize: 1, refCount: false }));
     server$.subscribe();
+    // A sign-in must not overtake this request's answer (its Set-Cookie would delete the new session's cookie).
+    this.logoutBarrier.track(server$);
     this.clearSession();
     return server$;
   }

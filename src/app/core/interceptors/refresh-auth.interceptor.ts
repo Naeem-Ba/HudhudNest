@@ -20,9 +20,15 @@ import { AuthService } from '../auth/auth.service';
 import { resolveAuthApiBaseUrl } from '../auth/auth-api-base-url';
 import { isCsrfFailure } from '../auth/csrf-failure';
 import { CsrfTokenService } from '../services/csrf-token.service';
-import { TokenStorageService } from '../services/token-storage.service';
+import { StaleSessionError, TokenStorageService, isStaleSessionError } from '../services/token-storage.service';
 
+/**
+ * The refresh that is running, with what it belongs to: the token store (one per app) and the session epoch it was
+ * started under. A request joins it only when both match; a request of a later session starts its own refresh, so it
+ * can never be handed the answer (or the failure) of a session that has ended.
+ */
 let refreshRequest$: Observable<string> | null = null;
+let refreshOwner: { store: TokenStorageService; epoch: number } | null = null;
 
 /**
  * Set on the copy of a request this interceptor re-sends after a successful refresh.
@@ -228,60 +234,77 @@ export function requestNewAccessToken(
   csrfTokenService: CsrfTokenService,
   authService: AuthService
 ): Observable<string> {
-  if (!refreshRequest$) {
-    authService.beginSessionRefresh();
-    // The session this refresh is for. If it ends while the request is in flight (sign-out), the answer is dropped.
-    const epoch = tokenStorage.currentSessionEpoch();
+  // The session this refresh is for. Whatever happens to it (an answer, an error, a timeout) is applied only while
+  // that session is still the current one; after sign-out or a sign-in of somebody else it is dropped without a trace.
+  const epoch = tokenStorage.currentSessionEpoch();
 
-    const directHttp = new HttpClient(httpBackend);
-    const ensureCsrfToken$ = csrfTokenService.getToken()
-      ? of(void 0)
-      : csrfTokenService.fetchToken();
-
-    // Same-origin on the deployed web app — see auth-api-base-url.ts's doc comment (Safari
-    // drops this cookie outright as third-party otherwise; stays absolute for local dev and
-    // the native Capacitor app, neither of which has this problem or a proxy for it).
-    const post$ = () =>
-      directHttp.post<unknown>(`${resolveAuthApiBaseUrl(environment)}/auth/refresh`, {}, {
-        withCredentials: true,
-        headers: { 'X-XSRF-TOKEN': csrfTokenService.getToken() ?? '' }
-      });
-
-    refreshRequest$ = ensureCsrfToken$
-      .pipe(
-        switchMap(() => post$()),
-        // A stale anti-forgery token (the API restarted and lost its keys, or the page was open for
-        // days) is not a verdict on the session: fetch a fresh one and ask once more.
-        catchError(error =>
-          isCsrfFailure(error)
-            ? csrfTokenService.fetchToken().pipe(switchMap(() => post$()))
-            : throwError(() => error)
-        ),
-        map(response => normalizeAuthTokenResponse(response)),
-        switchMap(tokens => {
-          if (!tokens.accessToken) {
-            return throwError(() => new Error('Refresh response did not contain an access token.'));
-          }
-
-          if (!tokenStorage.storeRefreshedTokens(tokens, epoch)) {
-            return throwError(() => new Error('The session ended while the access token was being renewed.'));
-          }
-          return of(tokens.accessToken);
-        }),
-        catchError(error => {
-          // All waiting requests receive the same error instead of hanging forever.
-          clearAndRedirect(tokenStorage, router, csrfTokenService, authService, error);
-          return throwError(() => error);
-        }),
-        finalize(() => {
-          refreshRequest$ = null;
-          authService.endSessionRefresh();
-        }),
-        shareReplay({ bufferSize: 1, refCount: false })
-      );
+  if (refreshRequest$ && refreshOwner?.store === tokenStorage && refreshOwner.epoch === epoch) {
+    return refreshRequest$;
   }
 
-  return refreshRequest$;
+  authService.beginSessionRefresh();
+
+  const directHttp = new HttpClient(httpBackend);
+  const ensureCsrfToken$ = csrfTokenService.getToken()
+    ? of(void 0)
+    : csrfTokenService.fetchToken();
+
+  // Same-origin on the deployed web app — see auth-api-base-url.ts's doc comment (Safari
+  // drops this cookie outright as third-party otherwise; stays absolute for local dev and
+  // the native Capacitor app, neither of which has this problem or a proxy for it).
+  const post$ = () =>
+    directHttp.post<unknown>(`${resolveAuthApiBaseUrl(environment)}/auth/refresh`, {}, {
+      withCredentials: true,
+      headers: { 'X-XSRF-TOKEN': csrfTokenService.getToken() ?? '' }
+    });
+
+  const request$: Observable<string> = ensureCsrfToken$
+    .pipe(
+      switchMap(() => post$()),
+      // A stale anti-forgery token (the API restarted and lost its keys, or the page was open for
+      // days) is not a verdict on the session: fetch a fresh one and ask once more.
+      catchError(error =>
+        isCsrfFailure(error)
+          ? csrfTokenService.fetchToken().pipe(switchMap(() => post$()))
+          : throwError(() => error)
+      ),
+      map(response => normalizeAuthTokenResponse(response)),
+      switchMap(tokens => {
+        if (!tokens.accessToken) {
+          return throwError(() => new Error('Refresh response did not contain an access token.'));
+        }
+
+        if (!tokenStorage.storeRefreshedTokens(tokens, epoch)) {
+          return throwError(() => new StaleSessionError());
+        }
+        return of(tokens.accessToken);
+      }),
+      catchError(error => {
+        // Every outcome of a refresh of a finished session (401, 403, a dropped connection, a timeout) ends here
+        // without touching the token, the CSRF token, the session hint, push or the screen.
+        if (isStaleSessionError(error) || tokenStorage.isStaleEpoch(epoch)) {
+          return throwError(() => (isStaleSessionError(error) ? error : new StaleSessionError()));
+        }
+
+        // All waiting requests receive the same error instead of hanging forever.
+        clearAndRedirect(tokenStorage, router, csrfTokenService, authService, error);
+        return throwError(() => error);
+      }),
+      finalize(() => {
+        // A newer refresh may have taken the slot while this one was still on the wire: it is not this one's to free,
+        // and the "renewing" state belongs to whoever is still running.
+        if (refreshRequest$ === request$) {
+          refreshRequest$ = null;
+          refreshOwner = null;
+          authService.endSessionRefresh();
+        }
+      }),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+
+  refreshRequest$ = request$;
+  refreshOwner = { store: tokenStorage, epoch };
+  return request$;
 }
 
 export const RefreshAuthInterceptor: HttpInterceptorFn = (req, next) => {
@@ -323,7 +346,8 @@ export const RefreshAuthInterceptor: HttpInterceptorFn = (req, next) => {
           req.clone({ context: req.context.set(RETRIED_AFTER_REFRESH, true) }),
           newAccessToken
         ))),
-        catchError(refreshError => throwError(() => refreshError))
+        // The session this request belonged to ended while it was being renewed: its own 401 is the honest answer.
+        catchError(refreshError => throwError(() => (isStaleSessionError(refreshError) ? error : refreshError)))
       );
     })
   );

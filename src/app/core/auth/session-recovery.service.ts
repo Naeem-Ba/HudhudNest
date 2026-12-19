@@ -106,6 +106,11 @@ export class SessionRecoveryService {
       this.auth.login(tokens);
       return true;
     } catch (error) {
+      // A session that has ended since this attempt began (sign-out, or somebody else signed in): its failure says
+      // nothing about the current one and must not write the hint.
+      if (this.tokenStorage.isStaleEpoch(epoch)) {
+        return false;
+      }
       // Only the server saying "there is no session" counts; anything else is the connection.
       if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 400)) {
         writeSessionHint('no');

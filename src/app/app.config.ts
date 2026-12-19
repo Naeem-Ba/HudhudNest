@@ -12,6 +12,7 @@ import { ToastService } from './shared/services/toast.service';
 import { ApiErrorInterceptor } from './core/interceptors/api-error.interceptor';
 import { AuthInterceptor } from './core/interceptors/auth-interceptor';
 import { CsrfInterceptor } from './core/interceptors/csrf.interceptor';
+import { SignInBarrierInterceptor } from './core/interceptors/sign-in-barrier.interceptor';
 import { UtcDatesInterceptor } from './core/interceptors/utc-dates.interceptor';
 import { isCsrfFailure, readRefreshErrorCode, sessionEndReason } from './core/interceptors/refresh-auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
@@ -180,6 +181,11 @@ export function restoreSession(
         authService.login(normalizedToken);
       }
     } catch (error) {
+      // Signed out (or in again as somebody else) while this start-up check was on the wire: its failure says nothing
+      // about the session that exists now.
+      if (tokenStorage.isStaleEpoch(epochAtStart)) {
+        return;
+      }
       tokenStorage.clear();
       csrfTokenService.clear();
       // The server answered "no session" (not a dropped connection): remember it for the next visit.
@@ -217,7 +223,7 @@ export const appConfig: ApplicationConfig = {
     ),
     // A shared link to another listing of the same kind opens a fresh page (see param-aware-reuse.strategy.ts).
     { provide: RouteReuseStrategy, useClass: ParamAwareReuseStrategy },
-    provideHttpClient(withInterceptors([CsrfInterceptor, AuthInterceptor, ApiErrorInterceptor, UtcDatesInterceptor])),
+    provideHttpClient(withInterceptors([SignInBarrierInterceptor, CsrfInterceptor, AuthInterceptor, ApiErrorInterceptor, UtcDatesInterceptor])),
     // Unhandled errors also go to our own API (no third party), see core/diagnostics.
     { provide: ErrorHandler, useClass: ClientErrorHandler },
     {
