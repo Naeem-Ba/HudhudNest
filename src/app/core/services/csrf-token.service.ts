@@ -1,9 +1,10 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { catchError, map, Observable, of } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { catchError, finalize, map, Observable, of, shareReplay } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { resolveAuthApiBaseUrl } from '../auth/auth-api-base-url';
+import { TokenStorageService } from './token-storage.service';
 
 interface CsrfTokenResponse {
   csrfToken?: string | null;
@@ -39,7 +40,10 @@ interface CsrfTokenResponse {
  */
 @Injectable({ providedIn: 'root' })
 export class CsrfTokenService {
+  private readonly tokenStorage = inject(TokenStorageService);
   private token: string | null = null;
+  /** The fetch that is on the wire, with the session epoch it was started in (concurrent callers share it). */
+  private pending: { epoch: number; request$: Observable<void> } | null = null;
 
   constructor(private readonly httpBackend: HttpBackend) {}
 
@@ -47,24 +51,46 @@ export class CsrfTokenService {
    * Fetches a fresh token and caches it. Built on HttpBackend directly (bypassing every
    * interceptor) so this never accidentally depends on CsrfInterceptor already having a
    * token to attach — this call is exactly how the app first obtains one.
+   *
+   * Callers that ask while a fetch of the same session is already on the wire share it (a login form and a
+   * background request asking in the same moment send one request, not two). An answer that arrives after the session
+   * changed (sign-out, sign-in, session ended) is dropped: it must not overwrite what the newer session holds.
    */
   fetchToken(): Observable<void> {
+    const epoch = this.tokenStorage.currentSessionEpoch();
+    if (this.pending && this.pending.epoch === epoch) {
+      return this.pending.request$;
+    }
+
     const directHttp = new HttpClient(this.httpBackend);
 
-    return directHttp
+    const request$: Observable<void> = directHttp
       .get<CsrfTokenResponse>(`${resolveAuthApiBaseUrl(environment)}/security/csrf-token`, { withCredentials: true })
       .pipe(
         map(response => {
-          this.token = response?.csrfToken ?? null;
+          if (!this.tokenStorage.isStaleEpoch(epoch)) {
+            this.token = response?.csrfToken ?? null;
+          }
         }),
         catchError(() => {
           // A token fetch failing (offline, anonymous visitor with nothing to protect yet,
           // etc.) must not itself block the caller — the subsequent request simply goes out
           // without the header and is rejected on its own terms if CSRF actually applies.
-          this.token = null;
+          if (!this.tokenStorage.isStaleEpoch(epoch)) {
+            this.token = null;
+          }
           return of(void 0);
-        })
+        }),
+        finalize(() => {
+          if (this.pending?.request$ === request$) {
+            this.pending = null;
+          }
+        }),
+        shareReplay({ bufferSize: 1, refCount: false })
       );
+
+    this.pending = { epoch, request$ };
+    return request$;
   }
 
   getToken(): string | null {
@@ -74,5 +100,6 @@ export class CsrfTokenService {
   /** Called on logout so a stale token from a previous session is never reused. */
   clear(): void {
     this.token = null;
+    this.pending = null;
   }
 }

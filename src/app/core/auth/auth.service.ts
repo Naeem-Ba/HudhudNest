@@ -3,7 +3,7 @@ import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, 
 
 import { AuthApiService } from './auth-api.service';
 import { LOGIN_METHOD_STORAGE_KEY, LoginMethod } from './login-identifier';
-import { writeSessionHint } from './session-hint';
+import { clearSessionMarker, writeSessionHint } from './session-hint';
 import { CsrfTokenService } from '../services/csrf-token.service';
 import { LogoutBarrierService } from './logout-barrier.service';
 import { ProfileService } from '../api/profile.service';
@@ -315,6 +315,7 @@ export class AuthService {
     // A sign-in must not overtake this request's answer (its Set-Cookie would delete the new session's cookie).
     this.logoutBarrier.track(server$);
     this.clearSession();
+    clearSessionMarker();
     return server$;
   }
 

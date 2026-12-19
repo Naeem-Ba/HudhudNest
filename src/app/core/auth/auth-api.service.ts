@@ -123,7 +123,12 @@ export class AuthApiService {
    * as "not confirmed". CSRF protection itself is untouched.
    */
   logout(pushToken?: string | null): Observable<boolean> {
-    const body = pushToken ? { pushToken } : {};
+    // clearCookie:false asks the API not to answer with the Set-Cookie that deletes the refresh cookie. The answer to a
+    // sign-out can arrive after the browser already holds the cookie of a NEWER sign-in, and a deletion applied then
+    // would silently end that session. An API that does not know the field ignores it and keeps deleting (the previous
+    // behaviour: the race stays possible until that API is deployed; nothing breaks). The dead cookie that stays behind
+    // is harmless: the anti-forgery token is fetched on demand before the next anonymous /auth/ request (CsrfInterceptor).
+    const body = pushToken ? { pushToken, clearCookie: false } : { clearCookie: false };
     return this.api.post<void>('/auth/logout', body).pipe(
       catchError(error => {
         if (!isCsrfFailure(error)) {

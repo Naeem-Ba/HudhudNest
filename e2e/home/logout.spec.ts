@@ -20,6 +20,8 @@ interface Run {
   /** What the stubbed API saw, in order: 'logout answered', 'login'. */
   order: string[];
   logoutCalls: { body: string | null }[];
+  /** Every sign-in request the stub saw, with whether it carried the anti-forgery header. */
+  loginCalls: { hadCsrfHeader: boolean }[];
   apiCalls: string[];
   consoleErrors: string[];
 }
@@ -29,6 +31,13 @@ interface Options {
   android?: false | 'ok' | 'hang';
   ios?: boolean;
   logoutStatus?: number;
+  /** The sign-out request never reaches the server (offline, dropped): the browser sees a network error. */
+  logoutAbort?: boolean;
+  /**
+   * The API refuses sign-in requests that carry no anti-forgery header with 403 CSRF_VALIDATION_FAILED, as the real one does
+   * whenever the browser still holds a refresh cookie (live or dead) and the request has no token.
+   */
+  loginNeedsCsrfHeader?: boolean;
   /** The sign-out request is held (not answered) until this resolves. */
   logoutGate?: Promise<void>;
   width: number;
@@ -37,7 +46,7 @@ interface Options {
 
 /** Signed-in browser (or Android app) with the API stubbed. Returns what the page did. */
 async function open(page: Page, o: Options): Promise<Run> {
-  const run: Run = { order: [], logoutCalls: [], apiCalls: [], consoleErrors: [] };
+  const run: Run = { order: [], logoutCalls: [], loginCalls: [], apiCalls: [], consoleErrors: [] };
   await page.setViewportSize({ width: o.width, height: o.height });
 
   await page.addInitScript(
@@ -95,10 +104,16 @@ async function open(page: Page, o: Options): Promise<Run> {
     if (path === '/auth/logout') {
       run.logoutCalls.push({ body: req.postData() });
       if (o.logoutGate) await o.logoutGate;
+      if (o.logoutAbort) return route.abort('connectionfailed');
       run.order.push('logout answered');
       return route.fulfill({ status: o.logoutStatus ?? 204, headers: cors, body: '' });
     }
     if (path === '/auth/login') {
+      const hadCsrfHeader = !!req.headers()['x-xsrf-token'];
+      run.loginCalls.push({ hadCsrfHeader });
+      if (o.loginNeedsCsrfHeader && !hadCsrfHeader) {
+        return json({ code: 'CSRF_VALIDATION_FAILED', message: 'CSRF validation failed.' }, 403);
+      }
       run.order.push('login');
       return json({ success: true, statusCode: 200, message: 'ok', accessToken: fakeJwt(), expiresIn: 1800 });
     }
@@ -374,6 +389,41 @@ test.describe('a sign-in right after a sign-out (R-04)', () => {
 
 /** True when the element is inside the viewport and is what a finger would hit at its centre (nothing on top of it). */
 async function isWhatTheFingerHits(page: Page, testId: string): Promise<{ inside: boolean; topmost: boolean; box: { x: number; y: number; width: number; height: number } }> {
+  // The entry sits far below the fold of the menu (y ~ 1900). Right after the menu opens, on a loaded machine, the
+  // first scroll can run before the menu is scrollable; a person simply scrolls again. Same here, with a deadline:
+  // if the menu never brings the entry into the screen, the 'inside' assertion below still fails.
+  const vpNow = page.viewportSize()!;
+  await expect
+    .poll(
+      async () => {
+        await page.getByTestId(testId).scrollIntoViewIfNeeded();
+        const b = await page.getByTestId(testId).boundingBox();
+        return !!b && b.y >= 0 && b.y + b.height <= vpNow.height;
+      },
+      { timeout: 4000, message: `${testId} never came into the screen by scrolling the menu` },
+    )
+    .toBe(true);
+  // A finger touches a menu that has stopped moving: wait until the entry has the same box on two frames in a row
+  // (the drawer slides in and the scroll settles; on a loaded machine that takes longer than the scroll call).
+  await page.evaluate(
+    (id) =>
+      new Promise<void>((resolve) => {
+        const el = document.querySelector(`[data-testid="${id}"]`);
+        let last = '';
+        let same = 0;
+        const started = performance.now();
+        const tick = () => {
+          const r = el?.getBoundingClientRect();
+          const now = r ? `${r.x},${r.y},${r.width},${r.height}` : '';
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 3 || performance.now() - started > 3000) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    testId,
+  );
   const box = (await page.getByTestId(testId).boundingBox())!;
   const vp = page.viewportSize()!;
   const inside = box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width && box.y + box.height <= vp.height;
@@ -381,8 +431,68 @@ async function isWhatTheFingerHits(page: Page, testId: string): Promise<{ inside
     const hit = document.elementFromPoint(x as number, y as number);
     return !!hit?.closest(`[data-testid="${id}"]`);
   }, [testId, box.x + box.width / 2, box.y + box.height / 2] as const);
+  if (!topmost || !inside) {
+    const what = await page.evaluate(([x, y]) => {
+      const hit = document.elementFromPoint(x as number, y as number);
+      return hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).slice(0, 60)} in ${hit.closest('[data-testid]')?.getAttribute('data-testid') ?? '-'}` : 'nothing';
+    }, [box.x + box.width / 2, box.y + box.height / 2] as const);
+    console.log(`[hit-test] ${testId}: box=${JSON.stringify(box)} viewport=${JSON.stringify(page.viewportSize())} hit=${what}`);
+  }
   return { inside, topmost, box };
 }
+
+test.describe('R-04: the sign-out asks the API to leave the cookie alone, and the next sign-in still works', () => {
+  async function signOutThenOpenLogin(page: Page, run: Run) {
+    await openDrawer(page);
+    await page.getByTestId('drawer-logout').scrollIntoViewIfNeeded();
+    await page.getByTestId('drawer-logout').click();
+    await confirmButton(page).click();
+    await expect.poll(() => run.logoutCalls.length).toBe(1);
+    // A client-side navigation (a full load would start the app again and hide what is being tested).
+    await page.evaluate(() => {
+      history.pushState({}, '', '/auth/login');
+      window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    });
+    await expect(page.locator('#login-email')).toBeVisible();
+  }
+
+  async function submitLogin(page: Page) {
+    await page.locator('#login-email').fill('someone.else@example.test');
+    await page.locator('#login-password').fill('Not-a-real-password-1');
+    await page.locator('button.auth-submit').click();
+  }
+
+  test('the sign-out request carries clearCookie:false', async ({ page }) => {
+    const run = await open(page, { width: 412, height: 915 });
+    await openDrawer(page);
+    await page.getByTestId('drawer-logout').scrollIntoViewIfNeeded();
+    await page.getByTestId('drawer-logout').click();
+    await confirmButton(page).click();
+    await expect.poll(() => run.logoutCalls.length).toBe(1);
+
+    expect(JSON.parse(run.logoutCalls[0].body ?? '{}')).toMatchObject({ clearCookie: false });
+  });
+
+  test('sign-out answered, then sign-in with a browser that still holds the (dead) cookie: the token is fetched on demand, no reload', async ({ page }) => {
+    const run = await open(page, { width: 412, height: 915, loginNeedsCsrfHeader: true });
+    await signOutThenOpenLogin(page, run);
+
+    await submitLogin(page);
+
+    await expect.poll(() => run.order).toContain('login');
+    expect(run.loginCalls, 'one request, already carrying the token').toEqual([{ hadCsrfHeader: true }]);
+  });
+
+  test('sign-out that never reached the server, then sign-in: works the same, no reload', async ({ page }) => {
+    const run = await open(page, { width: 412, height: 915, loginNeedsCsrfHeader: true, logoutAbort: true });
+    await signOutThenOpenLogin(page, run);
+
+    await submitLogin(page);
+
+    await expect.poll(() => run.order).toContain('login');
+    expect(run.loginCalls[run.loginCalls.length - 1]).toEqual({ hadCsrfHeader: true });
+  });
+});
 
 test.describe('sign-out stays reachable on short screens, with the re-consent card on the page', () => {
   test('Android, landscape phone 740x360: the menu scrolls inside itself, the page behind does not, sign-out is hit by a finger', async ({ page }) => {

@@ -60,17 +60,27 @@ describe('AuthApiService.resendConfirmationEmail', () => {
     service.logout('fcm-device-1').subscribe(value => (result = value));
 
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
-    expect(req.request.body).toEqual({ pushToken: 'fcm-device-1' });
+    expect(req.request.body).toEqual({ pushToken: 'fcm-device-1', clearCookie: false });
     req.flush(null, { status: 204, statusText: 'No Content' });
     expect(result).toBeTrue();
   });
 
-  it('✅ logout without a push token (web) sends an empty body as before', () => {
+  it('✅ logout without a push token (web) still asks the API not to delete the refresh cookie (R-04)', () => {
     service.logout().subscribe();
 
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
-    expect(req.request.body).toEqual({});
+    expect(req.request.body).toEqual({ clearCookie: false });
     req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('✅ the one CSRF retry of a sign-out keeps clearCookie:false', () => {
+    service.logout().subscribe();
+    httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush({ code: 'CSRF_VALIDATION_FAILED' }, { status: 403, statusText: 'Forbidden' });
+    httpMock.expectOne(r => r.url.endsWith('/security/csrf-token')).flush({ csrfToken: 'fresh' });
+
+    const retry = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
+    expect(retry.request.body).toEqual({ clearCookie: false });
+    retry.flush(null, { status: 204, statusText: 'No Content' });
   });
 
   describe('logout() failures never throw and are never retried blindly', () => {
@@ -88,7 +98,7 @@ describe('AuthApiService.resendConfirmationEmail', () => {
 
       const retry = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
       expect(retry.request.headers.get('X-XSRF-TOKEN')).toBe('fresh-token');
-      expect(retry.request.body).toEqual({ pushToken: 'fcm-device-1' });
+      expect(retry.request.body).toEqual({ pushToken: 'fcm-device-1', clearCookie: false });
       retry.flush(null, { status: 204, statusText: 'No Content' });
 
       expect(result).toBeTrue();

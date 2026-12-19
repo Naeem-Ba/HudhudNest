@@ -18,9 +18,15 @@ export const LOGOUT_BARRIER_MAX_WAIT_MS = 8_000;
  * Normally nothing is pending and nothing waits.
  *
  * What this cannot do: after the cap the request is released so the person is never stuck, and a sign-out answer that
- * arrives later than that can still delete the newer cookie. Only the server can close that last gap (an answer to an
- * old sign-out must not clear a newer cookie). Cancelling the HTTP subscription is NOT a protection: the server still
- * processes the request and the browser or WebView may still apply the answer.
+ * arrives later than that can still delete the newer cookie, IF the API still sends the deletion. Cancelling the HTTP
+ * subscription is NOT a protection: the server still processes the request and the browser or WebView may still apply
+ * the answer.
+ *
+ * The server side of the last gap: the sign-out request now carries `clearCookie: false` (AuthApiService.logout), and an
+ * API that understands it sends NO Set-Cookie at all, so a late answer has nothing to apply. An API that predates the
+ * field ignores it and keeps deleting, so until it is deployed this barrier is the only protection (compatibility
+ * matrix in auth-push-audit/session-family-implementation-2026-12-19). The barrier stays: it also keeps the sign-in
+ * from racing the server-side revocation.
  */
 @Injectable({ providedIn: 'root' })
 export class LogoutBarrierService {

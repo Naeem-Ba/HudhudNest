@@ -222,7 +222,7 @@ describe('SignOutService (integration: Auth + AuthApi + Push + HTTP)', () => {
     signOut.confirm();
 
     const req = http.expectOne(logoutUrl);
-    expect(req.request.body).toEqual({}); // nothing was registered, so nothing to unbind from here
+    expect(req.request.body).toEqual({ clearCookie: false }); // nothing was registered, so nothing to unbind; the answer must leave the cookie alone (R-04)
     expect(auth.currentUserSnapshot).toBeNull();
     expect(storage.getAccessToken()).toBeNull();
     expect(readSessionHint()).toBe('no');
@@ -237,7 +237,7 @@ describe('SignOutService (integration: Auth + AuthApi + Push + HTTP)', () => {
     signOut.confirm();
 
     const req = http.expectOne(logoutUrl);
-    expect(req.request.body).toEqual({ pushToken: 'fcm-live' });
+    expect(req.request.body).toEqual({ pushToken: 'fcm-live', clearCookie: false });
     req.flush(null, { status: 204, statusText: 'No Content' });
     await flush();
     expect(native.deleteToken).toHaveBeenCalledTimes(1);
