@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, Observable, of, Subject, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, Observable, of, shareReplay, Subject, tap } from 'rxjs';
 
 import { AuthApiService } from './auth-api.service';
 import { LOGIN_METHOD_STORAGE_KEY, LoginMethod } from './login-identifier';
@@ -296,26 +296,22 @@ export class AuthService {
   }
 
   /**
-   * Performs a real logout: backend refresh-token invalidation + local cleanup.
-   * Callers subscribe because this is an HTTP operation.
+   * Signs the person out: the local session ends NOW, whatever the network or Firebase do.
    *
-   * Phase 1 (Authentication & Session) fix: local cleanup used to run only in the success
-   * path (tap), so a failed API call (e.g. an access token that had just expired — POST
-   * /auth/logout requires [Authorize] and is deliberately excluded from the auto-refresh
-   * interceptor to avoid a refresh-then-logout loop) left the in-memory token/profile/CSRF
-   * state untouched even though the caller (navbar) navigates away regardless of outcome,
-   * as if logout had silently no-op'd for anything still reading that state client-side
-   * before the next full reload. Local state now always clears, matching what the user
-   * asked for regardless of whether the server call itself succeeded.
+   * 1. The server request is started first and not awaited: starting it takes the credentials of this moment (Bearer
+   *    token, anti-forgery token) before they are cleared, and the answer can arrive whenever it likes.
+   * 2. The local state is cleared straight away (tokens, session hint, caches), which also tells PushRegistrationService
+   *    to drop the device's FCM token (sessionEnded$). Refresh answers that were already in flight are discarded by
+   *    TokenStorageService's session epoch, so nothing can sign the person back in.
+   *
+   * Returns the server's answer: true = the session was ended on the server too, false = it could not be confirmed
+   * (the server session then lives until it expires). The local sign-out is complete either way.
    */
-  logout(pushToken?: string | null): Observable<void> {
-    return this.authApi.logout(pushToken).pipe(
-      tap(() => this.clearSession()),
-      catchError(error => {
-        this.clearSession();
-        return throwError(() => error);
-      })
-    );
+  logout(pushToken?: string | null): Observable<boolean> {
+    const server$ = this.authApi.logout(pushToken).pipe(shareReplay({ bufferSize: 1, refCount: false }));
+    server$.subscribe();
+    this.clearSession();
+    return server$;
   }
 
   /** Local-only cleanup for cases where the backend account/session is already gone. */

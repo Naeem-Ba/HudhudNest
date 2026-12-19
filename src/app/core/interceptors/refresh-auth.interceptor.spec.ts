@@ -231,4 +231,20 @@ describe('RefreshAuthInterceptor — a connection problem is not a sign-out', ()
     httpMock.expectOne(`${environment.apiUrl}/listings/mine`).flush({ items: [] });
     expect(tokenStorage.getAccessToken()).toBe('new-access-token');
   });
+
+  it('a refresh answer that arrives AFTER sign-out is dropped: no token, no "signed in" hint, no retry', () => {
+    let failed = false;
+    http.get(`${environment.apiUrl}/listings/mine`).subscribe({ next: () => {}, error: () => (failed = true) });
+    httpMock.expectOne(`${environment.apiUrl}/listings/mine`).flush({ message: 'unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    const refresh = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
+
+    tokenStorage.clear(); // the person signs out while the refresh is on the wire (AuthService also writes the hint)
+    localStorage.setItem('hudhudnest-session-hint', 'no');
+    refresh.flush({ accessToken: 'late-access-token', expiresIn: 900 });
+
+    expect(tokenStorage.getAccessToken()).toBeNull();
+    expect(localStorage.getItem('hudhudnest-session-hint')).toBe('no');
+    httpMock.expectNone(`${environment.apiUrl}/listings/mine`); // the old request is not replayed with a new token
+    expect(failed).toBeTrue();
+  });
 });

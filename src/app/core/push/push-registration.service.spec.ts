@@ -214,37 +214,24 @@ describe('PushRegistrationService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/messages']);
   });
 
-  it('hands the registered token to the sign-out request', async () => {
+  it('hands the registered token to the sign-out request, read synchronously', async () => {
     const service = TestBed.inject(PushRegistrationService);
     service.start();
     loggedIn.next(true);
     await flush();
 
-    expect(await service.tokenForLogout()).toBe('fcm-token-1');
-    // The unbind rides on POST /auth/logout now: no separate call.
+    expect(service.registeredToken()).toBe('fcm-token-1');
+    // The unbind rides on POST /auth/logout: no separate call.
     expect(api.post).not.toHaveBeenCalledWith('/devices/push-token/revoke', jasmine.anything(), jasmine.anything());
   });
 
-  it('asks the OS for the token when this run never registered one (cold start, offline registration)', async () => {
-    native.getToken.and.resolveTo('fcm-from-os');
+  it('has no token to give when nothing was registered, and never asks Firebase while signing out', () => {
     const service = TestBed.inject(PushRegistrationService);
 
-    expect(await service.tokenForLogout()).toBe('fcm-from-os');
-  });
-
-  it('never blocks sign-out when the OS cannot give a token', async () => {
-    native.getToken.and.rejectWith(new Error('no play services'));
-    const service = TestBed.inject(PushRegistrationService);
-
-    expect(await service.tokenForLogout()).toBeNull();
-  });
-
-  it('has no token to give on the web', async () => {
-    native.isNativePlatform.and.returnValue(false);
-    const service = TestBed.inject(PushRegistrationService);
-
-    expect(await service.tokenForLogout()).toBeNull();
+    expect(service.registeredToken()).toBeNull();
     expect(native.getToken).not.toHaveBeenCalled();
+    expect(native.requestPermission).not.toHaveBeenCalled();
+    expect(native.checkPermission).not.toHaveBeenCalled();
   });
 
   it('deletes the device\'s FCM token whenever a session ends, even with no connection', async () => {
@@ -260,7 +247,24 @@ describe('PushRegistrationService', () => {
     expect(native.deleteToken).toHaveBeenCalledTimes(1);
     expect(api.post).not.toHaveBeenCalled();
     // The next sign-in must register a fresh token instead of resending the deleted one.
-    expect(await service.tokenForLogout()).toBe('fcm-token-1'); // falls back to the OS, which mints a new one
+    expect(service.registeredToken()).toBeNull();
+  });
+
+  it('does not bind a device to a session that ended while its token was being fetched', async () => {
+    let release: (token: string) => void = () => undefined;
+    native.getToken.and.returnValue(new Promise<string>(resolve => { release = resolve; }));
+    const service = TestBed.inject(PushRegistrationService);
+    service.start();
+    loggedIn.next(true);
+    await flush();
+
+    sessionEnded.next();
+    loggedIn.next(false);
+    release('late-token');
+    await flush();
+
+    expect(api.post).not.toHaveBeenCalledWith('/devices/push-token', jasmine.anything(), jasmine.anything());
+    expect(service.registeredToken()).toBeNull();
   });
 
   it('survives a plugin failure when the session ends', async () => {

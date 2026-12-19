@@ -32,6 +32,31 @@ export class TokenStorageService {
    * already expired. Null when the server gave no lifetime (the claim is then the only source).
    */
   private accessExpiresAtMs: number | null = null;
+  /**
+   * Counts how many times the local session was ended. A refresh remembers the number it started under and its answer
+   * is thrown away when the number has moved on: a reply that arrives after sign-out must never write a token (or the
+   * "signed in" hint) back, or the person who just signed out is signed in again.
+   */
+  private sessionEpoch = 0;
+
+  /** Taken before a refresh request leaves; give it back to storeRefreshedTokens(). */
+  currentSessionEpoch(): number {
+    return this.sessionEpoch;
+  }
+
+  /** True when the session this epoch belongs to has ended since. */
+  isStaleEpoch(epoch: number): boolean {
+    return epoch !== this.sessionEpoch;
+  }
+
+  /** Stores a refresh answer only while the session it was asked for is still the current one. */
+  storeRefreshedTokens(response: AuthTokenResponse, epoch: number): boolean {
+    if (this.isStaleEpoch(epoch)) {
+      return false;
+    }
+    this.storeTokens(response);
+    return true;
+  }
 
   storeTokens(response: AuthTokenResponse): void {
     const accessToken =
@@ -70,6 +95,7 @@ export class TokenStorageService {
   clear(): void {
     this.accessToken = null;
     this.accessExpiresAtMs = null;
+    this.sessionEpoch++;
 
     // Defensive cleanup only: nothing writes these keys any more, but a browser that still
     // holds a value from before this migration must not keep offering it up indefinitely.

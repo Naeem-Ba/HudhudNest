@@ -7,6 +7,7 @@ import { distinctUntilChanged, filter, map, switchMap, timer } from 'rxjs';
 import { ConsentApiService, ConsentPolicyType, ConsentRecord } from '../api/consent-api.service';
 import { AuthService } from '../auth/auth.service';
 import { PRIVACY_POLICY_META, TERMS_OF_SERVICE_META } from '../models/consent-versions';
+import { ScrollLockService } from '../services/scroll-lock.service';
 import { BottomOverlayDirective } from '../ui/bottom-overlay.directive';
 
 const CURRENT: ReadonlyArray<{ type: ConsentPolicyType; version: string; material: boolean }> = [
@@ -34,7 +35,7 @@ export function outdatedDocuments(records: readonly ConsentRecord[]): ConsentPol
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (pending().length > 0 && !dismissed()) {
-      <section class="rc" appBottomOverlay="reconsent" role="dialog" aria-modal="false" aria-labelledby="rc-title" data-testid="reconsent-prompt">
+      <section class="rc" [class.rc--behind-overlay]="scrollLock.isLocked()" appBottomOverlay="reconsent" role="dialog" aria-modal="false" aria-labelledby="rc-title" data-testid="reconsent-prompt">
         <h2 id="rc-title" class="rc__title">{{ 'RECONSENT.TITLE' | translate }}</h2>
         <p class="rc__text">{{ 'RECONSENT.TEXT' | translate }}</p>
         <ul class="rc__docs">
@@ -59,6 +60,9 @@ export function outdatedDocuments(records: readonly ConsentRecord[]): ConsentPol
   styles: [
     `
       .rc { position: fixed; inset-inline: 1rem; inset-block-end: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 1001; max-width: 34rem; margin-inline: auto; padding: 1rem 1.1rem; border-radius: 14px; background: var(--card-bg, #fff); color: var(--gray-900, #111827); border: 1px solid var(--gray-300, #d1d5db); box-shadow: var(--shadow-lg); }
+      /* While a menu, drawer or dialog is open the card would sit above it (z-index 1001) and cover its bottom part
+         (the sign-out button): it steps aside and comes back, still unanswered, when that layer closes. */
+      .rc--behind-overlay { visibility: hidden; pointer-events: none; }
       .rc__title { margin: 0 0 .35rem; font-size: 1rem; }
       .rc__text { margin: 0 0 .5rem; font-size: .88rem; line-height: 1.5; }
       .rc__docs { margin: 0 0 .75rem; padding-inline-start: 1.25rem; font-size: .9rem; }
@@ -74,6 +78,7 @@ export class ReconsentPromptComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly consent = inject(ConsentApiService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly scrollLock = inject(ScrollLockService);
 
   protected readonly pending = signal<ConsentPolicyType[]>([]);
   protected readonly dismissed = signal(false);

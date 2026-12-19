@@ -9,13 +9,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 import { AuthApiService } from './auth-api.service';
 import { TokenStorageService } from '../services/token-storage.service';
 import { RECENT_AREAS_STORAGE_KEY, RecentAreasService } from '../services/recent-areas.service';
+import { readSessionHint } from './session-hint';
 
 /**
  * يبني توكن JWT شكليًا صالحًا للاختبار (header.payload.signature)،
@@ -255,57 +256,75 @@ describe('AuthService', () => {
   // كاش البروفايل) عالقة إن فشل POST /auth/logout — رغم أن navbar.component.ts يتنقّل بعيداً
   // بغضّ النظر عن النتيجة، فيبدو الأمر للمستخدم كتسجيل خروج ناجح بينما الحالة لم تُمسح فعلاً.
   describe('logout()', () => {
-    it('✅ عند نجاح نداء API: يمسح التوكن وحالة المستخدم', () => {
-      const token = makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 });
-      tokenStorage.setAccessToken(token);
-      authApiSpy.logout.and.returnValue(of(undefined));
-      service = TestBed.inject(AuthService);
+    const liveToken = () => makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 });
 
-      service.logout().subscribe();
-
-      expect(service.currentUserSnapshot).toBeNull();
-      expect(tokenStorage.getAccessToken()).toBeNull();
-    });
-
-    it('✅ يمرّر رمز الإشعارات للخادم ويعلن نهاية الجلسة', () => {
-      tokenStorage.setAccessToken(makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 }));
-      authApiSpy.logout.and.returnValue(of(undefined));
-      service = TestBed.inject(AuthService);
-      let ended = 0;
-      service.sessionEnded$.subscribe(() => ended++);
-
-      service.logout('fcm-device-1').subscribe();
-
-      expect(authApiSpy.logout).toHaveBeenCalledWith('fcm-device-1');
-      expect(ended).toBe(1);
-    });
-
-    it('✅ فشل نداء الخروج لا يمنع إعلان نهاية الجلسة (لحذف رمز FCM محلياً)', () => {
-      tokenStorage.setAccessToken(makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 }));
-      authApiSpy.logout.and.returnValue(throwError(() => new Error('offline')));
-      service = TestBed.inject(AuthService);
-      let ended = 0;
-      service.sessionEnded$.subscribe(() => ended++);
-
-      service.logout().subscribe({ error: () => undefined });
-
-      expect(ended).toBe(1);
-    });
-
-    it('✅ عند فشل نداء API: يمسح التوكن وحالة المستخدم محلياً رغم ذلك، ويُعيد بثّ الخطأ', () => {
-      const token = makeJwt({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 });
-      tokenStorage.setAccessToken(token);
-      authApiSpy.logout.and.returnValue(throwError(() => new Error('network down')));
+    it('✅ the local session ends at once, without waiting for the server answer', () => {
+      tokenStorage.setAccessToken(liveToken());
+      const pending = new Subject<boolean>();
+      authApiSpy.logout.and.returnValue(pending);
       service = TestBed.inject(AuthService);
       expect(service.currentUserSnapshot).not.toBeNull();
 
-      let receivedError: unknown;
-      service.logout().subscribe({ error: err => (receivedError = err) });
+      service.logout();
 
-      // ✅ الأهم: الحالة المحلية تُمسح حتى مع فشل الـ API — لا تبقى جلسة "شبه منتهية" عالقة.
+      // The server has not answered (and never will here): the person is signed out anyway.
       expect(service.currentUserSnapshot).toBeNull();
       expect(tokenStorage.getAccessToken()).toBeNull();
-      expect(receivedError).toBeTruthy();
+      expect(readSessionHint()).toBe('no');
+    });
+
+    it('✅ the server request starts BEFORE the credentials are cleared, and carries the push token', () => {
+      tokenStorage.setAccessToken(liveToken());
+      let tokenWhenSent: string | null = 'unset';
+      authApiSpy.logout.and.callFake(() => {
+        tokenWhenSent = tokenStorage.getAccessToken();
+        return of(true);
+      });
+      service = TestBed.inject(AuthService);
+
+      service.logout('fcm-device-1');
+
+      expect(authApiSpy.logout).toHaveBeenCalledOnceWith('fcm-device-1');
+      expect(tokenWhenSent).not.toBeNull();
+      expect(tokenStorage.getAccessToken()).toBeNull();
+    });
+
+    it('✅ announces the end of the session (the device\'s FCM token is deleted locally)', () => {
+      tokenStorage.setAccessToken(liveToken());
+      authApiSpy.logout.and.returnValue(of(true));
+      service = TestBed.inject(AuthService);
+      let ended = 0;
+      service.sessionEnded$.subscribe(() => ended++);
+
+      service.logout();
+
+      expect(ended).toBe(1);
+    });
+
+    it('✅ reports whether the server confirmed: true when it did, false when it could not be reached', () => {
+      tokenStorage.setAccessToken(liveToken());
+      authApiSpy.logout.and.returnValue(of(false));
+      service = TestBed.inject(AuthService);
+
+      let confirmed: boolean | undefined;
+      service.logout().subscribe(value => (confirmed = value));
+
+      expect(confirmed).toBeFalse();
+      expect(service.currentUserSnapshot).toBeNull();
+    });
+
+    it('✅ a refresh answer that arrives after sign-out is discarded and cannot sign the person back in', () => {
+      tokenStorage.setAccessToken(liveToken());
+      authApiSpy.logout.and.returnValue(of(true));
+      service = TestBed.inject(AuthService);
+      const epochWhenRefreshStarted = tokenStorage.currentSessionEpoch();
+
+      service.logout();
+      const stored = tokenStorage.storeRefreshedTokens({ accessToken: liveToken(), expiresIn: 1800 }, epochWhenRefreshStarted);
+
+      expect(stored).toBeFalse();
+      expect(tokenStorage.getAccessToken()).toBeNull();
+      expect(readSessionHint()).toBe('no');
     });
   });
 

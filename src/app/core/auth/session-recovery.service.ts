@@ -8,6 +8,7 @@ import { environment } from '../../../environments/environment';
 import { isCsrfFailure } from '../interceptors/refresh-auth.interceptor';
 import { normalizeAuthTokenResponse } from '../models/auth.model';
 import { CsrfTokenService } from '../services/csrf-token.service';
+import { TokenStorageService } from '../services/token-storage.service';
 import { AuthService } from './auth.service';
 import { resolveAuthApiBaseUrl } from './auth-api-base-url';
 import { readSessionHint, writeSessionHint } from './session-hint';
@@ -33,6 +34,7 @@ export class SessionRecoveryService {
   private readonly httpBackend = inject(HttpBackend);
   private readonly auth = inject(AuthService);
   private readonly csrf = inject(CsrfTokenService);
+  private readonly tokenStorage = inject(TokenStorageService);
 
   private started = false;
   private inFlight = false;
@@ -66,6 +68,7 @@ export class SessionRecoveryService {
 
     this.inFlight = true;
     this.auth.beginSessionRefresh();
+    const epoch = this.tokenStorage.currentSessionEpoch();
 
     try {
       if (!this.csrf.getToken()) {
@@ -95,7 +98,8 @@ export class SessionRecoveryService {
       }
 
       const tokens = normalizeAuthTokenResponse(result);
-      if (!tokens.accessToken) {
+      // Signed out while this request was on the wire: restoring now would undo the sign-out.
+      if (!tokens.accessToken || this.tokenStorage.isStaleEpoch(epoch)) {
         return false;
       }
 

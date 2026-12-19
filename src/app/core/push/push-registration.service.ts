@@ -15,7 +15,7 @@ import { routeForNotification } from '../models/notification-route';
  *    POST /devices/push-token (re-sent whenever the OS rotates the token). The system permission
  *    dialog is NOT shown at sign-in, when the person has no reason yet to say yes: it is shown when they
  *    press "turn on notifications" (see PushOptInComponent on the notifications page), which calls enable();
- *  - signing out: the push token is sent with POST /auth/logout (tokenForLogout), so the server unbinds this device in the
+ *  - signing out: the push token is sent with POST /auth/logout (registeredToken), so the server unbinds this device in the
  *    same call that ends the session; the FCM token is then deleted locally. The same local deletion happens whenever the
  *    server ends the session (AuthService.sessionEnded$), and the API stops sending to accounts without a live session.
  * On the web nothing happens: web users get the in-app (SignalR) notifications.
@@ -38,6 +38,8 @@ export class PushRegistrationService {
   private started = false;
   private listenersAttached = false;
   private currentToken: string | null = null;
+  /** False from the moment a session ends until someone signs in again: a registration still running must not bind then. */
+  private sessionActive = false;
 
   start(): void {
     if (this.started || !this.native.isNativePlatform()) {
@@ -45,9 +47,13 @@ export class PushRegistrationService {
     }
     this.started = true;
 
-    this.auth.sessionEnded$.subscribe(() => void this.releaseLocalDevice());
+    this.auth.sessionEnded$.subscribe(() => {
+      this.sessionActive = false;
+      void this.releaseLocalDevice();
+    });
 
     this.auth.isLoggedIn$.subscribe(loggedIn => {
+      this.sessionActive = loggedIn;
       if (loggedIn) {
         void this.syncWithPermission();
       }
@@ -75,23 +81,13 @@ export class PushRegistrationService {
   }
 
   /**
-   * The push token to hand to POST /auth/logout, so the server unbinds this device in the same call that ends the
-   * session. Prefers the token this run already registered; when there is none (cold start, registration still
-   * pending or failed offline) it asks the OS, because the row may well be bound server-side from an earlier run.
-   * Never fails: null means "nothing to unbind".
+   * The push token this run has registered with the server, or null. Read synchronously and handed to POST /auth/logout
+   * so the server unbinds this device in the same call that ends the session. Signing out never asks Firebase for a
+   * token and never waits for it: when nothing is registered there is nothing to unbind from here, and the FCM token
+   * is deleted locally anyway (releaseLocalDevice), the API skipping accounts without a live session meanwhile.
    */
-  async tokenForLogout(): Promise<string | null> {
-    if (this.currentToken) {
-      return this.currentToken;
-    }
-    if (!this.native.isNativePlatform() || !this.native.platform()) {
-      return null;
-    }
-    try {
-      return await this.native.getToken();
-    } catch {
-      return null;
-    }
+  registeredToken(): string | null {
+    return this.currentToken;
   }
 
   /**
@@ -133,7 +129,8 @@ export class PushRegistrationService {
       await this.attachListeners(platform);
 
       const token = await this.native.getToken();
-      if (token) {
+      // Signed out while the token was being fetched: binding it now would tie the device to a closed session.
+      if (token && this.sessionActive) {
         await this.send(token, platform);
       }
     } catch {
@@ -168,7 +165,7 @@ export class PushRegistrationService {
     await new Promise<void>((resolve, reject) => {
       this.api.post<void>('/devices/push-token', { token, platform }, { context: SILENT }).subscribe({
         next: () => {
-          this.currentToken = token;
+          this.currentToken = this.sessionActive ? token : null;
           resolve();
         },
         error: reject

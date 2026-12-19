@@ -91,4 +91,32 @@ describe('TokenStorageService', () => {
     expect(sessionStorage.getItem('wohnungsapp_refresh')).toBeNull();
     expect(localStorage.getItem('wohnungsapp_remember')).toBeNull();
   });
+
+  describe('session epoch (a late refresh answer must not undo a sign-out)', () => {
+    it('stores a refresh answer while the session it was asked for is still current', () => {
+      const epoch = service.currentSessionEpoch();
+
+      expect(service.storeRefreshedTokens({ accessToken: 'fresh', expiresIn: 900 }, epoch)).toBeTrue();
+      expect(service.getAccessToken()).toBe('fresh');
+    });
+
+    it('drops a refresh answer once the session has ended, and writes no hint', () => {
+      const epoch = service.currentSessionEpoch();
+      localStorage.setItem('hudhudnest-session-hint', 'no');
+
+      service.clear();
+
+      expect(service.isStaleEpoch(epoch)).toBeTrue();
+      expect(service.storeRefreshedTokens({ accessToken: 'late', expiresIn: 900 }, epoch)).toBeFalse();
+      expect(service.getAccessToken()).toBeNull();
+      expect(localStorage.getItem('hudhudnest-session-hint')).toBe('no');
+    });
+
+    it('an answer asked for after the sign-out is accepted (a new session)', () => {
+      service.clear();
+      const epoch = service.currentSessionEpoch();
+
+      expect(service.storeRefreshedTokens({ accessToken: 'new-session', expiresIn: 900 }, epoch)).toBeTrue();
+    });
+  });
 });

@@ -130,6 +130,7 @@ export function restoreSession(
     // authStatus$ 'sessionRefreshing' أثناء هذا الاستدعاء بدل 'anonymous' المؤقتة —
     // راجع تعليق AuthStatus في auth.service.ts.
     authService.beginSessionRefresh();
+    const epochAtStart = tokenStorage.currentSessionEpoch();
     try {
       // A browser that knows it is signed out, or a first visit to the web app with no session marker
       // (see session-hint.ts), does not ask the server.
@@ -174,7 +175,8 @@ export function restoreSession(
 
       const normalizedToken = normalizeAuthTokenResponse(result);
 
-      if (normalizedToken.accessToken) {
+      // Signed out while this start-up check was still on the wire: its answer must not sign the person back in.
+      if (normalizedToken.accessToken && !tokenStorage.isStaleEpoch(epochAtStart)) {
         authService.login(normalizedToken);
       }
     } catch (error) {

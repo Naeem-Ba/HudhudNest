@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { catchError, finalize, map, Observable, of, tap, timeout } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, tap, timeout } from 'rxjs';
 
 import { BackendApiService } from '../api/backend-api.service';
 import { withUiLanguage } from '../i18n/ui-language';
+import { CsrfTokenService } from '../services/csrf-token.service';
 import { TokenStorageService } from '../services/token-storage.service';
+import { isCsrfFailure } from './csrf-failure';
 import { AttributionContextService } from '../sharing/attribution-context.service';
 import { ReferralCodeService } from '../sharing/referral-code.service';
 import {
@@ -29,6 +31,7 @@ export const AUTH_REQUEST_TIMEOUT_MS = 45_000;
 export class AuthApiService {
   private readonly attribution = inject(AttributionContextService);
   private readonly referralCode = inject(ReferralCodeService);
+  private readonly csrf = inject(CsrfTokenService);
 
   constructor(
     private readonly api: BackendApiService,
@@ -104,19 +107,37 @@ export class AuthApiService {
   }
 
   /**
-   * RELEASE-BLOCKERS-AR.md B-13: always calls the backend now — there is no stored token
-   * left to gate on client-side, and the whole point of a real logout is invalidating
-   * whatever the refresh_token cookie currently holds server-side, not just clearing local
-   * state. The backend clears the cookie itself once this call reaches it.
+   * RELEASE-BLOCKERS-AR.md B-13: always calls the backend, because the point of a real logout is invalidating whatever
+   * the refresh_token cookie holds server-side. The backend clears the cookie itself once this call reaches it.
+   *
+   * Never errors: emits true when the server answered, false when it did not (offline, timeout, 5xx, rejected), so the
+   * caller can tell the person what really happened. It does NOT touch local state: ending the local session is
+   * AuthService's job and must never wait for this call (and a late answer must not clear a newer sign-in).
+   *
+   * The device's push token travels with the sign-out so the server ends the session and unbinds the device in one
+   * step, even when the access token has expired.
+   *
+   * A 403 CSRF_VALIDATION_FAILED means the anti-forgery token held in memory is stale (the API restarted, or the app
+   * stayed open for days), which only matters when the access token has expired too (a valid Bearer is exempt).
+   * Exactly one more attempt is made, with a freshly issued token; every other error, and a second CSRF failure, ends
+   * as "not confirmed". CSRF protection itself is untouched.
    */
-  logout(pushToken?: string | null): Observable<void> {
-    // The device's push token travels with the sign-out so the server ends the session and the device's
-    // notifications in one step, even when the access token has expired or the separate unbind call would fail.
+  logout(pushToken?: string | null): Observable<boolean> {
     const body = pushToken ? { pushToken } : {};
     return this.api.post<void>('/auth/logout', body).pipe(
-      catchError(() => of(void 0)),
-      finalize(() => this.tokenStorage.clear()),
-      map(() => void 0)
+      catchError(error => {
+        if (!isCsrfFailure(error)) {
+          throw error;
+        }
+        return this.csrf.fetchToken().pipe(
+          switchMap(() => {
+            const token = this.csrf.getToken();
+            return this.api.post<void>('/auth/logout', body, token ? { headers: { 'X-XSRF-TOKEN': token } } : undefined);
+          })
+        );
+      }),
+      map(() => true),
+      catchError(() => of(false))
     );
   }
 

@@ -11,6 +11,7 @@ import { ReferralCodeService } from '../sharing/referral-code.service';
 
 import { environment } from '../../../environments/environment';
 import { AuthApiService } from './auth-api.service';
+import { TokenStorageService } from '../services/token-storage.service';
 
 describe('AuthApiService.resendConfirmationEmail', () => {
   let service: AuthApiService;
@@ -55,11 +56,13 @@ describe('AuthApiService.resendConfirmationEmail', () => {
   });
 
   it('✅ logout sends the device push token with the sign-out so the server unbinds it', () => {
-    service.logout('fcm-device-1').subscribe();
+    let result: boolean | undefined;
+    service.logout('fcm-device-1').subscribe(value => (result = value));
 
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
     expect(req.request.body).toEqual({ pushToken: 'fcm-device-1' });
     req.flush(null, { status: 204, statusText: 'No Content' });
+    expect(result).toBeTrue();
   });
 
   it('✅ logout without a push token (web) sends an empty body as before', () => {
@@ -68,6 +71,77 @@ describe('AuthApiService.resendConfirmationEmail', () => {
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
     expect(req.request.body).toEqual({});
     req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  describe('logout() failures never throw and are never retried blindly', () => {
+    const csrfBody = { code: 'CSRF_VALIDATION_FAILED' };
+    const csrfRequests = () => httpMock.match(r => r.url.endsWith('/security/csrf-token'));
+
+    it('stale anti-forgery token (403 CSRF_VALIDATION_FAILED): ONE retry with a freshly issued token', () => {
+      let result: boolean | undefined;
+      service.logout('fcm-device-1').subscribe(value => (result = value));
+
+      httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush(csrfBody, { status: 403, statusText: 'Forbidden' });
+
+      const fetch = httpMock.expectOne(r => r.url.endsWith('/security/csrf-token'));
+      fetch.flush({ csrfToken: 'fresh-token' });
+
+      const retry = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
+      expect(retry.request.headers.get('X-XSRF-TOKEN')).toBe('fresh-token');
+      expect(retry.request.body).toEqual({ pushToken: 'fcm-device-1' });
+      retry.flush(null, { status: 204, statusText: 'No Content' });
+
+      expect(result).toBeTrue();
+    });
+
+    it('a second CSRF failure ends as "not confirmed": no third request, no loop', () => {
+      let result: boolean | undefined;
+      service.logout().subscribe(value => (result = value));
+
+      httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush(csrfBody, { status: 403, statusText: 'Forbidden' });
+      httpMock.expectOne(r => r.url.endsWith('/security/csrf-token')).flush({ csrfToken: 'fresh-token' });
+      httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush(csrfBody, { status: 403, statusText: 'Forbidden' });
+
+      expect(result).toBeFalse();
+      expect(csrfRequests().length).toBe(0);
+    });
+
+    it('a 403 that is not a CSRF failure is not retried', () => {
+      let result: boolean | undefined;
+      service.logout().subscribe(value => (result = value));
+
+      httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush({ code: 'FORBIDDEN' }, { status: 403, statusText: 'Forbidden' });
+
+      expect(result).toBeFalse();
+      expect(csrfRequests().length).toBe(0);
+    });
+
+    it('401, 500 and a dropped connection all end as "not confirmed" without a retry', () => {
+      for (const failure of [{ status: 401, statusText: 'Unauthorized' }, { status: 500, statusText: 'Server Error' }, { status: 0, statusText: 'Unknown Error' }]) {
+        let result: boolean | undefined;
+        service.logout().subscribe(value => (result = value));
+
+        const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
+        if (failure.status === 0) {
+          req.error(new ProgressEvent('error'));
+        } else {
+          req.flush({}, failure);
+        }
+
+        expect(result).withContext(String(failure.status)).toBeFalse();
+        expect(csrfRequests().length).toBe(0);
+      }
+    });
+
+    it('does not touch the local session: that is AuthService\'s job and must not wait for this call', () => {
+      const storage = TestBed.inject(TokenStorageService);
+      storage.setAccessToken('still-here');
+
+      service.logout().subscribe();
+      httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush(null, { status: 204, statusText: 'No Content' });
+
+      expect(storage.getAccessToken()).toBe('still-here');
+    });
   });
 
   it('✅ يرسل لغة الصفحة الحالية ليصل البريد بها', () => {

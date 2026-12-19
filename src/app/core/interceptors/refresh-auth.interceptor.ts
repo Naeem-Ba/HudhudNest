@@ -18,6 +18,7 @@ import { AdminGuard } from '../guards/admin-guard';
 import { AuthGuard } from '../guards/auth-guard';
 import { AuthService } from '../auth/auth.service';
 import { resolveAuthApiBaseUrl } from '../auth/auth-api-base-url';
+import { isCsrfFailure } from '../auth/csrf-failure';
 import { CsrfTokenService } from '../services/csrf-token.service';
 import { TokenStorageService } from '../services/token-storage.service';
 
@@ -151,13 +152,7 @@ export function isDefinitiveSessionEnd(error: unknown): boolean {
   return error instanceof HttpErrorResponse && (error.status === 401 || error.status === 400);
 }
 
-export function isCsrfFailure(error: unknown): boolean {
-  return (
-    error instanceof HttpErrorResponse &&
-    error.status === 403 &&
-    (error.error as { code?: unknown } | null | undefined)?.code === 'CSRF_VALIDATION_FAILED'
-  );
-}
+export { isCsrfFailure };
 
 export function sessionEndReason(error: unknown): 'expired' | 'revoked' | 'superseded' {
   const code = readRefreshErrorCode(error);
@@ -235,6 +230,8 @@ export function requestNewAccessToken(
 ): Observable<string> {
   if (!refreshRequest$) {
     authService.beginSessionRefresh();
+    // The session this refresh is for. If it ends while the request is in flight (sign-out), the answer is dropped.
+    const epoch = tokenStorage.currentSessionEpoch();
 
     const directHttp = new HttpClient(httpBackend);
     const ensureCsrfToken$ = csrfTokenService.getToken()
@@ -266,7 +263,9 @@ export function requestNewAccessToken(
             return throwError(() => new Error('Refresh response did not contain an access token.'));
           }
 
-          tokenStorage.storeTokens(tokens);
+          if (!tokenStorage.storeRefreshedTokens(tokens, epoch)) {
+            return throwError(() => new Error('The session ended while the access token was being renewed.'));
+          }
           return of(tokens.accessToken);
         }),
         catchError(error => {

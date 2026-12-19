@@ -13,21 +13,21 @@ import {
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, catchError, combineLatest, debounceTime, distinctUntilChanged, filter, from, fromEvent, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, combineLatest, debounceTime, distinctUntilChanged, filter, fromEvent, map, of, switchMap } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AuthService, AuthenticatedUser } from '../core/auth/auth.service';
 import { LoginIdentifier, resolveLoginIdentifier } from '../core/auth/login-identifier';
 import { LanguageService } from '../core/services/language.service';
 import { PreferencesService } from '../core/services/preferences.service';
-import { PushRegistrationService } from '../core/push/push-registration.service';
 import { ToastService } from '../shared/services/toast.service';
 import { UrlService } from '../core/services/url.service';
 import { BrandLogoComponent } from '../shared/ui/brand-logo.component';
 import { OverlayBackHandlerService } from '../core/services/overlay-back-handler.service';
 import { ScrollLockService } from '../core/services/scroll-lock.service';
 import { ThemeService } from '../core/services/theme.service';
-import { isNativeApp } from '../core/native/is-native-app';
+import { isNativeAndroid, isNativeApp } from '../core/native/is-native-app';
+import { SignOutService } from '../core/auth/sign-out.service';
 import { NotificationsApiService } from '../core/api/notifications-api.service';
 import { ProfileService, UserProfile, hasActivePaidPlan, isEligibleForListing } from '../core/api/profile.service';
 import { ServiceProviderService } from '../core/api/service-provider.service';
@@ -144,7 +144,7 @@ export class NavbarComponent implements OnInit, AfterViewInit {
   private readonly router = inject(Router);
   private readonly lang = inject(LanguageService);
   private readonly preferences = inject(PreferencesService);
-  private readonly push = inject(PushRegistrationService);
+  private readonly signOut = inject(SignOutService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly cd = inject(ChangeDetectorRef);
@@ -195,6 +195,12 @@ export class NavbarComponent implements OnInit, AfterViewInit {
    * plain link that loads the page, and it is hidden inside the installed app where it would be pointless.
    */
   readonly showDownloadLink = !isNativeApp();
+
+  /**
+   * Inside the Android app the header carries the menu button alone: the avatar button and its dropdown are not drawn
+   * and the compact layout is permanent, so every account action is in the side menu. The website and iOS are unchanged.
+   */
+  readonly androidApp = isNativeAndroid();
 
   readonly isLoggedIn$: Observable<boolean> = this.auth.isLoggedIn$;
   readonly isAdmin$: Observable<boolean> = this.auth.isAdmin$;
@@ -256,7 +262,7 @@ export class NavbarComponent implements OnInit, AfterViewInit {
    * (more when signed in), so no single breakpoint is right for all three. Below the 980px CSS breakpoint the menu
    * button is always used.
    */
-  compactNav = false;
+  compactNav = isNativeAndroid();
 
   /**
    * Only the main links fit: the secondary ones (price estimate, valuation, pricing, contact, download) move to
@@ -530,6 +536,16 @@ export class NavbarComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    if (this.androidApp) {
+      // The Android app always uses the menu button (no avatar button, no link row), whatever the width.
+      if (!this.compactNav || this.condensedNav) {
+        this.compactNav = true;
+        this.condensedNav = false;
+        this.cd.markForCheck();
+      }
+      return;
+    }
+
     if (window.innerWidth <= NavbarComponent.DESKTOP_BREAKPOINT_PX) {
       // The stylesheet already shows the menu button here, and the link row is display:none (not measurable).
       if (!this.compactNav || this.condensedNav) {
@@ -596,15 +612,13 @@ export class NavbarComponent implements OnInit, AfterViewInit {
   /** Width of the menu button plus the gap in front of it (42px button + 10.4px gap until it is measured). */
   private menuButtonWidth = 52;
 
+  /**
+   * Every "Sign out" entry lands here: the menus close and the shared confirmation dialog opens (SignOutService owns
+   * the rest). Nothing in this component ends the session.
+   */
   logout(): void {
     this.closeAllMenus();
-
-    // The push token goes with the sign-out request: the server ends the session and unbinds this device together,
-    // and the local FCM token is deleted whatever the answer (PushRegistrationService listens to sessionEnded$).
-    from(this.push.tokenForLogout()).pipe(switchMap(token => this.auth.logout(token))).subscribe({
-      next: () => void this.router.navigateByUrl('/home'),
-      error: () => void this.router.navigateByUrl('/home')
-    });
+    this.signOut.request();
   }
 
   /** The photo URL exists but does not load (deleted, blocked, offline): stop using it. */
