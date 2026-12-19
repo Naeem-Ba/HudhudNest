@@ -274,4 +274,45 @@ describe('RefreshAuthInterceptor: session epoch and the shared refresh', () => {
       expect(readSessionHint()).toBe('yes');
     });
   });
+
+  describe('what happens to the requests that met the 401', () => {
+    it('four requests of one session (three reads and a write) that fail together share ONE refresh, and each is sent again exactly once', () => {
+      const outcomes: string[] = [];
+      const urls = [`${environment.apiUrl}/a`, `${environment.apiUrl}/b`, `${environment.apiUrl}/c`];
+      for (const url of urls) http.get(url).subscribe({ next: () => outcomes.push(`ok ${url}`), error: () => outcomes.push(`failed ${url}`) });
+      http.post(`${environment.apiUrl}/messages`, { text: 'hi' }).subscribe({ next: () => outcomes.push('ok POST'), error: () => outcomes.push('failed POST') });
+      for (const url of urls) httpMock.expectOne(url).flush({}, { status: 401, statusText: 'Unauthorized' });
+      httpMock.expectOne(`${environment.apiUrl}/messages`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+      httpMock.expectOne(REFRESH_URL).flush({ accessToken: jwt('renewed-a'), expiresIn: 900 }); // expectOne fails when there are two
+
+      for (const url of urls) httpMock.expectOne(url).flush({});
+      // A 401 is an answer given BEFORE the request was carried out, so sending the write again once cannot do it twice.
+      const write = httpMock.expectOne(`${environment.apiUrl}/messages`);
+      expect(write.request.body).toEqual({ text: 'hi' });
+      write.flush({});
+      expect(outcomes.length).toBe(4);
+      expect(outcomes.every(o => o.startsWith('ok'))).toBeTrue();
+    });
+
+    it('a request that is refused AGAIN after the refresh reports that refusal and starts no second refresh', () => {
+      let failure: unknown = null;
+      http.get(LISTINGS_URL).subscribe({ next: () => undefined, error: error => (failure = error) });
+      httpMock.expectOne(LISTINGS_URL).flush({}, { status: 401, statusText: 'Unauthorized' });
+      httpMock.expectOne(REFRESH_URL).flush({ accessToken: jwt('renewed-a'), expiresIn: 900 });
+
+      httpMock.expectOne(LISTINGS_URL).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+      expect((failure as { status?: number } | null)?.status).toBe(401);
+      httpMock.expectNone(REFRESH_URL);
+    });
+
+    it('the sign-out request itself is never sent again after a refresh (a second sign-out could end the NEW session)', () => {
+      http.post(`${environment.apiUrl}/auth/logout`, {}).subscribe({ next: () => undefined, error: () => undefined });
+      httpMock.expectOne(`${environment.apiUrl}/auth/logout`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+      httpMock.expectNone(REFRESH_URL);
+      httpMock.expectNone(`${environment.apiUrl}/auth/logout`);
+    });
+  });
 });

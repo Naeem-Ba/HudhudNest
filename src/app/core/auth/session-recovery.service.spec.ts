@@ -3,6 +3,7 @@
 import { DOCUMENT } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { App } from '@capacitor/app';
 import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 
 import { environment } from '../../../environments/environment';
@@ -104,16 +105,45 @@ describe('SessionRecoveryService.recover', () => {
     });
   }
 
-  it('a refresh that never answers is given up on after 15 s without writing "no"', fakeAsync(() => {
+  it('a refresh that never answers is cancelled after 15 s (not left on the wire), writes no "no", and the next trigger starts a fresh one', fakeAsync(() => {
     let outcome: boolean | undefined;
     recovery.recover().then(value => (outcome = value));
     tick(0);
-    http.expectOne(REFRESH); // left unanswered
+    const stuck = http.expectOne(REFRESH); // left unanswered
+    expect(stuck.cancelled).withContext('still on the wire before the deadline').toBeFalse();
+
+    tick(14_999);
+    expect(outcome).withContext('not given up before the deadline').toBeUndefined();
+    tick(1);
+    flushMicrotasks();
+
+    expect(outcome).toBeFalse();
+    expect(stuck.cancelled).withContext('the request was cancelled, not abandoned').toBeTrue();
+    expect(readSessionHint()).toBe('yes');
+    expect(auth.currentUserSnapshot).toBeNull();
+
+    // The service is not stuck "in flight": the next trigger asks again, and that answer is the one that counts.
+    let second: boolean | undefined;
+    recovery.recover().then(value => (second = value));
+    tick(0);
+    http.expectOne(REFRESH).flush({ accessToken: jwt('u1'), expiresIn: 1800 });
+    flushMicrotasks();
+    http.match(r => r.url.endsWith('/users/me')).forEach(r => r.flush({}));
+    expect(second).toBeTrue();
+    expect(tokens.getAccessToken()).not.toBeNull();
+  }));
+
+  it('a person who signs in on their own while a recovery is on the wire keeps their session when the old attempt is cancelled', fakeAsync(() => {
+    recovery.recover();
+    tick(0);
+    http.expectOne(REFRESH);
+    auth.logoutLocal();
+    const tokenOfB = signInAs('user-b');
 
     tick(15_000);
     flushMicrotasks();
 
-    expect(outcome).toBeFalse();
+    expect(tokens.getAccessToken()).toBe(tokenOfB);
     expect(readSessionHint()).toBe('yes');
   }));
 
@@ -215,9 +245,12 @@ describe('SessionRecoveryService.start (what brings a lost session back)', () =>
     recovery = TestBed.inject(SessionRecoveryService);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     http.match(() => true).forEach(r => r.flush({ message: 'no' }, { status: 401, statusText: 'x' }));
     localStorage.removeItem(SESSION_HINT_KEY);
+    // start() registers a resume listener on the shared Capacitor plugin and keeps no handle (a root service lives as
+    // long as the app). A test must not leave it behind for the next one.
+    await App.removeAllListeners();
   });
 
   it('the connection coming back asks the server once', async () => {
