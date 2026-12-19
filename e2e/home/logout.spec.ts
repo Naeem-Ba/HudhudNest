@@ -227,7 +227,9 @@ for (const [lang, t] of Object.entries(TEXTS) as [keyof typeof TEXTS, (typeof TE
 }
 
 test.describe('Android app (emulated Capacitor) — menu button alone, sign-out reachable', () => {
-  for (const size of [{ width: 360, height: 740 }, { width: 412, height: 915 }, { width: 412, height: 843 }]) {
+  // 411x869 is the Galaxy A71's CSS viewport in the installed app (a measurement from the owner's device report, in an
+  // emulated Chromium: it proves the layout at that size, not the phone). 360x640 and 320x568 are the small phones.
+  for (const size of [{ width: 360, height: 740 }, { width: 412, height: 915 }, { width: 412, height: 843 }, { width: 411, height: 869 }, { width: 360, height: 640 }, { width: 320, height: 568 }]) {
     test(`${size.width}x${size.height}: no avatar button, one menu button, sign-out visible and not covered`, async ({ page }) => {
       const run = await open(page, { ...size, android: 'ok' });
 
@@ -368,4 +370,82 @@ test.describe('a sign-in right after a sign-out (R-04)', () => {
 
     await expect.poll(() => run.order).toContain('login');
   });
+});
+
+/** True when the element is inside the viewport and is what a finger would hit at its centre (nothing on top of it). */
+async function isWhatTheFingerHits(page: Page, testId: string): Promise<{ inside: boolean; topmost: boolean; box: { x: number; y: number; width: number; height: number } }> {
+  const box = (await page.getByTestId(testId).boundingBox())!;
+  const vp = page.viewportSize()!;
+  const inside = box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width && box.y + box.height <= vp.height;
+  const topmost = await page.evaluate(([id, x, y]) => {
+    const hit = document.elementFromPoint(x as number, y as number);
+    return !!hit?.closest(`[data-testid="${id}"]`);
+  }, [testId, box.x + box.width / 2, box.y + box.height / 2] as const);
+  return { inside, topmost, box };
+}
+
+test.describe('sign-out stays reachable on short screens, with the re-consent card on the page', () => {
+  test('Android, landscape phone 740x360: the menu scrolls inside itself, the page behind does not, sign-out is hit by a finger', async ({ page }) => {
+    const run = await open(page, { width: 740, height: 360, android: 'ok' });
+    await openDrawer(page);
+
+    await page.getByTestId('drawer-logout-top').scrollIntoViewIfNeeded();
+    const hit = await isWhatTheFingerHits(page, 'drawer-logout-top');
+
+    expect(hit.inside, 'inside the screen after scrolling the menu').toBe(true);
+    expect(hit.topmost, 'nothing covers it').toBe(true);
+    expect(await page.evaluate(() => window.scrollY), 'the page behind the menu did not scroll').toBe(0);
+    await page.getByTestId('drawer-logout-top').click();
+    await expect(dialog(page)).toBeVisible();
+    expect(run.logoutCalls).toHaveLength(0);
+  });
+
+  for (const size of [{ width: 412, height: 915 }, { width: 411, height: 869 }, { width: 360, height: 640 }]) {
+    test(`web phone ${size.width}x${size.height}: the bottom sign-out entry is reachable inside the menu, not covered, and its confirm button is on top`, async ({ page }) => {
+      const run = await open(page, size);
+      await expect(page.getByTestId('reconsent-prompt')).toBeVisible({ timeout: 6000 });
+      await openDrawer(page);
+
+      await page.getByTestId('drawer-logout').scrollIntoViewIfNeeded();
+      const entry = await isWhatTheFingerHits(page, 'drawer-logout');
+      expect(entry.inside, 'sign-out entry inside the screen').toBe(true);
+      expect(entry.topmost, 'nothing (the re-consent card included) covers the sign-out entry').toBe(true);
+      expect(entry.box.height, 'touch target').toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => window.scrollY), 'the page behind the menu did not scroll').toBe(0);
+
+      await page.getByTestId('drawer-logout').click();
+      await expect(dialog(page)).toBeVisible();
+      const box = (await confirmButton(page).boundingBox())!;
+      const confirmOnTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x as number, y as number)?.closest('app-confirm-modal .btn--danger'), [box.x + box.width / 2, box.y + box.height / 2] as const);
+      expect(confirmOnTop, 'the confirm button is what a finger hits (the re-consent card is not on top of the dialog)').toBe(true);
+
+      await confirmButton(page).click();
+      await expect.poll(() => run.logoutCalls.length).toBe(1);
+    });
+  }
+});
+
+test.describe('after sign-out the app stays signed out when it is opened again', () => {
+  for (const [name, o] of [['web phone', { width: 412, height: 915 }], ['Android app', { width: 412, height: 915, android: 'ok' as const }]] as const) {
+    test(`${name}: reload after sign-out is a guest page, the session hint stays "no", and no refresh is attempted`, async ({ page }) => {
+      const run = await open(page, o);
+      await openDrawer(page);
+      const logoutEntry = page.getByTestId('android' in o ? 'drawer-logout-top' : 'drawer-logout');
+      await logoutEntry.scrollIntoViewIfNeeded();
+      await logoutEntry.click();
+      await confirmButton(page).click();
+      await expect.poll(() => run.logoutCalls.length).toBe(1);
+      await expect(page.locator('[data-testid="drawer-account"] .mobile-drawer__user')).toHaveCount(0);
+
+      const refreshesBefore = run.apiCalls.filter(c => c === 'POST /auth/refresh').length;
+      await page.reload();
+      await expect(page.getByTestId('nav-menu-button')).toBeVisible();
+
+      await expect(page.locator('[data-testid="drawer-account"] .mobile-drawer__user')).toHaveCount(0);
+      await expect(page.locator('.account__trigger')).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem('hudhudnest-session-hint'))).toBe('no');
+      expect(run.apiCalls.filter(c => c === 'POST /auth/refresh').length, 'no silent refresh after an explicit sign-out').toBe(refreshesBefore);
+      expect(run.logoutCalls, 'the reload sent no second sign-out').toHaveLength(1);
+    });
+  }
 });

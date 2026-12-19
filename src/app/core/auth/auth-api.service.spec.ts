@@ -116,21 +116,32 @@ describe('AuthApiService.resendConfirmationEmail', () => {
       expect(csrfRequests().length).toBe(0);
     });
 
-    it('401, 500 and a dropped connection all end as "not confirmed" without a retry', () => {
-      for (const failure of [{ status: 401, statusText: 'Unauthorized' }, { status: 500, statusText: 'Server Error' }, { status: 0, statusText: 'Unknown Error' }]) {
+    it('every failure answer (400/401/404/429/500/502/503/504), a dropped connection and a timeout end as "not confirmed" without a retry', () => {
+      const answers = [400, 401, 404, 429, 500, 502, 503, 504].map(status => ({ status, statusText: 'x' }));
+      for (const failure of [...answers, { status: 0, statusText: 'Unknown Error' }, { status: 0, statusText: 'Timeout' }]) {
         let result: boolean | undefined;
         service.logout().subscribe(value => (result = value));
 
         const req = httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`);
         if (failure.status === 0) {
-          req.error(new ProgressEvent('error'));
+          req.error(new ProgressEvent(failure.statusText === 'Timeout' ? 'timeout' : 'error'));
         } else {
           req.flush({}, failure);
         }
 
-        expect(result).withContext(String(failure.status)).toBeFalse();
+        expect(result).withContext(`${failure.status} ${failure.statusText}`).toBeFalse();
         expect(csrfRequests().length).toBe(0);
       }
+    });
+
+    it('a 429 does not leave a second request waiting: one attempt, one answer', () => {
+      let answers = 0;
+      service.logout('fcm-device-1').subscribe(() => answers++);
+
+      httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush({}, { status: 429, statusText: 'Too Many Requests', headers: { 'Retry-After': '1' } });
+
+      expect(answers).toBe(1);
+      httpMock.expectNone(`${environment.apiBaseUrl}/auth/logout`);
     });
 
     it('does not touch the local session: that is AuthService\'s job and must not wait for this call', () => {

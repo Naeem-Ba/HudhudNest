@@ -138,9 +138,9 @@ jobs:
       - name: Build production
         run: npm run build:prod
 
-      - name: Home protection tests (layout, search, duplicates, languages, quality)
+      - name: Home protection tests (layout, search, duplicates, languages, quality, sign-out)
         if: ${{ !inputs.regenerate_visual_baselines }}
-        run: npm run test:home -- header search duplicates responsive i18n quality
+        run: npm run test:home -- header search duplicates responsive i18n quality logout
 
       # Non-blocking for now: the reference images were rendered off this runner. To make it blocking, set the repository
       # variable HOME_VISUAL_BLOCKING to true (Settings > Secrets and variables > Actions > Variables) once the images have

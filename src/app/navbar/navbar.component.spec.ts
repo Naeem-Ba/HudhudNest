@@ -497,6 +497,37 @@ describe('NavbarComponent (Phase 6)', () => {
       }
     });
 
+    it('Android: signing in after the first frame never shows the avatar button, not even for one frame (no temporary second header)', () => {
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+      spyOn(Capacitor, 'getPlatform').and.returnValue('android');
+      fixture = TestBed.createComponent(NavbarComponent);
+      fixture.detectChanges(); // first frame, signed out
+      expect(el().querySelectorAll('[data-testid="nav-menu-button"]').length).toBe(1);
+
+      auth.signIn({});
+      fixture.detectChanges();
+
+      expect(el().querySelector('.account__trigger')).toBeNull();
+      expect(el().querySelectorAll('[data-testid="nav-menu-button"]').length).toBe(1);
+      expect(el().querySelectorAll('header').length).toBe(1);
+    });
+
+    it('Android: after the session ends the header is still the single menu button, and the sign-out entry is gone', () => {
+      createAs('android');
+      (el().querySelector('[data-testid="nav-menu-button"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('[data-testid="drawer-logout-top"]')).not.toBeNull();
+
+      auth.currentUserSubject.next(null);
+      auth.loggedInSubject.next(false);
+      fixture.detectChanges();
+
+      expect(el().querySelectorAll('[data-testid="nav-menu-button"]').length).toBe(1);
+      expect(el().querySelector('.account__trigger')).toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout-top"]')).toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout"]')).toBeNull();
+    });
+
     it('iOS app: the header is unchanged (avatar button stays, sign-out stays at the end of the menu)', () => {
       createAs('ios');
 
