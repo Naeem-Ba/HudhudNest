@@ -11,3 +11,16 @@ export function isNativeApp(): boolean {
     return false;
   }
 }
+
+/**
+ * True only inside the installed Android app. The Android header shows the menu button alone (the account actions
+ * live in that menu); the website and iOS keep their own header. Same Capacitor check as isNativeApp(), no second
+ * detection mechanism.
+ */
+export function isNativeAndroid(): boolean {
+  try {
+    return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+  } catch {
+    return false;
+  }
+}

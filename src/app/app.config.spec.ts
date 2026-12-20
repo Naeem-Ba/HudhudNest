@@ -126,6 +126,51 @@ describe('restoreSession (app.config.ts)', () => {
     expect(readSessionHint()).toBe('yes');
   }));
 
+  it('✅ فشل فحص الإقلاع بعد أن سجّل شخص آخر دخوله لا يمسّ جلسته ولا التلميح ولا يُطلق انتهاء الجلسة', fakeAsync(() => {
+    writeSessionHint('yes');
+    const ended = spyOn(authService, 'notifySessionEnded').and.callThrough();
+    const expired = spyOn(authService, 'notifySessionExpired').and.callThrough();
+    const cleared = spyOn(tokenStorage, 'clear').and.callThrough();
+
+    run();
+    tick();
+    flushCsrf();
+    tick();
+    const refresh = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
+
+    authService.logoutLocal();
+    cleared.calls.reset();
+    ended.calls.reset();
+    authService.login({ accessToken: fakeJwt(3600) });
+    drainHydrateProfile();
+    const tokenOfNewUser = tokenStorage.getAccessToken();
+
+    refresh.flush({ errorCode: 'REFRESH_TOKEN_REVOKED' }, { status: 401, statusText: 'Unauthorized' });
+    tick();
+
+    expect(tokenStorage.getAccessToken()).toBe(tokenOfNewUser);
+    expect(readSessionHint()).toBe('yes');
+    expect(cleared).not.toHaveBeenCalled();
+    expect(ended).not.toHaveBeenCalled();
+    expect(expired).not.toHaveBeenCalled();
+  }));
+
+  it('✅ نجاح فحص الإقلاع بعد الخروج لا يعيد تسجيل الدخول', fakeAsync(() => {
+    writeSessionHint('yes');
+
+    run();
+    tick();
+    flushCsrf();
+    tick();
+    const refresh = httpMock.expectOne(`${environment.apiUrl}/auth/refresh`);
+    authService.logoutLocal();
+    refresh.flush({ accessToken: fakeJwt(3600) });
+    tick();
+
+    expect(tokenStorage.getAccessToken()).toBeNull();
+    expect(readSessionHint()).toBe('no');
+  }));
+
   it('✅ انقطاع شبكة (status 0) لا يُسجَّل كـ"لا جلسة"', fakeAsync(() => {
     writeSessionHint('yes');
 

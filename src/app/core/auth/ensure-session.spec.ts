@@ -126,6 +126,50 @@ describe('ensureSession', () => {
     expect(readSessionHint()).toBe('yes');
   });
 
+  describe('a check that belongs to a session which has ended', () => {
+    const signInAs = (sub: string) => {
+      auth.login({ accessToken: makeJwt({ sub, email: `${sub}@b.c`, exp: nowSeconds() + 1800 }), expiresIn: 1800 });
+      for (const profile of http.match(r => r.url.endsWith('/users/me'))) profile.flush({});
+    };
+
+    for (const [name, answer] of [
+      ['401 with a session code', (r: ReturnType<typeof pendingRefresh>) => r.flush({ errorCode: 'REFRESH_TOKEN_REVOKED' }, { status: 401, statusText: 'x' })],
+      ['401 of a guest cookie', (r: ReturnType<typeof pendingRefresh>) => r.flush({}, { status: 401, statusText: 'x' })],
+      ['a dropped connection', (r: ReturnType<typeof pendingRefresh>) => r.error(new ProgressEvent('error'), { status: 0 })]
+    ] as const) {
+      it(`${name} arriving after somebody else signed in writes no hint and answers for the NEW session`, async () => {
+        localStorage.setItem(SESSION_HINT_KEY, 'yes');
+        storeExpiredToken();
+        const result = firstValueFrom(run());
+        const refresh = pendingRefresh();
+
+        auth.logoutLocal();
+        signInAs('user-b');
+        const tokenOfB = tokens.getAccessToken();
+        answer(refresh);
+
+        expect(await result).withContext('the guard answers for the signed-in person').toBeTrue();
+        expect(readSessionHint()).toBe('yes');
+        expect(tokens.getAccessToken()).toBe(tokenOfB);
+        expect(auth.getCurrentUserId()).toBe('user-b');
+      });
+    }
+
+    it('a refresh answer arriving after sign-out (nobody signed in) leaves the person signed out and the hint "no"', async () => {
+      localStorage.setItem(SESSION_HINT_KEY, 'yes');
+      storeExpiredToken();
+      const result = firstValueFrom(run());
+      const refresh = pendingRefresh();
+
+      auth.logoutLocal();
+      refresh.flush({ accessToken: makeJwt({ sub: 'u1', exp: nowSeconds() + 1800 }), expiresIn: 1800 });
+
+      expect(await result).toBeFalse();
+      expect(tokens.getAccessToken()).toBeNull();
+      expect(readSessionHint()).toBe('no');
+    });
+  });
+
   it('a visitor with no token and no earlier session is not sent to the server', async () => {
     expect(await firstValueFrom(run())).toBeFalse();
     http.expectNone(r => r.url.endsWith('/auth/refresh'));

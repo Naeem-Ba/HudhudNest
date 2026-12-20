@@ -823,6 +823,15 @@
   color: var(--danger-text);
 }
 
+/* Android app: sign-out right under the account card (visible without scrolling), a full-size touch target set apart
+   from the navigation links below it. */
+.mobile-drawer__logout-top {
+  min-height: 48px;
+  margin: 0.2rem 0 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
 .mobile-drawer__user {
   display: flex;
   align-items: center;

@@ -24,6 +24,7 @@ import { EnvironmentBadgeComponent } from './shared/ui/environment-badge.compone
 import { AdsConsentBannerComponent } from './core/ads/ads-consent-banner.component';
 import { MeasurementConsentBannerComponent } from './core/consent/measurement-consent-banner.component';
 import { ReconsentPromptComponent } from './core/consent/reconsent-prompt.component';
+import { SignOutService } from './core/auth/sign-out.service';
 import { MetaService } from './core/services/meta.service';
 import { PageMetaService } from './core/services/page-meta.service';
 import { ClientErrorReporterService } from './core/diagnostics/client-error-reporter.service';
@@ -47,6 +48,20 @@ import { HudhudAiLauncherComponent } from './features/hudhud-ai/hudhud-ai-launch
       <!-- Hudhud AI: renders nothing unless the API reports the assistant switched on. -->
       <app-hudhud-ai-launcher></app-hudhud-ai-launcher>
     }
+
+    <!-- Sign-out confirmation: the single dialog behind every "Sign out" entry (SignOutService). -->
+    <app-confirm-modal
+      [open]="signOut.confirmOpen()"
+      [danger]="true"
+      [closeOnBackdrop]="true"
+      [title]="'NAVBAR.LOGOUT_CONFIRM_TITLE' | translate"
+      [confirmLabel]="'NAVBAR.LOGOUT_CONFIRM_BUTTON' | translate"
+      [cancelLabel]="'NAVBAR.LOGOUT_CONFIRM_CANCEL' | translate"
+      (confirmed)="signOut.confirm()"
+      (cancelled)="signOut.cancel()"
+    >
+      {{ 'NAVBAR.LOGOUT_CONFIRM_MESSAGE' | translate }}
+    </app-confirm-modal>
 
     <!-- App Update Management: تحديث اختياري — قابل للتجاهل، مرة واحدة لكل إقلاع تطبيق. -->
     <app-confirm-modal
@@ -86,6 +101,7 @@ export class AppComponent {
   showAddButton = false;
 
   protected readonly appUpdate = inject(AppUpdateService);
+  protected readonly signOut = inject(SignOutService);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly notificationsApi = inject(NotificationsApiService);
