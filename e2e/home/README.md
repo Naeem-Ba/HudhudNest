@@ -31,7 +31,7 @@ test until a person reviews it and runs `test:home:update`, then commits the new
 
 ## In CI (job `home-protection`, not yet run on a runner)
 
-- Builds the production bundle inside the Playwright container, then runs `header search duplicates responsive i18n quality`
+- Builds the production bundle inside the Playwright container, then runs `header search duplicates responsive i18n quality logout`
   (blocking) and `visual` (non-blocking while the repository variable `HOME_VISUAL_BLOCKING` is not `true`).
 - Reference images are never updated automatically. To get candidates rendered on the runner, start the workflow by hand with
   `regenerate_visual_baselines`; the images come back as the artifact `home-visual-candidates`. A person reviews them and commits

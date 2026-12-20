@@ -91,4 +91,61 @@ describe('TokenStorageService', () => {
     expect(sessionStorage.getItem('wohnungsapp_refresh')).toBeNull();
     expect(localStorage.getItem('wohnungsapp_remember')).toBeNull();
   });
+
+  describe('session epoch (a late refresh answer must not undo a sign-out)', () => {
+    it('stores a refresh answer while the session it was asked for is still current', () => {
+      const epoch = service.currentSessionEpoch();
+
+      expect(service.storeRefreshedTokens({ accessToken: 'fresh', expiresIn: 900 }, epoch)).toBeTrue();
+      expect(service.getAccessToken()).toBe('fresh');
+    });
+
+    it('drops a refresh answer once the session has ended, and writes no hint', () => {
+      const epoch = service.currentSessionEpoch();
+      localStorage.setItem('hudhudnest-session-hint', 'no');
+
+      service.clear();
+
+      expect(service.isStaleEpoch(epoch)).toBeTrue();
+      expect(service.storeRefreshedTokens({ accessToken: 'late', expiresIn: 900 }, epoch)).toBeFalse();
+      expect(service.getAccessToken()).toBeNull();
+      expect(localStorage.getItem('hudhudnest-session-hint')).toBe('no');
+    });
+
+    it('an answer asked for after the sign-out is accepted (a new session)', () => {
+      service.clear();
+      const epoch = service.currentSessionEpoch();
+
+      expect(service.storeRefreshedTokens({ accessToken: 'new-session', expiresIn: 900 }, epoch)).toBeTrue();
+    });
+
+    it('a sign-in is a new session: work that started before it (even as a guest) is stale', () => {
+      const before = service.currentSessionEpoch();
+
+      service.storeTokens({ accessToken: 'signed-in', expiresIn: 1800 });
+
+      expect(service.isStaleEpoch(before)).toBeTrue();
+      expect(service.storeRefreshedTokens({ accessToken: 'guest-answer' }, before)).toBeFalse();
+      expect(service.getAccessToken()).toBe('signed-in');
+    });
+
+    it('renewing the token of the same session does not move the epoch (joined refreshes stay valid)', () => {
+      service.storeTokens({ accessToken: 'signed-in', expiresIn: 1800 });
+      const epoch = service.currentSessionEpoch();
+
+      service.storeRefreshedTokens({ accessToken: 'renewed', expiresIn: 1800 }, epoch);
+      service.setAccessToken('upgraded-by-mfa');
+
+      expect(service.isStaleEpoch(epoch)).toBeFalse();
+    });
+
+    it('a response without an access token is not a sign-in and moves nothing', () => {
+      const epoch = service.currentSessionEpoch();
+
+      service.storeTokens({});
+
+      expect(service.isStaleEpoch(epoch)).toBeFalse();
+      expect(service.getAccessToken()).toBeNull();
+    });
+  });
 });

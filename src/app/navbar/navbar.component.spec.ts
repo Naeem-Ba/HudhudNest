@@ -20,7 +20,7 @@ import { NotificationsApiService } from '../core/api/notifications-api.service';
 import { LanguageService } from '../core/services/language.service';
 import { THEME_STORAGE_KEY } from '../core/services/theme.service';
 import { PreferencesService } from '../core/services/preferences.service';
-import { PushRegistrationService } from '../core/push/push-registration.service';
+import { SignOutService } from '../core/auth/sign-out.service';
 import { UrlService } from '../core/services/url.service';
 import { Capacitor } from '@capacitor/core';
 
@@ -63,11 +63,13 @@ describe('NavbarComponent (Phase 6)', () => {
   let providerRefresh: jasmine.Spy;
   let router: Router;
   let myAgency: Agency | null;
+  let signOut: { request: jasmine.Spy };
 
   const el = () => fixture.nativeElement as HTMLElement;
 
   beforeEach(async () => {
     myAgency = null;
+    signOut = { request: jasmine.createSpy('request') };
     auth = new AuthStub();
     profile = new ProfileStub();
     providerRefresh = jasmine.createSpy('refresh').and.returnValue(of(null));
@@ -94,7 +96,7 @@ describe('NavbarComponent (Phase 6)', () => {
         { provide: NotificationsApiService, useValue: { unreadCount: signal(0) } },
         { provide: LanguageService, useValue: { currentLang$: of('ar'), use: () => undefined } },
         { provide: PreferencesService, useValue: { setLanguage: () => of(void 0) } },
-        { provide: PushRegistrationService, useValue: { tokenForLogout: () => Promise.resolve('fcm-nav') } },
+        { provide: SignOutService, useValue: signOut },
         {
           provide: UrlService,
           useValue: { buildWithCacheBuster: (p?: string) => (p ? `${p}?t=1` : null) }
@@ -423,6 +425,124 @@ describe('NavbarComponent (Phase 6)', () => {
     fixture = TestBed.createComponent(NavbarComponent);
     fixture.detectChanges();
     expect(el().querySelector('a[href="/download"]')).toBeNull();
+  });
+
+  // ────────────── sign-out entry points + Android header ──────────────
+
+  describe('sign out: every entry asks for confirmation, none ends the session itself', () => {
+    it('the account menu button opens the confirmation and does not call the auth service', () => {
+      auth.signIn({});
+      fixture.detectChanges();
+      openAccountMenu();
+
+      (el().querySelector('.account__item--danger') as HTMLButtonElement).click();
+
+      expect(signOut.request).toHaveBeenCalledTimes(1);
+      expect(auth.logout).not.toHaveBeenCalled();
+    });
+
+    it('the side menu button opens the confirmation and closes the menus', () => {
+      auth.signIn({});
+      fixture.detectChanges();
+      (el().querySelector('[data-testid="nav-menu-button"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      (el().querySelector('[data-testid="drawer-logout"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(signOut.request).toHaveBeenCalledTimes(1);
+      expect(auth.logout).not.toHaveBeenCalled();
+      expect(el().querySelector('.mobile-drawer--open')).toBeNull();
+    });
+  });
+
+  describe('Android app header: the menu button alone', () => {
+    function createAs(platform: 'android' | 'ios' | 'web'): void {
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(platform !== 'web');
+      spyOn(Capacitor, 'getPlatform').and.returnValue(platform);
+      fixture = TestBed.createComponent(NavbarComponent);
+      auth.signIn({});
+      fixture.detectChanges();
+    }
+
+    it('Android: no avatar button, no account dropdown, the menu button is there and the layout is compact', () => {
+      createAs('android');
+
+      expect(el().querySelector('.account__trigger')).toBeNull();
+      expect(el().querySelector('.account')).toBeNull();
+      expect(el().querySelector('[data-testid="nav-menu-button"]')).not.toBeNull();
+      expect(el().querySelector('header.navbar--compact')).not.toBeNull();
+    });
+
+    it('Android: sign-out sits right under the account card in the side menu, once, and works', () => {
+      createAs('android');
+      (el().querySelector('[data-testid="nav-menu-button"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const top = el().querySelector('[data-testid="drawer-account"] [data-testid="drawer-logout-top"]') as HTMLButtonElement;
+      expect(top).not.toBeNull();
+      expect(el().querySelectorAll('.mobile-drawer__link--danger').length).toBe(1);
+      expect(el().querySelector('[data-testid="drawer-logout"]')).toBeNull();
+
+      top.click();
+      expect(signOut.request).toHaveBeenCalledTimes(1);
+    });
+
+    it('Android: every account link is still reachable from the side menu', () => {
+      createAs('android');
+      const drawerHrefs = Array.from(el().querySelectorAll('.mobile-drawer a[href]')).map(a => a.getAttribute('href'));
+
+      for (const href of ['/profile', '/favorites', '/messages', '/my-requests', '/saved-searches', '/notifications']) {
+        expect(drawerHrefs).withContext(href).toContain(href);
+      }
+    });
+
+    it('Android: signing in after the first frame never shows the avatar button, not even for one frame (no temporary second header)', () => {
+      spyOn(Capacitor, 'isNativePlatform').and.returnValue(true);
+      spyOn(Capacitor, 'getPlatform').and.returnValue('android');
+      fixture = TestBed.createComponent(NavbarComponent);
+      fixture.detectChanges(); // first frame, signed out
+      expect(el().querySelectorAll('[data-testid="nav-menu-button"]').length).toBe(1);
+
+      auth.signIn({});
+      fixture.detectChanges();
+
+      expect(el().querySelector('.account__trigger')).toBeNull();
+      expect(el().querySelectorAll('[data-testid="nav-menu-button"]').length).toBe(1);
+      expect(el().querySelectorAll('header').length).toBe(1);
+    });
+
+    it('Android: after the session ends the header is still the single menu button, and the sign-out entry is gone', () => {
+      createAs('android');
+      (el().querySelector('[data-testid="nav-menu-button"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('[data-testid="drawer-logout-top"]')).not.toBeNull();
+
+      auth.currentUserSubject.next(null);
+      auth.loggedInSubject.next(false);
+      fixture.detectChanges();
+
+      expect(el().querySelectorAll('[data-testid="nav-menu-button"]').length).toBe(1);
+      expect(el().querySelector('.account__trigger')).toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout-top"]')).toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout"]')).toBeNull();
+    });
+
+    it('iOS app: the header is unchanged (avatar button stays, sign-out stays at the end of the menu)', () => {
+      createAs('ios');
+
+      expect(el().querySelector('.account__trigger')).not.toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout-top"]')).toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout"]')).not.toBeNull();
+    });
+
+    it('website: the header is unchanged (avatar button stays, sign-out stays at the end of the menu)', () => {
+      createAs('web');
+
+      expect(el().querySelector('.account__trigger')).not.toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout-top"]')).toBeNull();
+      expect(el().querySelector('[data-testid="drawer-logout"]')).not.toBeNull();
+    });
   });
 
   // ────────────── Phase 15: قائمة الجوال وملاءمة الروابط ──────────────

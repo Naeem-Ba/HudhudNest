@@ -43,6 +43,21 @@ export function hasSessionMarker(cookie: string = typeof document === 'undefined
 }
 
 /**
+ * Deletes the readable marker from this page. A sign-out that asks the API to leave the refresh cookie alone
+ * (`clearCookie:false`, see AuthApiService.logout) also leaves the marker, which would keep telling the next start-up
+ * "a session may exist". Only reaches the cookie where the page can see it (the deployed web app, through the same-origin
+ * proxy); the HttpOnly refresh cookie itself can only be deleted by the API.
+ */
+export function clearSessionMarker(): void {
+  if (typeof document === 'undefined') return;
+  try {
+    document.cookie = `${SESSION_MARKER_COOKIE}=; Max-Age=0; Path=/; Secure; SameSite=Lax`;
+  } catch {
+    // Cookies unavailable: nothing to delete.
+  }
+}
+
+/**
  * True when the start-up "am I signed in?" check can be skipped for a browser that has never told us anything
  * (UI performance audit 2026-11-17: the check cost a first-time visitor ~0.3 s before the first paint).
  *

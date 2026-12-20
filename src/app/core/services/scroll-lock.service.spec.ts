@@ -64,4 +64,18 @@ describe('ScrollLockService', () => {
     service.unlock();
     expect(document.body.style.top).toBe('');
   });
+
+  it('isLocked() tells bottom cards when a top layer is open (and stays true until the last one closes)', () => {
+    expect(service.isLocked()).toBeFalse();
+
+    service.lock();
+    service.lock();
+    expect(service.isLocked()).toBeTrue();
+
+    service.unlock();
+    expect(service.isLocked()).toBeTrue();
+
+    service.unlock();
+    expect(service.isLocked()).toBeFalse();
+  });
 });

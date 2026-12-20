@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 /**
  * ScrollLockService — يمنع تمرير الصفحة الخلفية أثناء فتح أي طبقة علوية
@@ -20,6 +20,10 @@ import { Injectable } from '@angular/core';
 export class ScrollLockService {
   private lockCount = 0;
   private savedScrollY = 0;
+  private readonly lockedSignal = signal(false);
+
+  /** True while any top layer (menu drawer, modal, gallery) holds the lock; lets fixed bottom cards step aside. */
+  readonly isLocked = this.lockedSignal.asReadonly();
 
   lock(): void {
     this.lockCount += 1;
@@ -35,6 +39,7 @@ export class ScrollLockService {
 
     html.classList.add('scroll-locked');
     body.style.top = `-${this.savedScrollY}px`;
+    this.lockedSignal.set(true);
   }
 
   unlock(): void {
@@ -53,6 +58,7 @@ export class ScrollLockService {
 
     html.classList.remove('scroll-locked');
     body.style.top = '';
+    this.lockedSignal.set(false);
 
     window.scrollTo(0, this.savedScrollY);
   }

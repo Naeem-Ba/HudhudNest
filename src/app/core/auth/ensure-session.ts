@@ -5,7 +5,7 @@ import { catchError, map, Observable, of } from 'rxjs';
 
 import { isDefinitiveSessionEnd, requestNewAccessToken } from '../interceptors/refresh-auth.interceptor';
 import { CsrfTokenService } from '../services/csrf-token.service';
-import { TokenStorageService } from '../services/token-storage.service';
+import { TokenStorageService, isStaleSessionError } from '../services/token-storage.service';
 import { AuthService } from './auth.service';
 import { readSessionHint, writeSessionHint } from './session-hint';
 
@@ -49,6 +49,12 @@ export function ensureSession(): Observable<boolean> {
       return auth.getAccessToken() !== null;
     }),
     catchError(error => {
+      if (isStaleSessionError(error)) {
+        // The session this check was for ended while it ran (sign-out, maybe somebody else signed in): whatever it
+        // would have concluded is moot, and it must not write a hint. Answer for the session that exists NOW.
+        auth.validateSession();
+        return of(auth.getAccessToken() !== null);
+      }
       if (isDefinitiveSessionEnd(error)) {
         writeSessionHint('no');
         auth.validateSession();

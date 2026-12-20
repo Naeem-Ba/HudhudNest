@@ -276,6 +276,7 @@
       <!-- Account / Login -->
       <ng-container *ngIf="isLoggedIn$ | async; else loginButton">
         <div
+          *ngIf="!androidApp"
           #accountRef
           class="account"
           [class.account--open]="dropdownOpen"
@@ -594,6 +595,17 @@
               {{ identifier.value }}
             </p>
           </div>
+
+          <!-- Android app: sign-out sits right under the account card, not at the end of the long link list. -->
+          <button
+            *ngIf="androidApp"
+            type="button"
+            class="mobile-drawer__link mobile-drawer__link--danger mobile-drawer__logout-top"
+            data-testid="drawer-logout-top"
+            (click)="logout()"
+          >
+            {{ 'NAVBAR.LOGOUT' | translate }}
+          </button>
         </ng-container>
 
         <ng-template #drawerLoginTpl>
@@ -829,8 +841,10 @@
         <ng-container *ngTemplateOutlet="managementTpl; context: { $implicit: 'drawer' }"></ng-container>
 
         <button
+          *ngIf="!androidApp"
           type="button"
           class="mobile-drawer__link mobile-drawer__link--danger"
+          data-testid="drawer-logout"
           (click)="logout()"
         >
           {{ 'NAVBAR.LOGOUT' | translate }}
