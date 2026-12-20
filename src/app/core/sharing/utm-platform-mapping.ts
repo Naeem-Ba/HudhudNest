@@ -52,6 +52,9 @@ export const SHARE_PLATFORM_UTM_MEDIUM: Record<SharePlatform, string> = {
  *  override to UtmAttributionService rather than changing this default. */
 export const UTM_CAMPAIGN_PROPERTY_SHARE = 'property_share';
 
+/** Short stays are reported as their own campaign so their shares never inflate the sale/rent numbers. */
+export const UTM_CAMPAIGN_SHORT_STAY_SHARE = 'short_stay_share';
+
 /** Reverse lookup (utm_source string -> utm_medium) derived from the two maps above — used when
  *  only the already-lowercased source string is on hand (e.g. UtmAttributionService.
  *  getDefaultContext, which is given a `source: string`, not a `SharePlatform`, per the spec's

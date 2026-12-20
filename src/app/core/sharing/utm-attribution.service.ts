@@ -10,11 +10,11 @@
 // =============================================================
 
 import { Injectable, inject } from '@angular/core';
-import { Property } from '../models/property.model';
+import { ShareSubject, isShortStaySubject } from './share.model';
 import { PropertyShareUrlService } from './property-share-url.service';
 import { currentUiLanguage } from '../i18n/ui-language';
 import { AttributionContext, AttributionUrlOptions } from './utm-attribution.model';
-import { UTM_CAMPAIGN_PROPERTY_SHARE, UTM_MEDIUM_BY_SOURCE } from './utm-platform-mapping';
+import { UTM_CAMPAIGN_PROPERTY_SHARE, UTM_CAMPAIGN_SHORT_STAY_SHARE, UTM_MEDIUM_BY_SOURCE } from './utm-platform-mapping';
 
 /** Letters, digits, underscore, hyphen, dot only, 1-60 chars — matches
  *  HudhudNestApi.Domain.Listings.Entities.PropertyShareEvent's server-side sanitizer exactly, so
@@ -106,14 +106,14 @@ export class UtmAttributionService {
    * rather than throwing — this mirrors the backend's "never reject the whole event over one
    * bad field" posture (see PropertyShareEvent.SanitizeUtmField).
    */
-  getDefaultContext(property: Property, source: string): AttributionContext {
+  getDefaultContext(property: ShareSubject, source: string): AttributionContext {
     const normalizedSource = this.sanitizeUtmValue(source) ?? 'other';
     const medium = UTM_MEDIUM_BY_SOURCE[normalizedSource] ?? 'social';
 
     return {
       source: normalizedSource,
       medium,
-      campaign: UTM_CAMPAIGN_PROPERTY_SHARE,
+      campaign: isShortStaySubject(property) ? UTM_CAMPAIGN_SHORT_STAY_SHARE : UTM_CAMPAIGN_PROPERTY_SHARE,
       content: this.contentForProperty(property)
     };
   }
@@ -172,8 +172,10 @@ export class UtmAttributionService {
     return VALID_UTM_VALUE.test(trimmed) ? trimmed : null;
   }
 
-  private contentForProperty(property: Property): string {
-    return this.sanitizeUtmValue(`property_${property.id}`) ?? 'property_unknown';
+  private contentForProperty(property: ShareSubject): string {
+    return isShortStaySubject(property)
+      ? this.sanitizeUtmValue(`short_stay_${property.id}`) ?? 'short_stay_unknown'
+      : this.sanitizeUtmValue(`property_${property.id}`) ?? 'property_unknown';
   }
 
   private isHttpProtocol(url: URL): boolean {

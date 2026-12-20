@@ -16,18 +16,20 @@ import { FavoriteToggleButtonComponent } from './favorite-toggle-button.componen
 @Component({
   standalone: true,
   imports: [FavoriteToggleButtonComponent],
-  template: `<app-favorite-toggle-button [propertyId]="id()" (changed)="changes.push($event)" />`
+  template: `<app-favorite-toggle-button [propertyId]="id()" [listingKind]="kind()" (changed)="changes.push($event)" />`
 })
 class HostComponent {
   readonly id = signal('p1');
+  readonly kind = signal<'Property' | 'ShortStay'>('Property');
   readonly changes: boolean[] = [];
 }
 
 describe('FavoriteToggleButtonComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   let favoriteIds: ReturnType<typeof signal<ReadonlySet<string>>>;
+  let shortStayFavoriteIds: ReturnType<typeof signal<ReadonlySet<string>>>;
   let loadState: ReturnType<typeof signal<FavoritesLoadState>>;
-  let favoritesApi: { favoriteIds: typeof favoriteIds; loadState: typeof loadState; toggleFavorite: jasmine.Spy };
+  let favoritesApi: { favoriteIds: typeof favoriteIds; shortStayFavoriteIds: typeof favoriteIds; loadState: typeof loadState; toggleFavorite: jasmine.Spy };
   let token: string | null;
   let toast: jasmine.SpyObj<ToastService>;
   let router: jasmine.SpyObj<Router>;
@@ -36,11 +38,14 @@ describe('FavoriteToggleButtonComponent', () => {
 
   beforeEach(() => {
     favoriteIds = signal<ReadonlySet<string>>(new Set());
+    shortStayFavoriteIds = signal<ReadonlySet<string>>(new Set());
     loadState = signal<FavoritesLoadState>('ready');
     favoritesApi = {
       favoriteIds,
+      shortStayFavoriteIds,
       loadState,
-      toggleFavorite: jasmine.createSpy('toggleFavorite').and.callFake((id: string) => of(!favoriteIds().has(id)))
+      toggleFavorite: jasmine.createSpy('toggleFavorite').and.callFake((id: string, kind = 'Property') =>
+        of(!(kind === 'ShortStay' ? shortStayFavoriteIds() : favoriteIds()).has(id)))
     };
     token = 'jwt';
     toast = jasmine.createSpyObj('ToastService', ['info', 'error']);
@@ -94,7 +99,7 @@ describe('FavoriteToggleButtonComponent', () => {
     button().click();
     fixture.detectChanges();
 
-    expect(favoritesApi.toggleFavorite).toHaveBeenCalledOnceWith('p1');
+    expect(favoritesApi.toggleFavorite).toHaveBeenCalledOnceWith('p1', 'Property');
     expect(fixture.componentInstance.changes).toEqual([true]);
   });
 
@@ -126,6 +131,41 @@ describe('FavoriteToggleButtonComponent', () => {
     expect(toast.info).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
     expect(favoritesApi.toggleFavorite).not.toHaveBeenCalled();
+  });
+
+  describe('short stay', () => {
+    beforeEach(() => {
+      fixture.componentInstance.kind.set('ShortStay');
+      fixture.detectChanges();
+    });
+
+    it('✅ red only when the id is in the SHORT-STAY set; a sale/rent favorite with the same id does not light it', () => {
+      favoriteIds.set(new Set(['p1']));
+      fixture.detectChanges();
+      expect(button().classList).not.toContain('fav-btn--active');
+
+      shortStayFavoriteIds.set(new Set(['p1']));
+      fixture.detectChanges();
+      expect(button().classList).toContain('fav-btn--active');
+      expect(button().getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('✅ click toggles through the service with the short-stay kind and reports the new state', () => {
+      button().click();
+      fixture.detectChanges();
+
+      expect(favoritesApi.toggleFavorite).toHaveBeenCalledOnceWith('p1', 'ShortStay');
+      expect(fixture.componentInstance.changes).toEqual([true]);
+    });
+
+    it('✅ a signed-out visitor is sent to the login page exactly like on a sale/rent card', () => {
+      token = null;
+
+      button().click();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
+      expect(favoritesApi.toggleFavorite).not.toHaveBeenCalled();
+    });
   });
 
   it('✅ disabled while the favorites are still loading, so the heart never acts on a guess', () => {

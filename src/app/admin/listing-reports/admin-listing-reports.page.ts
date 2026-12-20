@@ -16,6 +16,7 @@ import {
   ListingReportPriority,
   ListingReportReason,
   ListingReportStatus,
+  ReportedListingKind,
   REPORT_PRIORITIES,
   REPORT_STATUSES
 } from '../../core/models/listing-report.model';
@@ -93,6 +94,11 @@ const PENDING_STATS: PendingStats = {
           <option value="">{{ 'ADMIN_REPORTS.ALL_REASONS' | translate }}</option>
           <option *ngFor="let r of reasons" [value]="r">{{ 'REPORT.REASON.' + r | translate }}</option>
         </select>
+        <select name="listingKind" [(ngModel)]="listingKind" (change)="applyFilters()" [attr.aria-label]="'ADMIN_REPORTS.F_KIND' | translate" data-testid="kind-filter">
+          <option value="">{{ 'ADMIN_REPORTS.ALL_KINDS' | translate }}</option>
+          <option value="Property">{{ 'ADMIN_REPORTS.KIND.Property' | translate }}</option>
+          <option value="ShortStay">{{ 'ADMIN_REPORTS.KIND.ShortStay' | translate }}</option>
+        </select>
         <select name="priority" [(ngModel)]="priority" (change)="applyFilters()" [attr.aria-label]="'ADMIN_REPORTS.F_PRIORITY' | translate">
           <option value="">{{ 'ADMIN_REPORTS.ALL_PRIORITIES' | translate }}</option>
           <option *ngFor="let p of priorities" [value]="p">{{ 'ADMIN_REPORTS.PRIORITY.' + p | translate }}</option>
@@ -128,6 +134,7 @@ const PENDING_STATS: PendingStats = {
             <div class="cell cell--main">
               <strong>{{ r.listingTitle }}</strong>
               <span class="muted" dir="ltr">{{ r.referenceNumber }}</span>
+              <span class="tag" *ngIf="r.listingKind === 'ShortStay'" data-testid="kind-badge">{{ 'ADMIN_REPORTS.KIND.ShortStay' | translate }}</span>
               <span class="tag tag--warn" *ngIf="r.listingTakenDown">{{ 'ADMIN_REPORTS.TAKEN_DOWN' | translate }}</span>
               <span class="tag tag--warn" *ngIf="r.listingDeleted">{{ 'ADMIN_REPORTS.LISTING_DELETED' | translate }}</span>
               <span class="preview" *ngIf="r.detailsPreview" data-testid="report-preview">{{ r.detailsPreview }}</span>
@@ -220,6 +227,7 @@ export class AdminListingReportsPage implements OnInit {
   search = '';
   status: ListingReportStatus | '' = '';
   reason: ListingReportReason | '' = '';
+  listingKind: ReportedListingKind | '' = '';
   priority: ListingReportPriority | '' = '';
   assignee = '';
   from = '';
@@ -296,6 +304,7 @@ export class AdminListingReportsPage implements OnInit {
       open: this.open,
       overdue: this.overdue,
       reason: this.reason,
+      listingKind: this.listingKind,
       priority: this.priority,
       assignedAdminId: this.assignee && this.assignee !== '__none' ? this.assignee : '',
       unassigned: this.assignee === '__none',

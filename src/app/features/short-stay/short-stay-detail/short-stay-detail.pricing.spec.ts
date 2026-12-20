@@ -1,4 +1,5 @@
 // Short-stay detail page, price and minimum stay (audit LD-08, LD-09, LD-10), rendered with the real language files.
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -8,6 +9,9 @@ import ar from '../../../../../public/i18n/ar.json';
 import de from '../../../../../public/i18n/de.json';
 import en from '../../../../../public/i18n/en.json';
 import tr from '../../../../../public/i18n/tr.json';
+import { FavoritesApiService } from '../../../core/api/favorites-api.service';
+import { SocialShareService } from '../../../core/sharing/social-share.service';
+import { ListingReportsService } from '../../../core/api/listing-reports.service';
 import { ShortStayDetailPage } from './short-stay-detail.page';
 import { ShortStayListingApiService } from '../../../core/api/short-stay-listing-api.service';
 import { ShortStayBookingApiService } from '../../../core/api/short-stay-booking-api.service';
@@ -66,6 +70,10 @@ describe('ShortStayDetailPage price and minimum stay (rendered)', () => {
       imports: [ShortStayDetailPage, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
+        // The page now shows the shared heart and report button; neither is under test here.
+        { provide: FavoritesApiService, useValue: { favoriteIds: signal<ReadonlySet<string>>(new Set()), shortStayFavoriteIds: signal<ReadonlySet<string>>(new Set()), loadState: signal('ready'), toggleFavorite: () => of(true) } },
+        { provide: SocialShareService, useValue: { getAvailableProviders: () => [], getPreview: () => null, getCopyLinkUrl: () => null } },
+        { provide: ListingReportsService, useValue: { reasons: () => of([]), openFor: () => of({ hasOpenReport: false }), submit: () => NEVER } },
         { provide: ShortStayListingApiService, useValue: { getById: () => of(listing), getReviews: () => NEVER } },
         {
           provide: ShortStayBookingApiService,

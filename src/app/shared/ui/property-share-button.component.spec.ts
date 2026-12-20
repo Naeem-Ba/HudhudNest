@@ -237,6 +237,46 @@ describe('PropertyShareButtonComponent', () => {
 
     expect(socialShare.shareVia).toHaveBeenCalledTimes(1);
   });
+
+  describe('short stay', () => {
+    const stay = { kind: 'short-stay', id: 's1', title: 'شاليه', city: 'طرطوس', fromPricePerNight: 50, currencyCode: 'USD', capacity: 4, bedrooms: 2, mainImageUrl: null, isPublished: true } as const;
+
+    function setStay(providers: ShareProvider[]) {
+      socialShare.getAvailableProviders.and.returnValue(providers);
+      component.shortStay = stay;
+      component.ngOnChanges();
+      fixture.detectChanges();
+    }
+
+    it('shows the same trigger and shares the short-stay subject through the same service', async () => {
+      const copy = makeProvider(SharePlatform.CopyLink);
+      socialShare.shareVia.and.resolveTo({ success: true, platform: SharePlatform.CopyLink });
+      setStay([copy]);
+      expect(fixture.nativeElement.querySelector('.share-trigger')).not.toBeNull();
+
+      await component.copyLink();
+
+      expect(socialShare.getAvailableProviders).toHaveBeenCalledWith(stay);
+      expect(socialShare.shareVia).toHaveBeenCalledWith(stay, copy);
+    });
+
+    it('has no print option (printing renders the sale/rent page)', () => {
+      setStay([makeProvider(SharePlatform.CopyLink)]);
+
+      component.open();
+      fixture.detectChanges();
+
+      expect(component.canPrint()).toBeFalse();
+      expect(printer.canPrint).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('.share-print')).toBeNull();
+    });
+
+    it('is hidden when the short stay has no usable channel (unpublished or taken down)', () => {
+      setStay([]);
+
+      expect(fixture.nativeElement.querySelector('.share-trigger')).toBeNull();
+    });
+  });
 });
 
 

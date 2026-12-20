@@ -14,13 +14,12 @@
 // =============================================================
 
 import { Injectable, inject } from '@angular/core';
-import { Property } from '../models/property.model';
 import { PropertyShareContentService } from './property-share-content.service';
 import { PropertyShareTrackingService } from './property-share-tracking.service';
 import { PropertyShareUrlService } from './property-share-url.service';
 import { UtmAttributionService } from './utm-attribution.service';
 import { SHARE_PLATFORM_UTM_SOURCE } from './utm-platform-mapping';
-import { ShareProvider, SharePreview, ShareResult, SharePlatform } from './share.model';
+import { ShareProvider, ShareSubject, SharePreview, ShareResult, SharePlatform, isShortStaySubject } from './share.model';
 import { FacebookShareProvider } from './providers/facebook-share.provider';
 import { WhatsAppShareProvider } from './providers/whatsapp-share.provider';
 import { TelegramShareProvider } from './providers/telegram-share.provider';
@@ -62,7 +61,7 @@ export class SocialShareService {
    * provider's own isAvailable(). An empty array means the share button itself must be
    * hidden/disabled (see PropertyShareButtonComponent).
    */
-  getAvailableProviders(property: Property | null | undefined): ShareProvider[] {
+  getAvailableProviders(property: ShareSubject | null | undefined): ShareProvider[] {
     if (!this.shareUrl.canShare(property)) {
       return [];
     }
@@ -72,23 +71,23 @@ export class SocialShareService {
 
   /** The link shown in the share sheet's link field and copied by "Copy link": the same
    *  platform-attributed public URL the CopyLinkProvider copies, never an internal route. */
-  getCopyLinkUrl(property: Property | null | undefined): string | null {
+  getCopyLinkUrl(property: ShareSubject | null | undefined): string | null {
     if (!this.shareUrl.canShare(property)) {
       return null;
     }
     return this.utmAttribution.buildAttributedPropertyUrl({
-      property: property as Property,
+      property: property as ShareSubject,
       source: SHARE_PLATFORM_UTM_SOURCE[SharePlatform.CopyLink]
     }) ?? this.shareUrl.getPropertyPublicUrl(property);
   }
 
   /** Title / price / location / first photo for the share sheet; null when not shareable. */
-  getPreview(property: Property | null | undefined): SharePreview | null {
+  getPreview(property: ShareSubject | null | undefined): SharePreview | null {
     return this.shareUrl.canShare(property) ? this.contentBuilder.buildPreview(property) : null;
   }
 
   /** True when the property has at least one usable share channel right now. */
-  canShare(property: Property | null | undefined): boolean {
+  canShare(property: ShareSubject | null | undefined): boolean {
     return this.getAvailableProviders(property).length > 0;
   }
 
@@ -102,7 +101,7 @@ export class SocialShareService {
    * URL itself is untouched anywhere else (PropertyMetaService's og:url/canonical <link> never
    * call UtmAttributionService at all).
    */
-  async shareVia(property: Property, provider: ShareProvider): Promise<ShareResult> {
+  async shareVia(property: ShareSubject, provider: ShareProvider): Promise<ShareResult> {
     const utmSource = SHARE_PLATFORM_UTM_SOURCE[provider.platform];
     const attributedUrl = this.utmAttribution.buildAttributedPropertyUrl({ property, source: utmSource });
     const content = this.contentBuilder.build(property, attributedUrl ?? undefined);
@@ -117,7 +116,9 @@ export class SocialShareService {
 
     const result = await provider.share(content);
 
-    if (result.success) {
+    // Share-event tracking is the property API's (/properties/{id}/share-events). A short stay has no such
+    // endpoint yet, so it is not tracked rather than posted to a route that would answer 404.
+    if (result.success && !isShortStaySubject(property)) {
       const attributionContext = this.utmAttribution.getDefaultContext(property, utmSource);
       this.tracking.recordSuccess(property.id, result.platform, attributionContext);
     }
@@ -126,29 +127,29 @@ export class SocialShareService {
   }
 
   /** Default action for a plain "Share" tap — the device-native share sheet. */
-  share(property: Property): Promise<ShareResult> {
+  share(property: ShareSubject): Promise<ShareResult> {
     return this.shareVia(property, this.native);
   }
 
-  shareToFacebook(property: Property): Promise<ShareResult> {
+  shareToFacebook(property: ShareSubject): Promise<ShareResult> {
     return this.shareVia(property, this.facebook);
   }
 
-  shareToWhatsApp(property: Property): Promise<ShareResult> {
+  shareToWhatsApp(property: ShareSubject): Promise<ShareResult> {
     return this.shareVia(property, this.whatsapp);
   }
 
-  shareToTelegram(property: Property): Promise<ShareResult> {
+  shareToTelegram(property: ShareSubject): Promise<ShareResult> {
     return this.shareVia(property, this.telegram);
   }
 
-  copyPropertyLink(property: Property): Promise<ShareResult> {
+  copyPropertyLink(property: ShareSubject): Promise<ShareResult> {
     return this.shareVia(property, this.copyLink);
   }
 
   /** Re-exported for convenience so callers building their own preview/meta UI don't need to
    *  inject PropertyShareUrlService directly. */
-  getPropertyPublicUrl(property: Property | null | undefined): string | null {
+  getPropertyPublicUrl(property: ShareSubject | null | undefined): string | null {
     return this.shareUrl.getPropertyPublicUrl(property);
   }
 }

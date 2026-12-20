@@ -2,6 +2,10 @@
 # edits here do not persist past the next build. Change PRIVATE_PATHS in that file instead.
 # Static noindex for pages that must never be indexed; applies in every deploy context
 # (these paths are private everywhere, unlike robots.txt/sitemap which differ per context).
+# NON-PRODUCTION build: the whole site is noindex (the first block below).
+
+/*
+  X-Robots-Tag: noindex, nofollow
 
 /my-listings
   X-Robots-Tag: noindex, nofollow

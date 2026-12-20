@@ -865,7 +865,12 @@
       "MODE_RENT": "للإيجار",
       "MODE_BOTH": "للبيع أو الإيجار",
       "FALLBACK_TITLE_CITY": "عقار {{mode}} في {{city}}",
-      "FALLBACK_TITLE": "عقار {{mode}}"
+      "FALLBACK_TITLE": "عقار {{mode}}",
+      "GUESTS": "{{count}} ضيوف",
+      "BEDROOMS": "{{count}} غرف نوم",
+      "PER_NIGHT": "{{price}} / الليلة",
+      "FALLBACK_SHORT_STAY": "إقامة قصيرة",
+      "FALLBACK_SHORT_STAY_CITY": "إقامة قصيرة في {{city}}"
     },
     "OFFICE_TEXT": "{{name}}: مكتب عقاري على هدهد نيست"
   },
@@ -1171,7 +1176,8 @@
     "ADD_SUCCESS": "تمت إضافة العقار إلى المفضلة.",
     "REMOVE_SUCCESS": "تمت إزالة العقار من المفضلة.",
     "TOGGLE_ERROR": "تعذر تحديث المفضلة.",
-    "PRICE_NOT_SET": "السعر غير محدد"
+    "PRICE_NOT_SET": "السعر غير محدد",
+    "KIND_SHORT_STAY": "إقامة قصيرة"
   },
   "NOTIFICATIONS": {
     "TITLE": "الإشعارات",
@@ -4164,6 +4170,12 @@
     "ALL_STATUSES": "كل الحالات",
     "F_REASON": "السبب",
     "ALL_REASONS": "كل الأسباب",
+    "F_KIND": "نوع الإعلان",
+    "ALL_KINDS": "كل أنواع الإعلانات",
+    "KIND": {
+      "Property": "إعلان بيع / إيجار",
+      "ShortStay": "إقامة قصيرة"
+    },
     "F_PRIORITY": "الأولوية",
     "ALL_PRIORITIES": "كل الأولويات",
     "F_ASSIGNEE": "المسؤول",

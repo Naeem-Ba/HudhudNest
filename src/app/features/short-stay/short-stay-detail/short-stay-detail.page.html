@@ -18,7 +18,21 @@
   <div class="ssd__layout">
     <div class="ssd__main">
       <header class="ssd__header">
-        <p class="ssd__type">{{ typeName(l) }}</p>
+        <div class="ssd__top">
+          <p class="ssd__type">{{ typeName(l) }}</p>
+          <!-- The same three actions as the sale/rent detail page. Share and report hide themselves when they do not apply
+               (unpublished listing, own listing); the server re-checks everything. -->
+          <span class="ssd__actions" data-testid="listing-actions">
+            <app-favorite-toggle-button listingKind="ShortStay" [propertyId]="l.id"></app-favorite-toggle-button>
+            <app-property-share-button [shortStay]="shareSubject()"></app-property-share-button>
+            <app-report-listing-button
+              listingKind="ShortStay"
+              [propertyId]="l.id"
+              [ownerId]="l.ownerId"
+              [listingTitle]="l.title"
+            ></app-report-listing-button>
+          </span>
+        </div>
         <h1 dir="auto">{{ displayTitle(l) }}</h1>
         <p class="ssd__place" data-testid="place-line" *ngIf="placeLine(l) as place"><span aria-hidden="true">📍</span> <bdi>{{ place }}</bdi></p>
         <!-- Nightly price: for everyone (the owner too), whether or not the booking panel is shown. -->

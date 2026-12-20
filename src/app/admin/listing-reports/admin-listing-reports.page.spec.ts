@@ -72,6 +72,33 @@ describe('AdminListingReportsPage', () => {
       .toContain('the photos belong to another listing');
   });
 
+  describe('short stays', () => {
+    const row = (id: string, kind: 'Property' | 'ShortStay') => ({
+      id, referenceNumber: 'RPT-' + id, propertyId: 'l-' + id, listingKind: kind, listingTitle: 'Listing ' + id, listingType: kind === 'ShortStay' ? null : 'ForRent',
+      listingDeleted: false, listingTakenDown: false, reason: 'Fraud', status: 'New', priority: 'Normal', isOverdue: false, reporterUserId: 'u1',
+      reporterName: 'Sami', assignedAdminId: null, assignedAdminName: null, createdAt: '2026-10-29T10:00:00Z', updatedAt: '2026-10-29T10:00:00Z', detailsPreview: null
+    });
+
+    it('marks a short-stay report with its kind badge; a property report has none', () => {
+      const page = create({}, [row('1', 'ShortStay'), row('2', 'Property')]);
+      page.fixture.detectChanges();
+
+      const rows = Array.from((page.fixture.nativeElement as HTMLElement).querySelectorAll('a.row'));
+      expect(rows[0].querySelector('[data-testid="kind-badge"]')).not.toBeNull();
+      expect(rows[1].querySelector('[data-testid="kind-badge"]')).toBeNull();
+    });
+
+    it('filters the queue by listing kind and starts with no kind filter, so nothing is hidden by default', () => {
+      const page = create();
+      expect(api.search.calls.mostRecent().args[0].listingKind).toBe('');
+
+      page.listingKind = 'ShortStay';
+      page.applyFilters();
+
+      expect(api.search.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ listingKind: 'ShortStay', page: 1 }));
+    });
+  });
+
   // UI performance audit 2026-11-17: the cards appeared only with the numbers and pushed the page down (CLS 0.27).
   it('keeps the stat cards in place with dashes until the numbers arrive', () => {
     api.search.and.returnValue(of({ items: [], total: 0, page: 1, pageSize: 20 }));
