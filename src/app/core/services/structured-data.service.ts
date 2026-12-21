@@ -22,6 +22,11 @@ export interface BreadcrumbItem {
  *  doesn't set one itself). */
 export const BREADCRUMB_JSON_LD_ID = 'ld-breadcrumb';
 
+/** The edge snapshot (netlify/edge-functions/lib/listing-snapshot.mjs, off unless SEO_SNAPSHOT=on) writes its JSON-LD
+ *  into the HTML before Angular starts, marked with this attribute and no id. The page's own tag must replace it,
+ *  otherwise the rendered page carries the same entity twice (a crawler that runs JavaScript sees both). */
+const SNAPSHOT_JSON_LD_SELECTOR = 'script[type="application/ld+json"][data-snapshot]';
+
 @Injectable({ providedIn: 'root' })
 export class StructuredDataService {
   private readonly document = inject(DOCUMENT);
@@ -29,6 +34,7 @@ export class StructuredDataService {
   /** Writes (or replaces) one JSON-LD <script> tag, keyed by `id` so a later call with the
    *  same id updates it in place instead of accumulating duplicate tags. */
   setJsonLd(id: string, data: object): void {
+    this.dropSnapshotJsonLd((data as { '@type'?: unknown })['@type']);
     let script = this.document.getElementById(id) as HTMLScriptElement | null;
     if (!script) {
       script = this.document.createElement('script');
@@ -43,6 +49,23 @@ export class StructuredDataService {
    *  not linger into whatever route is visited next (e.g. a property's RealEstateListing). */
   removeJsonLd(id: string): void {
     this.document.getElementById(id)?.remove();
+    // Leaving a page means the server-written tags (they describe the page the visit started on) no longer apply.
+    this.dropSnapshotJsonLd();
+  }
+
+  /** Removes the server-written (snapshot) tags: those of `type` only, or all of them when no type is given. */
+  private dropSnapshotJsonLd(type?: unknown): void {
+    this.document.querySelectorAll(SNAPSHOT_JSON_LD_SELECTOR).forEach(node => {
+      if (type === undefined) {
+        node.remove();
+        return;
+      }
+      try {
+        if ((JSON.parse(node.textContent ?? '') as { '@type'?: unknown })['@type'] === type) node.remove();
+      } catch {
+        // Not valid JSON: it is not ours to interpret, leave it.
+      }
+    });
   }
 
   buildBreadcrumbList(items: BreadcrumbItem[]): object {

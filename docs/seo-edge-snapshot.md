@@ -18,3 +18,19 @@ Check on a Deploy Preview before enabling in Production:
 3. `curl -s -o /dev/null -w '%{http_code}' https://<preview>/properties/00000000-0000-0000-0000-000000000000` -> 404.
 4. Open the page in a browser: the app renders normally; no console errors; Lighthouse/LCP not worse than before.
 5. Watch API 429s. With `EDGE_PROXY_SECRET` set (the same secret the auth proxy uses, equal to the API's `EdgeProxy__SharedSecret`) the snapshot call carries the visitor's address, so the public-read limiter counts each visitor separately. Without the secret the limiter sees only Netlify's addresses and one busy minute can exhaust the shared bucket (the page then simply falls back to the normal app shell).
+
+## Release-readiness review (2026-12-21)
+
+Proven locally (production build + the real edge entrypoint + synthetic API, `node --test`, headless Chromium): with the snapshot on, the page
+has exactly one RealEstateListing, one BreadcrumbList and one canonical after Angular boots, no console errors, and leaving the page removes the
+listing JSON-LD. Not provable locally: Netlify routing, `context.next()` on the CDN, CDN caching of edge responses, `EDGE_PROXY_SECRET` against a real API.
+
+Behaviour worth knowing before the first Deploy Preview:
+- The function already runs for every request under `/properties/*`, `/offices/*`, `/short-stay/*`, `/investments/*` (and `/landing`); the snapshot only adds
+  one API GET per detail-page view, for visitors and bots alike. A property GET is served from the API's 60 s output cache; the other three were not checked.
+- Nothing is cached by the function: every answer is as fresh as the API (at most about a minute for a property). The response carries no ETag/Last-Modified of the shell.
+- Failure policy: API timeout (2 s), 4xx other than 404, 429, 5xx, redirects, malformed or wrongly typed fields, or an unexpected shell all serve the normal app with 200.
+  Only a definitive API 404 gives a 404 (with the app's own not-found page). An unforeseen exception in the snapshot path also falls back to the normal app.
+- Without `EDGE_PROXY_SECRET` (32+ characters, equal to the API's `EdgeProxy__SharedSecret`) every snapshot call comes from Netlify's addresses and shares the API's
+  120 requests/minute `public-read` bucket; over that the snapshot silently disappears (429 falls back to the normal app). The secret is optional, not enforced.
+- A visitor sees the snapshot's plain, unstyled block for the moment before Angular boots (instead of an empty page). Check it on a throttled phone on the Preview.

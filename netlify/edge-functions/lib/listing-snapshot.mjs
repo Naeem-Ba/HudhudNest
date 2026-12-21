@@ -55,7 +55,8 @@ export function parseSnapshotRoute(pathname) {
     return key && key.length <= 120 && key !== '.' && key !== '..' && !/[<>"'\\\s%/]/.test(key) ? { kind: 'office', key } : null;
   }
   if (!GUID.test(key)) return null;
-  return { kind: section === 'properties' ? 'property' : section === 'short-stay' ? 'short-stay' : 'investment', key };
+  // Lower case: the app and the sitemap name a record by the id the API returns (lower case), and the canonical is built from this key.
+  return { kind: section === 'properties' ? 'property' : section === 'short-stay' ? 'short-stay' : 'investment', key: key.toLowerCase() };
 }
 
 /** The public API URL of one record, given the API base (no trailing slash). */
@@ -90,7 +91,9 @@ function clip(text, max) {
 }
 
 function cleanText(value, max) {
-  return clip(sanitizeText(value), max);
+  // Text fields are strings in the API contract; anything else (a number, an object, an array) is a malformed record and
+  // must not be printed as "123" or "[object Object]".
+  return typeof value === 'string' ? clip(sanitizeText(value), max) : '';
 }
 
 function httpsUrl(value) {
