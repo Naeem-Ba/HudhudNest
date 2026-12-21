@@ -27,7 +27,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Property } from '../../core/models/property.model';
 import { SocialShareService } from '../../core/sharing/social-share.service';
 import { ShareSheetCoordinatorService } from '../../core/sharing/share-sheet-coordinator.service';
-import { ShareProvider, SharePlatform, SharePreview } from '../../core/sharing/share.model';
+import { ShareProvider, SharePlatform, SharePreview, ShareSubject, ShortStayShareSubject, isShortStaySubject } from '../../core/sharing/share.model';
 import { PropertyPrintService } from '../../core/print/property-print.service';
 import { ToastService } from '../services/toast.service';
 import { OverlayBackHandlerService } from '../../core/services/overlay-back-handler.service';
@@ -260,12 +260,15 @@ export class PropertyShareButtonComponent implements OnChanges, OnDestroy {
   private readonly overlayBackHandlers = inject(OverlayBackHandlerService);
   private unregisterBackHandler: (() => void) | null = null;
 
-  @Input({ required: true }) property!: Property;
+  /** A sale/rent listing. Give either this or `shortStay`; the sheet, providers and link field are the same for both. */
+  @Input() property?: Property;
+  /** A short-stay listing: shared with its own /short-stay/:id link and its own text (see ShortStayShareSubject). */
+  @Input() shortStay?: ShortStayShareSubject;
 
   @ViewChild('sheet') private readonly sheetRef?: ElementRef<HTMLElement>;
 
   private readonly ownerId = Symbol('property-share-button');
-  private readonly propertySignal = signal<Property | null>(null);
+  private readonly propertySignal = signal<ShareSubject | null>(null);
   private lastFocusedElement: HTMLElement | null = null;
 
   readonly sheetOpen = signal(false);
@@ -282,10 +285,14 @@ export class PropertyShareButtonComponent implements OnChanges, OnDestroy {
   readonly appProviders = computed(() => this.providers().filter(p => p.platform !== SharePlatform.CopyLink));
   readonly preview = computed<SharePreview | null>(() => this.socialShare.getPreview(this.propertySignal()));
   readonly linkUrl = computed(() => this.socialShare.getCopyLinkUrl(this.propertySignal()) ?? '');
-  readonly canPrint = computed(() => this.printer.canPrint(this.propertySignal()));
+  /** Printing renders the sale/rent detail page, so a short stay has no print option. */
+  readonly canPrint = computed(() => {
+    const subject = this.propertySignal();
+    return !!subject && !isShortStaySubject(subject) && this.printer.canPrint(subject);
+  });
 
   ngOnChanges(): void {
-    this.propertySignal.set(this.property ?? null);
+    this.propertySignal.set(this.shortStay ?? this.property ?? null);
 
     // Defensive: if the property stops being shareable while the sheet happens to be open
     // (e.g. it expired mid-session), close it rather than leave a dead sheet showing.
@@ -402,7 +409,7 @@ export class PropertyShareButtonComponent implements OnChanges, OnDestroy {
 
   async print(): Promise<void> {
     const property = this.propertySignal();
-    if (!property) return;
+    if (!property || isShortStaySubject(property)) return;
 
     await this.run('PRINT.BUTTON', async () => {
       const started = await this.printer.print(property);

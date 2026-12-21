@@ -52,7 +52,7 @@ import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
           <div class="card__head">
             <div>
               <span class="ref" dir="ltr">{{ r.referenceNumber }}</span>
-              <h2><a [routerLink]="['/properties', r.propertyId]">{{ r.listingTitle }}</a></h2>
+              <h2><a [routerLink]="[r.listingKind === 'ShortStay' ? '/short-stay' : '/properties', r.propertyId]">{{ r.listingTitle }}</a></h2>
             </div>
             <span class="chip" [attr.data-status]="r.status">{{ 'MY_REPORTS.STATUS.' + r.status | translate }}</span>
           </div>

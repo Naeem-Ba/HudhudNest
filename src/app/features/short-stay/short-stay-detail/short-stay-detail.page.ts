@@ -35,6 +35,10 @@ import { ListingTranslationController } from '../../property-detail/listing-tran
 import { TranslationNoticeComponent } from '../../property-detail/translation-notice.component';
 import { mergeViewCount } from '../../../shared/utils/view-count';
 import { ListingViewCountComponent } from '../../../shared/ui/listing-view-count.component';
+import { FavoriteToggleButtonComponent } from '../../../shared/ui/favorite-toggle-button.component';
+import { PropertyShareButtonComponent } from '../../../shared/ui/property-share-button.component';
+import { ReportListingButtonComponent } from '../../../shared/ui/report-listing-button.component';
+import { toShortStayShareSubject } from '../../../core/sharing/share.model';
 import { ListingViewTrackingService } from '../../../core/listing-views/listing-view-tracking.service';
 import { ShortStayReviewsSectionComponent } from '../short-stay-reviews-section/short-stay-reviews-section.component';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
@@ -49,7 +53,7 @@ const BLOCKING_STATUSES = new Set(['Reserved', 'CheckedIn', 'Blocked']);
 @Component({
   selector: 'app-short-stay-detail-page',
   standalone: true,
-  imports: [ LocalizedDatePipe, CommonModule, RouterModule, FormsModule, TranslateModule, DateRangePickerComponent, PhotoGalleryComponent, AmenityLabelPipe, ShortStayReviewsSectionComponent, ListingViewCountComponent, TranslationNoticeComponent],
+  imports: [ LocalizedDatePipe, CommonModule, RouterModule, FormsModule, TranslateModule, DateRangePickerComponent, PhotoGalleryComponent, AmenityLabelPipe, ShortStayReviewsSectionComponent, ListingViewCountComponent, TranslationNoticeComponent, FavoriteToggleButtonComponent, PropertyShareButtonComponent, ReportListingButtonComponent],
   templateUrl: './short-stay-detail.page.html',
   styleUrls: ['./short-stay-detail.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -73,6 +77,11 @@ export class ShortStayDetailPage implements OnInit {
   readonly liveViewCount = signal<number | null>(null);
 
   readonly listing = signal<ShortStayListing | null>(null);
+  /** What the share sheet shows; recomputed only when the listing changes, so the button is not re-initialised on every check. */
+  readonly shareSubject = computed(() => {
+    const l = this.listing();
+    return l ? toShortStayShareSubject(l) : undefined;
+  });
   /** Read by the labels below so OnPush re-renders them when the visitor switches language. */
   private readonly lang = signal(this.translate.currentLang || 'ar');
   /** The listing's place from the translated catalog tree (governorate › city › district ...); null until loaded or when absent. */

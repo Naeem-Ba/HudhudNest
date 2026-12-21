@@ -5,7 +5,7 @@
 //   GET  /api/listing-reports/reasons
 //   POST /api/listing-reports                       ← submit (201 created, 200 replay of the same clientRequestId)
 //   GET  /api/listing-reports/me?page&pageSize
-//   GET  /api/listing-reports/me/open?propertyId
+//   GET  /api/listing-reports/me/open?propertyId&listingKind
 //   GET  /api/listing-reports/me/{id}
 //   POST /api/listing-reports/me/{id}/respond       ← answer an admin's question
 
@@ -18,6 +18,7 @@ import {
   MyListingReportDto,
   MyOpenReportStatusDto,
   ReportPage,
+  ReportedListingKind,
   SubmitListingReportPayload
 } from '../models/listing-report.model';
 
@@ -39,8 +40,8 @@ export class ListingReportsService {
     return this.api.get<ReportPage<MyListingReportDto>>(`${this.endpoint}/me`, { page, pageSize });
   }
 
-  openFor(propertyId: string): Observable<MyOpenReportStatusDto> {
-    return this.api.get<MyOpenReportStatusDto>(`${this.endpoint}/me/open`, { propertyId });
+  openFor(propertyId: string, listingKind: ReportedListingKind = 'Property'): Observable<MyOpenReportStatusDto> {
+    return this.api.get<MyOpenReportStatusDto>(`${this.endpoint}/me/open`, listingKind === 'Property' ? { propertyId } : { propertyId, listingKind });
   }
 
   get(id: string): Observable<MyListingReportDto> {

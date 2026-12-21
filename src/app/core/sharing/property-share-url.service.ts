@@ -9,6 +9,7 @@
 
 import { Injectable } from '@angular/core';
 import { Property } from '../models/property.model';
+import { ShareSubject, isShortStaySubject } from './share.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -28,13 +29,18 @@ export class PropertyShareUrlService {
    * public GET has already succeeded, and that endpoint itself 404s for anything unpublished,
    * expired, or deleted (GetPublishedByIdWithDetailsAsync on the backend).
    */
-  canShare(property: Property | null | undefined): property is Property {
+  canShare<T extends ShareSubject>(property: T | null | undefined): property is T {
     if (!property?.id) {
       return false;
     }
 
     if (property.isPublished === false) {
       return false;
+    }
+
+    // A short stay has no expiry date, but an administrator can take it down: not shareable then either.
+    if (isShortStaySubject(property)) {
+      return property.isTakenDown !== true;
     }
 
     if (property.expiresAt) {
@@ -63,12 +69,14 @@ export class PropertyShareUrlService {
    * المكان الوحيد في كامل التطبيق الذي يبني هذا الرابط — إن أُضيف slug مستقبلاً، هذا هو الموضع
    * الوحيد الذي يحتاج تعديلاً.
    */
-  getPropertyPublicUrl(property: Property | null | undefined): string | null {
+  getPropertyPublicUrl(property: ShareSubject | null | undefined): string | null {
     if (!this.canShare(property)) {
       return null;
     }
 
-    return `${this.getSiteOrigin()}/properties/${encodeURIComponent(property.id)}`;
+    // A short stay lives on its own page; sharing it with the /properties/ path would open "not found".
+    const path = isShortStaySubject(property) ? 'short-stay' : 'properties';
+    return `${this.getSiteOrigin()}/${path}/${encodeURIComponent(property.id)}`;
   }
 
   /**

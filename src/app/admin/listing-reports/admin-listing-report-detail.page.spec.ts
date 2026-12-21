@@ -128,4 +128,19 @@ describe('AdminListingReportDetailPage', () => {
     expect(fixture.componentInstance.latestReply(d)?.id).toBe('e3');
     expect(el.querySelector('[data-testid="reporter-reply"]')?.textContent).toContain('second floor, photos are old');
   });
+
+  it('a short-stay report links to the short-stay page and is marked as one; a property report keeps /properties', () => {
+    const stay = detail({
+      listing: { ...detail().listing!, id: 'stay-9', listingKind: 'ShortStay', listingType: null }
+    });
+    const stayEl = create(stay).nativeElement as HTMLElement;
+    const link = stayEl.querySelector('dl a[href^="/short-stay"], dl a[href^="/properties"]');
+    expect(link?.getAttribute('href')).toBe('/short-stay/stay-9');
+    expect(stayEl.querySelector('[data-testid="kind-badge"]')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    const propEl = create(detail()).nativeElement as HTMLElement;
+    expect(propEl.querySelector('dl a[href^="/properties"]')?.getAttribute('href')).toBe('/properties/p1');
+    expect(propEl.querySelector('[data-testid="kind-badge"]')).toBeNull();
+  });
 });

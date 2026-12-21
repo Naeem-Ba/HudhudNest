@@ -63,6 +63,19 @@ describe('MyListingReportsPage', () => {
     expect(c.reports().length).toBe(2);
   });
 
+  it('the title links to the page of the right kind of listing: a short stay to /short-stay, a property to /properties', () => {
+    api.mine.and.returnValue(of({
+      items: [report('a', 'InReview', { propertyId: 'stay-1', listingKind: 'ShortStay' }), report('b', 'InReview', { propertyId: 'prop-1' }),
+        report('c', 'InReview', { propertyId: 'prop-2', listingKind: 'Property' })],
+      total: 3, page: 1, pageSize: 10
+    } as never));
+    const el = create(null).nativeElement as HTMLElement;
+
+    const hrefs = Array.from(el.querySelectorAll('h2 a')).map(a => a.getAttribute('href'));
+
+    expect(hrefs).toEqual(['/short-stay/stay-1', '/properties/prop-1', '/properties/prop-2']);
+  });
+
   it('sends the answer and shows the updated report', () => {
     const updated = report('b', 'InReview');
     api.respond.and.returnValue(of(updated));

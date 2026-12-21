@@ -95,7 +95,8 @@ type Mode = 'note' | 'info' | 'action' | 'close' | 'takedown' | 'restore' | 'reo
               <h2>{{ 'ADMIN_REPORTS.LISTING' | translate }}</h2>
               <dl>
                 <dt>{{ 'ADMIN_REPORTS.CURRENT_TITLE' | translate }}</dt>
-                <dd><a *ngIf="!l.isDeleted" [routerLink]="['/properties', l.id]">{{ l.currentTitle }}</a><span *ngIf="l.isDeleted">{{ l.currentTitle }}</span></dd>
+                <dd><a *ngIf="!l.isDeleted" [routerLink]="[l.listingKind === 'ShortStay' ? '/short-stay' : '/properties', l.id]">{{ l.currentTitle }}</a><span *ngIf="l.isDeleted">{{ l.currentTitle }}</span>
+                  <span class="tag" *ngIf="l.listingKind === 'ShortStay'" data-testid="kind-badge">{{ 'ADMIN_REPORTS.KIND.ShortStay' | translate }}</span></dd>
                 <dt>{{ 'ADMIN_REPORTS.OWNER' | translate }}</dt>
                 <dd><a [routerLink]="['/admin/users', l.ownerId]">{{ l.ownerName }}</a></dd>
                 <dt>{{ 'ADMIN_REPORTS.VISIBILITY' | translate }}</dt>

@@ -164,14 +164,26 @@
 
     <div class="ssl__grid" *ngIf="!loading() && listings().length > 0">
       <article class="ssl__card" *ngFor="let listing of listings(); trackBy: trackById" (click)="goToDetails(listing.id)">
-        <img
-          [src]="listing.mainPhotoUrl || fallbackImage"
-          [attr.srcset]="cardSrcSet(listing)"
-          sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 980px) calc(50vw - 2rem), 360px"
-          [appImageFallback]="fallbackImage"
-          [alt]="listing.title | listingTitle: 'short-stay' : listing.id"
-          class="ssl__card-image"
-        />
+        <div class="ssl__card-media">
+          <img
+            [src]="listing.mainPhotoUrl || fallbackImage"
+            [attr.srcset]="cardSrcSet(listing)"
+            sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 980px) calc(50vw - 2rem), 360px"
+            [appImageFallback]="fallbackImage"
+            [alt]="listing.title | listingTitle: 'short-stay' : listing.id"
+            class="ssl__card-image"
+          />
+          <!-- The same heart and share button the sale/rent cards use, in the same corner. The card itself is a
+               click target, so neither may let the click through (the heart stops it itself). -->
+          <app-favorite-toggle-button
+            class="fav-btn-wrapper"
+            listingKind="ShortStay"
+            [propertyId]="listing.id"
+          ></app-favorite-toggle-button>
+          <div class="share-btn-wrapper" (click)="$event.preventDefault(); $event.stopPropagation()">
+            <app-property-share-button [shortStay]="shareSubject(listing)"></app-property-share-button>
+          </div>
+        </div>
         <div class="ssl__card-body">
           <p class="ssl__card-type">{{ cardTypeName(listing) }}</p>
           <h3 class="ssl__card-title">{{ listing.title | listingTitle: 'short-stay' : listing.id }}</h3>

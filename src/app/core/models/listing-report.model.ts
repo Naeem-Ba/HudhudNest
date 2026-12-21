@@ -35,8 +35,14 @@ export interface ListingReportReasonDto {
   maxDetailsLength: number;
 }
 
+/** Which kind of listing a report is about (sale/rent listing or short stay); the two have separate ids. */
+export type ReportedListingKind = 'Property' | 'ShortStay';
+
 export interface SubmitListingReportPayload {
+  /** The id of the reported listing in its own table (the name predates short stays); read it with `listingKind`. */
   propertyId: string;
+  /** Omitted for a sale/rent listing. */
+  listingKind?: ReportedListingKind;
   reason: ListingReportReason;
   details: string | null;
   /** One random id per dialog: a retry of the same submit returns the first report. */
@@ -53,6 +59,8 @@ export interface MyListingReportDto {
   id: string;
   referenceNumber: string;
   propertyId: string;
+  /** Absent from an older API: a sale/rent listing. */
+  listingKind?: ReportedListingKind;
   listingTitle: string;
   reason: ListingReportReason;
   details: string | null;
@@ -83,6 +91,8 @@ export interface AdminListingReportSummaryDto {
   id: string;
   referenceNumber: string;
   propertyId: string;
+  /** Absent from an older API: a sale/rent listing. */
+  listingKind?: ReportedListingKind;
   listingTitle: string;
   listingType: 'ForRent' | 'ForSale' | 'ForRentAndSale' | null;
   listingDeleted: boolean;
@@ -119,7 +129,9 @@ export interface AdminListingReportStatsDto {
 export interface AdminListingSnapshotDto {
   id: string;
   currentTitle: string;
-  listingType: string;
+  listingKind?: ReportedListingKind;
+  /** Null for a short stay. */
+  listingType: string | null;
   status: string;
   isPublished: boolean;
   isTakenDown: boolean;
@@ -193,6 +205,8 @@ export interface ListingReportFilter {
   assignedAdminId?: string | '';
   unassigned?: boolean;
   propertyId?: string;
+  /** Only reports about sale/rent listings (Property) or only about short stays (ShortStay). */
+  listingKind?: ReportedListingKind | '';
   from?: string;
   to?: string;
   overdue?: boolean;

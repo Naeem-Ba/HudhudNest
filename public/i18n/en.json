@@ -865,7 +865,12 @@
       "MODE_RENT": "for rent",
       "MODE_BOTH": "for sale or rent",
       "FALLBACK_TITLE_CITY": "Property {{mode}} in {{city}}",
-      "FALLBACK_TITLE": "Property {{mode}}"
+      "FALLBACK_TITLE": "Property {{mode}}",
+      "GUESTS": "{{count}} guests",
+      "BEDROOMS": "{{count}} bedrooms",
+      "PER_NIGHT": "{{price}} / night",
+      "FALLBACK_SHORT_STAY": "Short stay",
+      "FALLBACK_SHORT_STAY_CITY": "Short stay in {{city}}"
     },
     "OFFICE_TEXT": "{{name}}: real estate office on HudhudNest"
   },
@@ -1171,7 +1176,8 @@
     "ADD_SUCCESS": "Added to your favorites.",
     "REMOVE_SUCCESS": "Removed from your favorites.",
     "TOGGLE_ERROR": "Could not update favorites.",
-    "PRICE_NOT_SET": "Price not set"
+    "PRICE_NOT_SET": "Price not set",
+    "KIND_SHORT_STAY": "Short stay"
   },
   "NOTIFICATIONS": {
     "TITLE": "Notifications",
@@ -4164,6 +4170,12 @@
     "ALL_STATUSES": "All statuses",
     "F_REASON": "Reason",
     "ALL_REASONS": "All reasons",
+    "F_KIND": "Listing type",
+    "ALL_KINDS": "All listing types",
+    "KIND": {
+      "Property": "Sale / rent listing",
+      "ShortStay": "Short stay"
+    },
     "F_PRIORITY": "Priority",
     "ALL_PRIORITIES": "All priorities",
     "F_ASSIGNEE": "Assigned to",

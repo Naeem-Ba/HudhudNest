@@ -7,7 +7,7 @@
 // come from".
 // =============================================================
 
-import { Property } from '../models/property.model';
+import { ShareSubject } from './share.model';
 
 /** The four UTM dimensions this feature tracks (section 4 of the feature spec). Every field is
  *  a short, stable, analytics-safe token — never free text, never personal data. */
@@ -24,7 +24,7 @@ export interface AttributionContext {
  *  default rather than propagated (same "never trust an unvalidated value" rule the backend
  *  applies to PropertyShareEvent). */
 export interface AttributionUrlOptions {
-  readonly property: Property;
+  readonly property: ShareSubject;
   readonly source: string;
   readonly medium?: string;
   readonly campaign?: string;
