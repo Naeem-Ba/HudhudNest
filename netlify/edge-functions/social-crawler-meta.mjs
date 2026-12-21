@@ -200,6 +200,18 @@ async function respondForOfficeCrawler(request, slug, officeUrl, context) {
 }
 
 /**
+ * Headers for a body that is no longer the shell's bytes: its length, encoding and validators (ETag, Last-Modified)
+ * describe the shell, and a client or proxy that kept them would treat two different documents as the same one.
+ */
+function withoutShellFraming(shellHeaders) {
+  const headers = new Headers(shellHeaders);
+  for (const name of ['content-length', 'content-encoding', 'transfer-encoding', 'etag', 'last-modified']) {
+    headers.delete(name);
+  }
+  return headers;
+}
+
+/**
  * SEO audit S-04 -- the edge snapshot. For /properties/:id, /offices/:slug, /short-stay/:id and /investments/:id the
  * SPA shell gets this record's real title, description, canonical, photos, breadcrumb and JSON-LD before Angular boots.
  *
@@ -252,13 +264,15 @@ async function respondWithSnapshot(request, route, context) {
     return spa;
   }
 
-  const html = injectSnapshot(await spa.text(), snapshot);
+  const shellHtml = await spa.text();
+  const html = injectSnapshot(shellHtml, snapshot);
+  // The body above is already read: a shell that does not look like the app shell goes out as the text just read,
+  // never as spa.body (a used stream throws, and a throwing edge function would turn every visit into an error).
+  const headers = withoutShellFraming(spa.headers);
   if (!html) {
-    return new Response(spa.body, { status: spa.status, headers: spa.headers });
+    return new Response(shellHtml, { status: spa.status, headers });
   }
 
-  const headers = new Headers(spa.headers);
-  headers.delete('content-length');
   headers.set('x-seo-snapshot', route.kind);
   return new Response(html, { status: 200, headers });
 }
@@ -275,7 +289,12 @@ export default async (request, context) => {
   if (!isSocialCrawler && typeof Netlify !== 'undefined' && isSnapshotEnabled(Netlify.env.get('SEO_SNAPSHOT'))) {
     const route = parseSnapshotRoute(url.pathname);
     if (route) {
-      return respondWithSnapshot(request, route, context);
+      try {
+        return await respondWithSnapshot(request, route, context);
+      } catch {
+        // Anything unforeseen (this glue cannot be run on Netlify from the build sandbox): the visitor gets the normal app.
+        return context.next();
+      }
     }
   }
 
