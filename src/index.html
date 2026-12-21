@@ -71,6 +71,8 @@
     (src/app/core/services/structured-data.service.ts), on purpose: this never changes per
     route or per data, so it belongs in the raw HTML shell, present even before Angular boots
     (unlike anything StructuredDataService sets, which only exists once a component has run).
+    sameAs lists the official accounts the owner set in the admin panel (GET /api/site/social-links, shown in the footer): when
+    that list changes, change this one too (tools/lib/organization-json-ld.test.mjs pins its shape).
     The URL is always the real production origin, even in a Staging/local build -- this
     describes which organization the site IS, not which environment is serving this particular
     response, and Staging/local already carry noindex + a disallow-everything robots.txt
@@ -83,7 +85,15 @@
     "name": "HudhudNest",
     "alternateName": "هدهد نيست",
     "url": "https://hudhudnest.com",
-    "logo": "https://hudhudnest.com/images/horizontal-logo.png"
+    "logo": "https://hudhudnest.com/images/horizontal-logo.png",
+    "description": "منصة عقارية رقمية في سوريا: إعلانات بيع وإيجار وإقامات قصيرة ودليل للمكاتب العقارية.",
+    "sameAs": [
+      "https://www.facebook.com/profile.php?id=61596973014686",
+      "https://www.instagram.com/hudhudnest/",
+      "https://www.tiktok.com/@hudhudnest",
+      "https://www.youtube.com/@hudhudnest",
+      "https://x.com/Hudhudnest"
+    ]
   }
   </script>
   <script type="application/ld+json">

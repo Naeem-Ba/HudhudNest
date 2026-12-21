@@ -5116,19 +5116,19 @@
     },
     "SEO": {
       "ABOUT": {
-        "TITLE": "Über uns – HudhudNest",
+        "TITLE": "Über uns",
         "DESCRIPTION": "Unsere Vision: eine Immobilienplattform für ganz Syrien, beginnend mit Damaskus und Umland."
       },
       "PROVIDERS": {
-        "TITLE": "Für Anbieter – HudhudNest",
+        "TITLE": "Für Anbieter",
         "DESCRIPTION": "Immobilie in Syrien inserieren: Konto erstellen, Immobilie mit Fotos eintragen, Anfragen direkt erhalten. Zum Start kostenlos."
       },
       "IMPRESSUM": {
-        "TITLE": "Impressum – HudhudNest",
+        "TITLE": "Impressum",
         "DESCRIPTION": "Anbieterkennzeichnung von HudhudNest."
       },
       "PRIVACY": {
-        "TITLE": "Datenschutz – HudhudNest",
+        "TITLE": "Datenschutz",
         "DESCRIPTION": "Datenschutzerklärung von HudhudNest."
       }
     },

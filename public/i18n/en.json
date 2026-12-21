@@ -5116,19 +5116,19 @@
     },
     "SEO": {
       "ABOUT": {
-        "TITLE": "About us – HudhudNest",
+        "TITLE": "About us",
         "DESCRIPTION": "Our vision: one property platform for all of Syria, starting with Damascus and its surroundings."
       },
       "PROVIDERS": {
-        "TITLE": "For providers – HudhudNest",
+        "TITLE": "For providers",
         "DESCRIPTION": "List property in Syria: create an account, add your property with photos, receive enquiries directly. Free at launch."
       },
       "IMPRESSUM": {
-        "TITLE": "Legal notice – HudhudNest",
+        "TITLE": "Legal notice",
         "DESCRIPTION": "Provider identification of HudhudNest."
       },
       "PRIVACY": {
-        "TITLE": "Privacy – HudhudNest",
+        "TITLE": "Privacy",
         "DESCRIPTION": "Privacy policy of HudhudNest."
       }
     },
