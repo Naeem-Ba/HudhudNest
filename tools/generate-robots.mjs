@@ -20,6 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PRIVATE_PATHS, buildHeadersFile } from './lib/private-paths.mjs';
+import { buildCspReportOnly, resolveCspApiOrigin } from './lib/csp.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outFile = join(__dirname, '..', 'public', 'robots.txt');
@@ -48,7 +49,9 @@ const content = isProduction
 writeFileSync(outFile, content, 'utf8');
 // Same private-path list, as a static noindex header. Outside Production the whole site is noindex as well
 // (S-17): robots.txt Disallow alone does not stop a linked Staging/preview URL from being listed.
-writeFileSync(headersFile, buildHeadersFile(PRIVATE_PATHS, { blockAll: !isProduction }), 'utf8');
+// The CSP also differs per context: a preview/Staging build reports to and allows ITS API, never the production one.
+const csp = buildCspReportOnly({ apiOrigin: resolveCspApiOrigin({ production: isProduction, apiUrl: process.env.API_URL }) });
+writeFileSync(headersFile, buildHeadersFile(PRIVATE_PATHS, { blockAll: !isProduction, csp }), 'utf8');
 
 console.log(
   `[generate-robots] wrote ${outFile} — CONTEXT="${context || '(unset, e.g. local build)'}" → ` +
