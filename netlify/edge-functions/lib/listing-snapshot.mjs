@@ -5,7 +5,8 @@
 // run JavaScript (or runs it late) sees an empty <app-root> and the same generic <title> for every listing.
 // This file turns ONE public API record into a small block of real HTML (H1, summary, description, photos,
 // breadcrumb) plus the matching <head> tags and JSON-LD, and injects it into the normal SPA shell.
-// Angular replaces the content of <app-root> as soon as it boots, so nothing about the running app changes.
+// The block is a fixed, visible layer in FRONT of an untouched <app-root>; the app draws underneath and lifts it
+// (src/app/core/services/seo-snapshot-handoff.service.ts), so nothing about the running app changes.
 //
 // RULES THIS FILE ENFORCES (each one has a test in ./listing-snapshot.test.mjs):
 //   1. ALLOWLIST ONLY. Every output field is read by name below. Nothing is copied by spreading or iterating the
@@ -257,14 +258,18 @@ export function buildSnapshot(kind, data, { canonicalUrl, canonicalOrigin, lang 
     .map((url, index) => `<li><img src="${escapeHtml(url)}" alt="${escapeHtml(`${title} — ${labels.photo} ${index + 1}`)}" loading="lazy" style="max-width:100%;height:auto"></li>`)
     .join('');
 
+  // A fixed, full-viewport layer BEFORE <app-root> (see injectSnapshot), not content inside it: Angular empties <app-root> as
+  // soon as it boots, which left a white frame and a layout shift on slow phones. The app now renders underneath and
+  // SeoSnapshotHandoffService lifts the layer once the routed page has drawn. Visible to everyone, never chosen by user agent.
   const bodyHtml =
-    `<main id="seo-snapshot" data-snapshot="${kind}" style="max-width:60rem;margin:0 auto;padding:1rem;line-height:1.7">` +
+    `<div id="seo-snapshot" data-snapshot="${kind}" data-path="${escapeHtml(snapshotPath(canonicalUrl))}" style="position:fixed;inset:0;z-index:2147483000;overflow:auto;background:Canvas;color:CanvasText">` +
+    `<main style="max-width:60rem;margin:0 auto;padding:1rem;line-height:1.7">` +
     `<nav aria-label="breadcrumb"><ol style="list-style:none;padding:0;display:flex;gap:.75rem;flex-wrap:wrap">${crumbHtml}</ol></nav>` +
     `<h1>${escapeHtml(title)}</h1>` +
     (summary ? `<p>${escapeHtml(summary)}</p>` : '') +
     (description ? `<p>${escapeHtml(description)}</p>` : '') +
     (imageHtml ? `<ul style="list-style:none;padding:0">${imageHtml}</ul>` : '') +
-    `</main>`;
+    `</main></div>`;
 
   return {
     lang: language,
@@ -281,13 +286,22 @@ export function buildSnapshot(kind, data, { canonicalUrl, canonicalOrigin, lang 
   };
 }
 
+/** The path part of the canonical URL: what the app's router must land on for the snapshot to describe the page it draws. */
+function snapshotPath(canonicalUrl) {
+  try {
+    return new URL(canonicalUrl).pathname;
+  } catch {
+    return '';
+  }
+}
+
 function setTag(html, pattern, tag) {
   return pattern.test(html) ? html.replace(pattern, () => tag) : html.replace('</head>', () => `${tag}\n</head>`);
 }
 
 /**
  * Puts a snapshot into the SPA shell: the head tags it owns are replaced (or added), the JSON-LD is appended, and the
- * body goes inside <app-root>. Returns null when the shell does not look like the app shell, so the caller serves it as is.
+ * body goes in a fixed layer in front of <app-root>. Returns null when the shell does not look like the app shell, so the caller serves it as is.
  */
 export function injectSnapshot(shellHtml, snapshot) {
   if (typeof shellHtml !== 'string' || !snapshot) return null;
@@ -315,6 +329,7 @@ export function injectSnapshot(shellHtml, snapshot) {
     .map(entry => `<script type="application/ld+json" data-snapshot="1">${JSON.stringify(entry).replace(/</g, '\\u003c')}</script>`)
     .join('\n');
   html = html.replace('</head>', () => `${jsonLdTags}\n</head>`);
-  html = html.replace('<app-root></app-root>', () => `<app-root>${snapshot.bodyHtml}</app-root>`);
+  // <app-root> stays EMPTY and untouched: Angular boots into it and draws underneath the layer.
+  html = html.replace('<app-root></app-root>', () => `${snapshot.bodyHtml}<app-root></app-root>`);
   return html;
 }

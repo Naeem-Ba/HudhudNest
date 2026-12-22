@@ -65,7 +65,8 @@ test('snapshotApiUrl targets the public GET of each kind', () => {
 
 test('a property snapshot carries the public facts: H1, summary, description, photos, breadcrumb and JSON-LD', () => {
   const html = injectSnapshot(SHELL, build('property', property()));
-  assert.match(html, /<app-root><main id="seo-snapshot" data-snapshot="property"/);
+  assert.match(html, /<div id="seo-snapshot" data-snapshot="property" data-path="\/properties\/3f2b8a52-[^"]+" style="[^"]*"><main /);
+  assert.ok(html.includes('<app-root></app-root>'), '<app-root> stays untouched: Angular boots into it and draws under the layer');
   assert.match(html, /<h1>شقة للبيع في المزة<\/h1>/);
   assert.match(html, /125,000 USD/);
   assert.match(html, /شقة واسعة ومشمسة\./);
