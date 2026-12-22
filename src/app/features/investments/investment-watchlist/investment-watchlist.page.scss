@@ -37,6 +37,7 @@
   }
 
   &__card {
+    position: relative;
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
     border-radius: 14px;
@@ -45,6 +46,16 @@
     transition: box-shadow .2s ease, transform .2s ease;
 
     &:hover { box-shadow: var(--shadow-md, 0 6px 20px rgba(0,0,0,.1)); transform: translateY(-2px); }
+    &:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  }
+
+  &__link {
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &::after { content: ''; position: absolute; inset: 0; }
+    &:focus-visible { outline: none; }
   }
 
   &__thumb {
@@ -59,6 +70,8 @@
   &__meta { margin: 0; color: var(--gray-500, #6b7280); font-size: .85rem; }
 
   &__remove {
+    position: relative; // above the card-wide title link
+    z-index: 1;
     justify-self: start;
     border: 1px solid var(--border, #e5e7eb);
     background: none;

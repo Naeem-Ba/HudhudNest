@@ -20,7 +20,7 @@
   />
 
   <div class="invw__grid" *ngIf="!loading() && items().length > 0">
-    <article class="invw__card" *ngFor="let item of items(); trackBy: trackById" (click)="goToDetails(item.investmentProjectId)">
+    <article class="invw__card" *ngFor="let item of items(); trackBy: trackById">
       <img
         [src]="item.project.propertyMainImageUrl || fallbackImage"
         [appImageFallback]="fallbackImage"
@@ -28,8 +28,11 @@
         class="invw__thumb"
       />
       <div class="invw__body">
-        <h2 class="invw__title">{{ item.project.title }}</h2>
-        <p class="invw__meta">📍 {{ item.project.propertyCity }}</p>
+        <h2 class="invw__title">
+          <!-- A real link (keyboard, crawlers); its ::after covers the card so the card stays clickable. -->
+          <a class="invw__link" [routerLink]="['/investments', item.investmentProjectId]">{{ item.project.title }}</a>
+        </h2>
+        <p class="invw__meta"><span aria-hidden="true">📍</span> {{ locations.city({ city: item.project.propertyCity }) }}</p>
         <strong>{{ formatAmount(item.project.minimumInvestment, item.project.currency) }} {{ 'INVESTMENTS.DETAILS.MINIMUM' | translate }}</strong>
         <button
           type="button"

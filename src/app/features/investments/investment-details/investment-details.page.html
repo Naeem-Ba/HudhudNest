@@ -3,6 +3,8 @@
 
   <div class="invd__error" *ngIf="!loading() && error()" role="alert">
     <p>{{ error() | translate }}</p>
+    <button *ngIf="error() === 'INVESTMENTS.DETAILS.LOAD_ERROR'" type="button" class="btn btn--outline btn--sm" (click)="reload()">{{ 'COMMON.RETRY' | translate }}</button>
+    <a class="btn btn--outline btn--sm" routerLink="/investments">{{ 'INVESTMENTS.LIST.TITLE' | translate }}</a>
   </div>
 
   <ng-container *ngIf="!loading() && !error() && project() as p">
@@ -19,7 +21,7 @@
           {{ ('INVESTMENTS.STATUS.' + p.status.toUpperCase()) | translate }}
         </span>
         <h1>{{ p.title }}</h1>
-        <p>📍 {{ p.propertyCity }}<span *ngIf="p.propertyCountryCode">, {{ p.propertyCountryCode }}</span></p>
+        <p><span aria-hidden="true">📍</span> {{ locationLine(p.propertyCity, p.propertyCountryCode) }}</p>
       </div>
     </section>
 
@@ -182,7 +184,8 @@
               <strong>{{ formatAmount(result.optimistic.estimatedTotal, result.currency) }}</strong>
               <span>+{{ formatAmount(result.optimistic.estimatedReturnAmount, result.currency) }}</span>
             </div>
-            <p class="invd__disclaimer invd__disclaimer--full">⚠️ {{ result.disclaimer }}</p>
+            <!-- The API's disclaimer is one fixed Arabic sentence; the page language decides what is shown. -->
+            <p class="invd__disclaimer invd__disclaimer--full">⚠️ {{ 'INVESTMENTS.CALCULATOR.DISCLAIMER' | translate }}</p>
           </div>
         </section>
       </div>
