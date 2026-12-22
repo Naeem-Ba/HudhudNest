@@ -26,6 +26,7 @@ import { MeasurementConsentBannerComponent } from './core/consent/measurement-co
 import { ReconsentPromptComponent } from './core/consent/reconsent-prompt.component';
 import { SignOutService } from './core/auth/sign-out.service';
 import { MetaService } from './core/services/meta.service';
+import { SeoSnapshotHandoffService } from './core/services/seo-snapshot-handoff.service';
 import { PageMetaService } from './core/services/page-meta.service';
 import { ClientErrorReporterService } from './core/diagnostics/client-error-reporter.service';
 import { installWindowErrorListeners } from './core/diagnostics/client-error-handler';
@@ -116,6 +117,7 @@ export class AppComponent {
   private readonly sessionRecovery = inject(SessionRecoveryService);
   private readonly errorReporter = inject(ClientErrorReporterService);
   private readonly nativeGateway = inject(AppUpdateNativeGateway);
+  private readonly seoSnapshotHandoff = inject(SeoSnapshotHandoffService);
 
   constructor(
     private readonly authService: AuthService,
@@ -135,6 +137,8 @@ export class AppComponent {
     deepLinks.initialize();
     this.appUpdate.initialize();
     this.metaService.applyGlobalRobotsPolicy();
+    // Lifts the edge SEO snapshot layer once the routed page is drawn; does nothing when there is none.
+    this.seoSnapshotHandoff.start();
     // Errors outside Angular's zone, plus the real app version on native builds (QA phase 21, D07).
     installWindowErrorListeners(this.errorReporter);
     if (this.nativeGateway.isNativePlatform()) {

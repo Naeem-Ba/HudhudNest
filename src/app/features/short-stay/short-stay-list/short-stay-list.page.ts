@@ -11,7 +11,8 @@ import { EMPTY, Observable, Subject, catchError, merge, switchMap, tap } from 'r
 
 import { ShortStayListingApiService } from '../../../core/api/short-stay-listing-api.service';
 import { LocationsApiService } from '../../../core/api/locations-api.service';
-import { LookupAmenity, LookupsApiService, pickLocalizedName } from '../../../core/api/lookups-api.service';
+import { LookupAmenity, LookupsApiService } from '../../../core/api/lookups-api.service';
+import { currencyOptionLabel } from '../../../core/i18n/lookup-names';
 import { PagedResult } from '../../../core/models/api.model';
 import { GeoLocation, geoName } from '../../../core/models/geo-location.model';
 import { AccommodationTypeDto, ShortStayListingSearchFilter, ShortStayListingSummary } from '../../../core/models/short-stay.model';
@@ -31,6 +32,9 @@ import { AmenityLabelPipe } from '../../../pipes/amenity-label.pipe';
 import { ListingTitlePipe } from '../../../shared/pipes/listing-title.pipe';
 import { ListingTitleTranslationBarComponent } from '../../../shared/ui/listing-title-translation-bar.component';
 import { ListingViewCountComponent } from '../../../shared/ui/listing-view-count.component';
+import { FavoriteToggleButtonComponent } from '../../../shared/ui/favorite-toggle-button.component';
+import { PropertyShareButtonComponent } from '../../../shared/ui/property-share-button.component';
+import { ShortStayShareSubject, toShortStayShareSubject } from '../../../core/sharing/share.model';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe';
 
@@ -53,6 +57,8 @@ export type ShortStaySort = '' | 'priceAsc' | 'priceDesc';
     EmptyStateComponent,
     SkeletonCardGridComponent,
     ImageFallbackDirective,
+    FavoriteToggleButtonComponent,
+    PropertyShareButtonComponent,
     DateRangePickerComponent,
     GeoPlaceFilterComponent
   ],
@@ -198,7 +204,7 @@ export class ShortStayListPage implements OnInit {
   get currentLang(): LangCode { return this.langService.getCurrent(); }
 
   currencyLabel(currency: { code: string; nameAr: string; nameEn: string }): string {
-    return `${currency.code} — ${pickLocalizedName(currency, this.langService.getCurrent())}`;
+    return currencyOptionLabel(this.translate, currency, this.langService.getCurrent());
   }
 
   typeLabel(type: AccommodationTypeDto): string {
@@ -206,6 +212,18 @@ export class ShortStayListPage implements OnInit {
   }
 
   /** A card's type name, translated from its code (the summary carries no English name). */
+  private readonly shareSubjects = new WeakMap<ShortStayListingSummary, ShortStayShareSubject>();
+
+  /** What the share sheet shows for a card; built once per listing object so the button is not re-initialised on every check. */
+  shareSubject(listing: ShortStayListingSummary): ShortStayShareSubject {
+    let subject = this.shareSubjects.get(listing);
+    if (!subject) {
+      subject = toShortStayShareSubject(listing);
+      this.shareSubjects.set(listing, subject);
+    }
+    return subject;
+  }
+
   cardTypeName(listing: ShortStayListingSummary): string {
     return accommodationTypeLabel(this.translate, { code: listing.accommodationTypeCode, nameAr: listing.accommodationTypeNameAr });
   }

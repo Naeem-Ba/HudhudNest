@@ -3,9 +3,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, Injector, OnInit, compu
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AreaPriceRow, PriceEstimate, PriceEstimateApiService, PriceKind } from '../../core/api/price-estimate-api.service';
 import { LookupsApiService, PropertyTypeLookup, StructuredLocationLookup, pickLocalizedName } from '../../core/api/lookups-api.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import { currentUiLanguage } from '../../core/i18n/ui-language';
 import { formatListingPrice } from '../../shared/utils/listing-price';
 import { ComboBoxComponent, ComboOption } from '../../shared/ui/combo-box.component';
@@ -63,7 +64,7 @@ import { PlaceProposalService } from '../../core/api/place-proposal.service';
           <label>{{ 'PRICE_ESTIMATE.PROPERTY_TYPE' | translate }}
             <select name="propertyTypeId" [(ngModel)]="propertyTypeId">
               <option [ngValue]="null">{{ 'PRICE_ESTIMATE.ANY' | translate }}</option>
-              @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ name(t) }}</option> }
+              @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ propertyTypeName(t) }}</option> }
             </select>
           </label>
           <label>{{ 'PRICE_ESTIMATE.AREA' | translate }} *
@@ -146,6 +147,7 @@ import { PlaceProposalService } from '../../core/api/place-proposal.service';
 export class PriceEstimatePage implements OnInit {
   private readonly api = inject(PriceEstimateApiService);
   private readonly lookups = inject(LookupsApiService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMetaService);
 
@@ -186,6 +188,10 @@ export class PriceEstimatePage implements OnInit {
 
   name(item: { nameAr: string; nameEn: string }): string {
     return pickLocalizedName(item, currentUiLanguage() ?? 'ar');
+  }
+
+  propertyTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, currentUiLanguage() ?? 'ar');
   }
 
   get canProposePlaces(): boolean {

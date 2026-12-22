@@ -15,7 +15,7 @@ import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Property } from '../models/property.model';
 import { PropertyShareUrlService } from './property-share-url.service';
-import { ShareableContent, SharePreview } from './share.model';
+import { ShareableContent, ShareSubject, SharePreview, ShortStayShareSubject, isShortStaySubject } from './share.model';
 import { listSeparator, uiNumberLocale } from '../i18n/ui-language';
 import { areaUnitKey } from '../../shared/pipes/area-unit-label.pipe';
 import { LocationNamesService } from '../api/location-names.service';
@@ -39,14 +39,14 @@ export class PropertyShareContentService {
    * disagree about which link was actually shared. Omitted, this falls back to the canonical
    * URL exactly as before Phase 2.
    */
-  build(property: Property | null | undefined, urlOverride?: string): ShareableContent | null {
+  build(property: ShareSubject | null | undefined, urlOverride?: string): ShareableContent | null {
     const url = urlOverride ?? this.shareUrl.getPropertyPublicUrl(property);
     if (!url || !property) {
       return null;
     }
 
-    const title = this.buildTitle(property);
-    const summary = this.buildSummary(property);
+    const title = isShortStaySubject(property) ? this.buildShortStayTitle(property) : this.buildTitle(property);
+    const summary = isShortStaySubject(property) ? this.buildShortStaySummary(property) : this.buildSummary(property);
     const viewOn = this.translate.instant('SHARE.MSG.VIEW_ON');
     const text = summary
       ? `${title}\n${summary}\n${viewOn}\n${url}`
@@ -59,7 +59,16 @@ export class PropertyShareContentService {
    * What the share sheet shows above the options: public facts only (title, one price line, location,
    * first photo). Never the owner's name, phone or e-mail.
    */
-  buildPreview(property: Property): SharePreview {
+  buildPreview(property: ShareSubject): SharePreview {
+    if (isShortStaySubject(property)) {
+      return {
+        title: this.buildShortStayTitle(property),
+        price: this.formatNightlyPrice(property),
+        location: this.locations.city({ city: property.city, governorateId: property.governorateId }).trim() || null,
+        imageUrl: property.mainImageUrl
+      };
+    }
+
     const image = property.images?.find(img => img.isMain && img.url)?.url
       ?? property.images?.find(img => !!img.url)?.url
       ?? property.mainImageUrl
@@ -79,6 +88,61 @@ export class PropertyShareContentService {
    *  at least one fact to show; falls back to the title itself otherwise. */
   buildMetaDescription(property: Property): string {
     return this.buildSummary(property) || this.buildTitle(property);
+  }
+
+  private buildShortStayTitle(stay: ShortStayShareSubject): string {
+    const rawTitle = stay.title?.trim();
+    if (rawTitle) {
+      return rawTitle;
+    }
+
+    const city = this.locations.city({ city: stay.city, governorateId: stay.governorateId }).trim();
+    return city
+      ? this.translate.instant('SHARE.MSG.FALLBACK_SHORT_STAY_CITY', { city })
+      : this.translate.instant('SHARE.MSG.FALLBACK_SHORT_STAY');
+  }
+
+  private buildShortStaySummary(stay: ShortStayShareSubject): string {
+    const parts: string[] = [];
+
+    const price = this.formatNightlyPrice(stay);
+    if (price) {
+      parts.push(price);
+    }
+
+    if (stay.capacity) {
+      parts.push(this.translate.instant('SHARE.MSG.GUESTS', { count: this.formatNumber(stay.capacity) }));
+    }
+
+    if (stay.bedrooms) {
+      parts.push(this.translate.instant('SHARE.MSG.BEDROOMS', { count: this.formatNumber(stay.bedrooms) }));
+    }
+
+    const city = this.locations.city({ city: stay.city, governorateId: stay.governorateId }).trim();
+    if (city) {
+      parts.push(city);
+    }
+
+    const summary = parts.join(' • ');
+    return summary.length > MAX_SUMMARY_LENGTH
+      ? `${summary.slice(0, MAX_SUMMARY_LENGTH - 1)}…`
+      : summary;
+  }
+
+  /** "$50 / night": the price a guest pays per night, in the listing's own currency. */
+  private formatNightlyPrice(stay: ShortStayShareSubject): string | null {
+    if (!stay.fromPricePerNight) {
+      return null;
+    }
+
+    const currency = stay.currencyCode ?? 'USD';
+    let amount: string;
+    try {
+      amount = new Intl.NumberFormat(uiNumberLocale(), { style: 'currency', currency, maximumFractionDigits: 0 }).format(stay.fromPricePerNight);
+    } catch {
+      amount = `${this.formatNumber(stay.fromPricePerNight)} ${currency}`;
+    }
+    return this.translate.instant('SHARE.MSG.PER_NIGHT', { price: amount });
   }
 
   private buildTitle(property: Property): string {

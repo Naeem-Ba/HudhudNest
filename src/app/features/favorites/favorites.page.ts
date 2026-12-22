@@ -23,6 +23,9 @@ export interface FavoriteItem {
   Id?: string;
   propertyId?: string;
   PropertyId?: string;
+  /** Which table `propertyId` points into. Absent from an older API: a sale/rent listing. */
+  listingKind?: FavoriteKind;
+  ListingKind?: FavoriteKind;
 
   // حقول مباشرة (إذا كان Backend يُرجع البيانات مدمجة)
   title?: string;
@@ -46,6 +49,8 @@ export interface FavoriteItem {
   property?: FavoritePropertyNested;
   Property?: FavoritePropertyNested;
 }
+
+export type FavoriteKind = 'Property' | 'ShortStay';
 
 interface FavoriteImage {
   url?: string;
@@ -73,6 +78,10 @@ interface FavoritePropertyNested {
   MainImageUrl?: string;
   images?: FavoriteImage[];
   Images?: FavoriteImage[];
+  /** Short stays only: the lowest active nightly price, and the party size it sleeps. */
+  pricePerNight?: number | null;
+  capacity?: number | null;
+  bedrooms?: number | null;
 }
 
 @Component({
@@ -138,13 +147,16 @@ interface FavoritePropertyNested {
               *ngIf="getPropertyId(favorite) as id"
               class="card-fav"
               [propertyId]="id"
-              (changed)="onFavoriteChanged(id, $event)"
+              [listingKind]="kindOf(favorite)"
+              (changed)="onFavoriteChanged(id, kindOf(favorite), $event)"
             ></app-favorite-toggle-button>
+            <span class="kind-badge" *ngIf="isShortStay(favorite)" data-testid="favorite-kind-badge">{{ 'FAVORITES.KIND_SHORT_STAY' | translate }}</span>
             <app-report-listing-button
               *ngIf="getPropertyId(favorite) as id"
               class="card-report"
               variant="compact"
               [propertyId]="id"
+              [listingKind]="kindOf(favorite)"
               [listingTitle]="getTitle(favorite)"
             ></app-report-listing-button>
           </div>
@@ -152,9 +164,10 @@ interface FavoritePropertyNested {
           <div class="card-body">
             <h2 class="line-clamp-2">{{ getTitle(favorite) }}</h2>
             <p class="line-clamp-1">📍 {{ getSubtitle(favorite) }}</p>
-            <strong>{{ getPrice(favorite) }}<small class="price-period" *ngIf="isMonthlyPrice(favorite)"> / {{ 'COMMON.MONTH' | translate }}</small></strong>
+            <p class="line-clamp-1" *ngIf="getStayFacts(favorite) as facts" data-testid="favorite-stay-facts">{{ facts }}</p>
+            <strong>{{ getPrice(favorite) }}<small class="price-period" *ngIf="isMonthlyPrice(favorite)"> / {{ 'COMMON.MONTH' | translate }}</small><small class="price-period" *ngIf="isShortStay(favorite) && hasNightlyPrice(favorite)"> / {{ 'SHORTSTAY.LIST.NIGHT' | translate }}</small></strong>
             <a *ngIf="getPropertyId(favorite) as id"
-               [routerLink]="['/properties', id]">
+               [routerLink]="[detailBase(favorite), id]">
               {{ 'APARTMENTS.DETAILS' | translate }}
             </a>
           </div>
@@ -195,6 +208,19 @@ interface FavoritePropertyNested {
       bottom: .6rem;
       inset-inline-end: .6rem;
       z-index: 1;
+    }
+    .kind-badge {
+      position: absolute;
+      top: .6rem;
+      inset-inline-start: .6rem;
+      z-index: 1;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--primary-text);
+      font-size: .75rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
     }
     .card-fav {
       --icon-btn-size: 40px;
@@ -270,21 +296,38 @@ export class FavoritesPage {
   }
 
   /** The heart on a card was clicked: once the server confirmed the removal the card goes away at once. */
-  onFavoriteChanged(propertyId: string, isFavorite: boolean): void {
+  onFavoriteChanged(listingId: string, kind: FavoriteKind, isFavorite: boolean): void {
     if (isFavorite) return;
-    this.favorites.update(items => items.filter(item => this.getPropertyId(item) !== propertyId));
+    // The kind is part of the match: a sale/rent listing and a short stay never share an id by design, but the
+    // list must not depend on that.
+    this.favorites.update(items => items.filter(item => !(this.getPropertyId(item) === listingId && this.kindOf(item) === kind)));
+  }
+
+  kindOf(item: FavoriteItem): FavoriteKind {
+    return (item?.listingKind ?? item?.ListingKind) === 'ShortStay' ? 'ShortStay' : 'Property';
+  }
+
+  isShortStay(item: FavoriteItem): boolean {
+    return this.kindOf(item) === 'ShortStay';
+  }
+
+  /** The first segment of the detail route: short stays have their own page. */
+  detailBase(item: FavoriteItem): string {
+    return this.isShortStay(item) ? '/short-stay' : '/properties';
   }
 
   // ✅ FIX #9: المعامل نوعه FavoriteItem بدلاً من any
-  trackById(index: number, item: FavoriteItem): string {
+  // An arrow function: ngFor calls the track function without `this`.
+  readonly trackById = (index: number, item: FavoriteItem): string => {
     const prop = item?.property ?? item?.Property;
-    return String(
+    const id = String(
       item?.id ?? item?.Id ??
       item?.propertyId ?? item?.PropertyId ??
       prop?.id ?? prop?.Id ??
       index
     );
-  }
+    return `${this.kindOf(item)}:${id}`;
+  };
 
   getTitle(item: FavoriteItem): string {
     const prop = item?.property ?? item?.Property;
@@ -322,10 +365,31 @@ export class FavoritesPage {
       prop?.coldRent      ?? prop?.ColdRent;
     const currency = prop?.currencyCode ?? prop?.CurrencyCode ?? 'SYP';
 
+    if (this.isShortStay(item)) {
+      const nightly = (prop as FavoritePropertyNested | undefined)?.pricePerNight;
+      return nightly ? formatListingPrice(Number(nightly), currency) : this.translate.instant('FAVORITES.PRICE_NOT_SET');
+    }
+
     return price ? formatListingPrice(Number(price), currency) : this.translate.instant('FAVORITES.PRICE_NOT_SET');
   }
 
+  hasNightlyPrice(item: FavoriteItem): boolean {
+    const prop = (item?.property ?? item?.Property) as FavoritePropertyNested | undefined;
+    return !!prop?.pricePerNight;
+  }
+
+  /** "4 guests · 2 bedrooms" for a short stay; empty for a sale/rent listing. */
+  getStayFacts(item: FavoriteItem): string {
+    if (!this.isShortStay(item)) return '';
+    const prop = (item?.property ?? item?.Property) as FavoritePropertyNested | undefined;
+    const parts: string[] = [];
+    if (prop?.capacity) parts.push(`${prop.capacity} ${this.translate.instant('SHORTSTAY.LIST.GUESTS_SHORT')}`);
+    if (prop?.bedrooms) parts.push(`${prop.bedrooms} ${this.translate.instant('SHORTSTAY.LIST.BEDROOMS_SHORT')}`);
+    return parts.join(' · ');
+  }
+
   isMonthlyPrice(item: FavoriteItem): boolean {
+    if (this.isShortStay(item)) return false;
     const prop = item?.property ?? item?.Property ?? item;
     return isMonthlyRentPrice({
       purchasePrice: prop?.purchasePrice ?? prop?.PurchasePrice,

@@ -100,6 +100,7 @@ export class AdminListingReportsService {
       assignedAdminId: filter.assignedAdminId || undefined,
       unassigned: filter.unassigned ? true : undefined,
       propertyId: filter.propertyId || undefined,
+      listingKind: filter.listingKind || undefined,
       from: filter.from || undefined,
       to: filter.to || undefined
     };

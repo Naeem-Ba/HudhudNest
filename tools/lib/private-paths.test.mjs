@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PRIVATE_PATHS, buildHeadersFile, headerPatternsFor } from './private-paths.mjs';
+import { buildCspReportOnly, resolveCspApiOrigin } from './csp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = relative => readFileSync(join(root, relative), 'utf8');
@@ -69,12 +70,15 @@ test('public/_headers matches what the generator writes from PRIVATE_PATHS', () 
   // `npm ci` runs the generator (postinstall) with no CONTEXT, i.e. as a non-Production build, so in CI the working copy
   // is the block-all form; the committed file is the Production form. Either must equal its own generator output.
   const actual = read('public/_headers').replace(/\r\n/g, '\n');
-  assert.equal(actual, buildHeadersFile(PRIVATE_PATHS, { blockAll: actual.includes('NON-PRODUCTION build') }));
+  // The CSP line depends on the build's API_URL (tools/lib/csp.test.mjs covers its value), so feed back what the file carries.
+  const csp = /^ {2}Content-Security-Policy-Report-Only: (.+)$/m.exec(actual)?.[1] ?? null;
+  assert.ok(csp, 'public/_headers lost its Content-Security-Policy-Report-Only rule');
+  assert.equal(actual, buildHeadersFile(PRIVATE_PATHS, { blockAll: actual.includes('NON-PRODUCTION build'), csp }));
 });
 
 test('the COMMITTED public/_headers is the Production form (no site-wide noindex)', () => {
   const committed = execFileSync('git', ['show', 'HEAD:public/_headers'], { cwd: join(dirname(fileURLToPath(import.meta.url)), '..', '..'), encoding: 'utf8' });
-  assert.equal(committed.replace(/\r\n/g, '\n'), buildHeadersFile());
+  assert.equal(committed.replace(/\r\n/g, '\n'), buildHeadersFile(PRIVATE_PATHS, { csp: buildCspReportOnly({ apiOrigin: resolveCspApiOrigin({ production: true }) }) }));
 });
 
 test('old-domain redirects come before the SPA catch-all in public/_redirects', () => {

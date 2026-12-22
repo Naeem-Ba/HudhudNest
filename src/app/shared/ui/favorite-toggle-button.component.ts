@@ -21,6 +21,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { FavoritesApiService } from '../../core/api/favorites-api.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { FavoriteListingKind } from '../../core/models/favorite.model';
 import { ToastService } from '../services/toast.service';
 
 /**
@@ -77,12 +78,17 @@ export class FavoriteToggleButtonComponent {
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
 
+  /** The id of the listing in its own table: a sale/rent listing's, or a short stay's when `listingKind` says so. */
   readonly propertyId = input.required<string>();
+  /** Sale/rent listing (default) or short stay: the two have separate ids and separate favorite sets. */
+  readonly listingKind = input<FavoriteListingKind>('Property');
   /** Emits the new favorited state after the server confirmed the change. */
   readonly changed = output<boolean>();
 
   readonly busy = signal(false);
-  readonly isFavorite = computed(() => this.favoritesApi.favoriteIds().has(this.propertyId()));
+  readonly isFavorite = computed(() => (this.listingKind() === 'ShortStay'
+    ? this.favoritesApi.shortStayFavoriteIds()
+    : this.favoritesApi.favoriteIds()).has(this.propertyId()));
   /** While the user's favorites are still loading the heart cannot know its state yet. */
   readonly loadingState = computed(() => this.favoritesApi.loadState() === 'loading');
 
@@ -100,7 +106,7 @@ export class FavoriteToggleButtonComponent {
     if (this.busy() || !propertyId) return;
 
     this.busy.set(true);
-    this.favoritesApi.toggleFavorite(propertyId).subscribe({
+    this.favoritesApi.toggleFavorite(propertyId, this.listingKind()).subscribe({
       next: nowFavorite => {
         this.changed.emit(nowFavorite);
         this.busy.set(false);

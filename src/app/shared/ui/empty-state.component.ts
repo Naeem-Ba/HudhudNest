@@ -8,7 +8,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   template: `
     <section class="empty-state">
       <div class="empty-icon" aria-hidden="true">{{ icon }}</div>
-      <h2>{{ title }}</h2>
+      <h2 *ngIf="title">{{ title }}</h2>
       <p *ngIf="message">{{ message }}</p>
       <button *ngIf="actionLabel" type="button" (click)="action.emit()">{{ actionLabel }}</button>
     </section>
@@ -59,7 +59,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class EmptyStateComponent {
   @Input() icon = '📭';
-  @Input() title = 'لا توجد بيانات';
+  /** Heading. Every caller passes a translated one; with none the box shows only its message, never a fixed-language default. */
+  @Input() title = '';
   @Input() message = '';
   @Input() actionLabel = '';
   @Output() action = new EventEmitter<void>();

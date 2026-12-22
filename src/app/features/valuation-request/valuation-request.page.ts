@@ -28,6 +28,7 @@ import {
   StructuredLocationLookup,
   pickLocalizedName
 } from '../../core/api/lookups-api.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import {
   CreateValuationInquiryPayload,
   CreateValuationInquiryResultDto,
@@ -137,6 +138,10 @@ export class ValuationRequestPage implements OnInit {
 
   localizedName(item: { nameAr: string; nameEn: string }): string {
     return pickLocalizedName(item, this.currentLang());
+  }
+
+  propertyTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, this.currentLang());
   }
 
   submit(): void {

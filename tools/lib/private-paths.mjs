@@ -78,10 +78,15 @@ export function headerPatternsFor(path) {
  *   `Disallow: /` alone does not keep a Staging / preview URL out of an index once something links to it, and a
  *   crawler that ignores robots.txt never sees it. A site-wide noindex header is the layer that does.
  */
-export function buildHeadersFile(paths = PRIVATE_PATHS, { blockAll = false } = {}) {
+export function buildHeadersFile(paths = PRIVATE_PATHS, { blockAll = false, csp = null } = {}) {
   const blocks = paths.flatMap(headerPatternsFor).map(pattern => `${pattern}\n  X-Robots-Tag: noindex, nofollow\n`);
   if (blockAll) {
     blocks.unshift('/*\n  X-Robots-Tag: noindex, nofollow\n');
+  }
+  if (csp) {
+    // Site-wide, per deploy context (see tools/lib/csp.mjs). Kept out of netlify.toml: Netlify merges both sources, so a
+    // second copy there would still send the production policy (and its report-uri) from a preview.
+    blocks.unshift(`/*\n  Content-Security-Policy-Report-Only: ${csp}\n`);
   }
 
   return (

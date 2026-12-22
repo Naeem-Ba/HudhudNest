@@ -1,5 +1,6 @@
 // Short-stay detail page: type name, photo alt, place, check-in/out, house rules, fees, cancellation, office.
 // The template is rendered with the real en/ar/de/tr files so a missing or technical text shows up here.
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -9,6 +10,9 @@ import ar from '../../../../../public/i18n/ar.json';
 import de from '../../../../../public/i18n/de.json';
 import en from '../../../../../public/i18n/en.json';
 import tr from '../../../../../public/i18n/tr.json';
+import { FavoritesApiService } from '../../../core/api/favorites-api.service';
+import { SocialShareService } from '../../../core/sharing/social-share.service';
+import { ListingReportsService } from '../../../core/api/listing-reports.service';
 import { ShortStayDetailPage } from './short-stay-detail.page';
 import { ShortStayListingApiService } from '../../../core/api/short-stay-listing-api.service';
 import { ShortStayBookingApiService } from '../../../core/api/short-stay-booking-api.service';
@@ -43,6 +47,10 @@ describe('ShortStayDetailPage (rendered)', () => {
       imports: [ShortStayDetailPage, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
+        // The page now shows the shared heart and report button; neither is under test here.
+        { provide: FavoritesApiService, useValue: { favoriteIds: signal<ReadonlySet<string>>(new Set()), shortStayFavoriteIds: signal<ReadonlySet<string>>(new Set()), loadState: signal('ready'), toggleFavorite: () => of(true) } },
+        { provide: SocialShareService, useValue: { getAvailableProviders: () => [], getPreview: () => null, getCopyLinkUrl: () => null } },
+        { provide: ListingReportsService, useValue: { reasons: () => of([]), openFor: () => of({ hasOpenReport: false }), submit: () => NEVER } },
         { provide: ShortStayListingApiService, useValue: { getById: () => of(listing), getReviews: () => NEVER } },
         { provide: ShortStayBookingApiService, useValue: { getUnitAvailability: () => of([]) } },
         { provide: LookupsApiService, useValue: { getAmenities: () => of([]), getGovernorates: () => timer(0).pipe(map(() => [{ id: 6, nameAr: 'اللاذقية', nameEn: 'Latakia' }])), getDistricts: () => timer(0).pipe(map(() => [])) } },
@@ -80,6 +88,16 @@ describe('ShortStayDetailPage (rendered)', () => {
   }
 
   const text = (el: HTMLElement, sel: string) => (el.querySelector(sel)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+  it('shows the shared heart, share and report actions in the header, the heart bound to the short-stay set', async () => {
+    const el = await render(base, 'en');
+    const actions = el.querySelector('[data-testid="listing-actions"]');
+
+    expect(actions).not.toBeNull();
+    expect(actions!.querySelector('app-favorite-toggle-button button.fav-btn')).not.toBeNull();
+    expect(actions!.querySelector('app-property-share-button')).not.toBeNull();
+    expect(actions!.querySelector('app-report-listing-button')).not.toBeNull();
+  });
 
   it('shows the translated type name, never the code', async () => {
     const el = await render(base, 'en');

@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-loading-spinner',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   template: `
     <div class="loading-state" [class.compact]="compact" role="status" aria-live="polite">
       <span class="spinner" aria-hidden="true"></span>
-      <span>{{ label }}</span>
+      <span>{{ label || ('COMMON.LOADING' | translate) }}</span>
     </div>
   `,
   styles: [`
@@ -45,6 +46,7 @@ import { Component, Input } from '@angular/core';
   `]
 })
 export class LoadingSpinnerComponent {
-  @Input() label = 'جارٍ التحميل...';
+  /** Text next to the spinner. Left empty it shows COMMON.LOADING in the UI language; pass a label to say what is loading. */
+  @Input() label = '';
   @Input() compact = false;
 }

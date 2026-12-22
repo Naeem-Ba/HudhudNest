@@ -7,6 +7,7 @@ import {
   SearchRequest, SearchRequestApiService, SearchRequestInput, SearchRequestMatch
 } from '../../core/api/search-request-api.service';
 import { LookupsApiService, PropertyTypeLookup, StructuredLocationLookup, pickLocalizedName } from '../../core/api/lookups-api.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import { currentUiLanguage } from '../../core/i18n/ui-language';
 import { ToastService } from '../../shared/services/toast.service';
 import { formatListingPrice } from '../../shared/utils/listing-price';
@@ -78,7 +79,7 @@ const emptyForm = (): SearchRequestInput => ({
             <label>{{ 'SEARCH_REQUESTS.PROPERTY_TYPE' | translate }}
               <select name="propertyTypeId" [(ngModel)]="form.propertyTypeId">
                 <option [ngValue]="null">{{ 'SEARCH_REQUESTS.ANY' | translate }}</option>
-                @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ name(t) }}</option> }
+                @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ propertyTypeName(t) }}</option> }
               </select>
             </label>
             <label>{{ 'SEARCH_REQUESTS.CURRENCY' | translate }}
@@ -233,6 +234,10 @@ export class MySearchRequestsPage implements OnInit {
 
   name(item: { nameAr: string; nameEn: string }): string {
     return pickLocalizedName(item, currentUiLanguage() ?? 'ar');
+  }
+
+  propertyTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, currentUiLanguage() ?? 'ar');
   }
 
   get canProposePlaces(): boolean {

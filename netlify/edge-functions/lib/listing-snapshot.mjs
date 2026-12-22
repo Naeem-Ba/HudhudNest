@@ -5,7 +5,8 @@
 // run JavaScript (or runs it late) sees an empty <app-root> and the same generic <title> for every listing.
 // This file turns ONE public API record into a small block of real HTML (H1, summary, description, photos,
 // breadcrumb) plus the matching <head> tags and JSON-LD, and injects it into the normal SPA shell.
-// Angular replaces the content of <app-root> as soon as it boots, so nothing about the running app changes.
+// The block is a fixed, visible layer in FRONT of an untouched <app-root>; the app draws underneath and lifts it
+// (src/app/core/services/seo-snapshot-handoff.service.ts), so nothing about the running app changes.
 //
 // RULES THIS FILE ENFORCES (each one has a test in ./listing-snapshot.test.mjs):
 //   1. ALLOWLIST ONLY. Every output field is read by name below. Nothing is copied by spreading or iterating the
@@ -55,7 +56,8 @@ export function parseSnapshotRoute(pathname) {
     return key && key.length <= 120 && key !== '.' && key !== '..' && !/[<>"'\\\s%/]/.test(key) ? { kind: 'office', key } : null;
   }
   if (!GUID.test(key)) return null;
-  return { kind: section === 'properties' ? 'property' : section === 'short-stay' ? 'short-stay' : 'investment', key };
+  // Lower case: the app and the sitemap name a record by the id the API returns (lower case), and the canonical is built from this key.
+  return { kind: section === 'properties' ? 'property' : section === 'short-stay' ? 'short-stay' : 'investment', key: key.toLowerCase() };
 }
 
 /** The public API URL of one record, given the API base (no trailing slash). */
@@ -90,7 +92,9 @@ function clip(text, max) {
 }
 
 function cleanText(value, max) {
-  return clip(sanitizeText(value), max);
+  // Text fields are strings in the API contract; anything else (a number, an object, an array) is a malformed record and
+  // must not be printed as "123" or "[object Object]".
+  return typeof value === 'string' ? clip(sanitizeText(value), max) : '';
 }
 
 function httpsUrl(value) {
@@ -248,20 +252,24 @@ export function buildSnapshot(kind, data, { canonicalUrl, canonicalOrigin, lang 
   jsonLd.push(breadcrumbJsonLd(crumbs, canonicalUrl));
 
   const crumbHtml = crumbs
-    .map(item => (item.url ? `<li><a href="${escapeHtml(item.url)}">${escapeHtml(item.name)}</a></li>` : `<li>${escapeHtml(item.name)}</li>`))
+    .map(item => (item.url ? `<li style="${STYLE.crumb}"><a href="${escapeHtml(item.url)}" style="${STYLE.link}">${escapeHtml(item.name)}</a></li>` : `<li style="${STYLE.crumb}">${escapeHtml(item.name)}</li>`))
     .join('');
   const imageHtml = images
-    .map((url, index) => `<li><img src="${escapeHtml(url)}" alt="${escapeHtml(`${title} — ${labels.photo} ${index + 1}`)}" loading="lazy" style="max-width:100%;height:auto"></li>`)
+    .map((url, index) => `<li style="${STYLE.photo}"><img src="${escapeHtml(url)}" alt="${escapeHtml(`${title} — ${labels.photo} ${index + 1}`)}" loading="lazy" style="${STYLE.img}"></li>`)
     .join('');
 
+  // A fixed, full-viewport layer BEFORE <app-root> (see injectSnapshot), not content inside it: Angular empties <app-root> as
+  // soon as it boots, which left a white frame and a layout shift on slow phones. The app now renders underneath and
+  // SeoSnapshotHandoffService lifts the layer once the routed page has drawn. Visible to everyone, never chosen by user agent.
   const bodyHtml =
-    `<main id="seo-snapshot" data-snapshot="${kind}" style="max-width:60rem;margin:0 auto;padding:1rem;line-height:1.7">` +
-    `<nav aria-label="breadcrumb"><ol style="list-style:none;padding:0;display:flex;gap:.75rem;flex-wrap:wrap">${crumbHtml}</ol></nav>` +
-    `<h1>${escapeHtml(title)}</h1>` +
-    (summary ? `<p>${escapeHtml(summary)}</p>` : '') +
-    (description ? `<p>${escapeHtml(description)}</p>` : '') +
-    (imageHtml ? `<ul style="list-style:none;padding:0">${imageHtml}</ul>` : '') +
-    `</main>`;
+    `<div id="seo-snapshot" data-snapshot="${kind}" data-path="${escapeHtml(snapshotPath(canonicalUrl))}" style="${STYLE.layer}">` +
+    `<main style="${STYLE.main}">` +
+    `<nav aria-label="breadcrumb" style="${STYLE.nav}"><ol style="${STYLE.crumbs}">${crumbHtml}</ol></nav>` +
+    `<h1 style="${STYLE.h1}">${escapeHtml(title)}</h1>` +
+    (summary ? `<p style="${STYLE.p}">${escapeHtml(summary)}</p>` : '') +
+    (description ? `<p style="${STYLE.p}">${escapeHtml(description)}</p>` : '') +
+    (imageHtml ? `<ul style="${STYLE.photos}">${imageHtml}</ul>` : '') +
+    `</main></div>`;
 
   return {
     lang: language,
@@ -278,13 +286,42 @@ export function buildSnapshot(kind, data, { canonicalUrl, canonicalOrigin, lang 
   };
 }
 
+// Every layout-affecting property of the layer is INLINE and in absolute units. The app's global stylesheet and web fonts
+// arrive a second or two after the HTML on a slow phone; any element that relied on them (h1/p/ul margins, rem sizes, the
+// webfont) was restyled while visible and jumped (Deploy Preview of PR #411: CLS ~0.26, a 26 px jump of the photo and a 34 px
+// shift of the breadcrumb at ~2.3 s). Inline styles beat the app's element selectors, px does not follow `html{font-size}`,
+// and the font stack names no web font, so nothing about the layer can change when the app's CSS loads.
+const FONT = "font-family:system-ui,-apple-system,'Segoe UI','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,Arial,sans-serif";
+const STYLE = {
+  layer: `position:fixed;inset:0;z-index:2147483000;overflow:auto;box-sizing:border-box;margin:0;padding:0;background:#fff;color:#111;${FONT};font-size:16px;line-height:28px;font-weight:400;-webkit-text-size-adjust:100%`,
+  main: 'display:block;box-sizing:border-box;max-width:960px;margin:0 auto;padding:16px',
+  nav: 'display:block;margin:0 0 8px;padding:0',
+  crumbs: 'display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin:0;padding:0;font-size:14px;line-height:22px',
+  crumb: 'display:block;margin:0;padding:0',
+  link: 'color:#0b57d0;font:inherit;text-decoration:underline',
+  h1: 'display:block;margin:0 0 12px;padding:0;font-size:24px;line-height:34px;font-weight:700',
+  p: 'display:block;margin:0 0 12px;padding:0;font-size:16px;line-height:28px;font-weight:400',
+  photos: 'display:block;list-style:none;margin:0;padding:0',
+  photo: 'display:block;margin:0 0 12px;padding:0',
+  img: 'display:block;box-sizing:border-box;width:100%;max-width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;margin:0;padding:0;border:0;background:#eee'
+};
+
+/** The path part of the canonical URL: what the app's router must land on for the snapshot to describe the page it draws. */
+function snapshotPath(canonicalUrl) {
+  try {
+    return new URL(canonicalUrl).pathname;
+  } catch {
+    return '';
+  }
+}
+
 function setTag(html, pattern, tag) {
   return pattern.test(html) ? html.replace(pattern, () => tag) : html.replace('</head>', () => `${tag}\n</head>`);
 }
 
 /**
  * Puts a snapshot into the SPA shell: the head tags it owns are replaced (or added), the JSON-LD is appended, and the
- * body goes inside <app-root>. Returns null when the shell does not look like the app shell, so the caller serves it as is.
+ * body goes in a fixed layer in front of <app-root>. Returns null when the shell does not look like the app shell, so the caller serves it as is.
  */
 export function injectSnapshot(shellHtml, snapshot) {
   if (typeof shellHtml !== 'string' || !snapshot) return null;
@@ -312,6 +349,7 @@ export function injectSnapshot(shellHtml, snapshot) {
     .map(entry => `<script type="application/ld+json" data-snapshot="1">${JSON.stringify(entry).replace(/</g, '\\u003c')}</script>`)
     .join('\n');
   html = html.replace('</head>', () => `${jsonLdTags}\n</head>`);
-  html = html.replace('<app-root></app-root>', () => `<app-root>${snapshot.bodyHtml}</app-root>`);
+  // <app-root> stays EMPTY and untouched: Angular boots into it and draws underneath the layer.
+  html = html.replace('<app-root></app-root>', () => `${snapshot.bodyHtml}<app-root></app-root>`);
   return html;
 }

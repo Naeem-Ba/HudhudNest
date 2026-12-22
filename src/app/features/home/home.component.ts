@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { catchError, of, switchMap, tap } from 'rxjs';
 
 import { PropertyApiService } from '../../core/api/property-api.service';
@@ -19,6 +19,7 @@ import {
   pickLocalizedName
 } from '../../core/api/lookups-api.service';
 import { LanguageService } from '../../core/services/language.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { formatListingPrice, isMonthlyRentPrice, primaryListingPrice } from '../../shared/utils/listing-price';
 import { isReservedListing } from '../../shared/utils/listing-status';
@@ -65,6 +66,7 @@ export class HomeComponent implements OnInit {
   private readonly lookupsApi = inject(LookupsApiService);
   readonly locations = inject(LocationNamesService);
   private readonly langService = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly urlService = inject(UrlService);
@@ -109,10 +111,14 @@ export class HomeComponent implements OnInit {
     this.langService.currentLang$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.rebuildOptions());
+    // The language is announced before its translation file has loaded; the type names come from that file.
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.rebuildOptions());
   }
 
-  localizedTypeName(item: { nameAr: string; nameEn: string }): string {
-    return pickLocalizedName(item, this.langService.getCurrent());
+  localizedTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, this.langService.getCurrent());
   }
 
   /** يبني رابط البحث بنفس أسماء query params التي تقرأها property-list.page.ts فعليًا. */

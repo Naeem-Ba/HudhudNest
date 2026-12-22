@@ -26,6 +26,7 @@ import {
   pickLocalizedName
 } from '../../core/api/lookups-api.service';
 import { LanguageService } from '../../core/services/language.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import { PreferencesService } from '../../core/services/preferences.service';
 import { MARKET_CURRENCY_CODES, isMarketCurrency } from '../../core/pricing/market-currencies';
 import { ToastService } from '../../shared/services/toast.service';
@@ -187,7 +188,7 @@ export class ValuationOfficeInboxPage implements OnInit {
 
   propertyType(item: ValuationOfficeInvitation): string {
     const type = this.propertyTypes().get(item.propertyTypeId ?? -1);
-    return type ? pickLocalizedName(type, this.language.getCurrent()) : '';
+    return type ? propertyTypeName(this.translate, type, this.language.getCurrent()) : '';
   }
 
   money(value: number | null, currency: string | null): string {

@@ -6,7 +6,7 @@ import { BackendApiService } from '../api/backend-api.service';
 import { AuthService } from '../auth/auth.service';
 import { SKIP_ERROR_TOAST } from '../interceptors/api-error.interceptor';
 import { ApiPagedResult, unwrapItems } from '../models/api.model';
-import { Favorite } from '../models/favorite.model';
+import { Favorite, FavoriteListingKind } from '../models/favorite.model';
 
 export type FavoritesLoadState = 'idle' | 'loading' | 'ready' | 'failed';
 
@@ -26,7 +26,13 @@ export class FavoritesApiService {
   private readonly api = inject(BackendApiService);
   private readonly auth = inject(AuthService);
 
+  /** Saved sale/rent listings. */
   readonly favoriteIds = signal<ReadonlySet<string>>(new Set());
+  /**
+   * Saved short stays. A separate set on purpose: a short stay's id lives in its own table, so it must never be
+   * looked up in (or answered from) the sale/rent set, whatever the two ids happen to be.
+   */
+  readonly shortStayFavoriteIds = signal<ReadonlySet<string>>(new Set());
   readonly loadState = signal<FavoritesLoadState>('idle');
 
   constructor() {
@@ -56,18 +62,18 @@ export class FavoritesApiService {
    * POST /favorites/{id}. "Already a favorite" (409) is the state the caller wanted, so it counts
    * as success and raises no error toast.
    */
-  add(propertyId: string): Observable<unknown> {
-    return this.api.post(`/favorites/${propertyId}`, undefined, { context: this.expectedFailureContext() }).pipe(
+  add(propertyId: string, kind: FavoriteListingKind = 'Property'): Observable<unknown> {
+    return this.api.post(this.itemPath(propertyId, kind), undefined, { context: this.expectedFailureContext() }).pipe(
       catchError(error => this.isStatus(error, 409) ? of(null) : throwError(() => error)),
-      tap(() => this.updateIds(ids => ids.add(propertyId)))
+      tap(() => this.updateIds(kind, ids => ids.add(propertyId)))
     );
   }
 
   /** DELETE /favorites/{id}. "Not a favorite" (404) is likewise the wanted end state. */
-  remove(propertyId: string): Observable<unknown> {
-    return this.api.delete(`/favorites/${propertyId}`, undefined, { context: this.expectedFailureContext() }).pipe(
+  remove(propertyId: string, kind: FavoriteListingKind = 'Property'): Observable<unknown> {
+    return this.api.delete(this.itemPath(propertyId, kind), undefined, { context: this.expectedFailureContext() }).pipe(
       catchError(error => this.isStatus(error, 404) ? of(null) : throwError(() => error)),
-      tap(() => this.updateIds(ids => ids.delete(propertyId)))
+      tap(() => this.updateIds(kind, ids => ids.delete(propertyId)))
     );
   }
 
@@ -84,30 +90,47 @@ export class FavoritesApiService {
     });
   }
 
-  isFavorite(propertyId: string): boolean {
-    return this.favoriteIds().has(propertyId);
+  isFavorite(propertyId: string, kind: FavoriteListingKind = 'Property'): boolean {
+    return this.idsOf(kind)().has(propertyId);
   }
 
   /** Adds or removes depending on the current state; emits the new favorited state. */
-  toggleFavorite(propertyId: string): Observable<boolean> {
-    const makeFavorite = !this.isFavorite(propertyId);
-    const request$ = makeFavorite ? this.add(propertyId) : this.remove(propertyId);
+  toggleFavorite(propertyId: string, kind: FavoriteListingKind = 'Property'): Observable<boolean> {
+    const makeFavorite = !this.isFavorite(propertyId, kind);
+    const request$ = makeFavorite ? this.add(propertyId, kind) : this.remove(propertyId, kind);
     return request$.pipe(map(() => makeFavorite));
   }
 
   private reset(): void {
     this.favoriteIds.set(new Set());
+    this.shortStayFavoriteIds.set(new Set());
     this.loadState.set('idle');
   }
 
+  /** One list from the server, split by kind: an entry without a kind (older API) is a sale/rent listing. */
   private setIds(favorites: Favorite[]): void {
-    this.favoriteIds.set(new Set(favorites.map(favorite => favorite.propertyId).filter((id): id is string => !!id)));
+    const idsOfKind = (kind: FavoriteListingKind) => new Set(
+      favorites
+        .filter(favorite => (favorite.listingKind ?? 'Property') === kind)
+        .map(favorite => favorite.propertyId)
+        .filter((id): id is string => !!id));
+    this.favoriteIds.set(idsOfKind('Property'));
+    this.shortStayFavoriteIds.set(idsOfKind('ShortStay'));
   }
 
-  private updateIds(change: (ids: Set<string>) => void): void {
-    const next = new Set(this.favoriteIds());
+  private updateIds(kind: FavoriteListingKind, change: (ids: Set<string>) => void): void {
+    const target = this.idsOf(kind);
+    const next = new Set(target());
     change(next);
-    this.favoriteIds.set(next);
+    target.set(next);
+  }
+
+  private idsOf(kind: FavoriteListingKind) {
+    return kind === 'ShortStay' ? this.shortStayFavoriteIds : this.favoriteIds;
+  }
+
+  private itemPath(id: string, kind: FavoriteListingKind): string {
+    return kind === 'ShortStay' ? `/favorites/short-stay/${id}` : `/favorites/${id}`;
   }
 
   private expectedFailureContext(): HttpContext {

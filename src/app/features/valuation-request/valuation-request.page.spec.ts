@@ -21,7 +21,7 @@
 // =====================================================================
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { ValuationRequestPage } from './valuation-request.page';
@@ -34,6 +34,8 @@ import { PlaceProposalService } from '../../core/api/place-proposal.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { PreferencesService } from '../../core/services/preferences.service';
 import { PriceEstimate } from '../../core/api/price-estimate-api.service';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 
 function estimate(available: boolean): PriceEstimate {
   return available
@@ -57,7 +59,7 @@ describe('ValuationRequestPage', () => {
   let valuationApiSpy: jasmine.SpyObj<ValuationApiService>;
   let toastSpy: jasmine.SpyObj<ToastService>;
 
-  function createComponent(preferredCurrency: string | null = null, loggedIn = true): ValuationRequestPage {
+  function createComponent(preferredCurrency: string | null = null, loggedIn = true, language: 'ar' | 'de' | 'tr' = 'ar'): ValuationRequestPage {
     valuationApiSpy = jasmine.createSpyObj('ValuationApiService', ['create', 'getStatus']);
 
     const lookupsApiSpy = jasmine.createSpyObj('LookupsApiService', [
@@ -76,7 +78,7 @@ describe('ValuationRequestPage', () => {
         provideRouter([]),
         { provide: ValuationApiService, useValue: valuationApiSpy },
         { provide: LookupsApiService, useValue: lookupsApiSpy },
-        { provide: LanguageService, useValue: { getCurrent: () => 'ar', currentLang$: of('ar') } },
+        { provide: LanguageService, useValue: { getCurrent: () => language, currentLang$: of(language) } },
         { provide: ToastService, useValue: toastSpy },
         { provide: PreferencesService, useValue: { currency: preferredCurrency } },
         { provide: AuthService, useValue: { isLoggedIn$: of(loggedIn) } },
@@ -85,13 +87,23 @@ describe('ValuationRequestPage', () => {
           // `stream` is what PageMetaService (SEO meta for the page) subscribes to on ngOnInit.
           useValue: Object.assign(
             jasmine.createSpyObj('TranslateService', ['instant', 'get'], {
-              onLangChange: of({}), onTranslationChange: of({}), onDefaultLangChange: of({})
+              onLangChange: of({}), onTranslationChange: of({}), onDefaultLangChange: of({}), currentLang: language
             }),
             { stream: () => of({}) }
           )
         }
       ]
     });
+
+    if (language !== 'ar') {
+      // Same shape as the real service: the key's text in the page language, or the key itself.
+      const file: Record<string, unknown> = language === 'de' ? de : tr;
+      (TestBed.inject(TranslateService).instant as jasmine.Spy).and.callFake((path: string) => {
+        let node: unknown = file;
+        for (const part of path.split('.')) node = (node as Record<string, unknown> | undefined)?.[part];
+        return typeof node === 'string' ? node : path;
+      });
+    }
 
     const fixture = TestBed.createComponent(ValuationRequestPage);
     const instance = fixture.componentInstance;
@@ -363,4 +375,53 @@ describe('ValuationRequestPage', () => {
     });
   });
 
+  // Audit G-01: the property-type <select> printed the API's English name in German and Turkish.
+  // The template is not rendered in this spec (see createComponent), so the method it calls is checked.
+  describe('property type names in the page language', () => {
+    const apartment = { id: 1, code: 'apartment', nameAr: 'شقة سكنية', nameEn: 'Apartment', category: 'Residential' };
+
+    it('names the type in German', () => {
+      expect(createComponent(null, true, 'de').propertyTypeName(apartment)).toBe('Wohnung');
+    });
+
+    it('names the type in Turkish', () => {
+      expect(createComponent(null, true, 'tr').propertyTypeName(apartment)).toBe('Daire');
+    });
+
+    it('keeps the stored Arabic name in Arabic', () => {
+      expect(createComponent().propertyTypeName(apartment)).toBe('شقة سكنية');
+    });
+
+    // The rendered <select>, with the real TranslateService and the real German / Turkish files.
+    for (const [language, file, expected] of [['de', de, 'Wohnung'], ['tr', tr, 'Daire']] as const) {
+      it(`the rendered type list reads "${expected}" in ${language}`, () => {
+        const lookups = jasmine.createSpyObj('LookupsApiService', ['getGovernorates', 'getDistricts', 'getNeighborhoods', 'getPropertyTypeCatalog']);
+        lookups.getGovernorates.and.returnValue(of(GOVERNORATES));
+        lookups.getDistricts.and.returnValue(of([]));
+        lookups.getNeighborhoods.and.returnValue(of([]));
+        lookups.getPropertyTypeCatalog.and.returnValue(of([apartment]));
+        TestBed.configureTestingModule({
+          imports: [ValuationRequestPage, TranslateModule.forRoot()],
+          providers: [
+            provideRouter([]),
+            { provide: ValuationApiService, useValue: jasmine.createSpyObj('ValuationApiService', ['create', 'getStatus']) },
+            { provide: LookupsApiService, useValue: lookups },
+            { provide: LanguageService, useValue: { getCurrent: () => language, currentLang$: of(language) } },
+            { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['show']) },
+            { provide: PreferencesService, useValue: { currency: null } },
+            { provide: AuthService, useValue: { isLoggedIn$: of(true) } }
+          ]
+        });
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation(language, file as TranslationObject);
+        translate.use(language);
+
+        const fixture = TestBed.createComponent(ValuationRequestPage);
+        fixture.detectChanges();
+        const options = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('option')).map(o => o.textContent?.trim());
+        expect(options).toContain(expected);
+        expect(options).not.toContain('Apartment');
+      });
+    }
+  });
 });

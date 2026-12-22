@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { PriceEstimate, PriceEstimateApiService } from '../../core/api/price-estimate-api.service';
 import { PlaceProposalService } from '../../core/api/place-proposal.service';
 import { LookupsApiService } from '../../core/api/lookups-api.service';
 import { PriceEstimatePage } from './price-estimate.page';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 
 const estimate = (over: Partial<PriceEstimate> = {}): PriceEstimate => ({
   available: true, reason: null, kind: 'Sale', currencyCode: 'USD', low: 144000, mid: 168000, high: 192000,
@@ -25,7 +27,7 @@ describe('PriceEstimatePage', () => {
   });
   afterEach(() => { document.documentElement.lang = originalLang; });
 
-  function create() {
+  function create(pageLanguage?: 'de' | 'tr') {
     api = jasmine.createSpyObj<PriceEstimateApiService>('PriceEstimateApiService', ['estimate', 'areas']);
     api.areas.and.returnValue(of([
       { governorateId: 1, districtId: null, propertyTypeId: null, kind: 'Sale', currencyCode: 'USD', p25PerSqm: 1200, medianPerSqm: 1400, p75PerSqm: 1600, sampleCount: 9, confidence: 'Low', computedAt: '' },
@@ -33,7 +35,9 @@ describe('PriceEstimatePage', () => {
     ]));
     const lookups = jasmine.createSpyObj<LookupsApiService>('LookupsApiService', ['getGovernorates', 'getPropertyTypeCatalog', 'getDistricts']);
     lookups.getGovernorates.and.returnValue(of([{ id: 1, nameAr: 'دمشق', nameEn: 'Damascus' }]));
-    lookups.getPropertyTypeCatalog.and.returnValue(of([]));
+    lookups.getPropertyTypeCatalog.and.returnValue(of(pageLanguage
+      ? [{ id: 3, code: 'apartment', nameAr: 'شقة سكنية', nameEn: 'Apartment', category: 'Residential' }]
+      : []));
     lookups.getDistricts.and.returnValue(of([]));
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
@@ -43,9 +47,26 @@ describe('PriceEstimatePage', () => {
         { provide: LookupsApiService, useValue: lookups }
       ]
     });
+    if (pageLanguage) {
+      // The page reads the language from <html lang> (LanguageService writes it); the real file is loaded.
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation(pageLanguage, (pageLanguage === 'de' ? de : tr) as TranslationObject);
+      translate.use(pageLanguage);
+      document.documentElement.lang = pageLanguage;
+    }
     const fixture = TestBed.createComponent(PriceEstimatePage);
     fixture.detectChanges();
     return fixture;
+  }
+
+  // Audit G-01: the property-type <select> printed the API's English name in German and Turkish.
+  for (const [language, expected] of [['de', 'Wohnung'], ['tr', 'Daire']] as const) {
+    it(`names the property types in ${language}, not in the English the API sends`, () => {
+      const fixture = create(language);
+      const options = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('select[name="propertyTypeId"] option')).map(o => o.textContent?.trim());
+      expect(options).toContain(expected);
+      expect(options).not.toContain('Apartment');
+    });
   }
 
   it('does not ask before a governorate and an area are given', () => {

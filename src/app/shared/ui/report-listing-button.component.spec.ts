@@ -109,4 +109,52 @@ describe('ReportListingButtonComponent', () => {
     expect(fixture.componentInstance.needsReply()).toBeFalse();
     expect(fixture.nativeElement.querySelector('[data-testid="report-reply-now"]')).toBeNull();
   });
+
+  describe('short stay', () => {
+    function createFor(kind: 'Property' | 'ShortStay') {
+      const fixture = create();
+      fixture.componentRef.setInput('listingKind', kind);
+      fixture.detectChanges();
+      return fixture.componentInstance;
+    }
+
+    it('looks up the open report in the short-stay table and submits with the short-stay kind', () => {
+      api.submit.and.returnValue(of(created));
+      const c = createFor('ShortStay');
+      c.onTrigger(new Event('click'));
+      c.reason.set('Fraud');
+      c.submit();
+
+      expect(api.openFor).toHaveBeenCalledWith('11111111-2222-4333-8444-555555555555', 'ShortStay');
+      const payload = api.submit.calls.mostRecent().args[0];
+      expect(payload.listingKind).toBe('ShortStay');
+      expect(payload.propertyId).toBe('11111111-2222-4333-8444-555555555555');
+      expect(c.phase()).toBe('done');
+    });
+
+    it('a sale/rent report is sent exactly as before: no kind field at all', () => {
+      api.submit.and.returnValue(of(created));
+      const c = createFor('Property');
+      c.onTrigger(new Event('click'));
+      c.reason.set('Fraud');
+      c.submit();
+
+      expect(api.openFor).toHaveBeenCalledWith('11111111-2222-4333-8444-555555555555', 'Property');
+      expect('listingKind' in api.submit.calls.mostRecent().args[0]).toBeFalse();
+    });
+
+    it('keeps the same rules: hidden on the viewer\'s own short stay, sign-in for visitors, duplicate message', () => {
+      auth.getCurrentUserId.and.returnValue('owner');
+      expect(createFor('ShortStay').visible()).toBeFalse();
+
+      TestBed.resetTestingModule();
+      auth.getCurrentUserId.and.returnValue('me');
+      const c = createFor('ShortStay');
+      c.onTrigger(new Event('click'));
+      c.reason.set('Fraud');
+      api.submit.and.returnValue(throwError(() => ({ status: 409, error: { code: 'REPORT_ALREADY_OPEN' } })));
+      c.submit();
+      expect(c.errorKey()).toBe('REPORT.ERR_ALREADY_OPEN');
+    });
+  });
 });

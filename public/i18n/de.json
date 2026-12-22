@@ -865,7 +865,12 @@
       "MODE_RENT": "zur Miete",
       "MODE_BOTH": "zum Verkauf oder zur Miete",
       "FALLBACK_TITLE_CITY": "Immobilie {{mode}} in {{city}}",
-      "FALLBACK_TITLE": "Immobilie {{mode}}"
+      "FALLBACK_TITLE": "Immobilie {{mode}}",
+      "GUESTS": "{{count}} Gäste",
+      "BEDROOMS": "{{count}} Schlafzimmer",
+      "PER_NIGHT": "{{price}} / Nacht",
+      "FALLBACK_SHORT_STAY": "Kurzzeitunterkunft",
+      "FALLBACK_SHORT_STAY_CITY": "Kurzzeitunterkunft in {{city}}"
     },
     "OFFICE_TEXT": "{{name}}: Immobilienbüro auf HudhudNest"
   },
@@ -1171,7 +1176,8 @@
     "ADD_SUCCESS": "Zu Favoriten hinzugefügt.",
     "REMOVE_SUCCESS": "Aus Favoriten entfernt.",
     "TOGGLE_ERROR": "Favoriten konnten nicht aktualisiert werden.",
-    "PRICE_NOT_SET": "Preis nicht angegeben"
+    "PRICE_NOT_SET": "Preis nicht angegeben",
+    "KIND_SHORT_STAY": "Kurzzeitunterkunft"
   },
   "MESSAGES": {
     "TITLE": "Nachrichten",
@@ -4164,6 +4170,12 @@
     "ALL_STATUSES": "Alle Status",
     "F_REASON": "Grund",
     "ALL_REASONS": "Alle Gründe",
+    "F_KIND": "Anzeigenart",
+    "ALL_KINDS": "Alle Anzeigenarten",
+    "KIND": {
+      "Property": "Verkaufs-/Mietanzeige",
+      "ShortStay": "Kurzzeitunterkunft"
+    },
     "F_PRIORITY": "Priorität",
     "ALL_PRIORITIES": "Alle Prioritäten",
     "F_ASSIGNEE": "Zugewiesen an",
@@ -5104,19 +5116,19 @@
     },
     "SEO": {
       "ABOUT": {
-        "TITLE": "Über uns – HudhudNest",
+        "TITLE": "Über uns",
         "DESCRIPTION": "Unsere Vision: eine Immobilienplattform für ganz Syrien, beginnend mit Damaskus und Umland."
       },
       "PROVIDERS": {
-        "TITLE": "Für Anbieter – HudhudNest",
+        "TITLE": "Für Anbieter",
         "DESCRIPTION": "Immobilie in Syrien inserieren: Konto erstellen, Immobilie mit Fotos eintragen, Anfragen direkt erhalten. Zum Start kostenlos."
       },
       "IMPRESSUM": {
-        "TITLE": "Impressum – HudhudNest",
+        "TITLE": "Impressum",
         "DESCRIPTION": "Anbieterkennzeichnung von HudhudNest."
       },
       "PRIVACY": {
-        "TITLE": "Datenschutz – HudhudNest",
+        "TITLE": "Datenschutz",
         "DESCRIPTION": "Datenschutzerklärung von HudhudNest."
       }
     },

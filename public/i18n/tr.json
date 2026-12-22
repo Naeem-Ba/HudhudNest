@@ -865,7 +865,12 @@
       "MODE_RENT": "kiralık",
       "MODE_BOTH": "satılık veya kiralık",
       "FALLBACK_TITLE_CITY": "{{city}}, {{mode}} gayrimenkul",
-      "FALLBACK_TITLE": "{{mode}} gayrimenkul"
+      "FALLBACK_TITLE": "{{mode}} gayrimenkul",
+      "GUESTS": "{{count}} misafir",
+      "BEDROOMS": "{{count}} yatak odası",
+      "PER_NIGHT": "{{price}} / gece",
+      "FALLBACK_SHORT_STAY": "Kısa süreli konaklama",
+      "FALLBACK_SHORT_STAY_CITY": "{{city}} bölgesinde kısa süreli konaklama"
     },
     "OFFICE_TEXT": "{{name}}: HudhudNest üzerinde emlak ofisi"
   },
@@ -1171,7 +1176,8 @@
     "ADD_SUCCESS": "Favorilerinize eklendi.",
     "REMOVE_SUCCESS": "Favorilerinizden çıkarıldı.",
     "TOGGLE_ERROR": "Favoriler güncellenemedi.",
-    "PRICE_NOT_SET": "Fiyat belirtilmemiş"
+    "PRICE_NOT_SET": "Fiyat belirtilmemiş",
+    "KIND_SHORT_STAY": "Kısa süreli konaklama"
   },
   "NOTIFICATIONS": {
     "TITLE": "Bildirimler",
@@ -4164,6 +4170,12 @@
     "ALL_STATUSES": "Tüm durumlar",
     "F_REASON": "Neden",
     "ALL_REASONS": "Tüm nedenler",
+    "F_KIND": "İlan türü",
+    "ALL_KINDS": "Tüm ilan türleri",
+    "KIND": {
+      "Property": "Satılık / kiralık ilan",
+      "ShortStay": "Kısa süreli konaklama"
+    },
     "F_PRIORITY": "Öncelik",
     "ALL_PRIORITIES": "Tüm öncelikler",
     "F_ASSIGNEE": "Atanan",
@@ -5104,19 +5116,19 @@
     },
     "SEO": {
       "ABOUT": {
-        "TITLE": "Hakkımızda – HudhudNest",
+        "TITLE": "Hakkımızda",
         "DESCRIPTION": "Vizyonumuz: tüm Suriye için tek bir emlak platformu, Şam ve çevresinden başlayarak."
       },
       "PROVIDERS": {
-        "TITLE": "İlan verenler için – HudhudNest",
+        "TITLE": "İlan verenler için",
         "DESCRIPTION": "Suriye’de emlak ilanı verin: hesap oluşturun, emlağı fotoğraflarla ekleyin, talepleri doğrudan alın. Başlangıçta ücretsiz."
       },
       "IMPRESSUM": {
-        "TITLE": "Yasal bildirim – HudhudNest",
+        "TITLE": "Yasal bildirim",
         "DESCRIPTION": "HudhudNest hizmet sağlayıcı bilgileri."
       },
       "PRIVACY": {
-        "TITLE": "Gizlilik – HudhudNest",
+        "TITLE": "Gizlilik",
         "DESCRIPTION": "HudhudNest gizlilik politikası."
       }
     },

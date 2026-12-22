@@ -33,7 +33,8 @@ import {
   ListingReportReason,
   ListingReportReasonDto,
   MyListingReportDto,
-  MyOpenReportStatusDto
+  MyOpenReportStatusDto,
+  ReportedListingKind
 } from '../../core/models/listing-report.model';
 import { OverlayBackHandlerService } from '../../core/services/overlay-back-handler.service';
 import { ScrollLockService } from '../../core/services/scroll-lock.service';
@@ -262,6 +263,8 @@ export class ReportListingButtonComponent implements OnDestroy {
 
   /** The listing being reported. The server re-reads everything else from it. */
   readonly propertyId = input.required<string>();
+  /** Sale/rent listing (default) or short stay: the id is looked up in the table the kind names. */
+  readonly listingKind = input<ReportedListingKind>('Property');
   /** Hides the button for the owner (the server refuses it anyway). */
   readonly ownerId = input<string | null | undefined>(null);
   /** Shown in the dialog so the person knows which listing this is. */
@@ -351,7 +354,7 @@ export class ReportListingButtonComponent implements OnDestroy {
       next: list => { if (list?.length) this.reasons.set(list); },
       error: () => this.reasons.set(FALLBACK_REASONS)
     });
-    this.api.openFor(this.propertyId()).subscribe({
+    this.api.openFor(this.propertyId(), this.listingKind()).subscribe({
       next: status => {
         this.open.set(status);
         this.phase.set(status.hasOpenReport ? 'already' : 'form');
@@ -395,6 +398,7 @@ export class ReportListingButtonComponent implements OnDestroy {
     this.busy.set(true);
     this.api.submit({
       propertyId: this.propertyId(),
+      ...(this.listingKind() === 'ShortStay' ? { listingKind: 'ShortStay' as const } : {}),
       reason,
       details: this.details().trim() || null,
       clientRequestId: this.clientRequestId
