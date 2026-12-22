@@ -34,3 +34,13 @@ Behaviour worth knowing before the first Deploy Preview:
 - Without `EDGE_PROXY_SECRET` (32+ characters, equal to the API's `EdgeProxy__SharedSecret`) every snapshot call comes from Netlify's addresses and shares the API's
   120 requests/minute `public-read` bucket; over that the snapshot silently disappears (429 falls back to the normal app). The secret is optional, not enforced.
 - A visitor sees the snapshot's plain, unstyled block for the moment before Angular boots (instead of an empty page). Check it on a throttled phone on the Preview.
+
+## Deploy Preview setup (2026-12-22)
+
+The snapshot is switched on only in the Netlify "Deploy Previews" context so it can be tested before Production sees it:
+
+- `SEO_SNAPSHOT=on` is set for Deploy Previews only. Production and Branch deploys stay empty, so a `main` branch deploy runs without the snapshot and can be used as the comparison baseline.
+- `API_URL` for Deploy Previews points to the Staging API (never Production).
+- `EDGE_PROXY_SECRET` for Deploy Previews, if set, equals the Staging API's `EdgeProxy__SharedSecret`.
+- Check a preview with `<preview-url>/build-info.json`: `netlifyContext` is `deploy-preview` and `apiUrl` is the Staging API.
+- Production stays off until the preview results are reviewed and approved separately.
