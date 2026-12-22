@@ -45,7 +45,7 @@ for (const kind of Object.keys(RECORDS)) {
       assert.ok(!hiding.test(layer), `the layer must not use ${hiding}`);
     }
     const content = html.slice(html.indexOf('id="seo-snapshot"'), html.indexOf('<app-root></app-root>'));
-    assert.match(content, /<h1>[^<]+<\/h1>/, 'the H1 is real, visible text in the HTML');
+    assert.match(content, /<h1[^>]*>[^<]+<\/h1>/, 'the H1 is real, visible text in the HTML');
     assert.ok(!/(display:\s*none|visibility:\s*hidden)/i.test(content));
   });
 
@@ -67,5 +67,44 @@ test('head tags and JSON-LD are still one each (no duplicate title, canonical or
   assert.equal((html.match(/<link rel="canonical"/g) ?? []).length, 1);
   assert.equal((html.match(/"@type":"RealEstateListing"/g) ?? []).length, 1);
   assert.equal((html.match(/"@type":"BreadcrumbList"/g) ?? []).length, 1);
-  assert.equal((html.match(/<h1>/g) ?? []).length, 1);
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+});
+
+// The measured cause of the layout shift (Deploy Preview of PR #411, 2026-12-22): the app's global stylesheet and web font arrived
+// ~2.3 s after the HTML on a slow phone and restyled the visible snapshot (photo 26 px up, breadcrumb 34 px sideways, CLS ~0.26).
+// So the layer must not depend on anything that loads later.
+const snapshotMarkup = kind => {
+  const html = injected(kind);
+  return html.slice(html.indexOf('<div id="seo-snapshot"'), html.indexOf('<app-root></app-root>'));
+};
+
+for (const kind of Object.keys(RECORDS)) {
+  test(`${kind}: the layer styles itself, so the app's CSS and fonts arriving later cannot move it`, () => {
+    const markup = snapshotMarkup(kind);
+    assert.ok(!/\sclass=/.test(markup), 'no class: the app stylesheet has no hook into the layer');
+    const styles = [...markup.matchAll(/style="([^"]*)"/g)].map(m => m[1]).join(';');
+    assert.ok(!/\d(?:rem|em|vh|vw)\b/.test(styles), 'absolute px only: html{font-size} and the viewport unit quirks must not matter');
+    for (const tag of ['main', 'nav', 'ol', 'li', 'h1', 'p', 'ul']) {
+      const opening = new RegExp(`<${tag}\\b[^>]*>`, 'g');
+      for (const [element] of markup.matchAll(opening)) {
+        assert.match(element, /style="[^"]*margin:/, `<${tag}> carries its own margin`);
+        assert.match(element, /style="[^"]*padding:/, `<${tag}> carries its own padding`);
+      }
+    }
+    for (const [img] of markup.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(img, /aspect-ratio:\s*\d+\/\d+/, 'the photo box exists before the photo loads');
+      assert.match(img, /width:100%/);
+    }
+  });
+}
+
+test('the layer font is a system stack: it never switches when the app web font loads', () => {
+  const layer = /<div id="seo-snapshot"[^>]*>/.exec(snapshotMarkup('property'))[0];
+  const stack = /font-family:([^;]+);/.exec(layer)[1];
+  const names = stack.split(',').map(n => n.trim().replace(/['"]/g, ''));
+  assert.equal(names[0], 'system-ui');
+  assert.equal(names.at(-1), 'sans-serif');
+  assert.ok(!names.some(n => /roboto|tajawal|cairo|inter|amiri|noto kufi|ibm plex/i.test(n)), `the stack names a web font: ${stack}`);
+  assert.match(layer, /font-size:16px/);
+  assert.match(layer, /line-height:28px/);
 });

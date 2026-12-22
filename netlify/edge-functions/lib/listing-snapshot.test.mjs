@@ -67,7 +67,7 @@ test('a property snapshot carries the public facts: H1, summary, description, ph
   const html = injectSnapshot(SHELL, build('property', property()));
   assert.match(html, /<div id="seo-snapshot" data-snapshot="property" data-path="\/properties\/3f2b8a52-[^"]+" style="[^"]*"><main /);
   assert.ok(html.includes('<app-root></app-root>'), '<app-root> stays untouched: Angular boots into it and draws under the layer');
-  assert.match(html, /<h1>شقة للبيع في المزة<\/h1>/);
+  assert.match(html, /<h1[^>]*>شقة للبيع في المزة<\/h1>/);
   assert.match(html, /125,000 USD/);
   assert.match(html, /شقة واسعة ومشمسة\./);
   assert.equal((html.match(/<img /g) ?? []).length, 2, 'duplicates of the main image are listed once');
@@ -129,7 +129,7 @@ test('lengths are capped and the photo list is limited', () => {
   assert.ok(snap.h1.length <= 200);
   assert.ok(snap.description.length <= 160);
   assert.ok((snap.bodyHtml.match(/<img /g) ?? []).length <= MAX_IMAGES);
-  assert.ok(snap.bodyHtml.length < 6000);
+  assert.ok(snap.bodyHtml.length < 8000, 'inline styles included, the worst case stays small');
 });
 
 test('same input gives byte-identical output (no per-visitor variation)', () => {
@@ -140,7 +140,7 @@ test('the language of the labels follows ?lang; the record text stays as written
   const en = injectSnapshot(SHELL, build('property', property(), { lang: 'en' }));
   assert.match(en, /<html lang="en" dir="ltr">/);
   assert.match(en, />Properties</);
-  assert.match(en, /<h1>شقة للبيع في المزة<\/h1>/);
+  assert.match(en, /<h1[^>]*>شقة للبيع في المزة<\/h1>/);
 });
 
 test('an unusable record or an unexpected shell yields null (caller serves the SPA untouched)', () => {
