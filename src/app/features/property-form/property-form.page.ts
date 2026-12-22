@@ -32,9 +32,10 @@ import {
   LookupsApiService,
   LookupAmenity,
   LookupItem,
-  PropertyTypeLookup,
-  pickLocalizedName
+  PropertyTypeLookup
 } from '../../core/api/lookups-api.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
+import { SHORT_STAY_CURRENCIES } from '../../core/models/short-stay.model';
 import { LocationsApiService } from '../../core/api/locations-api.service';
 import { GeoMapSuggestion } from '../../core/models/geo-location.model';
 import { Property, DuplicateCandidate, ListingVideo } from '../../core/models/property.model';
@@ -373,6 +374,8 @@ export class PropertyFormPage implements OnInit {
   /** The saved video of the listing being edited (null when it has none). */
   readonly existingVideo = signal<ListingVideo | null>(null);
   readonly propertyTypeCatalog = signal<PropertyTypeLookup[]>([]);
+  /** The currencies the form offers: the same list and names as the short-stay form (SHORTSTAY.CURRENCY.* keys). */
+  readonly currencies = SHORT_STAY_CURRENCIES;
   readonly structuredLocationLoadFailed = signal(false);
 
   /** Phase-0, Task 4 — advisory duplicate-listing check, shown before final submit. */
@@ -716,9 +719,9 @@ export class PropertyFormPage implements OnInit {
     return formatStepNumber(n, this.currentLang());
   }
 
-  /** Localized label for a bilingual lookup item, matching the current UI language. */
-  localizedName(item: { nameAr: string; nameEn: string }): string {
-    return pickLocalizedName(item, this.currentLang());
+  /** Name of a property type in the UI language (German/Turkish from the AI.TYPE keys, Arabic/English as stored). */
+  propertyTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, this.currentLang());
   }
 
   /**

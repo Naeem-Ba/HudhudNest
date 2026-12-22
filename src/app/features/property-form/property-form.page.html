@@ -141,7 +141,7 @@
                 <label for="propertyTypeId">{{ 'PROPERTY_FORM.PROPERTY_TYPE' | translate }} <span class="required">*</span></label>
                 <select id="propertyTypeId" formControlName="propertyTypeId">
                   <option [ngValue]="null">{{ 'PROPERTY_FORM.SELECT_PLACEHOLDER' | translate }}</option>
-                  <option *ngFor="let pt of propertyTypeCatalog()" [ngValue]="pt.id">{{ localizedName(pt) }}</option>
+                  <option *ngFor="let pt of propertyTypeCatalog()" [ngValue]="pt.id">{{ propertyTypeName(pt) }}</option>
                 </select>
                 <p class="field-error" *ngIf="hasError(f.propertyTypeId)">{{ 'PROPERTY_FORM.PROPERTY_TYPE_REQUIRED' | translate }}</p>
                 <p class="field-error" *ngIf="structuredLocationLoadFailed() && !propertyTypeCatalog().length">
@@ -208,9 +208,7 @@
               <div class="form-group form-group--full">
                 <label for="currencyCode">{{ 'PROPERTY_FORM.CURRENCY' | translate }}</label>
                 <select id="currencyCode" formControlName="currencyCode">
-                  <option value="SYP">ل.س — الليرة السورية</option>
-                  <option value="USD">$ — الدولار الأمريكي</option>
-                  <option value="EUR">€ — اليورو</option>
+                  <option *ngFor="let c of currencies" [value]="c.code">{{ c.symbol }} — {{ c.labelKey | translate }}</option>
                 </select>
               </div>
 

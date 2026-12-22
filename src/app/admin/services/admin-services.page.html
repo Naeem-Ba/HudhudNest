@@ -87,7 +87,8 @@
                 (click)="openRow(row)" (keydown.enter)="openRow(row)">
               <td class="name">
                 <strong>{{ breakdown() === 'category' ? (('SERVICES.CATEGORY.' + row.key) | translate) : row.label }}</strong>
-                <span class="muted" *ngIf="row.subLabel">{{ breakdown() === 'offering' ? (('SERVICES.CATEGORY.' + row.subLabel) | translate) : row.subLabel }}</span>
+                <!-- SubLabel is the provider's display name (ServiceRequestAdminRepository.ToRow); it is a name, not a category key, so it is never translated. -->
+                <span class="muted" *ngIf="row.subLabel">{{ row.subLabel }}</span>
                 <span class="chip chip--off" *ngIf="row.isActive === false">{{ 'ADMIN_SERVICES.INACTIVE' | translate }}</span>
               </td>
               <td class="num">{{ row.inquiries ?? 0 }}</td>

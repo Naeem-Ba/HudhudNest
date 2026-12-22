@@ -17,7 +17,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 
 import { AgenciesApiService } from '../../core/api/agencies-api.service';
@@ -37,6 +37,7 @@ import {
   OFFICE_VISIT_SOURCE_STATE
 } from '../../core/models/agency.model';
 import { LanguageService } from '../../core/services/language.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { SkeletonCardGridComponent } from '../../shared/ui/skeleton-card-grid.component';
@@ -123,6 +124,7 @@ export class OfficesDirectoryPage implements OnInit {
   private readonly api = inject(AgenciesApiService);
   private readonly lookups = inject(LookupsApiService);
   private readonly lang = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pageMeta = inject(PageMetaService);
@@ -411,7 +413,7 @@ export class OfficesDirectoryPage implements OnInit {
   }
 
   propertyTypeName(pt: PropertyTypeLookup): string {
-    return pickLocalizedName(pt, this.currentLang());
+    return propertyTypeName(this.translate, pt, this.currentLang());
   }
 
   trackById(_: number, item: { id: string | number }): string | number {

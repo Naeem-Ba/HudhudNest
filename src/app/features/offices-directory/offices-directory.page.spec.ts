@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { OFFICES_PAGE_SIZE, OfficesDirectoryPage, clampMapBounds, filterFromParams, roundCoordinate } from './offices-directory.page';
@@ -8,6 +8,9 @@ import { AgenciesApiService } from '../../core/api/agencies-api.service';
 import { LookupsApiService } from '../../core/api/lookups-api.service';
 import { AgencyDirectoryItem } from '../../core/models/agency.model';
 import { PageMetaService } from '../../core/services/page-meta.service';
+import { LanguageService } from '../../core/services/language.service';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 
 function office(overrides: Partial<AgencyDirectoryItem> = {}): AgencyDirectoryItem {
   return {
@@ -69,7 +72,7 @@ describe('OfficesDirectoryPage', () => {
   let lookups: jasmine.SpyObj<LookupsApiService>;
   let params$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
-  function create() {
+  function create(beforeRender?: () => void) {
     TestBed.configureTestingModule({
       imports: [OfficesDirectoryPage, TranslateModule.forRoot()],
       providers: [
@@ -80,6 +83,7 @@ describe('OfficesDirectoryPage', () => {
         { provide: PageMetaService, useValue: jasmine.createSpyObj('PageMetaService', ['applyTranslated']) }
       ]
     });
+    beforeRender?.();
     const fixture = TestBed.createComponent(OfficesDirectoryPage);
     fixture.detectChanges();
     return fixture;
@@ -246,5 +250,30 @@ describe('OfficesDirectoryPage', () => {
       expect(extras.queryParams).toEqual({ view: 'map', page: null });
       expect(extras.queryParamsHandling).toBe('merge');
     });
+  });
+
+  // Audit G-01: the property-type filter printed the API's English name in German and Turkish.
+  describe('property type names in the page language', () => {
+    let originalLang: string;
+    let originalDir: string;
+    beforeEach(() => { originalLang = document.documentElement.lang; originalDir = document.documentElement.dir; });
+    afterEach(() => {
+      document.documentElement.lang = originalLang;
+      document.documentElement.dir = originalDir;
+      document.body.classList.remove('rtl', 'ltr');
+    });
+
+    for (const [language, file, expected] of [['de', de, 'Wohnung'], ['tr', tr, 'Daire']] as const) {
+      it(`shows "${expected}" in ${language}, not the English name from the API`, () => {
+        lookups.getPropertyTypeCatalog.and.returnValue(of([{ id: 7, code: 'apartment', nameAr: 'شقة سكنية', nameEn: 'Apartment', category: 'Residential' }] as never));
+        const fixture = create(() => {
+          TestBed.inject(TranslateService).setTranslation(language, file as TranslationObject);
+          TestBed.inject(LanguageService).use(language, 'ephemeral');
+        });
+        const options = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="filter-property-type"] option')).map(o => o.textContent?.trim());
+        expect(options).toContain(expected);
+        expect(options).not.toContain('Apartment');
+      });
+    }
   });
 });

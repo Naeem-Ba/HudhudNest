@@ -60,7 +60,7 @@
             <label for="propertyTypeId">{{ 'VALUATION.PROPERTY_TYPE' | translate }} *</label>
             <select id="propertyTypeId" formControlName="propertyTypeId">
               <option [ngValue]="null">{{ 'VALUATION.SELECT_PLACEHOLDER' | translate }}</option>
-              <option *ngFor="let t of propertyTypes()" [ngValue]="t.id">{{ localizedName(t) }}</option>
+              <option *ngFor="let t of propertyTypes()" [ngValue]="t.id">{{ propertyTypeName(t) }}</option>
             </select>
             <p class="field-error" *ngIf="form.controls.propertyTypeId.invalid && form.controls.propertyTypeId.touched">
               ⚠️ {{ 'VALIDATION.REQUIRED' | translate }}

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminServicesPage } from './admin-services.page';
@@ -18,9 +18,10 @@ const stats: ServiceStatsDto = {
   totals: row({ key: 'all', requested: 7, open: 1, completed: 3, notCompleted: 2, rejected: 1, closed: 6, completionRate: 0.5, disputed: 1, averageRating: 4.5, ratingCount: 2 }),
   byCategory: [row({ key: 'Cleaning', requested: 7, completed: 3 })],
   byOffering: [
-    row({ key: 'o-unused', id: 'o-unused', label: 'Unused', subLabel: 'Legal', isActive: true, requested: 0 }),
-    row({ key: 'o-hot', id: 'o-hot', label: 'Deep clean', subLabel: 'Cleaning', isActive: true, requested: 5, completed: 3, notCompleted: 2, closed: 5, completionRate: 0.6 }),
-    row({ key: 'o-off', id: 'o-off', label: 'Old', subLabel: 'Cleaning', isActive: false, requested: 2 })
+    // The API puts the PROVIDER's display name in SubLabel of an offering row (ServiceRequestAdminRepository), not its category.
+    row({ key: 'o-unused', id: 'o-unused', label: 'Unused', subLabel: 'Legal Partners', isActive: true, requested: 0 }),
+    row({ key: 'o-hot', id: 'o-hot', label: 'Deep clean', subLabel: 'Audit Inspections', isActive: true, requested: 5, completed: 3, notCompleted: 2, closed: 5, completionRate: 0.6 }),
+    row({ key: 'o-off', id: 'o-off', label: 'Old', subLabel: 'Audit Inspections', isActive: false, requested: 2 })
   ],
   byProvider: [row({ key: 'p1', id: 'p1', label: 'Clean Co', requested: 7 })],
   providerReasons: [{ reason: 'PriceNotAgreed', count: 2 }, { reason: 'CustomerUnreachable', count: 1 }],
@@ -65,6 +66,29 @@ describe('AdminServicesPage', () => {
     const page = create().componentInstance;
 
     expect(page.rows().map(r => r.key)).toEqual(['o-hot', 'o-off', 'o-unused']);
+  });
+
+  it('shows the provider name under a service, never a translation key built from it (D-06)', () => {
+    const el: HTMLElement = create().nativeElement;
+    const names = Array.from(el.querySelectorAll('td.name .muted')).map(n => n.textContent?.trim());
+
+    expect(names).toEqual(['Audit Inspections', 'Audit Inspections', 'Legal Partners']);
+    expect(el.textContent).not.toContain('SERVICES.CATEGORY.Audit');
+    expect(el.textContent).not.toContain('SERVICES.CATEGORY.Legal');
+  });
+
+  it('does not translate a provider name even when it happens to equal a category key', () => {
+    api.stats.and.returnValue(of({
+      ...stats,
+      byOffering: [row({ key: 'o-1', id: 'o-1', label: 'Deep clean', subLabel: 'Cleaning', isActive: true, requested: 1 })]
+    }));
+    const fixture = create();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { SERVICES: { CATEGORY: { Cleaning: 'Cleaning services' } } });
+    translate.use('en');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('td.name .muted')?.textContent?.trim()).toBe('Cleaning');
   });
 
   it('counts active services that were never requested, ignoring inactive ones', () => {

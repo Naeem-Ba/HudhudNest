@@ -35,6 +35,7 @@ import {
   pickLocalizedName
 } from '../../../core/api/lookups-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
+import { currencyOptionLabel, propertyTypeName } from '../../../core/i18n/lookup-names';
 import { LangCode, LanguageService } from '../../../core/services/language.service';
 import { PagedResult } from '../../../core/models/api.model';
 import { AvailableFloors, FloorMode, Property, PropertyFilterDto } from '../../../core/models/property.model';
@@ -425,7 +426,7 @@ export class PropertyListPage implements OnInit {
 
   /** Name of a currency in the UI language, for the selector. */
   currencyLabel(currency: { code: string; nameAr: string; nameEn: string }): string {
-    return `${currency.code} — ${pickLocalizedName(currency, this.langService.getCurrent())}`;
+    return currencyOptionLabel(this.translate, currency, this.langService.getCurrent());
   }
 
   /** GET /api/lookups/governorates — Phase-0, Task 0 follow-up. */
@@ -565,6 +566,11 @@ export class PropertyListPage implements OnInit {
   /** Localized label for a bilingual lookup item, matching the current UI language. */
   localizedName(item: { nameAr: string; nameEn: string }): string {
     return pickLocalizedName(item, this.langService.getCurrent());
+  }
+
+  /** Name of a property type in the UI language (German/Turkish from the AI.TYPE keys, Arabic/English as stored). */
+  propertyTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, this.langService.getCurrent());
   }
 
   /**

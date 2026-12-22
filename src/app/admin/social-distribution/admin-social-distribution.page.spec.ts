@@ -6,6 +6,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -101,7 +102,8 @@ describe('AdminSocialDistributionPage — publishers, rules, dead letters', () =
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminSocialDistributionPage],
+      // The shared loading spinner shows COMMON.LOADING when it gets no label, so it needs the translation service.
+      imports: [AdminSocialDistributionPage, TranslateModule.forRoot()],
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);

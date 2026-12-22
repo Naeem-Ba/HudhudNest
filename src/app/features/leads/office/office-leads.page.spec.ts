@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { LocationNamesService } from '../../../core/api/location-names.service';
@@ -9,6 +9,8 @@ import { LookupsApiService } from '../../../core/api/lookups-api.service';
 import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import { OfficeLeadListItem } from '../../../core/models/public-lead.model';
 import { ToastService } from '../../../shared/services/toast.service';
+import de from '../../../../../public/i18n/de.json';
+import tr from '../../../../../public/i18n/tr.json';
 import { OfficeLeadsPage } from './office-leads.page';
 
 const item = (o: Partial<OfficeLeadListItem> = {}): OfficeLeadListItem => ({
@@ -135,4 +137,19 @@ describe('OfficeLeadsPage', () => {
     f.componentInstance.removeCoverage('c1');
     expect(api.removeCoverage).toHaveBeenCalledWith('c1');
   });
+
+  // Audit G-01: the property type on each row was the API's English name in German and Turkish.
+  for (const [language, file, expected] of [['de', de, 'Wohnung'], ['tr', tr, 'Daire']] as const) {
+    it(`names the property type "${expected}" in ${language}, not the English from the API`, () => {
+      api.list.and.returnValue(of(paged([item({ propertyTypeId: 7 })])));
+      const f = create();
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation(language, file as TranslationObject);
+      translate.use(language); // a language change while the page is open, as the language selector does
+      f.detectChanges();
+      const el = f.nativeElement as HTMLElement;
+      const label = el.querySelector('[data-testid="office-lead-type"]')?.textContent?.trim();
+      expect(label).toBe(expected);
+    });
+  }
 });

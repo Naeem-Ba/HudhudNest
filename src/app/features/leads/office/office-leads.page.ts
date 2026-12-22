@@ -10,6 +10,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { apiErrorText } from '../../../core/api/api-error-text';
 import { LocationNamesService } from '../../../core/api/location-names.service';
 import { LookupsApiService, PropertyTypeLookup, StructuredLocationLookup, pickLocalizedName } from '../../../core/api/lookups-api.service';
+import { propertyTypeName } from '../../../core/i18n/lookup-names';
 import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import {
   LEAD_ASSIGNMENT_STATUSES, LeadAssignmentStatus, LeadKind, OfficeLeadListItem, LeadNotifyMode, OfficeLeadSettings, OfficeLeadStats
@@ -243,7 +244,7 @@ export class OfficeLeadsPage implements OnInit {
   }
   propertyTypeName(l: OfficeLeadListItem): string {
     const t = this.propertyTypes().find(x => x.id === l.propertyTypeId);
-    return t ? pickLocalizedName(t, this.lang()) : '';
+    return t ? propertyTypeName(this.translate, t, this.lang()) : '';
   }
   budget(l: OfficeLeadListItem): string {
     const parts = [l.budgetMin, l.budgetMax].map(v => (v == null ? null : new Intl.NumberFormat('en').format(v)));
