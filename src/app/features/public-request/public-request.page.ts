@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { LookupsApiService, CurrencyLookup, PropertyTypeLookup, StructuredLocationLookup, pickLocalizedName } from '../../core/api/lookups-api.service';
+import { propertyTypeName } from '../../core/i18n/lookup-names';
 import { PropertyApiService } from '../../core/api/property-api.service';
 import { LeadSubmitFailure, PublicLeadsService, classifyLeadFailure } from '../../core/api/public-leads.service';
 import { PHONE_E164_PATTERN, toAsciiDigits } from '../../core/auth/phone-number';
@@ -180,6 +181,10 @@ export class PublicRequestPage implements OnInit {
 
   placeName(item: StructuredLocationLookup | PropertyTypeLookup | CurrencyLookup): string {
     return pickLocalizedName(item as { nameAr: string; nameEn: string }, this.lang());
+  }
+
+  propertyTypeName(item: PropertyTypeLookup): string {
+    return propertyTypeName(this.translate, item, this.lang());
   }
 
   /** National number joined with the dial code the same way the server does (digits only, no trunk zero). */

@@ -174,7 +174,7 @@
           <label class="filter-label" for="filter-property-type">{{ 'PROPERTY_LIST.PROPERTY_TYPE' | translate }}</label>
           <select id="filter-property-type" [(ngModel)]="propertyTypeId" name="propertyTypeId" (ngModelChange)="onFloorScopeChanged()">
             <option [ngValue]="null">{{ 'PROPERTY_LIST.SELECT_OPTIONAL' | translate }}</option>
-            <option *ngFor="let pt of propertyTypeCatalog()" [ngValue]="pt.id">{{ localizedName(pt) }}</option>
+            <option *ngFor="let pt of propertyTypeCatalog()" [ngValue]="pt.id">{{ propertyTypeName(pt) }}</option>
           </select>
         </div>
 

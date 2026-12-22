@@ -185,7 +185,7 @@
               <label for="lead-type">{{ 'PUBLIC_REQUEST.PROPERTY_TYPE' | translate }}</label>
               <select id="lead-type" formControlName="propertyTypeId">
                 <option [ngValue]="null">{{ 'PUBLIC_REQUEST.ANY_TYPE' | translate }}</option>
-                @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ placeName(t) }}</option> }
+                @for (t of propertyTypes(); track t.id) { <option [ngValue]="t.id">{{ propertyTypeName(t) }}</option> }
               </select>
             </div>
           }

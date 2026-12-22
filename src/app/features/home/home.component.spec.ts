@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed, fakeAsync, flush, flushMicrotasks, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 
@@ -271,6 +273,33 @@ describe('HomeComponent — latest listings', () => {
     it('lists the property types in the visitor\'s language', () => {
       const fixture = ready();
       expect(fixture.componentInstance.propertyTypeOptions.map(o => o.label)).toEqual(['شقة']);
+    });
+
+    it('main search lists the property types in German and Turkish, not in English (G-01)', () => {
+      const fixture = ready();
+      const translate = TestBed.inject(TranslateService);
+
+      translate.setTranslation('de', de as TranslationObject);
+      translate.use('de');
+      lang$.next('de');
+      expect(fixture.componentInstance.propertyTypeOptions.map(o => o.label)).toEqual(['Wohnung']);
+
+      translate.setTranslation('tr', tr as TranslationObject);
+      translate.use('tr');
+      lang$.next('tr');
+      expect(fixture.componentInstance.propertyTypeOptions.map(o => o.label)).toEqual(['Daire']);
+    });
+
+    it('catches up when the language file arrives after the language was announced', () => {
+      const fixture = ready();
+      const translate = TestBed.inject(TranslateService);
+
+      lang$.next('de'); // announced, file not loaded yet: English name for now, never a key
+      expect(fixture.componentInstance.propertyTypeOptions.map(o => o.label)).toEqual(['Apartment']);
+
+      translate.setTranslation('de', de as TranslationObject);
+      translate.use('de'); // the file is there
+      expect(fixture.componentInstance.propertyTypeOptions.map(o => o.label)).toEqual(['Wohnung']);
     });
 
     it('opens the full list from the arrow of the location and type fields (no native datalist)', () => {

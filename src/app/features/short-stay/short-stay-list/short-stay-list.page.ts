@@ -11,7 +11,8 @@ import { EMPTY, Observable, Subject, catchError, merge, switchMap, tap } from 'r
 
 import { ShortStayListingApiService } from '../../../core/api/short-stay-listing-api.service';
 import { LocationsApiService } from '../../../core/api/locations-api.service';
-import { LookupAmenity, LookupsApiService, pickLocalizedName } from '../../../core/api/lookups-api.service';
+import { LookupAmenity, LookupsApiService } from '../../../core/api/lookups-api.service';
+import { currencyOptionLabel } from '../../../core/i18n/lookup-names';
 import { PagedResult } from '../../../core/models/api.model';
 import { GeoLocation, geoName } from '../../../core/models/geo-location.model';
 import { AccommodationTypeDto, ShortStayListingSearchFilter, ShortStayListingSummary } from '../../../core/models/short-stay.model';
@@ -203,7 +204,7 @@ export class ShortStayListPage implements OnInit {
   get currentLang(): LangCode { return this.langService.getCurrent(); }
 
   currencyLabel(currency: { code: string; nameAr: string; nameEn: string }): string {
-    return `${currency.code} — ${pickLocalizedName(currency, this.langService.getCurrent())}`;
+    return currencyOptionLabel(this.translate, currency, this.langService.getCurrent());
   }
 
   typeLabel(type: AccommodationTypeDto): string {

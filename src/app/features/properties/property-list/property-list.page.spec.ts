@@ -16,6 +16,10 @@
 import { fakeAsync, TestBed, tick, discardPeriodicTasks } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, ParamMap, Router, UrlTree } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import ar from '../../../../../public/i18n/ar.json';
+import de from '../../../../../public/i18n/de.json';
+import en from '../../../../../public/i18n/en.json';
+import tr from '../../../../../public/i18n/tr.json';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { PropertyListPage } from './property-list.page';
@@ -1453,6 +1457,50 @@ describe('PropertyListPage', () => {
       const params = routerSpy.navigate.calls.mostRecent().args[1]!.queryParams!;
       expect(params['agencyId']).toBeNull();
       expect(params['office']).toBeNull();
+    });
+  });
+
+
+  describe('أسماء أنواع العقار والعملات (G-01)', () => {
+    /** Same shape as the real service: the key's text, or the key itself when it is missing. */
+    function translateTo(lang: string): void {
+      const files: Record<string, Record<string, unknown>> = { de: de as never, tr: tr as never, en: en as never, ar: ar as never };
+      const service = TestBed.inject(TranslateService) as unknown as { currentLang: string; instant: jasmine.Spy };
+      service.currentLang = lang;
+      service.instant.and.callFake((path: string) => {
+        let node: unknown = files[lang];
+        for (const part of path.split('.')) node = (node as Record<string, unknown> | undefined)?.[part];
+        return typeof node === 'string' ? node : path;
+      });
+      (TestBed.inject(LanguageService) as unknown as { getCurrent: () => string }).getCurrent = () => lang;
+    }
+
+    const apartment = { id: 1, code: 'apartment', nameAr: 'شقة سكنية', nameEn: 'Apartment', category: 'Residential' };
+
+    it('names the type and the currency in German', () => {
+      translateTo('de');
+      expect(component.propertyTypeName(apartment)).toBe('Wohnung');
+      expect(component.currencyLabel({ code: 'SYP', nameAr: 'ليرة سورية', nameEn: 'Syrian Pound' })).toBe('SYP — Syrisches Pfund');
+    });
+
+    it('names the type and the currency in Turkish', () => {
+      translateTo('tr');
+      expect(component.propertyTypeName(apartment)).toBe('Daire');
+      expect(component.currencyLabel({ code: 'USD', nameAr: 'دولار', nameEn: 'US Dollar' })).toBe('USD — ABD doları');
+    });
+
+    it('keeps the stored Arabic and English names', () => {
+      translateTo('ar');
+      expect(component.propertyTypeName(apartment)).toBe('شقة سكنية');
+      expect(component.currencyLabel({ code: 'SYP', nameAr: 'ليرة سورية', nameEn: 'Syrian Pound' })).toBe('SYP — ليرة سورية');
+      translateTo('en');
+      expect(component.propertyTypeName(apartment)).toBe('Apartment');
+    });
+
+    it('an unknown type or currency falls back to the English name, never a key or "undefined"', () => {
+      translateTo('de');
+      expect(component.propertyTypeName({ ...apartment, code: 'treehouse', nameEn: 'Treehouse' })).toBe('Treehouse');
+      expect(component.currencyLabel({ code: 'TRY', nameAr: 'ليرة تركية', nameEn: 'Turkish Lira' })).toBe('TRY — Turkish Lira');
     });
   });
 
