@@ -61,7 +61,7 @@ test('snapshot on: a listing page gets its real content inside the SPA shell', a
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-seo-snapshot'), 'property');
   assert.equal(response.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
-  assert.match(body, /<h1>شقة للبيع<\/h1>/);
+  assert.match(body, /<h1[^>]*>شقة للبيع<\/h1>/);
   assert.match(body, /<link rel="canonical" href="https:\/\/hudhudnest\.com\/properties\/3f2b8a52-/);
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /\/properties\/3f2b8a52/);

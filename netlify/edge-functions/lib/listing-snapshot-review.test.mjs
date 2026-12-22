@@ -85,8 +85,8 @@ test('the snapshot response drops the shell validators and framing (ETag, Last-M
 test('FRESHNESS: nothing is remembered between requests (an edit shows on the next request, a deletion becomes a 404)', async () => {
   const first = await run({ api: ok({ ...PROPERTY, title: 'العنوان القديم' }) });
   const second = await run({ api: ok({ ...PROPERTY, title: 'العنوان الجديد' }) });
-  assert.match(first.body, /<h1>العنوان القديم<\/h1>/);
-  assert.match(second.body, /<h1>العنوان الجديد<\/h1>/);
+  assert.match(first.body, /<h1[^>]*>العنوان القديم<\/h1>/);
+  assert.match(second.body, /<h1[^>]*>العنوان الجديد<\/h1>/);
   assert.ok(!second.body.includes('العنوان القديم'));
   const gone = await run({ api: async () => new Response('', { status: 404 }) });
   assert.equal(gone.response.status, 404);
@@ -160,7 +160,7 @@ test('JSON-LD in the snapshot is valid, typed, appears once per type and never d
     assert.equal(types.filter(t => t === 'WebSite').length, 1, path);
     assert.equal(types.filter(t => t === 'BreadcrumbList').length, 1, path);
     assert.equal(new Set(types).size, types.length, `${path}: ${types.join(',')}`);
-    assert.equal((body.match(/<h1>/g) ?? []).length, 1, 'exactly one H1');
+    assert.equal((body.match(/<h1[ >]/g) ?? []).length, 1, 'exactly one H1');
     assert.equal((body.match(/<link rel="canonical"/g) ?? []).length, 1, 'exactly one canonical');
     assert.equal((body.match(/<title>/g) ?? []).length, 1, 'exactly one title');
   }

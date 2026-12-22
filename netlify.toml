@@ -82,7 +82,10 @@
 ##     would bind every subdomain to HTTPS-only; decide that deliberately, not here.
 ##   * No Cross-Origin-Opener-Policy: Google Sign-In opens a popup and needs window.opener.
 ##   * Permissions-Policy keeps geolocation for this origin (geo search); everything else is denied.
-##   * Content-Security-Policy is REPORT-ONLY on purpose. It was written from the origins the code
+##   * Content-Security-Policy-Report-Only is NOT in this block any more: it is built per deploy context by tools/lib/csp.mjs and
+##     written into public/_headers by tools/generate-robots.mjs (a Netlify [[headers]] block cannot be scoped to a context, so a
+##     preview used to report to the PRODUCTION API). Do not add it back here: Netlify merges both sources and would send two policies.
+##   * The policy is REPORT-ONLY on purpose. It was written from the origins the code
 ##     actually references (API, Google/Apple sign-in, Cloudinary, OpenStreetMap; fonts are self-hosted), not from
 ##     a live traffic review, and `'unsafe-inline'` is still required by the inline bootstrap script and
 ##     Angular's inlined critical CSS. Next steps for whoever owns this: watch the browser console /
@@ -104,7 +107,6 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://appleid.cdn-apple.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob: https://res.cloudinary.com https://*.tile.openstreetmap.org https://www.openstreetmap.org; connect-src 'self' https://api.cloudinary.com https://api.hudhudnest.com wss://api.hudhudnest.com https://*.onrender.com wss://*.onrender.com https://accounts.google.com https://appleid.apple.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://accounts.google.com https://appleid.apple.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://appleid.apple.com; frame-ancestors 'none'; report-uri https://api.hudhudnest.com/api/security/csp-report"
 
 
 ## Caching (performance audit 2026-10-03, B7). Netlify's default for every file is

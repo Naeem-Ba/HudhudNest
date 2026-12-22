@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { buildCspReportOnly, resolveCspApiOrigin } from './csp.mjs';
 
 const toml = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'netlify.toml'), 'utf8');
 
@@ -32,13 +33,22 @@ test('every page is served with clickjacking, sniffing and referrer protection',
   assert.ok((headerValue(block, 'Permissions-Policy') ?? '').includes('camera=()'));
 });
 
+// The policy is built per deploy context (tools/lib/csp.mjs) and written to public/_headers; the Production form is what
+// used to be pinned here as a string in netlify.toml.
+const productionCsp = buildCspReportOnly({ apiOrigin: resolveCspApiOrigin({ production: true }) });
+
 test('the CSP is report-only and cannot silently become enforcing', () => {
   assert.equal(headerValue(block, 'Content-Security-Policy'), undefined, 'enforcing CSP must be introduced deliberately');
-  assert.ok(headerValue(block, 'Content-Security-Policy-Report-Only'));
+  assert.ok(productionCsp.length > 0);
+});
+
+test('netlify.toml carries no CSP of its own: Netlify merges it with _headers and a preview would also send the production policy', () => {
+  assert.equal(headerValue(block, 'Content-Security-Policy-Report-Only'), undefined);
+  assert.ok(!/^\s*Content-Security-Policy/m.test(toml), 'a CSP header line in netlify.toml would be sent next to the per-context one');
 });
 
 test('the CSP keeps its hard guarantees', () => {
-  const csp = headerValue(block, 'Content-Security-Policy-Report-Only');
+  const csp = productionCsp;
   assert.ok(!csp.includes('unsafe-eval'));
   for (const directive of ["object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'", "default-src 'self'"]) {
     assert.ok(csp.includes(directive), `CSP lost ${directive}`);
@@ -50,7 +60,7 @@ test('no Cross-Origin-Opener-Policy is set: Google Sign-In needs window.opener',
 });
 
 test('violations are reported to the API and no third-party font host is allowed (QA phase 17, D04/D05)', () => {
-  const csp = headerValue(block, 'Content-Security-Policy-Report-Only');
+  const csp = productionCsp;
   assert.ok(csp.includes('report-uri https://api.hudhudnest.com/api/security/csp-report'), 'CSP lost its report-uri');
   assert.ok(!csp.includes('fonts.googleapis.com') && !csp.includes('fonts.gstatic.com'), 'fonts must stay self-hosted');
 });
