@@ -20,7 +20,9 @@ describe('SeoSnapshotHandoffService', () => {
   };
   const addPageHeading = (): void => {
     const page = document.createElement('app-page');
-    page.innerHTML = '<h1>عنوان الصفحة</h1>';
+    const heading = document.createElement('h1');
+    heading.textContent = 'عنوان الصفحة';
+    page.appendChild(heading);
     host.appendChild(page);
   };
   const end = (url: string): void => events.next(new NavigationEnd(1, url, url));
@@ -34,7 +36,7 @@ describe('SeoSnapshotHandoffService', () => {
     TestBed.configureTestingModule({ providers: [{ provide: Router, useValue: { events } }] });
 
     host = document.createElement('app-root');
-    host.innerHTML = '<router-outlet></router-outlet>';
+    host.appendChild(document.createElement('router-outlet'));
     document.body.appendChild(host);
   });
 
@@ -49,7 +51,11 @@ describe('SeoSnapshotHandoffService', () => {
     const el = document.createElement('div');
     el.id = SEO_SNAPSHOT_ID;
     el.setAttribute('data-path', path);
-    el.innerHTML = '<main><h1>اللقطة</h1></main>';
+    const main = document.createElement('main');
+    const heading = document.createElement('h1');
+    heading.textContent = 'اللقطة';
+    main.appendChild(heading);
+    el.appendChild(main);
     document.body.insertBefore(el, host);
   }
 
