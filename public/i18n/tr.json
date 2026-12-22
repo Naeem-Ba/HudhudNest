@@ -2980,8 +2980,8 @@
       "RANGE_ERROR": "Tutar {{maxAmount}} değerini, vade ise {{maxTerm}} ayı aşmamalıdır.",
       "BELOW_PROJECT_MIN": "Tutar, bu projenin en düşük yatırım tutarının ({{minAmount}}) altında.",
       "ABOVE_PROJECT_MAX": "Tutar, bu projenin en yüksek yatırım tutarının ({{projectMax}}) üzerinde.",
-      "TERM_ERROR": "Süre en az 1 ay olmalıdır.",
-      "DISCLAIMER": "Beklenen getiri bir tahmindir ve garanti edilmez. Projenin seyrine bağlı olarak sermayenin bir kısmı veya tamamı kaybedilebilir."
+      "TERM_ERROR": "Vade en az 1 ay olmalıdır.",
+      "DISCLAIMER": "Beklenen getiri bir tahmindir ve garanti edilmez. Projenin niteliğine bağlı olarak sermayenin bir kısmı veya tamamı kaybedilebilir."
     },
     "WATCHLIST": {
       "TITLE": "Yatırım takip listem",

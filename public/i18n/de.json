@@ -2981,7 +2981,7 @@
       "BELOW_PROJECT_MIN": "Der Betrag liegt unter der Mindestanlage dieses Projekts ({{minAmount}}).",
       "ABOVE_PROJECT_MAX": "Der Betrag liegt über der Höchstanlage dieses Projekts ({{projectMax}}).",
       "TERM_ERROR": "Die Laufzeit muss mindestens 1 Monat betragen.",
-      "DISCLAIMER": "Die erwartete Rendite ist eine Schätzung und nicht garantiert. Je nach Verlauf des Projekts kann das Kapital teilweise oder vollständig verloren gehen."
+      "DISCLAIMER": "Die erwartete Rendite ist eine Schätzung und nicht garantiert. Je nach Art des Projekts kann das Kapital teilweise oder vollständig verloren gehen."
     },
     "WATCHLIST": {
       "TITLE": "Meine Investment-Merkliste",
