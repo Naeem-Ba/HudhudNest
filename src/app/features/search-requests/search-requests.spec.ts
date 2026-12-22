@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { AnonymousSearchRequest, SearchRequest, SearchRequestApiService } from '../../core/api/search-request-api.service';
 import { LookupsApiService } from '../../core/api/lookups-api.service';
@@ -9,6 +9,8 @@ import { PropertyApiService } from '../../core/api/property-api.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { MySearchRequestsPage } from './my-search-requests.page';
 import { SearchRequestBoardPage } from './search-request-board.page';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 
 const anon = (over: Partial<AnonymousSearchRequest> = {}): AnonymousSearchRequest => ({
   id: 'r1', listingType: 'ForRent', governorateId: 1, maxBudget: 300, currencyCode: 'USD',
@@ -19,12 +21,12 @@ const anon = (over: Partial<AnonymousSearchRequest> = {}): AnonymousSearchReques
 describe('Search requests pages', () => {
   let api: jasmine.SpyObj<SearchRequestApiService>;
 
-  function setup(paramId: string | null = null) {
+  function setup(paramId: string | null = null, types: { id: number; code: string; nameAr: string; nameEn: string; category: string }[] = []) {
     api = jasmine.createSpyObj<SearchRequestApiService>('SearchRequestApiService',
       ['getMine', 'create', 'update', 'change', 'getMatches', 'getBoard', 'getForListing', 'propose']);
     const lookups = jasmine.createSpyObj<LookupsApiService>('LookupsApiService', ['getGovernorates', 'getPropertyTypeCatalog', 'getDistricts']);
     lookups.getGovernorates.and.returnValue(of([{ id: 1, nameAr: 'دمشق', nameEn: 'Damascus' }]));
-    lookups.getPropertyTypeCatalog.and.returnValue(of([]));
+    lookups.getPropertyTypeCatalog.and.returnValue(of(types));
     lookups.getDistricts.and.returnValue(of([]));
     const properties = jasmine.createSpyObj<PropertyApiService>('PropertyApiService', ['getMyProperties']);
     properties.getMyProperties.and.returnValue(of([{ id: 'p1', title: 'شقتي', isPublished: true } as never]));
@@ -147,4 +149,31 @@ describe('Search requests pages', () => {
     expect(api.getBoard).not.toHaveBeenCalled();
     expect(fixture.componentInstance.proposed().has('r1')).toBeTrue();
   });
+
+  // Audit G-01: the property-type <select> of the search-request form was the API's English name in
+  // German and Turkish. The page reads the language from <html lang>, which the app writes on every change.
+  for (const [language, file, expected] of [['de', de, 'Wohnung'], ['tr', tr, 'Daire']] as const) {
+    it(`names the property types "${expected}" in ${language}, not the English from the API`, () => {
+      const originalLang = document.documentElement.lang;
+      try {
+        setup(null, [{ id: 3, code: 'apartment', nameAr: 'شقة سكنية', nameEn: 'Apartment', category: 'Residential' }]);
+        api.getMine.and.returnValue(of([]));
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation(language, file as TranslationObject);
+        translate.use(language);
+        document.documentElement.lang = language;
+
+        const fixture = TestBed.createComponent(MySearchRequestsPage);
+        fixture.detectChanges();
+        fixture.componentInstance.startCreate();
+        fixture.detectChanges();
+
+        const options = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('select[name="propertyTypeId"] option')).map(o => o.textContent?.trim());
+        expect(options).toContain(expected);
+        expect(options).not.toContain('Apartment');
+      } finally {
+        document.documentElement.lang = originalLang;
+      }
+    });
+  }
 });

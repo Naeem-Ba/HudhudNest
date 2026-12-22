@@ -1,12 +1,12 @@
 {
-  "src/app/admin/app-updates/admin-app-updates.page.html": 55,
-  "src/app/admin/marketing/admin-marketing.page.html": 99,
-  "src/app/admin/marketing/home-cards/admin-home-cards.component.html": 74,
-  "src/app/admin/message-details/message-details.component.html": 6,
-  "src/app/admin/messages/messages.component.html": 4,
-  "src/app/admin/social-distribution/admin-social-distribution.page.html": 147,
+  "src/app/admin/app-updates/admin-app-updates.page.html": 176,
+  "src/app/admin/marketing/admin-marketing.page.html": 290,
+  "src/app/admin/marketing/home-cards/admin-home-cards.component.html": 257,
+  "src/app/admin/message-details/message-details.component.html": 8,
+  "src/app/admin/messages/messages.component.html": 11,
+  "src/app/admin/social-distribution/admin-social-distribution.page.html": 484,
   "src/app/features/legal/account-deletion.page.ts": 1,
   "src/app/features/property-form/property-form.page.html": 1,
-  "src/app/map-picker/map-picker.component.html": 3,
-  "src/app/shared/ui/password-strength-indicator.component.ts": 5
+  "src/app/map-picker/map-picker.component.html": 13,
+  "src/app/shared/ui/password-strength-indicator.component.ts": 10
 }

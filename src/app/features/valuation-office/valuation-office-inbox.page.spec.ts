@@ -2,7 +2,7 @@
 // and the customer's contact only once the customer shared it.
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ValuationOfficeInboxPage, inboxTabOf } from './valuation-office-inbox.page';
@@ -13,6 +13,8 @@ import { LanguageService } from '../../core/services/language.service';
 import { PreferencesService } from '../../core/services/preferences.service';
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { ToastService } from '../../shared/services/toast.service';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 
 describe('ValuationOfficeInboxPage', () => {
   let api: jasmine.SpyObj<ValuationApiService>;
@@ -32,7 +34,7 @@ describe('ValuationOfficeInboxPage', () => {
 
   const missed: ValuationOfficeInvitation = { ...open, invitationId: 'inv-3', canRespond: false };
 
-  function create(preferred: string | null = 'SYP', invitationId: string | null = null): ComponentFixture<ValuationOfficeInboxPage> {
+  function create(preferred: string | null = 'SYP', invitationId: string | null = null, language: 'ar' | 'de' | 'tr' = 'ar'): ComponentFixture<ValuationOfficeInboxPage> {
     const params = new BehaviorSubject(convertToParamMap(invitationId ? { invitationId } : {}));
     api = jasmine.createSpyObj('ValuationApiService', ['getMyOfficeInvitations', 'respond']);
     toast = jasmine.createSpyObj('ToastService', ['show']);
@@ -48,7 +50,7 @@ describe('ValuationOfficeInboxPage', () => {
         provideRouter([]),
         { provide: ValuationApiService, useValue: api },
         { provide: LookupsApiService, useValue: lookups },
-        { provide: LanguageService, useValue: { getCurrent: () => 'ar' } },
+        { provide: LanguageService, useValue: { getCurrent: () => language } },
         { provide: PreferencesService, useValue: { currency: preferred } },
         { provide: PageMetaService, useValue: { noindex: jasmine.createSpy('noindex') } },
         { provide: ToastService, useValue: toast },
@@ -175,4 +177,20 @@ describe('ValuationOfficeInboxPage', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="office-tab-empty"]')).not.toBeNull();
   });
+
+  // Audit G-01: the property type of each request was the API's English name in German and Turkish.
+  for (const [language, file, expected] of [['de', de, 'Wohnung'], ['tr', tr, 'Daire']] as const) {
+    it(`names the property type "${expected}" in ${language}, not the English from the API`, () => {
+      const fixture = create('SYP', null, language);
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation(language, file as TranslationObject);
+      translate.use(language);
+      api.getMyOfficeInvitations.and.returnValue(of([open]));
+      fixture.detectChanges();
+
+      const row = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="office-request"]');
+      expect(row?.textContent).toContain(expected);
+      expect(row?.textContent).not.toContain('Apartment');
+    });
+  }
 });

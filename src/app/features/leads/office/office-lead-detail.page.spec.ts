@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { LookupsApiService } from '../../../core/api/lookups-api.service';
@@ -9,6 +9,8 @@ import { OfficeLeadsService } from '../../../core/api/office-leads.service';
 import { OfficeLeadDetail } from '../../../core/models/public-lead.model';
 import { ToastService } from '../../../shared/services/toast.service';
 import { OfficeLeadDetailPage, whatsappUrl } from './office-lead-detail.page';
+import de from '../../../../../public/i18n/de.json';
+import tr from '../../../../../public/i18n/tr.json';
 
 const detail = (o: Partial<OfficeLeadDetail> = {}): OfficeLeadDetail => ({
   assignmentId: 'a1', referenceCode: 'HN-ABCD2345', kind: 'Rent', customerName: 'Rana', phone: '+963944123456', preferredContact: 'WhatsApp', email: null,
@@ -174,4 +176,17 @@ describe('OfficeLeadDetailPage', () => {
   it('builds a wa.me link from digits only', () => {
     expect(whatsappUrl('+49 171-2345678')).toBe('https://wa.me/491712345678');
   });
+
+  // Audit G-01: the property type of the request was the API's English name in German and Turkish.
+  for (const [language, file, expected] of [['de', de, 'Wohnung'], ['tr', tr, 'Daire']] as const) {
+    it(`names the property type "${expected}" in ${language}, not the English from the API`, () => {
+      api.open.and.returnValue(of(detail({ propertyTypeId: 7 })));
+      const f = create();
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation(language, file as TranslationObject);
+      translate.use(language); // a language change while the page is open, as the language selector does
+      f.detectChanges();
+      expect(q(f, '[data-testid="lead-property-type"]')?.textContent?.trim()).toBe(expected);
+    });
+  }
 });

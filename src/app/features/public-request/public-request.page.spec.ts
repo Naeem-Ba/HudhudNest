@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { LookupsApiService } from '../../core/api/lookups-api.service';
@@ -11,6 +11,8 @@ import { PublicLeadResult, SubmitPublicLeadBody } from '../../core/models/public
 import { PageMetaService } from '../../core/services/page-meta.service';
 import { PRIVACY_POLICY_VERSION } from '../../core/models/consent-versions';
 import { PublicRequestPage } from './public-request.page';
+import de from '../../../../public/i18n/de.json';
+import tr from '../../../../public/i18n/tr.json';
 
 const PROPERTY_ID = '0b1f3a7e-5c1d-4b0a-9a55-7f3d5c2a1e10';
 
@@ -317,5 +319,26 @@ describe('PublicRequestPage (buy/rent request without an account)', () => {
     const f = await create();
     f.componentInstance.form.patchValue({ phoneCountryCode: '+49', phone: '0171 2345678' });
     expect(f.componentInstance.phoneE164()).toBe('+491712345678');
+  });
+
+  // The property-type <select> must show the name in the page language, not the API's English one
+  // (audit G-01). Real German/Turkish files are loaded, so this fails if the template goes back to
+  // printing the API name directly.
+  it('shows the property types in German and Turkish, not the English name the API sends', async () => {
+    const f = await create();
+    const translate = TestBed.inject(TranslateService);
+    const typeOptions = () => Array.from((f.nativeElement as HTMLElement).querySelectorAll('#lead-type option')).map(o => o.textContent?.trim());
+
+    translate.setTranslation('de', de as TranslationObject);
+    translate.use('de');
+    f.detectChanges();
+    expect(typeOptions()).toContain('Wohnung');
+    expect(typeOptions()).not.toContain('Apartment');
+
+    translate.setTranslation('tr', tr as TranslationObject);
+    translate.use('tr');
+    f.detectChanges();
+    expect(typeOptions()).toContain('Daire');
+    expect(typeOptions()).not.toContain('Apartment');
   });
 });
