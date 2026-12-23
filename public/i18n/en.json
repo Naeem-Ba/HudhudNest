@@ -3481,7 +3481,7 @@
       "DESCRIPTION": "Find apartments and properties for sale and rent in Syria with ease: clear photos, organised details and direct contact with the owner or agency."
     },
     "SERVICES": {
-      "TITLE": "Trusted real estate services",
+      "TITLE": "Real estate services in Syria",
       "DESCRIPTION": "Explore the property-related service categories on HudhudNest: legal, engineering, moving, photography and more."
     },
     "EXPATS": {
@@ -3551,7 +3551,7 @@
   "SERVICES_CATALOG": {
     "EYEBROW": "Services marketplace",
     "TITLE": "HudhudNest Services",
-    "SUBTITLE": "Property services from providers approved by the platform: verification, valuation, inspection, photography and more.",
+    "SUBTITLE": "Property service categories on the platform: verification, valuation, inspection, photography and more. Providers appear here as they join.",
     "HOW_TO_REQUEST": "To request a service, open the property it is for and choose the service there, then follow it from \"Service Requests\".",
     "BROWSE_PROPERTIES": "Browse properties",
     "CATEGORIES": "Service categories",
