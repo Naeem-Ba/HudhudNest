@@ -222,3 +222,69 @@ test('every accepted command is documented in the header and refused when malfor
   assert.equal(run(base, 'recover production').status, 0);
   assert.match(readFileSync(SCRIPT, 'utf8'), /recover <staging\|production>/);
 });
+
+// ---------------------------------------------------------------- the other failure modes the owner listed (all must leave the live release alone)
+test('truncated upload, corrupted archive with a matching hash, missing index.html, broken or foreign metadata: refused, nothing changes', () => {
+  const base = ready();
+  assert.equal(release(base, 'production', SHA(1), makePackage({ sha: SHA(1) })).status, 0);
+  const good = current(base);
+  const full = makePackage({ sha: SHA(2) });
+  const truncated = full.subarray(0, Math.floor(full.length / 2));
+  const flipped = Buffer.from(full); for (let i = 40; i < 80; i += 1) flipped[i] ^= 0xff;
+  const cases = {
+    'truncated upload (hash of the full package)': () => run(base, `release production ${SHA(2)} ${sha256(full)}`, { input: truncated }),
+    'truncated upload (hash of what arrived)': () => run(base, `release production ${SHA(2)} ${sha256(truncated)}`, { input: truncated }),
+    'corrupted archive, matching hash': () => run(base, `release production ${SHA(2)} ${sha256(flipped)}`, { input: flipped }),
+    'no index.html': () => release(base, 'production', SHA(2), makePackage({ sha: SHA(2), mutate: (d) => rmSync(join(d, 'public', 'index.html')) })),
+    'no build-info.json': () => release(base, 'production', SHA(2), makePackage({ sha: SHA(2), mutate: (d) => rmSync(join(d, 'public', 'build-info.json')) })),
+    'build-info is not JSON': () => release(base, 'production', SHA(2), makePackage({ sha: SHA(2), mutate: (d) => writeFileSync(join(d, 'public', 'build-info.json'), 'not json {') })),
+    'build-info without the commit': () => release(base, 'production', SHA(2), makePackage({ sha: SHA(2), mutate: (d) => writeFileSync(join(d, 'public', 'build-info.json'), '{"branch":"release"}') })),
+    'snippets missing': () => release(base, 'production', SHA(2), makePackage({ sha: SHA(2), mutate: (d) => rmSync(join(d, 'redirects.caddy')) })),
+    'empty input': () => run(base, `release production ${SHA(2)} ${sha256(Buffer.alloc(0))}`, { input: Buffer.alloc(0) })
+  };
+  for (const [name, fn] of Object.entries(cases)) {
+    const r = fn();
+    assert.notEqual(r.status, 0, `${name} must be refused (${out(r)})`);
+    assert.equal(current(base), good, `${name}: current unchanged`);
+    assert.ok(!existsSync(join(rootOf(base), 'releases', SHA(2))), `${name}: no release folder`);
+    assert.ok(!existsSync(join(rootOf(base), '.pending')), `${name}: no pending marker (the switch never started)`);
+    assert.ok(!readdirSync(rootOf(base)).some((n) => n.startsWith('.incoming')), `${name}: temporary folder removed`);
+  }
+  assert.deepEqual(healthyLog(base).length, 1);
+});
+
+test('a Caddy reload that fails once during a rollback restores the release that was live, and logs nothing as healthy', () => {
+  const base = ready();
+  assert.equal(release(base, 'production', SHA(1), makePackage({ sha: SHA(1) })).status, 0);
+  assert.equal(release(base, 'production', SHA(2), makePackage({ sha: SHA(2), redirects: '/download/android /download 302!\n' })).status, 0);
+  const logBefore = healthyLog(base).length;
+  const r = run(base, 'rollback production', { env: { STUB_FAIL: 'reload-once' } });
+  assert.equal(r.status, 1, out(r));
+  assert.equal(current(base), `releases/${SHA(2)}`);
+  assert.match(readFileSync(join(rootOf(base), 'redirects.active.caddy'), 'utf8'), /redir \/download\/android \/download 302/);
+  assert.equal(healthyLog(base).length, logBefore);
+  assert.ok(!existsSync(join(rootOf(base), '.pending')), 'the restore succeeded, so the marker is gone');
+});
+
+test('Caddy down for good: the files are restored, the marker STAYS, and `recover` finishes the job once Caddy answers again', () => {
+  const base = ready();
+  assert.equal(release(base, 'production', SHA(1), makePackage({ sha: SHA(1) })).status, 0);
+  const r = release(base, 'production', SHA(2), makePackage({ sha: SHA(2), redirects: '/download/android /download 302!\n' }), { STUB_FAIL: 'reload' });
+  assert.equal(r.status, 1, out(r));
+  assert.equal(current(base), `releases/${SHA(1)}`, 'the link and snippet files are back on the previous release');
+  assert.match(readFileSync(join(rootOf(base), 'redirects.active.caddy'), 'utf8'), /v1\.0\.0/);
+  assert.ok(existsSync(join(rootOf(base), '.pending')), 'Caddy was never told: a human or the next run must finish it');
+  assert.equal(run(base, 'recover production', { env: { STUB_FAIL: 'reload' } }).status, 6, 'still failing while Caddy is down');
+  assert.equal(run(base, 'recover production').status, 0);
+  assert.ok(!existsSync(join(rootOf(base), '.pending')));
+});
+
+test('the VPS-restart case: the on-disk state alone (current link + active snippets + log) is enough; nothing lives only in memory', () => {
+  const base = ready();
+  assert.equal(release(base, 'production', SHA(1), makePackage({ sha: SHA(1) })).status, 0);
+  assert.equal(release(base, 'production', SHA(2), makePackage({ sha: SHA(2) })).status, 0);
+  // a "restart" is a fresh process with the same folders: rollback and release work without any other state
+  assert.equal(run(base, 'rollback production').status, 0);
+  assert.equal(current(base), `releases/${SHA(1)}`);
+  assert.equal(release(base, 'production', SHA(3), makePackage({ sha: SHA(3) })).status, 0);
+});
