@@ -125,6 +125,11 @@ test('survey pages and the download page are served from their static files', { 
 test('generated headers: CSP report-only once, security headers once, private paths noindex, public pages not', { skip }, async () => {
   const r = await get('/properties/edit/abc', { headers: { 'user-agent': CHROME } });
   assert.equal(r.headers['x-robots-tag'], 'noindex, nofollow');
+  // Netlify answers the bare path of a trailing-/* rule with the header too (measured on the live site); so must Caddy
+  for (const bare of ['/admin', '/provider', '/auth', '/checkout', '/users', '/newsletter', '/admin/users']) {
+    assert.equal((await get(bare, { headers: { 'user-agent': CHROME } })).headers['x-robots-tag'], 'noindex, nofollow', bare);
+  }
+  assert.equal((await get('/valuation', { headers: { 'user-agent': CHROME } })).headers['x-robots-tag'], undefined, '/valuation is public by design');
   const home = await get('/properties', { headers: { 'user-agent': CHROME } });
   assert.equal(home.headers['x-robots-tag'], undefined, 'Production pages are indexable');
   assert.ok(home.headers['content-security-policy-report-only'].includes("default-src 'self'"));

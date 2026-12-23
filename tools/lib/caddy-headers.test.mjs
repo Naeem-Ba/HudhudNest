@@ -24,7 +24,9 @@ test('Production: the snippet carries the production CSP byte for byte and one n
   const csp = buildCspReportOnly({ apiOrigin: resolveCspApiOrigin({ production: true }) });
   assert.ok(snippet.includes(`header Content-Security-Policy-Report-Only ${caddyQuote(csp)}`));
   // Paths that are only listed in robots.txt (/valuation/) deliberately get no header rule, see PATHS_WITHOUT_HEADER.
-  const expected = [...new Set(PRIVATE_PATHS.filter((path) => !PATHS_WITHOUT_HEADER.includes(path)).flatMap(headerPatternsFor))];
+  // A trailing /* rule also covers the bare path on Netlify, so the Caddy list carries both (see the generator).
+  const withBare = (path) => (path.endsWith('/*') ? [path, path.slice(0, -2)] : [path]);
+  const expected = [...new Set(PRIVATE_PATHS.filter((path) => !PATHS_WITHOUT_HEADER.includes(path)).flatMap(headerPatternsFor).flatMap(withBare))];
   const line = snippet.split('\n').find((l) => l.startsWith('@noindex path '));
   assert.deepEqual(line.slice('@noindex path '.length).split(' ').sort(), expected.sort());
   assert.ok(!snippet.includes('header X-Robots-Tag'), 'Production pages are indexable');
@@ -83,4 +85,12 @@ test('the real public/_redirects of this commit converts', async () => {
   const { readFileSync } = await import('node:fs');
   const text = readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8');
   assert.ok(redirectsSnippetIsWellFormed(buildCaddyRedirectsSnippet(text)));
+});
+
+test('bare private paths keep their noindex header like on Netlify: /admin, /provider, /auth, /checkout, /users, /newsletter', () => {
+  const snippet = buildCaddyHeadersSnippet(headersFor({ production: true }));
+  const paths = snippet.split('\n').find((l) => l.startsWith('@noindex path ')).slice('@noindex path '.length).split(' ');
+  for (const bare of ['/admin', '/provider', '/auth', '/checkout', '/users', '/newsletter']) assert.ok(paths.includes(bare), `${bare} is covered`);
+  assert.ok(!paths.includes('/valuation') && !paths.includes('/valuation/*'), '/valuation stays header-less on purpose');
+  assert.ok(!paths.includes(''), 'no empty path');
 });

@@ -82,7 +82,9 @@ export function buildCaddyHeadersSnippet(headersFileText) {
   if (siteWideNoindex) {
     lines.push(`header X-Robots-Tag ${caddyQuote('noindex, nofollow')}`);
   }
-  const unique = [...new Set(noindexPaths)];
+  // Netlify applies a trailing-`/*` header rule to the bare path as well (/admin/* also answers /admin; measured on the live site 2026-12-23),
+  // Caddy's `path /admin/*` does not. Without the bare twin /admin, /provider, /auth, /checkout, /users and /newsletter would lose their noindex header.
+  const unique = [...new Set(noindexPaths.flatMap((path) => (path.endsWith('/*') && path.length > 2 ? [path, path.slice(0, -2)] : [path])))];
   if (unique.length > 0) {
     lines.push(`@noindex path ${unique.join(' ')}`);
     lines.push(`header @noindex X-Robots-Tag ${caddyQuote('noindex, nofollow')}`);
