@@ -1,7 +1,7 @@
 <div class="valuation-page">
   <div class="container">
     <header class="page-header">
-      <span class="eyebrow">🏠 {{ 'VALUATION.EYEBROW' | translate }}</span>
+      <span class="eyebrow">🏠 {{ 'VALUATION.EYEBROW_ESTIMATE' | translate }}</span>
       <h1>{{ 'VALUATION.TITLE' | translate }}</h1>
       <p>{{ 'VALUATION.SUBTITLE' | translate }}</p>
       <p><a routerLink="/price-estimate">{{ 'VALUATION.QUICK_RANGE_LINK' | translate }}</a></p>
@@ -195,6 +195,17 @@
       <button type="button" class="valuation-restart" (click)="reset()">
         {{ 'VALUATION.NEW_REQUEST' | translate }}
       </button>
+    </section>
+
+    <!-- What the tool does and where it stops, visible before anything is submitted (and to a search engine). -->
+    <section class="valuation-how" aria-labelledby="valuation-how-title" data-testid="valuation-how">
+      <h2 id="valuation-how-title">{{ 'VALUATION.HOW.TITLE' | translate }}</h2>
+      <ul>
+        <li>{{ 'VALUATION.HOW.WHAT' | translate }}</li>
+        <li>{{ 'VALUATION.HOW.STEPS' | translate }}</li>
+        <li>{{ 'VALUATION.HOW.DATA' | translate }}</li>
+        <li>{{ 'VALUATION.HOW.LIMITS' | translate }}</li>
+      </ul>
     </section>
   </div>
 </div>

@@ -62,8 +62,21 @@ export const PRIVATE_PATHS = [
   '/users/',
   '/newsletter/',
   // One's own valuation request and the offices' answers; the request form itself (/valuation) stays public.
+  // Listed here for robots.txt only: see PATHS_WITHOUT_HEADER for why no header is generated for it.
   '/valuation/'
 ];
+
+/**
+ * Paths in PRIVATE_PATHS that get a robots.txt `Disallow` but NO `X-Robots-Tag` header.
+ *
+ * '/valuation/': the personal result pages (/valuation/:id) sit behind AuthGuard (a visitor is sent to /auth/login),
+ * are disallowed in robots.txt and set noindex themselves, while the request form (/valuation) is a public page that
+ * may be indexed. A header rule `/valuation/*` cannot protect the subtree only: on Netlify a trailing `/*` also matches
+ * the bare path (measured 2026-12-23: /valuation, /users and /newsletter all answered with the header), and a
+ * `/valuation/:id` rule cannot be tried on a Deploy Preview (every non-Production build is noindex site-wide) and would be
+ * copied as a literal path by the planned Caddy config. So the subtree is protected by the three layers above, not here.
+ */
+export const PATHS_WITHOUT_HEADER = ['/valuation/'];
 
 /** Netlify `_headers` path patterns for one robots-style path: a prefix without a trailing slash
  *  needs both the exact path and everything below it; one with a trailing slash is just the
@@ -79,7 +92,7 @@ export function headerPatternsFor(path) {
  *   crawler that ignores robots.txt never sees it. A site-wide noindex header is the layer that does.
  */
 export function buildHeadersFile(paths = PRIVATE_PATHS, { blockAll = false, csp = null } = {}) {
-  const blocks = paths.flatMap(headerPatternsFor).map(pattern => `${pattern}\n  X-Robots-Tag: noindex, nofollow\n`);
+  const blocks = paths.filter(path => !PATHS_WITHOUT_HEADER.includes(path)).flatMap(headerPatternsFor).map(pattern => `${pattern}\n  X-Robots-Tag: noindex, nofollow\n`);
   if (blockAll) {
     blocks.unshift('/*\n  X-Robots-Tag: noindex, nofollow\n');
   }

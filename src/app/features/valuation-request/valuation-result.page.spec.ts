@@ -40,6 +40,14 @@ describe('ValuationResultPage', () => {
     ]
   };
 
+  it('keeps the personal result page out of the index', () => {
+    const fixture = create('inq-1');
+    api.getStatus.and.returnValue(of(awaiting));
+    fixture.detectChanges();
+
+    expect(TestBed.inject(PageMetaService).noindex).toHaveBeenCalled();
+  });
+
   it('shows every office answer with its name and price, and a refresh while the request is open', () => {
     const fixture = create('inq-1');
     api.getStatus.and.returnValue(of(awaiting));

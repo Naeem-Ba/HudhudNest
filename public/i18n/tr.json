@@ -3203,8 +3203,16 @@
   },
   "VALUATION": {
     "EYEBROW": "Mülk değerleme",
-    "TITLE": "Mülkünüz ne kadar değerli?",
+    "EYEBROW_ESTIMATE": "İlk fiyat tahmini",
+    "TITLE": "Mülkünüzün fiyat aralığını öğrenin",
     "SUBTITLE": "Bölgenizdeki benzer mülklerin talep fiyatı aralığını HudhudNest'teki gerçek ilanlardan görün. Bu bir ilk tahmindir, mülkünüzün değerlemesi değildir.",
+    "HOW": {
+      "TITLE": "Bu araç nasıl çalışır?",
+      "WHAT": "HudhudNest'te yayınlanan ilanlardan, bölgenizdeki aynı türdeki mülklerin olağan talep fiyatı aralığını (ortadaki yarısını) gösterir.",
+      "STEPS": "İl, mülk türü ve büyüklüğü (isterseniz ilçeyi) seçersiniz; benzer ilanların metrekare fiyatını büyüklüğünüzle çarpar, aralığı, orta değeri ve metrekare fiyatını gösteririz.",
+      "DATA": "Yalnızca farklı ilan sahiplerinden yeterli sayıda benzer ilan olduğunda aralık gösteririz. Yoksa bunu söyler, rakam tahmin etmeyiz. Değerler düzenli aralıklarla hesaplanır; son hesaplama tarihi sonuçla birlikte görünür.",
+      "LIMITS": "Bunlar gerçekleşen satış fiyatı değil, talep fiyatlarıdır. İlk tahmindir; resmi değerleme ya da alım teklifi değildir. Durum, kat ve hukuki durum değeri çok değiştirebilir."
+    },
     "GOVERNORATE": "İl",
     "DISTRICT": "İlçe",
     "NEIGHBORHOOD": "Mahalle",
@@ -3218,7 +3226,7 @@
     "AREA_PLACEHOLDER": "ör. 120",
     "ROOMS": "Oda",
     "SELECT_PLACEHOLDER": "Seçin...",
-    "SUBMIT": "Değerlememi al",
+    "SUBMIT": "Fiyat aralığını göster",
     "SUBMITTING": "Gönderiliyor...",
     "LOOKUP_ERROR": "İl listesi yüklenemedi.",
     "SUBMIT_ERROR": "Değerleme talebiniz gönderilemedi. Lütfen tekrar deneyin.",
@@ -3461,8 +3469,8 @@
       "DESCRIPTION": "İlanlar, abonelikler veya hesabınızla ilgili HudhudNest ekibiyle iletişime geçin; en kısa sürede yanıt verelim."
     },
     "VALUATION": {
-      "TITLE": "Mülkünüzün değerini öğrenin",
-      "DESCRIPTION": "Mülkünüz için bir gayrimenkul uzmanından değerleme isteyin: mülk bilgilerini gönderin, piyasa değerine ilişkin tahminle size dönelim."
+      "TITLE": "Suriye'deki mülkünüzün fiyat aralığını öğrenin",
+      "DESCRIPTION": "İl, mülk türü ve büyüklüğü girin; HudhudNest'teki benzer mülklerin talep fiyatı aralığını görün. İlk tahmindir, resmi değerleme değildir."
     },
     "PROPERTIES": {
       "TITLE": "Suriye'de satılık ve kiralık mülkler",

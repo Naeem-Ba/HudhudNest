@@ -3203,8 +3203,16 @@
   },
   "VALUATION": {
     "EYEBROW": "Property Valuation",
-    "TITLE": "What is your property worth?",
+    "EYEBROW_ESTIMATE": "First price estimate",
+    "TITLE": "Estimate your property's price range",
     "SUBTITLE": "See the range of asking prices for properties like yours in your area, from real listings on HudhudNest. This is a first estimate, not a valuation of your property.",
+    "HOW": {
+      "TITLE": "How does this tool work?",
+      "WHAT": "It shows the usual range (the middle half) of asking prices in listings published on HudhudNest for properties of the same type in your area.",
+      "STEPS": "You choose the governorate, property type and size (and the district if you like); we take the price per square metre of similar listings, multiply it by your size, and show the range, the middle value and the price per square metre.",
+      "DATA": "We only show a range when enough similar listings from different advertisers are available. If not, we tell you so and do not guess a number. The figures are calculated periodically, and the date of the last calculation is shown with the result.",
+      "LIMITS": "These are asking prices, not actual sale prices. It is a first estimate, not an official valuation or a purchase offer. Condition, floor and legal status can change the value considerably."
+    },
     "GOVERNORATE": "Governorate",
     "DISTRICT": "District",
     "NEIGHBORHOOD": "Neighborhood",
@@ -3218,7 +3226,7 @@
     "AREA_PLACEHOLDER": "e.g. 120",
     "ROOMS": "Rooms",
     "SELECT_PLACEHOLDER": "Select...",
-    "SUBMIT": "Get my valuation",
+    "SUBMIT": "Show price range",
     "SUBMITTING": "Submitting...",
     "LOOKUP_ERROR": "Could not load the list of governorates.",
     "SUBMIT_ERROR": "Could not submit your valuation request. Please try again.",
@@ -3461,8 +3469,8 @@
       "DESCRIPTION": "Get in touch with the HudhudNest team about listings, subscriptions or your account, and we will reply as soon as possible."
     },
     "VALUATION": {
-      "TITLE": "Get your property valued",
-      "DESCRIPTION": "Request a valuation of your property from a real estate expert: send the property details and we will contact you with an estimate of its market value."
+      "TITLE": "Estimate your property's price range in Syria",
+      "DESCRIPTION": "Enter governorate, property type and size to see the asking-price range of similar listings on HudhudNest. A first estimate, not an official valuation."
     },
     "PROPERTIES": {
       "TITLE": "Properties for sale and rent in Syria",
