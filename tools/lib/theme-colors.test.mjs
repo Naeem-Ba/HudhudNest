@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseTokens, contrast, undefinedVars, hardcodedColorCounts, SRC } from './theme-colors.mjs';
+import os from 'node:os';
+import { parseTokens, contrast, undefinedVars, hardcodedColorCounts, toPosix, SRC } from './theme-colors.mjs';
 
 const { light, dark } = parseTokens();
 const SURFACES = ['--surface', '--page-bg', '--gray-100', '--bg-secondary'];
@@ -81,4 +82,24 @@ test('hard-coded colour literals do not grow', () => {
   const now = hardcodedColorCounts();
   const grew = Object.entries(now).filter(([f, n]) => n > (baseline[f] ?? 0)).map(([f, n]) => `${f}: ${baseline[f] ?? 0} -> ${n}`);
   assert.deepEqual(grew, [], `New hard-coded colours. Use a semantic token from src/styles/_tokens.scss (docs/design/color-system.md). If it is a genuine brand colour, add a token, not a literal.\n${grew.join('\n')}`);
+});
+
+test('colour baseline keys use forward slashes on every platform (Windows paths are normalised)', () => {
+  const win = path.win32.relative('C:\\repo', 'C:\\repo\\src\\app\\features\\x.page.ts');
+  assert.equal(win, 'src\\app\\features\\x.page.ts');
+  assert.equal(toPosix(win, path.win32.sep), 'src/app/features/x.page.ts');
+  assert.deepEqual(Object.keys(hardcodedColorCounts()).filter(k => k.includes('\\')), []);
+});
+
+test('the colour guard still detects a forbidden literal and accepts a token or a var() fallback', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'colour-guard-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'sub'));
+    fs.writeFileSync(path.join(dir, 'sub', 'bad.scss'), '.a { color: #ff0000; }\n.b { background: rgba(0,0,0,.5); }\n');
+    fs.writeFileSync(path.join(dir, 'ok.scss'), '.a { color: var(--text-primary, #fff); }\n.b { color: var(--link); } /* #123456 in a comment */\n');
+    const counts = hardcodedColorCounts([path.join(dir, 'sub', 'bad.scss'), path.join(dir, 'ok.scss')], dir);
+    assert.deepEqual(counts, { 'sub/bad.scss': 2 });
+    const grew = Object.entries(counts).filter(([f, n]) => n > ({}[f] ?? 0));
+    assert.equal(grew.length, 1, 'a literal missing from the baseline must be reported as growth');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
