@@ -2,56 +2,10 @@
 // /opt/hudhudnest and a stub stands in for `docker compose exec caddy`. The script itself is disabled by default; here it is enabled in a sandbox.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
-import { buildCaddyHeadersSnippet, buildCaddyRedirectsSnippet } from '../../../tools/lib/caddy-headers.mjs';
-import { headersFileFor } from './support/fixture-site.mjs';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = join(here, '..', 'scripts', 'web-deploy.sh');
-const STUB = join(here, 'support', 'stub-exec.sh');
-const SHA = (n) => String(n).padStart(2, '0').repeat(20);
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
-const PROD_API = 'https://api.hudhudnest.com/api';
-const STG_API = 'https://staging-api.hudhudnest.com/api';
-const REDIRECTS = '/download/android   https://github.com/Naeem-Ba/HudhudNest-Releases/releases/download/v1.0.0/HudhudNest-1.0.0.apk   302!\n';
-
-function sandbox({ enabled = true } = {}) {
-  const base = mkdtempSync(join(tmpdir(), 'hn-deploy-'));
-  if (enabled) writeFileSync(join(base, '.web-deploy-enabled'), '');
-  return base;
-}
-
-/** Builds a release package (tar.gz Buffer). `mutate(dir)` may change the staged tree before it is packed; `tarArgs` extends the tar command. */
-function makePackage({ sha, env = 'production', apiUrl = env === 'production' ? null : STG_API, branch = env === 'production' ? 'release' : 'staging', commit = sha, production = env === 'production', mutate, tarArgs = [], redirects = REDIRECTS }) {
-  const dir = mkdtempSync(join(tmpdir(), 'hn-pkg-'));
-  mkdirSync(join(dir, 'public'), { recursive: true });
-  writeFileSync(join(dir, 'public', 'index.html'), '<!doctype html><app-root></app-root>');
-  writeFileSync(join(dir, 'public', 'build-info.json'), JSON.stringify({ schema: 1, environment: 'production', apiUrl, branch, commit, builtAt: 'x' }, null, 2));
-  writeFileSync(join(dir, 'headers.caddy'), buildCaddyHeadersSnippet(headersFileFor({ production, apiUrl: apiUrl ?? undefined })));
-  writeFileSync(join(dir, 'redirects.caddy'), buildCaddyRedirectsSnippet(redirects));
-  mutate?.(dir);
-  const out = join(dir, '..', `pkg-${Math.random().toString(16).slice(2)}.tgz`);
-  const r = spawnSync('tar', ['-czf', out, ...tarArgs, '-C', dir, ...readdirSync(dir)]);
-  assert.equal(r.status, 0, String(r.stderr));
-  const buf = readFileSync(out);
-  rmSync(dir, { recursive: true, force: true }); rmSync(out, { force: true });
-  return buf;
-}
-
-function run(base, command, { input, env = {} } = {}) {
-  return spawnSync('bash', [SCRIPT], { input, encoding: 'buffer', env: { PATH: process.env.PATH, HN_TEST_MODE: '1', HN_BASE: base, HN_EXEC: STUB, SSH_ORIGINAL_COMMAND: command, ...env } });
-}
-const out = (r) => `${r.stdout}${r.stderr}`;
-const release = (base, env, sha, pkg, extraEnv) => run(base, `release ${env} ${sha} ${sha256(pkg)}`, { input: pkg, env: extraEnv });
-const rootOf = (base, env = 'production') => join(base, env === 'production' ? 'frontend' : 'frontend-staging');
-const current = (base, env = 'production') => readlinkSync(join(rootOf(base, env), 'current'));
-const calls = (base) => (existsSync(join(base, '.stub-calls')) ? readFileSync(join(base, '.stub-calls'), 'utf8').trim().split('\n') : []);
-function ready(env = 'production') { const base = sandbox(); assert.equal(run(base, `init ${env}`).status, 0); return base; }
+import { spawn } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SCRIPT, SHA, STG_API, PROD_API, sandbox, makePackage, run, out, release, rootOf, current, calls, ready, sha256 } from './support/deploy-harness.mjs';
 
 test('disabled by default: without the marker file every command exits 70 and nothing is created', () => {
   const base = sandbox({ enabled: false });
