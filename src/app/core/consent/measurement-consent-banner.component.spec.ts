@@ -229,6 +229,23 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     flush();
   }));
 
+  it('the Arabic file (the fallback language of the translate service) failing while the page-language file loads: drawn at once with the page language texts, no wait, no fallback', fakeAsync(() => {
+    const { fixture } = setup('de');
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    ControlledLoader.fail('ar');
+    ControlledLoader.answer('de');
+    tick();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.textsState()).toBe('texts');
+    const el = section(fixture)!;
+    expect(el.getAttribute('lang')).toBeNull();
+    expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(de.MEASUREMENT.TITLE);
+    expectComplete(el);
+    flush(); // the timeout was cancelled by the arrival
+  }));
+
   it('stalled load: nothing before the timeout, the complete Arabic wording exactly at the timeout', fakeAsync(() => {
     const { fixture } = setup('en');
     fixture.detectChanges();
