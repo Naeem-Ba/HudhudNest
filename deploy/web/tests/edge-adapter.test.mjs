@@ -107,3 +107,28 @@ test('with a synthetic country database the country is read from the forwarded c
     assert.match(r.body, /"country":"[A-Z]{2}"/);
   } finally { e.child.kill(); }
 });
+
+test('an exception inside a function: /geo and /sitemap.xml answer 502 (never the HTML shell), download and listing pages fail open to the static answer', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'hn-edge-throw-'));
+  const boom = (path, extra = '') => `export default async () => { throw new Error('boom'); };\nexport const config = { path: ${JSON.stringify(path)}${extra} };\n`;
+  writeFileSync(join(dir, 'geo-country.mjs'), boom('/geo'));
+  writeFileSync(join(dir, 'sitemap.mjs'), boom('/sitemap.xml'));
+  writeFileSync(join(dir, 'social-crawler-meta.mjs'), boom(['/properties/*']));
+  writeFileSync(join(dir, 'download-latest.mjs'), boom(['/download', '/download/android'], ", onError: 'bypass'"));
+  const e = await startEdge({ EDGE_DIR: dir });
+  try {
+    for (const p of ['/geo', '/sitemap.xml']) {
+      const r = await request(e.port, 'GET', p);
+      assert.equal(r.status, 502, p);
+      assert.ok(!/<app-root/.test(r.body), `${p}: not the app shell`);
+      assert.equal(r.headers['cache-control'], 'no-store');
+    }
+    for (const p of ['/properties/abc', '/download']) {
+      const r = await request(e.port, 'GET', p);
+      assert.equal(r.status, 200, p);
+      assert.match(r.body, /<app-root/, `${p}: static answer`);
+    }
+  } finally { e.child.kill(); }
+});

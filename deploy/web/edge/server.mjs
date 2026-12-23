@@ -101,7 +101,14 @@ const server = http.createServer(async (req, res) => {
     let response;
     if (!fn) response = await context.next();
     else {
-      try { response = await fn.handler(toRequest(req), context); } catch { response = fn.name === 'auth-proxy' ? undefined : await context.next(); }
+      try { response = await fn.handler(toRequest(req), context); }
+      catch {
+        // An unexpected exception inside a function (T04-08). Netlify answers 500 unless the function declares onError 'bypass' (download-latest does).
+        // Listing pages (social-crawler-meta) deliberately fail open to the normal app, like the edge-container-down case in Caddy; /geo and
+        // /sitemap.xml must not be answered with the HTML shell (an extension-less /geo would otherwise look like a 200).
+        if (fn.onError === 'bypass' || fn.name === 'social-crawler-meta') response = await context.next();
+        else response = new Response('Bad gateway', { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+      }
       if (response === undefined) response = await context.next();
     }
     status = response.status;
