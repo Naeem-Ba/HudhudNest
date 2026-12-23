@@ -127,7 +127,7 @@ test('does not call the backend for a normal browser (no extra round-trip for re
 });
 
 test('canonical/og:url use the production origin when a crawler arrives via an alias host', async () => {
-  for (const host of ['https://realestateworld.world', 'https://hudhudnest.netlify.app']) {
+  for (const host of ['https://www.hudhudnest.com', 'https://hudhudnest.netlify.app']) {
     const context = makeNextContext();
     const request = new Request(`${host}/properties/p1/`, { headers: { 'user-agent': 'facebookexternalhit/1.1' } });
 

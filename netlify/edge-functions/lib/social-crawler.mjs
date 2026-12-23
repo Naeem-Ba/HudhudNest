@@ -91,14 +91,12 @@ export function isSearchEngineCrawlerUserAgent(userAgent) {
 }
 
 /** The one real production origin, and the hostnames that are aliases of the same deployment
- *  (old domain still attached to the Netlify site, the default *.netlify.app name, www). */
+ *  (the default *.netlify.app name and www). The old domain is not one: it is not renewed (see docs/development/old-domain-retirement-2026-12.md). */
 export const PRODUCTION_SITE_URL = 'https://hudhudnest.com';
 const PRODUCTION_ALIAS_HOSTNAMES = new Set([
   'hudhudnest.com',
   'www.hudhudnest.com',
-  'hudhudnest.netlify.app',
-  'realestateworld.world',
-  'www.realestateworld.world'
+  'hudhudnest.netlify.app'
 ]);
 
 /**
