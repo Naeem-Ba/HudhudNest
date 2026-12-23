@@ -89,14 +89,17 @@ export function undefinedVars() {
   return [...used].filter(([n]) => !defined.has(n) && !/^--(tw-|color-|font-|text-.+--)/.test(n)).map(([n, files]) => ({ name: n, files: [...new Set(files)] }));
 }
 
-/** Hard-coded colour literals per file (var() fallbacks and comments excluded). */
-export function hardcodedColorCounts() {
+/** Baseline keys always use '/', whatever the platform (Windows reports '\\'). */
+export const toPosix = (p, sep = path.sep) => p.split(sep).join('/');
+
+/** Hard-coded colour literals per file (var() fallbacks and comments excluded). `files`/`root` are overridable for tests only. */
+export function hardcodedColorCounts(files = styleFiles(), root = path.resolve(SRC, '..')) {
   const counts = {};
-  for (const f of styleFiles()) {
+  for (const f of files) {
     let s = stripComments(fs.readFileSync(f, 'utf8'));
     s = s.replace(/var\(\s*--[\w-]+\s*,\s*(?:[^()]|\([^()]*\))*\)/g, 'var()');
     const n = (s.match(/#[0-9a-fA-F]{3,8}\b(?![-\w])|\brgba?\(|\bhsla?\(/g) || []).length;
-    if (n) counts[path.relative(path.resolve(SRC, '..'), f)] = n;
+    if (n) counts[toPosix(path.relative(root, f))] = n;
   }
   return counts;
 }
