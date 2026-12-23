@@ -2,8 +2,10 @@
 # Imported once, at the top of the Caddyfile, before any site block that uses them.
 #
 # Differences from Netlify are listed in deploy/web/README.md ("Intentional differences"); nothing here is a redesign.
-# No access log is configured for the web sites on purpose: visitor IPs and query strings are not recorded. If a `log` block is ever
-# added to a web site it MUST carry the access_token filter of the API site block (a test in deploy/web/tests enforces this).
+# No access log is configured for the web sites on purpose: visitor IPs and query strings are not recorded, and a `log` block must not be added here.
+# ERROR lines are different: Caddy writes them to its DEFAULT logger with the full request URI and the visitor address whenever a request fails with an
+# error that nothing handled (T04-07). Two things keep tokens out of them: (1) the error pages below cannot fail (a missing 404.html no longer raises
+# a second error), and (2) the global options block must carry the default-logger filter in deploy/web/caddy/global-log-filter.caddy (README step 1).
 
 # ---- response headers shared by every static answer, including redirects and the honest 404 pages ----
 # args: 0 = the release's generated headers snippet (CSP + noindex, produced from the build's own _headers)
@@ -161,6 +163,8 @@
 
 	# Edge container down or erroring on a route that has a static equivalent: fail open to the normal app.
 	handle_errors {
+		# T04-09: every error answer carries HSTS like the normal ones (the public `handle` blocks above add it only to their own answers)
+		header Strict-Transport-Security "max-age=31536000"
 		@sitemap_down {
 			expression {http.error.status_code} in [502, 503, 504]
 			path /sitemap.xml
@@ -203,11 +207,16 @@
 			}
 		}
 		# every other error status the static layer raised on purpose (404): the same /404.html page Netlify serves
+		# (a release without 404.html is refused by web-deploy.sh; if the file is gone anyway the answer is a plain 404, never a second error)
 		handle {
 			root * {args[0]}
 			import hn_headers {args[1]}
-			rewrite * /404.html
-			file_server
+			@has404 file /404.html
+			handle @has404 {
+				rewrite * /404.html
+				file_server
+			}
+			respond "Not found" 404
 		}
 	}
 }
@@ -219,7 +228,11 @@
 	handle_errors {
 		root * {args[0]}
 		import hn_headers {args[1]}
-		rewrite * /404.html
-		file_server
+		@has404 file /404.html
+		handle @has404 {
+			rewrite * /404.html
+			file_server
+		}
+		respond "Not found" 404
 	}
 }

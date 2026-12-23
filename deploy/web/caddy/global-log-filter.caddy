@@ -1,0 +1,20 @@
+# T04-07 / N-02. NOT applied anywhere. This block belongs INSIDE the global options block at the top of the server's Caddyfile (the one that holds
+# `acme_ca` and `metrics`); a Caddyfile has exactly one global options block, so it cannot be imported from a site file.
+#
+# Why: Caddy writes ERROR lines for requests that failed with an unhandled error (for example the API container being down while a SignalR client
+# connects with ?access_token=...) to the DEFAULT logger, with the full request URI and the visitor's address. The `log` directive inside a site
+# block only formats that site's ACCESS log, so the existing B-04 filter in the API site block does not cover these lines (proven in
+# deploy/web/tests/caddy-log-redaction.test.mjs). This default-logger filter does.
+log {
+	format filter {
+		wrap json
+		fields {
+			request>uri query {
+				replace access_token REDACTED
+			}
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+		}
+	}
+}

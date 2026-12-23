@@ -2,7 +2,7 @@
 // (production + Staging instance), and a Caddy built from the repository's own snippets. Nothing here touches the network or a server.
 // Caddy is found through CADDY_BIN (or `caddy` on PATH); without it the Caddy tests are skipped and say so.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -29,7 +29,10 @@ function waitFor(child, pattern, ms = 15000) {
   });
 }
 
-export async function startStack({ geoDb = '' } = {}) {
+export const LOG_FILTER = join(REPO, 'deploy', 'web', 'caddy', 'global-log-filter.caddy');
+
+// logFilter: put deploy/web/caddy/global-log-filter.caddy into the global options block, as the README asks for the real Caddyfile.
+export async function startStack({ geoDb = '', logFilter = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'hn-web-'));
   const ports = {};
   for (const k of ['pub', 'intProd', 'intStg', 'edgeProd', 'edgeStg', 'apiProd', 'apiStg']) ports[k] = await freePort();
@@ -39,9 +42,11 @@ export async function startStack({ geoDb = '' } = {}) {
   writeSite(stg, { sha: 'b'.repeat(40), production: false, apiUrl: 'https://staging-api.hudhudnest.com/api' });
   const caddyfile = join(dir, 'Caddyfile');
   const site = (root) => `${root}/current/public ${root}/headers.active.caddy ${root}/redirects.active.caddy`;
+  const filter = logFilter ? readFileSync(LOG_FILTER, 'utf8').split('\n').filter((l) => !l.startsWith('#')).join('\n') : '';
   writeFileSync(caddyfile, `{
 	auto_https off
 	admin off
+${filter}
 }
 import ${SNIPPETS}
 http://hudhudnest.com:${ports.pub} {
