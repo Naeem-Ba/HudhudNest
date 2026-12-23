@@ -10,6 +10,8 @@
     padding: 1rem 0;
   }
 
+  &__error { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; p { margin: 0; } }
+
   &__hero {
     position: relative;
     border-radius: var(--r-md, 12px);
@@ -29,10 +31,11 @@
     inset-inline: 0;
     bottom: 0;
     padding: 1.25rem;
-    background: linear-gradient(to top, rgba(0,0,0,.75), transparent);
-    color: #fff;
+    background: var(--scrim-image);
+    color: var(--text-on-image);
 
-    h1 { margin: 0.35rem 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+    // The global heading colour (dark) would otherwise win over the overlay's, leaving the title unreadable on the photo.
+    h1 { margin: 0.35rem 0; font-size: clamp(1.4rem, 3vw, 2rem); color: var(--text-on-image); overflow-wrap: anywhere; }
     p { margin: 0; opacity: .9; }
   }
 
@@ -51,7 +54,8 @@
 
   &__layout {
     display: grid;
-    grid-template-columns: 1fr;
+    // minmax(0, …): a long unbreakable word (file name, title) must not widen the column past a phone screen.
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
 
@@ -75,7 +79,7 @@
   }
   &__party-note { margin: 0; font-size: 0.8rem; color: var(--gray-500, #6b7280); }
 
-  &__description { line-height: 1.7; color: var(--gray-700, #374151); white-space: pre-line; }
+  &__description { overflow-wrap: anywhere; line-height: 1.7; color: var(--gray-700, #374151); white-space: pre-line; }
 
   &__progress-bar {
     height: 8px;
@@ -157,6 +161,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
+      overflow-wrap: anywhere;
       padding: 0.6rem 0.75rem;
       border: 1px solid var(--border, #e5e7eb);
       border-radius: 8px;
@@ -180,7 +186,8 @@
     border-inline-start: 2px solid var(--border, #e5e7eb);
 
     li {
-      padding: 0 0 1rem 1rem;
+      padding: 0 0 1rem;
+      padding-inline-start: 1rem;
       position: relative;
 
       &::before {
@@ -195,8 +202,8 @@
       }
     }
 
-    h3 { margin: 0.2rem 0; font-size: 0.95rem; }
-    p { margin: 0; color: var(--gray-600, #4b5563); line-height: 1.6; }
+    h3 { margin: 0.2rem 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+    p { overflow-wrap: anywhere; margin: 0; color: var(--gray-600, #4b5563); line-height: 1.6; }
   }
 
   &__timeline-date { font-size: 0.72rem; color: var(--gray-500, #6b7280); }
@@ -257,6 +264,6 @@
   .btn--active { background: var(--primary, #D6A84F); color: var(--on-primary); }
 
   @include bp.secondary-layout {
-    &__layout { grid-template-columns: 2fr 1fr; align-items: start; }
+    &__layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
   }
 }

@@ -22,9 +22,12 @@ import {
 import { LoadingSpinnerComponent } from '../../../shared/ui/loading-spinner.component';
 import { ImageFallbackDirective } from '../../../shared/directives/image-fallback.directive';
 import { PageMetaService } from '../../../core/services/page-meta.service';
-import { uiNumberLocale } from '../../../core/i18n/ui-language';
+import { currentUiLanguage, listSeparator, uiNumberLocale } from '../../../core/i18n/ui-language';
+import { LocationNamesService } from '../../../core/api/location-names.service';
 import { LocalizedDatePipe } from '../../../shared/pipes/localized-date.pipe';
 import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe';
+
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Component({
   selector: 'app-investment-details',
@@ -43,6 +46,8 @@ export class InvestmentDetailsPage implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMetaService);
+  /** Shows the stored city in the visitor's language (the API returns it as typed, usually Arabic). */
+  readonly locations = inject(LocationNamesService);
 
   readonly fallbackImage = '/images/no-image.svg';
 
@@ -74,12 +79,18 @@ export class InvestmentDetailsPage implements OnInit {
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => this.pageMeta.clear());
     this.projectId = this.route.snapshot.paramMap.get('id') ?? '';
-    if (!this.projectId) {
+    // Ids are GUIDs: anything else cannot exist, so say "not found" without five requests that the API answers with 401/404.
+    if (!GUID.test(this.projectId)) {
       this.error.set('INVESTMENTS.DETAILS.NOT_FOUND');
       this.pageMeta.markNotFound();
       this.loading.set(false);
       return;
     }
+    this.load();
+  }
+
+  /** The "try again" button of the load-error state. */
+  reload(): void {
     this.load();
   }
 
@@ -114,10 +125,12 @@ export class InvestmentDetailsPage implements OnInit {
           this.loadUserState();
         },
         error: (err: unknown) => {
-          this.error.set('INVESTMENTS.DETAILS.LOAD_ERROR');
-          // Only a definitive 404 is a reason to de-index; a transient failure must not be.
+          // Only a definitive 404 is a reason to de-index (and to say "not found"); a transient failure must not be.
           if (err instanceof HttpErrorResponse && err.status === 404) {
+            this.error.set('INVESTMENTS.DETAILS.NOT_FOUND');
             this.pageMeta.markNotFound();
+          } else {
+            this.error.set('INVESTMENTS.DETAILS.LOAD_ERROR');
           }
           this.loading.set(false);
         }
@@ -144,7 +157,7 @@ export class InvestmentDetailsPage implements OnInit {
 
   toggleWatchlist(): void {
     if (!this.auth.getAccessToken()) {
-      this.router.navigate(['/auth/login']);
+      void this.router.navigate(['/auth/login'], { queryParams: { returnUrl: this.router.url } });
       return;
     }
 
@@ -173,7 +186,7 @@ export class InvestmentDetailsPage implements OnInit {
 
   expressInterest(): void {
     if (!this.auth.getAccessToken()) {
-      this.router.navigate(['/auth/login']);
+      void this.router.navigate(['/auth/login'], { queryParams: { returnUrl: this.router.url } });
       return;
     }
 
@@ -213,6 +226,11 @@ export class InvestmentDetailsPage implements OnInit {
       this.calculatorError.set('INVESTMENTS.CALCULATOR.RANGE_ERROR');
       return;
     }
+    // The API refuses a term below one month with an English validation message; say it here, in the page language.
+    if (this.calculatorTermMonths != null && this.calculatorTermMonths < 1) {
+      this.calculatorError.set('INVESTMENTS.CALCULATOR.TERM_ERROR');
+      return;
+    }
     // P10-D07 (rest): the API refuses amounts outside the project's own minimum/maximum, so say so before the request.
     const project = this.project();
     if (project && this.calculatorAmount < project.minimumInvestment) {
@@ -248,6 +266,21 @@ export class InvestmentDetailsPage implements OnInit {
       minAmount: project ? this.formatAmount(project.minimumInvestment, project.currency) : '',
       projectMax: project?.maximumInvestment != null ? this.formatAmount(project.maximumInvestment, project.currency) : ''
     };
+  }
+
+  /** "Aleppo, Syria": the city in the visitor's language, then the country. */
+  locationLine(city: string, countryCode: string | null): string {
+    return [this.locations.city({ city }), this.countryName(countryCode)].filter(Boolean).join(listSeparator());
+  }
+
+  /** "SY" as "Syria" / "سوريا" / "Syrien" / "Suriye"; the code itself when the browser does not know it. */
+  countryName(code: string | null | undefined): string {
+    if (!code) return '';
+    try {
+      return new Intl.DisplayNames([currentUiLanguage() ?? 'ar'], { type: 'region' }).of(code.toUpperCase()) ?? code;
+    } catch {
+      return code;
+    }
   }
 
   formatAmount(value: number, currency: string): string {

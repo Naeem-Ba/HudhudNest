@@ -1,14 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { InvestmentDetailsPage } from './investment-details.page';
 import { InvestmentApiService } from '../../../core/api/investment-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PageMetaService } from '../../../core/services/page-meta.service';
 import { ToastService } from '../../../shared/services/toast.service';
-import { InvestmentProjectDetails } from '../../../core/models/investment.model';
+import { LocationNamesService } from '../../../core/api/location-names.service';
+import { InvestmentCalculatorResult, InvestmentProjectDetails } from '../../../core/models/investment.model';
+
+/** Project ids are GUIDs; the page answers "not found" to anything else without asking the API. */
+const PROJECT_ID = '7d3c9a52-1b0e-4f6a-9c1d-2e8f5a6b7c8d';
 
 function project(maximumInvestment: number | null): InvestmentProjectDetails {
   return {
@@ -36,7 +41,8 @@ describe('InvestmentDetailsPage calculator (QA phase 10, D07)', () => {
         { provide: AuthService, useValue: { getAccessToken: () => null } },
         { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error', 'show']) },
         { provide: PageMetaService, useValue: jasmine.createSpyObj('PageMetaService', ['applyDynamic', 'clear', 'markNotFound']) },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' } } } }
+        { provide: LocationNamesService, useValue: { city: (f: { city?: string }) => f.city ?? '' } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => PROJECT_ID } } } }
       ]
     });
     const fixture = TestBed.createComponent(InvestmentDetailsPage);
@@ -77,7 +83,7 @@ describe('InvestmentDetailsPage calculator (QA phase 10, D07)', () => {
 
     page.runCalculator();
 
-    expect(api.calculate).toHaveBeenCalledOnceWith('p1', 50000, 12);
+    expect(api.calculate).toHaveBeenCalledOnceWith(PROJECT_ID, 50000, 12);
   });
 
   it('gives the error text both project limits as formatted money', () => {
@@ -115,7 +121,8 @@ describe('InvestmentDetailsPage offering party (audit 2026-12-01, D-02)', () => 
         { provide: AuthService, useValue: { getAccessToken: () => null } },
         { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error', 'show']) },
         { provide: PageMetaService, useValue: jasmine.createSpyObj('PageMetaService', ['applyDynamic', 'clear', 'markNotFound']) },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' } } } }
+        { provide: LocationNamesService, useValue: { city: (f: { city?: string }) => f.city ?? '' } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => PROJECT_ID } } } }
       ]
     });
     const fixture = TestBed.createComponent(InvestmentDetailsPage);
@@ -148,5 +155,128 @@ describe('InvestmentDetailsPage offering party (audit 2026-12-01, D-02)', () => 
     TestBed.resetTestingModule();
 
     expect(render(undefined).querySelector('[data-testid="investment-offering-party"]')).toBeNull();
+  });
+});
+
+describe('InvestmentDetailsPage states and language (audit 2026-12-22)', () => {
+  const ID = PROJECT_ID;
+  let api: jasmine.SpyObj<InvestmentApiService>;
+  let token: string | null;
+
+  function create(routeId: string = ID) {
+    TestBed.configureTestingModule({
+      imports: [InvestmentDetailsPage, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]),
+        { provide: InvestmentApiService, useValue: api },
+        { provide: AuthService, useValue: { getAccessToken: () => token } },
+        { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['success', 'error', 'show']) },
+        { provide: PageMetaService, useValue: jasmine.createSpyObj('PageMetaService', ['applyDynamic', 'clear', 'markNotFound']) },
+        { provide: LocationNamesService, useValue: { city: (f: { city?: string }) => `city:${f.city}` } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => routeId } } } }
+      ]
+    });
+    const fixture = TestBed.createComponent(InvestmentDetailsPage);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function loadOk() {
+    api.getProjectById.and.returnValue(of({ ...project(null), id: ID, propertyCity: 'حلب', propertyCountryCode: 'SY' } as InvestmentProjectDetails));
+    api.getFinancials.and.returnValue(of(null as never));
+    api.getRisk.and.returnValue(of(null as never));
+    api.getDocuments.and.returnValue(of([]));
+    api.getUpdates.and.returnValue(of([]));
+  }
+
+  beforeEach(() => {
+    token = null;
+    api = jasmine.createSpyObj('InvestmentApiService', [
+      'getProjectById', 'getFinancials', 'getRisk', 'getDocuments', 'getUpdates', 'calculate',
+      'getMyWatchlist', 'getInterestStatus', 'addToWatchlist'
+    ]);
+  });
+
+  it('says "not found" without any request when the id is not a GUID', () => {
+    const fixture = create('not-a-guid');
+
+    expect(api.getProjectById).not.toHaveBeenCalled();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.invd__error')?.textContent).toContain('INVESTMENTS.DETAILS.NOT_FOUND');
+  });
+
+  it('says "not found" (no retry) on a 404 and "could not load" (with retry) on any other failure', () => {
+    api.getProjectById.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+    api.getFinancials.and.returnValue(of(null as never));
+    api.getRisk.and.returnValue(of(null as never));
+    api.getDocuments.and.returnValue(of([]));
+    api.getUpdates.and.returnValue(of([]));
+    let html = create().nativeElement as HTMLElement;
+    expect(html.querySelector('.invd__error')?.textContent).toContain('INVESTMENTS.DETAILS.NOT_FOUND');
+    expect(html.querySelector('.invd__error button')).toBeNull();
+
+    TestBed.resetTestingModule();
+    api.getProjectById.and.returnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    const fixture = create();
+    html = fixture.nativeElement as HTMLElement;
+    expect(html.querySelector('.invd__error')?.textContent).toContain('INVESTMENTS.DETAILS.LOAD_ERROR');
+
+    loadOk();
+    html.querySelector<HTMLButtonElement>('.invd__error button')!.click();
+    fixture.detectChanges();
+    expect(html.querySelector('.invd__error')).toBeNull();
+    expect(html.querySelector('h1')).not.toBeNull();
+  });
+
+  it('shows the city through the location lookup, not the stored (Arabic) text', () => {
+    loadOk();
+    const html = create().nativeElement as HTMLElement;
+
+    const line = html.querySelector('.invd__hero-overlay p')?.textContent ?? '';
+    expect(line).toContain('city:حلب');
+    expect(line).not.toContain('SY');
+  });
+
+  it('sends a visitor without an account to log in and back to this project', () => {
+    loadOk();
+    const fixture = create();
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    spyOnProperty(router, 'url').and.returnValue(`/investments/${ID}`);
+
+    fixture.componentInstance.toggleWatchlist();
+    fixture.componentInstance.expressInterest();
+
+    expect(navigate.calls.allArgs()).toEqual([
+      [['/auth/login'], { queryParams: { returnUrl: `/investments/${ID}` } }],
+      [['/auth/login'], { queryParams: { returnUrl: `/investments/${ID}` } }]
+    ]);
+  });
+
+  it('refuses a term below one month in the page language, without calling the API', () => {
+    loadOk();
+    const page = create().componentInstance;
+    page.calculatorAmount = 5000;
+    page.calculatorTermMonths = 0;
+
+    page.runCalculator();
+
+    expect(api.calculate).not.toHaveBeenCalled();
+    expect(page.calculatorError()).toBe('INVESTMENTS.CALCULATOR.TERM_ERROR');
+  });
+
+  it('shows the translated calculator disclaimer, not the fixed Arabic sentence the API sends', () => {
+    loadOk();
+    const fixture = create();
+    fixture.componentInstance.calculatorResult.set({
+      currency: 'USD', disclaimer: 'جملة عربية من الخادم',
+      conservative: { estimatedTotal: 1, estimatedReturnAmount: 1 },
+      base: { estimatedTotal: 1, estimatedReturnAmount: 1 },
+      optimistic: { estimatedTotal: 1, estimatedReturnAmount: 1 }
+    } as unknown as InvestmentCalculatorResult);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.invd__disclaimer--full')?.textContent ?? '';
+    expect(text).toContain('INVESTMENTS.CALCULATOR.DISCLAIMER');
+    expect(text).not.toContain('جملة عربية');
   });
 });

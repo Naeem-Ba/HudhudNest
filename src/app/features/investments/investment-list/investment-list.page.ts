@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { InvestmentApiService } from '../../../core/api/investment-api.service';
@@ -13,6 +14,7 @@ import { ImageFallbackDirective } from '../../../shared/directives/image-fallbac
 import { PageMetaService } from '../../../core/services/page-meta.service';
 import { uiNumberLocale } from '../../../core/i18n/ui-language';
 import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe';
+import { LocationNamesService } from '../../../core/api/location-names.service';
 
 @Component({
   selector: 'app-investment-list',
@@ -32,9 +34,13 @@ import { LocalizedNumberPipe } from '../../../shared/pipes/localized-number.pipe
 })
 export class InvestmentListPage implements OnInit {
   private readonly api = inject(InvestmentApiService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pageMeta = inject(PageMetaService);
+  /** Shows the stored city in the visitor's language (the API returns it as typed, usually Arabic). */
+  readonly locations = inject(LocationNamesService);
+
+  /** The request on screen: a newer one replaces it, so a slow answer to an old filter cannot overwrite the new list. */
+  private inflight: Subscription | null = null;
 
   readonly projects = signal<InvestmentProjectSummary[]>([]);
   readonly loading = signal(false);
@@ -90,7 +96,8 @@ export class InvestmentListPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    this.api
+    this.inflight?.unsubscribe();
+    this.inflight = this.api
       .getProjects(this.currentFilter())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -112,14 +119,12 @@ export class InvestmentListPage implements OnInit {
     const safePage = Math.max(1, Math.min(Number(page) || 1, this.totalPages()));
     this.currentPage.set(safePage);
     this.loadProjects();
+    // A new page starts at the top of the page, not where the pagination buttons were.
+    document.querySelector('.invl')?.scrollIntoView({ block: 'start' });
   }
 
   nextPage(): void { if (this.hasNext()) this.goToPage(this.currentPage() + 1); }
   prevPage(): void { if (this.hasPrevious()) this.goToPage(this.currentPage() - 1); }
-
-  goToDetails(id: string): void {
-    this.router.navigate(['/investments', id]);
-  }
 
   trackById(_: number, project: InvestmentProjectSummary): string {
     return project.id;

@@ -2979,7 +2979,9 @@
       "ERROR": "Could not calculate an estimate.",
       "RANGE_ERROR": "The amount must not exceed {{maxAmount}} and the term must not exceed {{maxTerm}} months.",
       "BELOW_PROJECT_MIN": "The amount is below this project's minimum investment ({{minAmount}}).",
-      "ABOVE_PROJECT_MAX": "The amount is above this project's maximum investment ({{projectMax}})."
+      "ABOVE_PROJECT_MAX": "The amount is above this project's maximum investment ({{projectMax}}).",
+      "TERM_ERROR": "The term must be at least 1 month.",
+      "DISCLAIMER": "The expected return is an estimate and is not guaranteed. Depending on the nature of the project, capital may be partially or fully lost."
     },
     "WATCHLIST": {
       "TITLE": "My Investment Watchlist",
