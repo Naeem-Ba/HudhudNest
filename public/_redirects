@@ -13,17 +13,8 @@
 #      actually works, and it runs BEFORE this file's rules are even considered (Edge
 #      Functions execute first in Netlify's request chain), so it does not need a rule here.
 #
-# Old domain -> hudhudnest.com (SEO audit, 2026-10-03). realestateworld.world is still attached to
-# this Netlify site as an alias and served the whole app with a 200, i.e. a complete duplicate of
-# hudhudnest.com. Each rule below is a host-based 301 (the trailing "!" forces it even though a
-# file/rewrite could match), and MUST stay above the SPA catch-all at the bottom: this file is
-# processed top to bottom and the first match wins (the same ordering trap documented above).
-# Edge functions still run first for /properties/* and /sitemap.xml; on this host the property
-# one now emits the production URL as canonical (resolveCanonicalOrigin).
-https://realestateworld.world/*      https://hudhudnest.com/:splat   301!
-http://realestateworld.world/*       https://hudhudnest.com/:splat   301!
-https://www.realestateworld.world/*  https://hudhudnest.com/:splat   301!
-http://www.realestateworld.world/*   https://hudhudnest.com/:splat   301!
+# Old domain: there are deliberately NO rules for it here. It is not renewed (owner decision 2026-12-23), so nothing may depend on it, and a
+# redirect for a host this site no longer serves would only be dead configuration. History: docs/development/old-domain-retirement-2026-12.md.
 #
 # Legacy German-named listing URLs (/wohnungen, /wohnungen/:id). Angular used to redirect these in the
 # browser only (200, then a client-side route change), so a crawler saw a duplicate page and a social

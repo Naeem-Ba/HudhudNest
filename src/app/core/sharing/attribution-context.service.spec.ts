@@ -3,7 +3,7 @@ import { AttributionContextService } from './attribution-context.service';
 import { environment } from '../../../environments/environment';
 
 const ATTRIBUTED_URL =
-  'https://realestateworld.world/properties/p1?utm_source=facebook&utm_medium=social&utm_campaign=property_share&utm_content=property_p1';
+  'https://hudhudnest.com/properties/p1?utm_source=facebook&utm_medium=social&utm_campaign=property_share&utm_content=property_p1';
 
 describe('AttributionContextService', () => {
   let service: AttributionContextService;
@@ -11,7 +11,7 @@ describe('AttributionContextService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(AttributionContextService);
-    (environment as { siteUrl: string }).siteUrl = 'https://realestateworld.world';
+    (environment as { siteUrl: string }).siteUrl = 'https://hudhudnest.com';
     service.clear();
   });
 
@@ -41,14 +41,14 @@ describe('AttributionContextService', () => {
 
   it('a direct visit (no utm_source) never overwrites existing attribution', () => {
     service.captureFromUrl(ATTRIBUTED_URL);
-    service.captureFromUrl('https://realestateworld.world/properties/p1');
+    service.captureFromUrl('https://hudhudnest.com/properties/p1');
 
     expect(service.getContext()?.source).toBe('facebook');
   });
 
   it('updates last-touch (but keeps first-touch) on a second, different valid attribution', () => {
     service.captureFromUrl(ATTRIBUTED_URL);
-    service.captureFromUrl('https://realestateworld.world/properties/p2?utm_source=whatsapp');
+    service.captureFromUrl('https://hudhudnest.com/properties/p2?utm_source=whatsapp');
 
     expect(service.getFirstTouchContext()?.source).toBe('facebook');
     expect(service.getContext()?.source).toBe('whatsapp');
@@ -56,7 +56,7 @@ describe('AttributionContextService', () => {
 
   it('ignores an invalid utm_source and leaves stored attribution untouched', () => {
     service.captureFromUrl(ATTRIBUTED_URL);
-    service.captureFromUrl('https://realestateworld.world/properties/p2?utm_source=%3Cscript%3E');
+    service.captureFromUrl('https://hudhudnest.com/properties/p2?utm_source=%3Cscript%3E');
 
     expect(service.getContext()?.source).toBe('facebook');
   });
