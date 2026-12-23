@@ -88,3 +88,6 @@ angular_frontend_hotfix_v5*.zip
 
 # Dependencies of the web edge service (deploy/web/edge), installed by its Dockerfile or for local tests
 /deploy/web/edge/node_modules
+
+# local Docker verification output
+.docker-verify/
