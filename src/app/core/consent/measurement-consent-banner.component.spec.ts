@@ -7,12 +7,13 @@ import ar from '../../../../public/i18n/ar.json';
 import de from '../../../../public/i18n/de.json';
 import en from '../../../../public/i18n/en.json';
 import tr from '../../../../public/i18n/tr.json';
+import { VisitorIdService } from '../listing-views/visitor-id.service';
 import { GeoCountryService } from '../services/geo-country.service';
 import { LangCode, LanguageService } from '../services/language.service';
 import { BottomOverlayInsetService } from '../ui/bottom-overlay-inset.service';
 import { MEASUREMENT_BANNER_FALLBACK_TEXTS } from './measurement-consent-fallback-texts';
 import { MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS, MeasurementConsentBannerComponent } from './measurement-consent-banner.component';
-import { MEASUREMENT_CONSENT_STORAGE_KEY, MeasurementConsentService } from './measurement-consent.service';
+import { MEASUREMENT_CONSENT_STORAGE_KEY, MEASUREMENT_STORAGE_KEYS, MeasurementConsentService } from './measurement-consent.service';
 
 const KEYS = ['TITLE', 'BANNER_TEXT', 'LEARN_MORE', 'ACCEPT', 'DECLINE'] as const;
 const FILES: Record<string, { MEASUREMENT: Record<string, string> }> = { ar, en, de, tr };
@@ -432,6 +433,65 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
       expect(inset.inset).toBe(130); // the other bar stays; ours cleared its own key only
       inset.clear('ads-consent');
       expect(inset.inset).toBe(0);
+      flush();
+    }));
+  });
+
+  describe('the text path never touches the consent state (waiting, loaded, failed, stalled, switched all leave it unset)', () => {
+    const storedKeys = () => [MEASUREMENT_CONSENT_STORAGE_KEY, ...MEASUREMENT_STORAGE_KEYS].filter(k => localStorage.getItem(k) !== null);
+
+    for (const path of ['waiting', 'texts', 'stalled', 'failed', 'switched'] as const) {
+      it(`${path}: no choice is made or stored, nothing is persisted, grant/deny are not called`, fakeAsync(() => {
+        MEASUREMENT_STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
+        const { fixture, language } = setup('en', { arabicFirst: true });
+        const consent = TestBed.inject(MeasurementConsentService);
+        const grant = spyOn(consent, 'grant').and.callThrough();
+        const deny = spyOn(consent, 'deny').and.callThrough();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(consent.showPrompt()).toBeTrue(); // required (DE) and unanswered: this is what the banner asks about
+
+        if (path === 'texts' || path === 'switched') {
+          ControlledLoader.answer('en');
+          tick();
+        } else if (path === 'failed') {
+          ControlledLoader.fail('en');
+          tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS);
+        } else if (path === 'stalled') {
+          tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS);
+        } else {
+          tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS - 1_000); // still waiting: no banner at all
+        }
+        if (path === 'switched') language.next('de');
+        fixture.detectChanges();
+
+        expect(section(fixture) === null).toBe(path === 'waiting');
+        // Not drawn is not "agreed", and drawn in any form is not "agreed" either.
+        expect(consent.choice()).toBe('unset');
+        expect(consent.canPersist()).toBeFalse();
+        expect(consent.showPrompt()).toBeTrue();
+        expect(storedKeys()).toEqual([]);
+        expect(grant).not.toHaveBeenCalled();
+        expect(deny).not.toHaveBeenCalled();
+        // The visitor id exists for this page (documented design) but is not written to the device.
+        expect(TestBed.inject(VisitorIdService).get().length).toBeGreaterThan(15);
+        expect(localStorage.getItem('hn.visitorId')).toBeNull();
+        flush();
+      }));
+    }
+
+    it('a choice is stored only by a click on one of the two buttons, in fallback mode as well', fakeAsync(() => {
+      const { fixture } = setup('en');
+      stall(fixture);
+      const consent = TestBed.inject(MeasurementConsentService);
+      expect(consent.choice()).toBe('unset');
+      (section(fixture)!.querySelectorAll('button')[1] as HTMLButtonElement).click(); // Allow
+      fixture.detectChanges();
+      expect(consent.choice()).toBe('granted');
+      expect(consent.canPersist()).toBeTrue();
+      expect(JSON.parse(localStorage.getItem(MEASUREMENT_CONSENT_STORAGE_KEY)!).choice).toBe('granted');
+      expect(section(fixture)).toBeNull();
       flush();
     }));
   });
