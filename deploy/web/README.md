@@ -44,10 +44,31 @@ release** (`releases/<sha>/headers.caddy`); they are never committed. When a rel
 1. Merge into the API repo's `deploy/Caddyfile` **without editing the API site block**: add at the end `import /etc/caddy/web/web.snippets.caddy` and
    `import /etc/caddy/web/web.staging.caddy`. Imports must come **after** the global options block; the file's own `{$API_DOMAINS}` block and its
    `access_token` log filter stay untouched (a test validates the merge against the sibling checkout). Compose mounts the folder at `/etc/caddy/web`.
+   **Also add the body of `caddy/global-log-filter.caddy` inside the global options block** (T04-07): the site-level filter only covers ACCESS lines,
+   while Caddy's ERROR lines (an unhandled failure, for example the API container down during a deploy) go to the default logger with the full URI and
+   the visitor's address. `tests/caddy-log-redaction.test.mjs` shows both the leak without the block and the redaction with it. The same gap exists today
+   for the API site (a SignalR `?access_token=` request that fails is logged in full), so the block is worth applying to the API repo's Caddyfile even
+   if the web move never happens; it is a change in the API repository and needs its own approval.
 2. `docker compose -f docker-compose.yml -f docker-compose.web.yml config` first; Caddy then needs one recreate to see the new mounts and the `staging` network.
 3. `init staging`, a Staging release (a **production-configuration** build with `CONTEXT=branch-deploy BRANCH=staging API_URL=https://staging-api.hudhudnest.com/api`,
    because a `staging` build skips the same-origin `/api` proxy), then the Staging tests. Production later, with `web.production.caddy`.
-4. The site writes **no access log** (no IPs, no query strings). If a `log` block is ever added it must carry the API site's `access_token` filter.
+4. The sites write **no access log** (no IPs, no query strings); do not add a `log` block to them. Error answers cannot themselves fail (a release without
+   `404.html` is refused by the deploy script, and the last-resort answer is a plain 404), so the unhandled-error path stays closed even before step 1.
+
+## The deploy script, in one place (`scripts/web-deploy.sh`)
+
+Commands: `init`, `release`, `rollback`, `recover` (per environment). Guarantees, each covered by `tests/deploy-script*.test.mjs`:
+
+- The package is measured (compressed size, decompressed size, entry count) and listed **before** anything is unpacked; every check reads a file, never a
+  pipe into `grep -q` (T04-01/02). A release must contain `public/index.html`, `404.html` and `build-info.json` whose commit, branch and API URL match the target.
+- A `.pending` marker (previous release + its snippets) exists from just before the first switch until the new release has passed its smoke check. Any
+  failure, TERM/HUP/INT/PIPE or SSH drop restores the previous release; after SIGKILL or a crash the next command restores it first (T04-03).
+- Only releases that passed their smoke check are written to `.deployed-web`. Pruning keeps the live release and the newest five healthy ones and removes
+  everything else, failed or interrupted releases included; rollback never targets a release it just rolled back from (T04-04).
+
+Known limits, accepted for the first stage (T04-10, T04-11): the smoke check reads the internal static listener only, so after the first Staging
+release and after every production release the owner checks the public site, `/api/auth` and the edge routes by hand (see the cutover plan); Caddy's
+metrics port stays reachable from the `staging` network (public content and counters only; it can be bound to loopback later).
 
 ## Edge service
 
