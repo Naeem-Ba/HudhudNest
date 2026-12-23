@@ -1,0 +1,18 @@
+# PRODUCTION web frontend site blocks. NOT applied anywhere. Import this file ONLY after the owner has approved the production cutover
+# (DNS for hudhudnest.com still points to Netlify until then; adding it earlier makes Caddy request certificates it cannot get).
+# Requires web.snippets.caddy to be imported first. Hosts are named, never a catch-all: Caddy will only serve these two names.
+# The old domain is deliberately absent (it is not renewed; see deploy/web/README.md).
+
+hudhudnest.com {
+	import hn_site /srv/frontend/current/public /srv/frontend/headers.active.caddy /srv/frontend/redirects.active.caddy edge:3000 api:8080
+}
+
+www.hudhudnest.com {
+	header Strict-Transport-Security "max-age=31536000"
+	redir https://hudhudnest.com{uri} 301
+}
+
+# Internal listener for the production edge container (docker network only; the port is not published in any compose file).
+http://:8081 {
+	import hn_internal /srv/frontend/current/public /srv/frontend/headers.active.caddy /srv/frontend/redirects.active.caddy
+}

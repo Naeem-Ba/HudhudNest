@@ -1,0 +1,19 @@
+# STAGING web frontend site block. NOT applied anywhere. This is the file to import first (together with web.snippets.caddy).
+# Staging is a production-configuration build pointed at the Staging API (which stays on Render): its same-origin /api/auth proxy therefore
+# goes to the Staging API over HTTPS, and its edge container is a separate one that cannot reach the production API container.
+#
+# Env (in the compose .env, no secrets):
+#   STAGING_WEB_DOMAIN  default staging.hudhudnest.com   (DNS A record to the VPS is created by the owner, later)
+#   STAGING_API_HOST    default staging-api.hudhudnest.com
+# Optional gate while testing (owner decision): basic_auth { staging <bcrypt hash> } inside the site block.
+
+{$STAGING_WEB_DOMAIN:staging.hudhudnest.com} {
+	# belt and braces: the Staging build already carries Disallow: / and a site-wide noindex (generated into headers.active.caddy)
+	header X-Robots-Tag "noindex, nofollow"
+	import hn_site /srv/frontend-staging/current/public /srv/frontend-staging/headers.active.caddy /srv/frontend-staging/redirects.active.caddy edge-staging:3000 https://{$STAGING_API_HOST:staging-api.hudhudnest.com}
+}
+
+# Internal listener for the Staging edge container (docker network only; the port is not published in any compose file).
+http://:8082 {
+	import hn_internal /srv/frontend-staging/current/public /srv/frontend-staging/headers.active.caddy /srv/frontend-staging/redirects.active.caddy
+}

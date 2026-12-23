@@ -1,0 +1,11 @@
+{
+  "name": "hudhudnest-web-edge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs the Netlify edge functions of HudhudNest behind Caddy on the VPS (see deploy/web/README.md).",
+  "type": "module",
+  "engines": { "node": ">=22 <23" },
+  "dependencies": {
+    "maxmind": "5.1.1"
+  }
+}

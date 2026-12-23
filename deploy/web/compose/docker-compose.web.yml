@@ -1,0 +1,70 @@
+# Compose OVERRIDE for the web frontend. NOT applied anywhere; never run it on the VPS without the owner's approval for that step.
+# Use as the second file next to deploy/docker-compose.yml of the API repository:
+#   docker compose -f docker-compose.yml -f docker-compose.web.yml config      # always check first; changes nothing
+# The base file keeps its rule: only Caddy publishes ports. Nothing here publishes a port, and nothing here restarts an existing container
+# except Caddy, which must be recreated once to see the new mounts and the second network (a documented, approved step, not part of T03).
+#
+# Required in the .env next to it (no secrets):  EDGE_IMAGE=ghcr.io/<owner>/hudhudnest-web-edge@sha256:<digest>     (digest, never a floating tag)
+# Optional secrets file per environment (chmod 600, never in Git): ./edge.env and ./edge-staging.env, see edge.env.example.
+
+services:
+  caddy:
+    volumes:                                    # in addition to the volumes of the base file (./frontend:/srv/frontend:ro is already there)
+      - ./web-caddy:/etc/caddy/web:ro           # web.snippets.caddy + the site files (copied from deploy/web/caddy by the owner)
+      - ./frontend-staging:/srv/frontend-staging:ro
+    networks: [edge, staging]                   # Caddy is the only service attached to both
+
+  edge:                                         # PRODUCTION edge functions: sitemap, crawler previews, /geo, /download
+    image: ${EDGE_IMAGE:?set EDGE_IMAGE to the web edge image digest}
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      STATIC_ORIGIN: http://caddy:8081
+      ALLOWED_HOSTS: hudhudnest.com,www.hudhudnest.com
+      API_URL: https://api.hudhudnest.com/api
+      SITE_URL: https://hudhudnest.com
+      GEO_DB_PATH: /geo/country.mmdb            # the file may be absent: /geo then answers {"country":null} (see deploy/web/README.md)
+      # SEO_SNAPSHOT stays unset (off), exactly as on Netlify Production today. EDGE_PROXY_SECRET only ever goes in ./edge.env.
+    env_file:
+      - path: ./edge.env
+        required: false
+    volumes:
+      - ./geo:/geo:ro
+    expose: ["3000"]                            # visible to the edge network only; no `ports:` anywhere in this file
+    networks: [edge]
+    mem_limit: 192m
+    pids_limit: 128
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+
+  edge-staging:                                 # STAGING edge functions: its own container, its own network, its own secret
+    image: ${EDGE_IMAGE:?set EDGE_IMAGE to the web edge image digest}
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      STATIC_ORIGIN: http://caddy:8082
+      ALLOWED_HOSTS: ${STAGING_WEB_DOMAIN:-staging.hudhudnest.com}
+      API_URL: https://${STAGING_API_HOST:-staging-api.hudhudnest.com}/api
+      SITE_URL: https://${STAGING_WEB_DOMAIN:-staging.hudhudnest.com}
+      GEO_DB_PATH: /geo/country.mmdb
+      # SEO_SNAPSHOT is off here too until a Staging test is approved; then it goes in ./edge-staging.env with a Staging-only secret.
+    env_file:
+      - path: ./edge-staging.env
+        required: false
+    volumes:
+      - ./geo:/geo:ro
+    expose: ["3000"]
+    networks: [staging]                         # NOT attached to `edge`: it cannot resolve or reach the production api container
+    mem_limit: 192m
+    pids_limit: 128
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+
+networks:
+  staging: {}                                   # outbound access is needed: the Staging API is external (Render) and stays there

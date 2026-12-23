@@ -1,0 +1,195 @@
+# DRAFT, NOT A WORKFLOW. It is stored as .draft outside .github/workflows, so GitHub never reads it and nothing can run. T03 does not enable it,
+# create its GitHub Environments or secrets, or change `release`, "Promote to production" or "sync-staging". Enabling it is a separate owner decision.
+#
+# Pattern taken from two workflows that already work: "Promote to production" (only a main commit whose Frontend CI passed; legal gate; Staging must
+# already run the commit) and the API's "VPS Release" (manual, digest-verified, forced-command SSH, GitHub Environment approval).
+# Starting it is NOT approval to deploy: the Environment's required reviewer is.
+#
+# What differs from the T02 draft: (1) Staging is checked with `--expect vps-staging` (the VPS Staging build is a production-configuration build
+# against the Staging API; the plain `--expect production|staging` checks refuse it), (2) the package carries the generated Caddy snippets,
+# (3) the edge image is built from a base image pinned by digest and its OCI revision label is verified after the push, (4) the edge image is NOT
+# switched by this workflow (compose .env edit stays a manual, approved step).
+name: Web release (VPS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "staging or production"
+        type: choice
+        options: [staging, production]
+        required: true
+      sha:
+        description: "Full 40-character commit. staging: on main. production: on release AND already running on VPS Staging"
+        required: true
+      action:
+        description: "release or rollback"
+        type: choice
+        options: [release, rollback]
+        default: release
+      rollback_to:
+        description: "rollback only: a commit that was released healthy before (empty = the previous one)"
+        required: false
+        default: ""
+      node_image:
+        description: "Approved base image WITH digest, e.g. node:22-alpine@sha256:..., for the edge image (release only)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-release-${{ inputs.target }}
+  cancel-in-progress: false
+
+env:
+  STAGING_URL: https://staging.hudhudnest.com
+  STAGING_API_URL: https://staging-api.hudhudnest.com/api
+  PRODUCTION_URL: https://hudhudnest.com
+
+jobs:
+  verify-source:
+    name: Commit is approved and tested
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: The requested commit is on the right branch and its Frontend CI passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+          TARGET: ${{ inputs.target }}
+          ACTION: ${{ inputs.action }}
+          ROLLBACK_TO: ${{ inputs.rollback_to }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::sha must be 40 lowercase hex characters"; exit 1; }
+          if [ "$ACTION" = rollback ]; then
+            if [ -n "$ROLLBACK_TO" ]; then printf '%s' "$ROLLBACK_TO" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::rollback_to must be a full sha"; exit 1; }; fi
+            exit 0     # a rollback goes back to something this workflow already released healthy; the server checks that itself
+          fi
+          BRANCH=main; [ "$TARGET" = production ] && BRANCH=release
+          git fetch origin "$BRANCH"
+          git merge-base --is-ancestor "$SHA" "origin/$BRANCH" || { echo "::error::${SHA:0:7} is not on $BRANCH"; exit 1; }
+          PASSED=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow frontend-ci.yml --event push --status success --commit "$SHA" --limit 1 --json headSha --jq '.[0].headSha // empty')
+          [ "$PASSED" = "$SHA" ] || { echo "::error::Frontend CI has no successful run for ${SHA:0:7}"; exit 1; }
+      - name: Legal gate (production only; no skip input on purpose)
+        if: inputs.target == 'production' && inputs.action == 'release'
+        env: { SHA: "${{ inputs.sha }}" }
+        run: git checkout -q --detach "$SHA" && node tools/check-legal.mjs
+      - name: Staging must already run this exact commit (production only)
+        if: inputs.target == 'production' && inputs.action == 'release'
+        env: { SHA: "${{ inputs.sha }}" }
+        run: node tools/check-live-environment.mjs "$STAGING_URL" --expect vps-staging --commit "$SHA" --api "$STAGING_API_URL"
+
+  build:
+    name: Build the site package at that commit
+    needs: verify-source
+    if: inputs.action == 'release'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    outputs:
+      tarball_sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ inputs.sha }}" }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - name: Tests that guard what moves to the VPS (the edge functions are unchanged; their tests stay the parity tests)
+        run: npm run test:tools && npm run test:web-deploy
+      - name: Build (these values end up in the public bundle; they are not secrets, and no secret is used here)
+        env:
+          CONTEXT: ${{ inputs.target == 'production' && 'production' || 'branch-deploy' }}
+          BRANCH: ${{ inputs.target == 'production' && 'release' || 'staging' }}
+          COMMIT_REF: ${{ inputs.sha }}
+          SITE_URL: ${{ inputs.target == 'production' && env.PRODUCTION_URL || env.STAGING_URL }}
+          API_URL: ${{ inputs.target == 'staging' && env.STAGING_API_URL || '' }}    # production: unset on purpose (deploy-context guard)
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: npm run build:prod       # the production configuration for BOTH targets: it is what uses the same-origin /api proxy
+      - name: Pack (headers/redirects become Caddy snippets; Netlify control files are not shipped) and hash
+        id: pack
+        run: |
+          set -euo pipefail
+          OUT=dist/HudhudNest/browser
+          node tools/generate-caddy-headers.mjs "$OUT/_headers" "$OUT/_redirects" pkg
+          rm -f "$OUT/_headers" "$OUT/_redirects"
+          mv "$OUT" pkg/public
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 -czf release.tar.gz -C pkg public headers.caddy redirects.caddy
+          echo "sha256=$(sha256sum release.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: web-release, path: release.tar.gz, retention-days: 14 }
+
+  edge-image:
+    name: Edge image (built, pushed to GHCR, revision verified)
+    needs: verify-source
+    if: inputs.action == 'release'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions: { contents: read, packages: write }
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ inputs.sha }}" }
+      - name: Push the image and prove it carries this commit
+        id: push
+        env:
+          NODE_IMAGE: ${{ inputs.node_image }}
+          SHA: ${{ inputs.sha }}
+          OWNER: ${{ vars.WEB_EDGE_IMAGE_OWNER }}       # a variable (not a secret): which GHCR namespace holds the image
+        run: |
+          set -euo pipefail
+          printf '%s' "$NODE_IMAGE" | grep -Eq '^node:22[A-Za-z0-9._-]*@sha256:[0-9a-f]{64}$' || { echo "::error::node_image must be an approved node:22 image pinned by digest"; exit 1; }
+          IMAGE="ghcr.io/${OWNER,,}/hudhudnest-web-edge"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -f deploy/web/edge/Dockerfile --build-arg "NODE_IMAGE=$NODE_IMAGE" --build-arg "BUILD_COMMIT_SHA=$SHA" -t "$IMAGE:$SHA" .
+          docker push "$IMAGE:$SHA"
+          DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA")
+          REV=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE:$SHA")
+          [ "$REV" = "$SHA" ] || { echo "::error::image revision label ($REV) is not the requested commit"; exit 1; }
+          echo "image=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Edge image $DIGEST (revision $REV). Putting it live = EDGE_IMAGE in the VPS .env, a separate approved step." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to the VPS (needs the Environment's reviewer)
+    needs: [verify-source, build, edge-image]
+    if: always() && needs.verify-source.result == 'success' && (inputs.action == 'rollback' || (needs.build.result == 'success' && needs.edge-image.result == 'success'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # Two Environments, created by the owner; each holds its own VPS_HOST / VPS_WEB_SSH_KEY / VPS_KNOWN_HOSTS and has a required reviewer.
+    # There is deliberately no EDGE_PROXY_SECRET here or anywhere in GitHub: it lives only in the VPS env files.
+    environment: ${{ inputs.target == 'production' && 'vps-web-production' || 'vps-web-staging' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ inputs.sha }}" }
+      - name: SSH key and pinned host key
+        env: { K: "${{ secrets.VPS_WEB_SSH_KEY }}", H: "${{ secrets.VPS_KNOWN_HOSTS }}" }
+        run: |
+          install -m 700 -d ~/.ssh; printf '%s\n' "$K" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519; printf '%s\n' "$H" > ~/.ssh/known_hosts
+      - uses: actions/download-artifact@v4   # PIN BY SHA WHEN ENABLED (not used in any repository workflow yet)
+        if: inputs.action == 'release'
+        with: { name: web-release }
+      - name: Release or roll back (the forced command accepts only these three commands)
+        env: { HOST: "${{ secrets.VPS_HOST }}", TARGET: "${{ inputs.target }}", ACTION: "${{ inputs.action }}", SHA: "${{ inputs.sha }}", WANT: "${{ needs.build.outputs.tarball_sha256 }}", BACK: "${{ inputs.rollback_to }}" }
+        run: |
+          set -euo pipefail
+          if [ "$ACTION" = release ]; then
+            ssh -o BatchMode=yes deploy@"$HOST" "release $TARGET $SHA $WANT" < release.tar.gz
+          else
+            ssh -o BatchMode=yes deploy@"$HOST" "rollback $TARGET $BACK"
+          fi
+      - name: Verify what is really live (build-info), fail the run if it is not the intended build
+        env: { SHA: "${{ inputs.sha }}", TARGET: "${{ inputs.target }}", ACTION: "${{ inputs.action }}" }
+        run: |
+          if [ "$ACTION" = rollback ]; then exit 0; fi
+          if [ "$TARGET" = staging ]; then
+            node tools/check-live-environment.mjs "$STAGING_URL" --expect vps-staging --commit "$SHA" --api "$STAGING_API_URL"
+          else
+            node tools/check-live-environment.mjs "$PRODUCTION_URL" --expect production --commit "$SHA"
+          fi
+      # The smoke list (redirects, headers, /geo, /sitemap.xml, /api/security/csrf-token, one crawler preview) is a separate step to be added with
+      # the Staging tests; T03 does not claim it passed.

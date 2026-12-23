@@ -1,0 +1,225 @@
+# HudhudNest web frontend on the VPS: shared Caddy snippets. NOT applied anywhere; see deploy/web/README.md.
+# Imported once, at the top of the Caddyfile, before any site block that uses them.
+#
+# Differences from Netlify are listed in deploy/web/README.md ("Intentional differences"); nothing here is a redesign.
+# No access log is configured for the web sites on purpose: visitor IPs and query strings are not recorded. If a `log` block is ever
+# added to a web site it MUST carry the access_token filter of the API site block (a test in deploy/web/tests enforces this).
+
+# ---- response headers shared by every static answer, including redirects and the honest 404 pages ----
+# args: 0 = the release's generated headers snippet (CSP + noindex, produced from the build's own _headers)
+(hn_headers) {
+	@hashed path_regexp hashed ^/(main|chunk|polyfills|styles)-[A-Za-z0-9_-]+\.(js|css)$
+	header @hashed Cache-Control "public,max-age=31536000,immutable"
+	@media path /media/*
+	header @media Cache-Control "public,max-age=31536000,immutable"
+	@images path /images/*
+	header @images Cache-Control "public,max-age=86400,stale-while-revalidate=604800"
+	@wellknown path /.well-known/assetlinks.json /.well-known/apple-app-site-association
+	header @wellknown Cache-Control "public,max-age=3600"
+	header @wellknown Content-Type application/json
+	@manifest path /manifest.webmanifest
+	header @manifest Content-Type application/manifest+json
+	@dlhtml path /download/index.html /download /download/
+	header @dlhtml Cache-Control "public, max-age=0, must-revalidate"
+	header {
+		?Cache-Control "public,max-age=0,must-revalidate"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
+		-Server
+	}
+	import {args[0]}
+}
+
+# ---- static behaviour shared by a public site and the internal listener the edge container calls for context.next() ----
+# args: 0 = static root, 1 = generated headers snippet, 2 = generated redirects snippet (the /download/android rule)
+(hn_static) {
+	root * {args[0]}
+	route {
+		import hn_headers {args[1]}
+
+		# files that exist in the build output but must never be public (they are also kept out of the release package)
+		@meta path /_headers /_redirects
+		error @meta 404
+
+		# --- legacy redirects (public/_redirects, 301!). Netlify keeps the visitor's query string on a redirect, so each rule has a
+		# query-carrying twin that comes first. (A `map` placeholder was tried first and does not expand inside `redir`; see tests.) ---
+		@home_q {
+			path /home
+			expression {http.request.uri.query} != ''
+		}
+		redir @home_q /?{http.request.uri.query} 301
+		redir /home / 301
+		@wohnungen_q {
+			path /wohnungen
+			expression {http.request.uri.query} != ''
+		}
+		redir @wohnungen_q /properties?{http.request.uri.query} 301
+		redir /wohnungen /properties 301
+		@wohn_q {
+			path_regexp wohn ^/wohnungen/([^/]+)$
+			expression {http.request.uri.query} != ''
+		}
+		redir @wohn_q /properties/{re.wohn.1}?{http.request.uri.query} 301
+		@wohn path_regexp wohn ^/wohnungen/([^/]+)$
+		redir @wohn /properties/{re.wohn.1} 301
+		@agencies_q {
+			path /agencies
+			expression {http.request.uri.query} != ''
+		}
+		redir @agencies_q /offices?{http.request.uri.query} 301
+		redir /agencies /offices 301
+		@agen_q {
+			path_regexp agen ^/agencies/(.*)$
+			expression {http.request.uri.query} != ''
+		}
+		redir @agen_q /offices/{re.agen.1}?{http.request.uri.query} 301
+		@agen path_regexp agen ^/agencies/(.*)$
+		redir @agen /offices/{re.agen.1} 301
+		redir /datenschutz /privacy-policy?lang=de 301
+		@imprint_q {
+			path /imprint
+			expression {http.request.uri.query} != ''
+		}
+		redir @imprint_q /impressum?{http.request.uri.query} 301
+		redir /imprint /impressum 301
+
+		# --- honest 404s for files that do not exist (rule 404! -> /404.html) ---
+		@gone path /llms.txt /llms-full.txt /ai.txt /feed.xml /sitemap_index.xml
+		error @gone 404
+
+		# --- /download is a static page; /download/android is the generated per-release redirect; /download/releases is fixed ---
+		@dl path /download /download/
+		rewrite @dl /download/index.html
+		import {args[2]}
+		redir /download/releases https://github.com/Naeem-Ba/HudhudNest-Releases/releases 302
+		@so path /survey/offices /survey/offices/
+		rewrite @so /survey/survey-offices.html
+		@su path /survey/users /survey/users/
+		rewrite @su /survey/survey-users.html
+
+		# --- missing files: a real 404, never the app shell ---
+		@api path /api/*
+		error @api 404
+		@wk_missing {
+			path /.well-known/*
+			not file
+		}
+		error @wk_missing 404
+		@asset_missing {
+			path_regexp \.(js|mjs|css|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|json|txt|xml|webmanifest|mp4|webm|apk|pdf)$
+			not file
+		}
+		error @asset_missing 404
+
+		# --- SPA fallback: extension-less app routes answer 200 with the shell, exactly like Netlify today ---
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# ---- one public site ----
+# args: 0 = static root, 1 = headers snippet, 2 = redirects snippet, 3 = edge upstream (host:port), 4 = API upstream (host:port, or https://host for Staging).
+# The caller supplies the site address(es) and anything environment specific (www redirect, staging noindex header).
+(hn_site) {
+	encode zstd gzip
+
+	# Only this proxy may tell the API who the visitor is (via Caddy's own X-Forwarded-For). The Netlify-era edge headers are never accepted from outside.
+	request_header -X-HN-Client-IP
+	request_header -X-HN-Edge-Secret
+
+	# Same-origin auth proxy (replaces netlify/edge-functions/auth-proxy.mjs): a plain reverse proxy. Caddy relays every Set-Cookie header
+	# as the API sent it (separate headers, attributes untouched). X-Forwarded-For is set by Caddy to the real peer; a client-sent value is replaced.
+	@auth path /api/auth /api/auth/* /api/security/csrf-token
+	handle @auth {
+		reverse_proxy {args[4]} {
+			header_up Host {http.reverse_proxy.upstream.host}
+			lb_try_duration 20s
+			lb_try_interval 500ms
+		}
+	}
+
+	# The four remaining Netlify edge functions run in ONE small container (never published).
+	@edge path /geo /sitemap.xml /download /download/ /download/android /landing /properties/* /offices/* /short-stay/* /investments/*
+	handle @edge {
+		header Strict-Transport-Security "max-age=31536000"
+		reverse_proxy {args[3]} {
+			lb_try_duration 2s
+			lb_try_interval 250ms
+			transport http {
+				dial_timeout 1s
+				response_header_timeout 25s
+			}
+		}
+	}
+
+	handle {
+		header Strict-Transport-Security "max-age=31536000"
+		import hn_static {args[0]} {args[1]} {args[2]}
+	}
+
+	# Edge container down or erroring on a route that has a static equivalent: fail open to the normal app.
+	handle_errors {
+		@sitemap_down {
+			expression {http.error.status_code} in [502, 503, 504]
+			path /sitemap.xml
+		}
+		handle @sitemap_down {
+			header Retry-After 300
+			header Cache-Control no-store
+			respond "Sitemap temporarily unavailable" 503
+		}
+		# /download and /download/android: Netlify's download function has onError 'bypass', i.e. the static page / static redirect is served.
+		@down_page {
+			expression {http.error.status_code} in [502, 503, 504]
+			path /download /download/
+		}
+		handle @down_page {
+			rewrite * /download/index.html
+			root * {args[0]}
+			import hn_headers {args[1]}
+			file_server {
+				status 200
+			}
+		}
+		@down_apk {
+			expression {http.error.status_code} in [502, 503, 504]
+			path /download/android
+		}
+		handle @down_apk {
+			import {args[2]}
+		}
+		@failopen {
+			expression {http.error.status_code} in [502, 503, 504]
+			path /landing /properties/* /offices/* /short-stay/* /investments/*
+		}
+		handle @failopen {
+			rewrite * /index.html
+			root * {args[0]}
+			import hn_headers {args[1]}
+			file_server {
+				status 200
+			}
+		}
+		# every other error status the static layer raised on purpose (404): the same /404.html page Netlify serves
+		handle {
+			root * {args[0]}
+			import hn_headers {args[1]}
+			rewrite * /404.html
+			file_server
+		}
+	}
+}
+
+# ---- internal listener: the static answer for the same path, for the edge container's context.next() ----
+# args: 0 = static root, 1 = headers snippet, 2 = redirects snippet. Used only on a docker-network-only port; never published.
+(hn_internal) {
+	import hn_static {args[0]} {args[1]} {args[2]}
+	handle_errors {
+		root * {args[0]}
+		import hn_headers {args[1]}
+		rewrite * /404.html
+		file_server
+	}
+}

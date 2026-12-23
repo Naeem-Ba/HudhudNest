@@ -1,0 +1,7 @@
+# Only what the Dockerfile COPYs is needed; everything else (secrets, env files, git history, build output) stays out of the context.
+*
+!deploy/web/edge/package.json
+!deploy/web/edge/package-lock.json
+!deploy/web/edge/server.mjs
+!netlify/edge-functions/*.mjs
+!netlify/edge-functions/lib/**
