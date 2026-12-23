@@ -81,22 +81,13 @@ test('the COMMITTED public/_headers is the Production form (no site-wide noindex
   assert.equal(committed.replace(/\r\n/g, '\n'), buildHeadersFile(PRIVATE_PATHS, { csp: buildCspReportOnly({ apiOrigin: resolveCspApiOrigin({ production: true }) }) }));
 });
 
-test('old-domain redirects come before the SPA catch-all in public/_redirects', () => {
+test('public/_redirects has no old-domain rule and still ends with the SPA catch-all', () => {
   const rules = read('public/_redirects')
     .split(/\r?\n/)
     .filter(line => line.trim() && !line.trim().startsWith('#'));
 
-  const catchAll = rules.findIndex(line => /^\/\*\s+\/index\.html\s+200/.test(line));
-  const oldDomain = rules
-    .map((line, index) => ({ line, index }))
-    .filter(({ line }) => line.includes('realestateworld.world'));
-
-  assert.ok(catchAll >= 0, 'SPA catch-all rule missing');
-  assert.ok(oldDomain.length >= 4, 'expected http/https x apex/www old-domain rules');
-  for (const { line, index } of oldDomain) {
-    assert.ok(index < catchAll, `old-domain rule must precede the catch-all: ${line}`);
-    assert.match(line, /https:\/\/hudhudnest\.com\/:splat\s+301!/);
-  }
+  assert.ok(rules.findIndex(line => /^\/\*\s+\/index\.html\s+200/.test(line)) === rules.length - 1, 'the SPA catch-all must stay the last rule');
+  assert.ok(!rules.some(line => /^https?:\/\//.test(line)), 'host-based rules are gone: the only host this site redirects is handled by the server (www -> apex)');
 });
 
 test('a non-Production headers file marks the whole site noindex; the Production one does not (S-17)', () => {
