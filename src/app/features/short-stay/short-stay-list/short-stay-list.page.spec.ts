@@ -352,20 +352,35 @@ describe('ShortStayListPage', () => {
   });
 
   describe('الانتقال إلى التفاصيل', () => {
-    it('✅ يحمل التواريخ وعدد الضيوف ليُملأ نموذج الحجز', () => {
+    it('✅ يحمل التواريخ وعدد الضيوف في رابط البطاقة ليُملأ نموذج الحجز', () => {
       const checkIn = futureIso(10), checkOut = futureIso(12);
       component.checkIn = checkIn;
       component.checkOut = checkOut;
       component.guests = 2;
 
-      component.goToDetails('abc');
-
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/short-stay', 'abc'], { queryParams: { checkIn, checkOut, guests: 2 } });
+      expect(component.detailsQueryParams()).toEqual({ checkIn, checkOut, guests: 2 });
     });
 
     it('✅ بلا تواريخ لا يحمل شيئاً', () => {
-      component.goToDetails('abc');
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/short-stay', 'abc'], { queryParams: {} });
+      expect(component.detailsQueryParams()).toEqual({});
+    });
+
+    it('✅ تاريخ واحد دون الآخر لا يُرسَل، وعدد الضيوف وحده يُرسَل', () => {
+      component.checkIn = futureIso(10);
+      component.checkOut = '';
+      component.guests = 3;
+
+      expect(component.detailsQueryParams()).toEqual({ guests: 3 });
+    });
+
+    it('✅ يعيد الكائن نفسه ما لم تتغير القيم (وإلا أعاد الرابط رسم نفسه في كل دورة)', () => {
+      component.guests = 2;
+      const first = component.detailsQueryParams();
+      expect(component.detailsQueryParams()).toBe(first);
+
+      component.guests = 4;
+      expect(component.detailsQueryParams()).not.toBe(first);
+      expect(component.detailsQueryParams()).toEqual({ guests: 4 });
     });
   });
 });

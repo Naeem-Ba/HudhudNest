@@ -3203,8 +3203,16 @@
   },
   "VALUATION": {
     "EYEBROW": "Mülk değerleme",
-    "TITLE": "Mülkünüz ne kadar değerli?",
+    "EYEBROW_ESTIMATE": "İlk fiyat tahmini",
+    "TITLE": "Mülkünüzün fiyat aralığını öğrenin",
     "SUBTITLE": "Bölgenizdeki benzer mülklerin talep fiyatı aralığını HudhudNest'teki gerçek ilanlardan görün. Bu bir ilk tahmindir, mülkünüzün değerlemesi değildir.",
+    "HOW": {
+      "TITLE": "Bu araç nasıl çalışır?",
+      "WHAT": "HudhudNest'te yayınlanan ilanlardan, bölgenizdeki aynı türdeki mülklerin olağan talep fiyatı aralığını (ortadaki yarısını) gösterir.",
+      "STEPS": "İl, mülk türü ve büyüklüğü (isterseniz ilçeyi) seçersiniz; benzer ilanların metrekare fiyatını büyüklüğünüzle çarpar, aralığı, orta değeri ve metrekare fiyatını gösteririz.",
+      "DATA": "Yalnızca farklı ilan sahiplerinden yeterli sayıda benzer ilan olduğunda aralık gösteririz. Yoksa bunu söyler, rakam tahmin etmeyiz. Değerler düzenli aralıklarla hesaplanır; son hesaplama tarihi sonuçla birlikte görünür.",
+      "LIMITS": "Bunlar gerçekleşen satış fiyatı değil, talep fiyatlarıdır. İlk tahmindir; resmi değerleme ya da alım teklifi değildir. Durum, kat ve hukuki durum değeri çok değiştirebilir."
+    },
     "GOVERNORATE": "İl",
     "DISTRICT": "İlçe",
     "NEIGHBORHOOD": "Mahalle",
@@ -3218,7 +3226,7 @@
     "AREA_PLACEHOLDER": "ör. 120",
     "ROOMS": "Oda",
     "SELECT_PLACEHOLDER": "Seçin...",
-    "SUBMIT": "Değerlememi al",
+    "SUBMIT": "Fiyat aralığını göster",
     "SUBMITTING": "Gönderiliyor...",
     "LOOKUP_ERROR": "İl listesi yüklenemedi.",
     "SUBMIT_ERROR": "Değerleme talebiniz gönderilemedi. Lütfen tekrar deneyin.",
@@ -3450,7 +3458,7 @@
   "SEO": {
     "SHORT_STAY": {
       "TITLE": "Günlük kiralık kısa süreli konaklama ve eşyalı daireler",
-      "DESCRIPTION": "Suriye'de kısa süreli konaklama ayırtın: günlük kiralık eşyalı daireler, evler ve oteller; net gecelik fiyatlar, fotoğraflar ve önceki misafirlerin değerlendirmeleriyle."
+      "DESCRIPTION": "Suriye'de kısa süreli konaklama ayırtın: günlük kiralık eşyalı daireler, evler ve oteller; net gecelik fiyatlar, fotoğraflar ve misafir yorumları."
     },
     "INVESTMENTS": {
       "TITLE": "Gayrimenkul yatırım fırsatları",
@@ -3461,8 +3469,8 @@
       "DESCRIPTION": "İlanlar, abonelikler veya hesabınızla ilgili HudhudNest ekibiyle iletişime geçin; en kısa sürede yanıt verelim."
     },
     "VALUATION": {
-      "TITLE": "Mülkünüzün değerini öğrenin",
-      "DESCRIPTION": "Mülkünüz için bir gayrimenkul uzmanından değerleme isteyin: mülk bilgilerini gönderin, piyasa değerine ilişkin tahminle size dönelim."
+      "TITLE": "Suriye'deki mülkünüzün fiyat aralığını öğrenin",
+      "DESCRIPTION": "İl, mülk türü ve büyüklüğü girin; HudhudNest'teki benzer mülklerin talep fiyatı aralığını görün. İlk tahmindir, resmi değerleme değildir."
     },
     "PROPERTIES": {
       "TITLE": "Suriye'de satılık ve kiralık mülkler",
@@ -3473,8 +3481,8 @@
       "DESCRIPTION": "Suriye'de satılık ve kiralık daire ve mülkleri kolayca bulun: net fotoğraflar, düzenli ayrıntılar ve sahibi ya da ofisle doğrudan iletişim."
     },
     "SERVICES": {
-      "TITLE": "Güvenilir gayrimenkul hizmetleri",
-      "DESCRIPTION": "HudhudNest'teki onaylı hizmet sağlayıcılara göz atın: hukuk, mühendislik, nakliyat, fotoğrafçılık ve daha fazlası. Hizmet isteyin ve doğrudan takip edin."
+      "TITLE": "Suriye'de gayrimenkul hizmetleri",
+      "DESCRIPTION": "HudhudNest'teki gayrimenkulle ilgili hizmet kategorilerine göz atın: hukuk, mühendislik, nakliyat, fotoğrafçılık ve daha fazlası."
     },
     "EXPATS": {
       "TITLE": "Yurt dışındakiler için Suriye'de mülk satın alma rehberi",
@@ -3490,7 +3498,7 @@
     },
     "PRICING": {
       "TITLE": "Mülk sahipleri ve ofisler için abonelik planları",
-      "DESCRIPTION": "Kendi mülkünüzü ilan vererek ücretsiz başlayın ya da bir ofis planı seçin: Temel 49 $, Premium 99 $ veya Elit — daha yüksek ilan limitleri, temsilci ve personel hesapları, raporlar ve analizler, arama sonuçlarında öne çıkarma."
+      "DESCRIPTION": "Mülkünüzü ücretsiz ilan edin ya da bir ofis planı seçin: Temel 49 $, Premium 99 $ veya Elit. Temsilci hesapları, raporlar ve öne çıkarma."
     },
     "NEWSLETTER_CONFIRM": {
       "TITLE": "Bülteni onayla | HudhudNest",
@@ -3502,7 +3510,7 @@
     },
     "OFFICES": {
       "TITLE": "Emlak ofisleri rehberi",
-      "DESCRIPTION": "Suriye'de il, ilçe, mahalle ve emlak türüne göre emlak ofisi bulun; doğrulanmış ofisleri, puanlarını ve aktif ilanlarını görün."
+      "DESCRIPTION": "Suriye'de il, ilçe, mahalle ve emlak türüne göre emlak ofisi bulun; doğrulanmış ofisler için rozet, puanlar ve aktif ilanlar."
     },
     "OFFICE_PROFILE": {
       "DESCRIPTION": "{{name}}: HudhudNest üzerinde emlak ofisi. İlanlar, çalışma saatleri ve iletişim bilgileri.",
@@ -3543,7 +3551,7 @@
   "SERVICES_CATALOG": {
     "EYEBROW": "Hizmetler pazarı",
     "TITLE": "HudhudNest Hizmetleri",
-    "SUBTITLE": "Platformun onayladığı sağlayıcılardan mülk hizmetleri: doğrulama, değerleme, ekspertiz, fotoğrafçılık ve daha fazlası.",
+    "SUBTITLE": "Platformdaki gayrimenkul hizmet kategorileri: doğrulama, değerleme, ekspertiz, fotoğrafçılık ve daha fazlası. Sağlayıcılar katıldıkça burada görünür.",
     "HOW_TO_REQUEST": "Hizmet istemek için ilgili mülkü açıp hizmeti orada seçin, ardından “Hizmet Talepleri” bölümünden takip edin.",
     "BROWSE_PROPERTIES": "Mülklere göz at",
     "CATEGORIES": "Hizmet kategorileri",

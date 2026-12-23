@@ -3203,8 +3203,16 @@
   },
   "VALUATION": {
     "EYEBROW": "Property Valuation",
-    "TITLE": "What is your property worth?",
+    "EYEBROW_ESTIMATE": "First price estimate",
+    "TITLE": "Estimate your property's price range",
     "SUBTITLE": "See the range of asking prices for properties like yours in your area, from real listings on HudhudNest. This is a first estimate, not a valuation of your property.",
+    "HOW": {
+      "TITLE": "How does this tool work?",
+      "WHAT": "It shows the usual range (the middle half) of asking prices in listings published on HudhudNest for properties of the same type in your area.",
+      "STEPS": "You choose the governorate, property type and size (and the district if you like); we take the price per square metre of similar listings, multiply it by your size, and show the range, the middle value and the price per square metre.",
+      "DATA": "We only show a range when enough similar listings from different advertisers are available. If not, we tell you so and do not guess a number. The figures are calculated periodically, and the date of the last calculation is shown with the result.",
+      "LIMITS": "These are asking prices, not actual sale prices. It is a first estimate, not an official valuation or a purchase offer. Condition, floor and legal status can change the value considerably."
+    },
     "GOVERNORATE": "Governorate",
     "DISTRICT": "District",
     "NEIGHBORHOOD": "Neighborhood",
@@ -3218,7 +3226,7 @@
     "AREA_PLACEHOLDER": "e.g. 120",
     "ROOMS": "Rooms",
     "SELECT_PLACEHOLDER": "Select...",
-    "SUBMIT": "Get my valuation",
+    "SUBMIT": "Show price range",
     "SUBMITTING": "Submitting...",
     "LOOKUP_ERROR": "Could not load the list of governorates.",
     "SUBMIT_ERROR": "Could not submit your valuation request. Please try again.",
@@ -3461,8 +3469,8 @@
       "DESCRIPTION": "Get in touch with the HudhudNest team about listings, subscriptions or your account, and we will reply as soon as possible."
     },
     "VALUATION": {
-      "TITLE": "Get your property valued",
-      "DESCRIPTION": "Request a valuation of your property from a real estate expert: send the property details and we will contact you with an estimate of its market value."
+      "TITLE": "Estimate your property's price range in Syria",
+      "DESCRIPTION": "Enter governorate, property type and size to see the asking-price range of similar listings on HudhudNest. A first estimate, not an official valuation."
     },
     "PROPERTIES": {
       "TITLE": "Properties for sale and rent in Syria",
@@ -3473,8 +3481,8 @@
       "DESCRIPTION": "Find apartments and properties for sale and rent in Syria with ease: clear photos, organised details and direct contact with the owner or agency."
     },
     "SERVICES": {
-      "TITLE": "Trusted real estate services",
-      "DESCRIPTION": "Browse approved service providers on HudhudNest: legal, engineering, moving, photography and more. Request a service and follow it directly."
+      "TITLE": "Real estate services in Syria",
+      "DESCRIPTION": "Explore the property-related service categories on HudhudNest: legal, engineering, moving, photography and more."
     },
     "EXPATS": {
       "TITLE": "Expat guide to buying property in Syria",
@@ -3490,7 +3498,7 @@
     },
     "PRICING": {
       "TITLE": "Subscription plans for owners and agencies",
-      "DESCRIPTION": "Start free by listing your own property, or pick an agency plan: Basic $49, Premium $99, or Elite — higher listing limits, agent and staff accounts, reports and analytics, and featured placement in search results."
+      "DESCRIPTION": "List your own property for free, or pick an agency plan: Basic $49, Premium $99 or Elite. Agent accounts, reports and featured placement in search."
     },
     "NEWSLETTER_CONFIRM": {
       "TITLE": "Confirm newsletter | HudhudNest",
@@ -3502,7 +3510,7 @@
     },
     "OFFICES": {
       "TITLE": "Real estate agency directory",
-      "DESCRIPTION": "Find a real estate agency in Syria by governorate, district, neighborhood and property type, and see verified agencies, their ratings and active listings."
+      "DESCRIPTION": "Find a real estate agency in Syria by governorate, district, neighborhood and property type, with a badge for verified agencies, ratings and listings."
     },
     "OFFICE_PROFILE": {
       "DESCRIPTION": "{{name}}: real estate office on HudhudNest. Listings, opening hours and contact details.",
@@ -3543,7 +3551,7 @@
   "SERVICES_CATALOG": {
     "EYEBROW": "Services marketplace",
     "TITLE": "HudhudNest Services",
-    "SUBTITLE": "Property services from providers approved by the platform: verification, valuation, inspection, photography and more.",
+    "SUBTITLE": "Property service categories on the platform: verification, valuation, inspection, photography and more. Providers appear here as they join.",
     "HOW_TO_REQUEST": "To request a service, open the property it is for and choose the service there, then follow it from \"Service Requests\".",
     "BROWSE_PROPERTIES": "Browse properties",
     "CATEGORIES": "Service categories",

@@ -1,6 +1,11 @@
 @use '../../../../styles/breakpoints' as bp;
 
 .ssd {
+  /* While the listing loads the page is one line of text and the footer sits right under it; when the listing arrives
+     the footer is pushed out of the screen, a layout shift of about 0.8 on a phone. Keep the page at least one screen high,
+     as the sale/rent detail page does (.detail-root), so the footer stays below the fold. */
+  min-height: calc(100vh - var(--navbar-height, 68px));
+  min-height: calc(100dvh - var(--navbar-height, 68px));
   max-width: 1100px;
   margin: 0 auto;
   padding: var(--space-6, 1.5rem) var(--space-4, 1rem);

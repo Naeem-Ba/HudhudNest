@@ -81,7 +81,7 @@ export function buildStaticUrlEntries(siteUrl) {
  *  (camelCase JSON from PropertyDto) -- only `id` and `updatedAt` are read. <lastmod> is the real modification date
  *  or nothing: a publish or creation date is not "last modified" and is never substituted (SEO audit S-08). */
 export function buildPropertyUrlEntries(siteUrl, properties) {
-  return properties.map(property => ({
+  return uniqueById(properties).map(property => ({
     loc: `${siteUrl}/properties/${encodeURIComponent(property.id)}`,
     lastmod: toLastmod(property.updatedAt),
     changefreq: 'daily',
@@ -89,12 +89,26 @@ export function buildPropertyUrlEntries(siteUrl, properties) {
   }));
 }
 
+/** Items that carry a usable id, once each. An item without an id would otherwise become `/properties/undefined`,
+ *  and a repeated one a duplicate <url>. (A repeat ACROSS pages is not silently merged here: the paging walk
+ *  treats it as an inconsistent read and fails -- see fetchCompleteList.) */
+function uniqueById(items) {
+  const seen = new Set();
+  return items.filter(item => {
+    const id = item && item.id;
+    if (typeof id !== 'string' && typeof id !== 'number') return false;
+    if (id === '' || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 /** One <url> entry per published short-stay listing (GET /api/short-stay/listings). The list already
  *  returns only published, not taken-down listings; the two flags are checked again so a future
  *  change on the server side can never put a hidden listing into the sitemap. */
 export function buildShortStayUrlEntries(siteUrl, listings) {
-  return listings
-    .filter(listing => listing && listing.id && listing.isPublished !== false && listing.isTakenDown !== true)
+  return uniqueById(listings)
+    .filter(listing => listing.isPublished !== false && listing.isTakenDown !== true)
     .map(listing => ({
       loc: `${siteUrl}/short-stay/${encodeURIComponent(listing.id)}`,
       lastmod: toLastmod(listing.updatedAt),
@@ -105,8 +119,7 @@ export function buildShortStayUrlEntries(siteUrl, listings) {
 
 /** One <url> entry per published investment project (GET /api/investments/projects). */
 export function buildInvestmentUrlEntries(siteUrl, projects) {
-  return projects
-    .filter(project => project && project.id)
+  return uniqueById(projects)
     .map(project => ({
       loc: `${siteUrl}/investments/${encodeURIComponent(project.id)}`,
       lastmod: toLastmod(project.updatedAt),
@@ -166,49 +179,244 @@ export function buildEmptySitemapXml() {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n';
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Reading the four public lists, and answering. The rule that governs everything below:
+//
+//   A sitemap answered with 200 is COMPLETE -- freshly read and verified, or an earlier complete one -- or it is
+//   not answered with 200 at all. Never "whatever could be read".
+//
+// Why: a crawler treats a URL missing from a 200 sitemap as "no longer wanted". A half-built sitemap therefore
+// looks to Google like a mass removal of listings, while a 503 only tells it to come back later.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Why a list could not be read completely. The names are part of the `x-sitemap-failed` header. */
+export const SITEMAP_FAILURE_KINDS = ['http', 'timeout', 'network', 'invalid-shape', 'incomplete', 'capped'];
+
+export class SitemapSourceError extends Error {
+  constructor(kind, detail) {
+    super(`${kind}: ${detail}`);
+    this.name = 'SitemapSourceError';
+    this.kind = kind;
+  }
+}
+
+function classifyFailure(error) {
+  if (error instanceof SitemapSourceError) return error;
+  const name = error && error.name;
+  if (name === 'TimeoutError' || name === 'AbortError') return new SitemapSourceError('timeout', String(error.message ?? name));
+  return new SitemapSourceError('network', String((error && error.message) ?? error));
+}
+
 /**
- * Fetches every published property from the public listing endpoint, paginating at the
- * server's own max page size, and stops as soon as the server's own totalCount says there is
- * no more -- not by guessing from a short page, which an off-by-one could get wrong.
+ * Reads one public list completely, or throws a SitemapSourceError. There is no partial result.
  *
- * `fetchPage(page, pageSize)` is injected so this stays testable without a real network call;
- * the edge function below passes in a thin wrapper around the real `fetch`.
+ * The server's own `totalCount` is the yardstick: the walk succeeds only when exactly that many items were
+ * collected, and fails (never "returns what it has") when
+ *   - a page cannot be read (http / timeout / network), or is not `{ items: [], totalCount: <integer> }`
+ *     (invalid-shape; a bare array has no total to check against, so it cannot be verified either),
+ *   - the total says the list needs more than `maxPages` pages, or says it is itself a capped figure (capped),
+ *   - `totalCount` changes between pages: the list moved while it was being read, so the pages do not belong to
+ *     one snapshot -- an item can be skipped or repeated at the seams (incomplete),
+ *   - an id appears twice, a short page arrives before the total is reached, or more items arrive than the total
+ *     promised (incomplete).
+ * A valid empty list (`totalCount: 0`) is a success: it is what the API answers when nothing is published.
  *
- * `maxPages` is a hard safety cap (default 500 * 100 = 50,000 properties, the sitemap
- * protocol's own per-file URL limit) so a backend bug returning `hasNext: true` forever can
- * never turn this into an infinite loop or an unbounded-memory response.
+ * `fetchPage(page, pageSize)` is injected so this stays testable without a network. `deadline` (epoch ms, with
+ * `now()`) bounds the whole walk, on top of the per-request timeouts the caller puts on each request.
  */
-export async function fetchAllPublishedProperties(fetchPage, { pageSize = 100, maxPages = 500, onError } = {}) {
-  const properties = [];
+export async function fetchCompleteList(fetchPage, { pageSize = 100, maxPages = 500, deadline = null, now = Date.now } = {}) {
+  const items = [];
+  const seenIds = new Set();
+  let expected = null;
 
-  for (let page = 1; page <= maxPages; page++) {
-    let pageResult;
+  for (let page = 1; ; page++) {
+    if (deadline !== null && now() >= deadline) {
+      throw new SitemapSourceError('timeout', `overall deadline reached before page ${page}`);
+    }
+
+    let result;
     try {
-      pageResult = await fetchPage(page, pageSize);
+      result = await fetchPage(page, pageSize);
     } catch (error) {
-      // Partial result beats none: whatever was gathered so far is still a valid, useful
-      // sitemap -- see ../sitemap.mjs's catch block for the same reasoning at the top level.
-      // The caller is told, so it can mark the answer as degraded instead of caching it like a healthy one.
-      if (typeof onError === 'function') onError(error, page);
-      break;
+      throw classifyFailure(error);
     }
 
-    // Some list endpoints answer a bare array instead of { items, totalCount }.
-    if (Array.isArray(pageResult)) {
-      pageResult = { items: pageResult };
+    if (!result || typeof result !== 'object' || Array.isArray(result) || !Array.isArray(result.items) || !Number.isInteger(result.totalCount) || result.totalCount < 0) {
+      throw new SitemapSourceError('invalid-shape', `page ${page} is not { items: [], totalCount: <integer> }`);
+    }
+    if (result.isTotalCapped === true) {
+      throw new SitemapSourceError('capped', 'the server reports its totalCount as a capped figure');
+    }
+    if (result.items.length > pageSize) {
+      throw new SitemapSourceError('invalid-shape', `page ${page} has ${result.items.length} items, more than the ${pageSize} asked for`);
     }
 
-    if (!pageResult || !Array.isArray(pageResult.items)) {
-      break;
+    if (expected === null) {
+      expected = result.totalCount;
+      if (Math.ceil(expected / pageSize) > maxPages) {
+        throw new SitemapSourceError('capped', `${expected} items need more than ${maxPages} pages of ${pageSize}`);
+      }
+    } else if (result.totalCount !== expected) {
+      throw new SitemapSourceError('incomplete', `totalCount changed from ${expected} to ${result.totalCount} while page ${page} was read`);
     }
 
-    properties.push(...pageResult.items);
+    for (const item of result.items) {
+      const id = item && item.id;
+      if (id === undefined || id === null) continue;
+      if (seenIds.has(id)) {
+        throw new SitemapSourceError('incomplete', `id ${String(id)} appears twice: the list shifted while it was read`);
+      }
+      seenIds.add(id);
+    }
+    items.push(...result.items);
 
-    const totalCount = typeof pageResult.totalCount === 'number' ? pageResult.totalCount : null;
-    if (totalCount !== null ? properties.length >= totalCount : pageResult.items.length < pageSize) {
-      break;
+    if (items.length === expected) return items;
+    if (items.length > expected) {
+      throw new SitemapSourceError('incomplete', `${items.length} items received, totalCount says ${expected}`);
+    }
+    if (result.items.length < pageSize) {
+      throw new SitemapSourceError('incomplete', `page ${page} ended the list at ${items.length} of ${expected}`);
     }
   }
+}
 
-  return properties;
+/** One request's own timeout, and the bound on the whole answer (four lists, read in parallel). */
+export const SOURCE_TIMEOUT_MS = 8000;
+export const OVERALL_TIMEOUT_MS = 25000;
+/** An earlier complete sitemap may stand in for a failed read for this long (best effort: see createSitemapService). */
+export const MAX_STALE_MS = 24 * 60 * 60 * 1000;
+
+export const DEFAULT_API_BASE_URL = 'https://api.hudhudnest.com/api';
+
+const SOURCES = [
+  { name: 'properties', path: '/properties', build: buildPropertyUrlEntries },
+  { name: 'short-stay', path: '/short-stay/listings', build: buildShortStayUrlEntries },
+  { name: 'investments', path: '/investments/projects', build: buildInvestmentUrlEntries },
+  // The directory refuses a page larger than its own maximum, so it is walked at that size.
+  { name: 'offices', path: '/agencies', build: buildOfficeUrlEntries, pageSize: OFFICE_DIRECTORY_PAGE_SIZE, maxPages: 1000 }
+];
+
+/**
+ * The whole /sitemap.xml answer, without any runtime-specific API: the edge function (../sitemap.mjs) hands in
+ * `getEnv` (Netlify.env.get there), and tests hand in fakes. `state` and `clock` are injectable so a test can play
+ * several isolates (one state each) and move time.
+ *
+ * Outcomes:
+ *   - all four lists read completely  -> 200, `public, max-age=300`; remembered in `state.lastGood`;
+ *   - any list failed, and a complete sitemap from an earlier success is in `state` and at most MAX_STALE_MS old
+ *                                      -> 200 with that very same XML, `x-sitemap-stale: <age in s>`, `no-store`;
+ *   - otherwise                        -> 503 + `Retry-After: 300` + `no-store` + `x-sitemap-failed: <list:kind,...>`.
+ * What is never answered: a sitemap built from the lists that did succeed. What is never remembered: a failure, a
+ * stale answer, or anything partial.
+ *
+ * The remembered copy lives in the memory of one edge isolate: it is NOT shared between isolates or regions and is
+ * lost on a cold start, so it is a best-effort cushion for short outages, not a guarantee of 24 hours. Durable
+ * storage would be a separate decision (it is deliberately not used here).
+ */
+export function createSitemapService({ state = { lastGood: null }, clock = Date.now, log = console.warn } = {}) {
+  return async function serveSitemap({ request, getEnv, fetchImpl }) {
+    const configuredSiteUrl = (getEnv('SITE_URL') || '').replace(/\/+$/, '');
+    // Production if SITE_URL says so OR the request really hit the production host -- see
+    // isProductionRequestUrl for why SITE_URL alone is not a reliable signal at runtime.
+    const isProduction =
+      isProductionSiteUrl(configuredSiteUrl) || (request ? isProductionRequestUrl(request.url) : false);
+    const siteUrl = isProduction ? PRODUCTION_SITE_URL : configuredSiteUrl;
+
+    if (!isProduction) {
+      return new Response(buildEmptySitemapXml(), {
+        status: 200,
+        headers: {
+          'content-type': 'application/xml; charset=utf-8',
+          'x-robots-tag': 'noindex',
+          'cache-control': 'public, max-age=3600'
+        }
+      });
+    }
+
+    const apiBaseUrl = (getEnv('API_URL') || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+    const doFetch = fetchImpl ?? globalThis.fetch;
+    const deadline = clock() + OVERALL_TIMEOUT_MS;
+
+    const readSource = source =>
+      fetchCompleteList(
+        async (page, pageSize) => {
+          // Per request, bounded by what is left of the overall time.
+          const timeoutMs = Math.max(1, Math.min(SOURCE_TIMEOUT_MS, deadline - clock()));
+          const response = await doFetch(`${apiBaseUrl}${source.path}?page=${page}&pageSize=${pageSize}`, {
+            headers: { accept: 'application/json' },
+            signal: AbortSignal.timeout(timeoutMs)
+          });
+          if (!response.ok) {
+            throw new SitemapSourceError('http', `${source.path} page ${page} responded ${response.status}`);
+          }
+          try {
+            return await response.json();
+          } catch {
+            throw new SitemapSourceError('invalid-shape', `${source.path} page ${page} is not JSON`);
+          }
+        },
+        { pageSize: source.pageSize ?? 100, maxPages: source.maxPages ?? 500, deadline, now: clock }
+      );
+
+    const settled = await Promise.allSettled(SOURCES.map(readSource));
+    const failures = [];
+    settled.forEach((outcome, index) => {
+      if (outcome.status === 'rejected') {
+        failures.push({ source: SOURCES[index].name, kind: classifyFailure(outcome.reason).kind, reason: outcome.reason });
+      }
+    });
+
+    let xml = null;
+    if (failures.length === 0) {
+      const entries = [
+        ...buildStaticUrlEntries(siteUrl),
+        ...SOURCES.flatMap((source, index) => source.build(siteUrl, settled[index].value))
+      ];
+      if (entries.length > MAX_SITEMAP_URLS) {
+        // One file cannot hold them all; cutting the tail would be an incomplete 200.
+        failures.push({ source: 'sitemap', kind: 'capped', reason: new Error(`${entries.length} URLs exceed ${MAX_SITEMAP_URLS}`) });
+      } else {
+        xml = buildSitemapXml(entries);
+      }
+    }
+
+    if (xml !== null) {
+      state.lastGood = { xml, at: clock() };
+      return new Response(xml, {
+        status: 200,
+        headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300' }
+      });
+    }
+
+    const failedHeader = failures.map(failure => `${failure.source}:${failure.kind}`).join(',');
+    for (const failure of failures) {
+      log(`[sitemap] ${failure.source} ${failure.kind}: ${failure.reason && failure.reason.message}`);
+    }
+
+    const lastGood = state.lastGood;
+    const ageMs = lastGood ? clock() - lastGood.at : null;
+    if (lastGood && ageMs >= 0 && ageMs <= MAX_STALE_MS) {
+      return new Response(lastGood.xml, {
+        status: 200,
+        headers: {
+          'content-type': 'application/xml; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-sitemap-stale': String(Math.floor(ageMs / 1000)),
+          'x-sitemap-failed': failedHeader
+        }
+      });
+    }
+
+    // Nothing complete to stand in. 503 asks the crawler to come back; a thinner 200 would tell it listings are gone.
+    return new Response('Sitemap temporarily unavailable', {
+      status: 503,
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'retry-after': '300',
+        'cache-control': 'no-store',
+        'x-sitemap-failed': failedHeader
+      }
+    });
+  };
 }

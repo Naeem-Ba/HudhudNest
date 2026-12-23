@@ -3203,8 +3203,16 @@
   },
   "VALUATION": {
     "EYEBROW": "Immobilienbewertung",
-    "TITLE": "Was ist Ihre Immobilie wert?",
+    "EYEBROW_ESTIMATE": "Erste Preisschätzung",
+    "TITLE": "Preisspanne Ihrer Immobilie ermitteln",
     "SUBTITLE": "Sehen Sie die Spanne der Angebotspreise für ähnliche Immobilien in Ihrer Gegend, aus echten Inseraten auf HudhudNest. Das ist eine erste Schätzung, keine Bewertung Ihrer Immobilie.",
+    "HOW": {
+      "TITLE": "So funktioniert das Tool",
+      "WHAT": "Es zeigt die übliche Spanne (die mittleren 50 %) der Angebotspreise in auf HudhudNest veröffentlichten Inseraten für Immobilien derselben Art in Ihrer Gegend.",
+      "STEPS": "Sie wählen Gouvernement, Immobilienart und Fläche (optional den Bezirk); wir nehmen den Quadratmeterpreis ähnlicher Inserate, multiplizieren ihn mit Ihrer Fläche und zeigen Spanne, Mittelwert und Preis pro Quadratmeter.",
+      "DATA": "Eine Spanne zeigen wir nur, wenn genügend ähnliche Inserate verschiedener Anbieter vorliegen. Sonst sagen wir das offen und raten keine Zahl. Die Werte werden regelmäßig berechnet; das Datum der letzten Berechnung steht beim Ergebnis.",
+      "LIMITS": "Das sind Angebots-, keine tatsächlichen Verkaufspreise. Es ist eine erste Schätzung, kein Gutachten und kein Kaufangebot. Zustand, Etage und Rechtslage können den Wert stark verändern."
+    },
     "GOVERNORATE": "Gouvernement",
     "DISTRICT": "Bezirk",
     "NEIGHBORHOOD": "Viertel",
@@ -3218,7 +3226,7 @@
     "AREA_PLACEHOLDER": "z. B. 120",
     "ROOMS": "Zimmer",
     "SELECT_PLACEHOLDER": "Auswählen...",
-    "SUBMIT": "Bewertung erhalten",
+    "SUBMIT": "Preisspanne anzeigen",
     "SUBMITTING": "Wird gesendet...",
     "LOOKUP_ERROR": "Die Liste der Gouvernements konnte nicht geladen werden.",
     "SUBMIT_ERROR": "Ihre Bewertungsanfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
@@ -3450,7 +3458,7 @@
   "SEO": {
     "SHORT_STAY": {
       "TITLE": "Kurzaufenthalte und möblierte Wohnungen zur Tagesmiete",
-      "DESCRIPTION": "Buchen Sie einen Kurzaufenthalt in Syrien: möblierte Wohnungen, Häuser und Hotels zur Tagesmiete mit klaren Preisen pro Nacht, Fotos und Bewertungen früherer Gäste."
+      "DESCRIPTION": "Buchen Sie einen Kurzaufenthalt in Syrien: möblierte Wohnungen, Häuser und Hotels zur Tagesmiete mit klaren Preisen pro Nacht, Fotos und Gästebewertungen."
     },
     "INVESTMENTS": {
       "TITLE": "Immobilien-Investitionsmöglichkeiten",
@@ -3461,8 +3469,8 @@
       "DESCRIPTION": "Kontaktieren Sie das HudhudNest-Team bei Fragen zu Anzeigen, Abos oder Ihrem Konto – wir antworten so schnell wie möglich."
     },
     "VALUATION": {
-      "TITLE": "Immobilie bewerten lassen",
-      "DESCRIPTION": "Fordern Sie eine Bewertung Ihrer Immobilie durch einen Experten an: Senden Sie die Objektdaten, und wir melden uns mit einer Einschätzung des Marktwerts."
+      "TITLE": "Preisspanne Ihrer Immobilie in Syrien ermitteln",
+      "DESCRIPTION": "Gouvernement, Immobilienart und Fläche eingeben und die Spanne der Angebotspreise ähnlicher Inserate auf HudhudNest sehen. Erste Schätzung, kein Gutachten."
     },
     "PROPERTIES": {
       "TITLE": "Immobilien zum Kauf und zur Miete in Syrien",
@@ -3473,8 +3481,8 @@
       "DESCRIPTION": "Finden Sie Wohnungen und Immobilien zum Kauf und zur Miete in Syrien: klare Fotos, übersichtliche Angaben und direkter Kontakt zum Eigentümer oder Büro."
     },
     "SERVICES": {
-      "TITLE": "Vertrauenswürdige Immobilien-Dienstleistungen",
-      "DESCRIPTION": "Entdecken Sie geprüfte Dienstleister auf HudhudNest: Recht, Technik, Umzug, Fotografie und mehr. Dienstleistung anfragen und direkt verfolgen."
+      "TITLE": "Immobilien-Dienstleistungen in Syrien",
+      "DESCRIPTION": "Entdecken Sie die Dienstleistungsbereiche rund um Immobilien auf HudhudNest: Recht, Technik, Umzug, Fotografie und mehr."
     },
     "EXPATS": {
       "TITLE": "Ratgeber für Auslandssyrer zum Immobilienkauf",
@@ -3490,7 +3498,7 @@
     },
     "PRICING": {
       "TITLE": "Abo-Pakete für Eigentümer und Immobilienbüros",
-      "DESCRIPTION": "Starten Sie kostenlos mit der Anzeige Ihrer eigenen Immobilie oder wählen Sie ein Büro-Paket: Basic 49 $, Premium 99 $ oder Elite — höhere Anzeigengrenzen, Makler- und Mitarbeiterkonten, Berichte und Analysen sowie hervorgehobene Platzierung in den Suchergebnissen."
+      "DESCRIPTION": "Inserieren Sie kostenlos oder wählen Sie ein Büro-Paket: Basic 49 $, Premium 99 $ oder Elite. Maklerkonten, Berichte, hervorgehobene Platzierung."
     },
     "NEWSLETTER_CONFIRM": {
       "TITLE": "Newsletter bestätigen | HudhudNest",
@@ -3502,7 +3510,7 @@
     },
     "OFFICES": {
       "TITLE": "Verzeichnis der Immobilienbüros",
-      "DESCRIPTION": "Finden Sie ein Immobilienbüro in Syrien nach Gouvernement, Bezirk, Viertel und Immobilienart, mit verifizierten Büros, Bewertungen und aktiven Anzeigen."
+      "DESCRIPTION": "Finden Sie ein Immobilienbüro in Syrien nach Gouvernement, Bezirk, Viertel und Immobilienart, mit Badge für verifizierte Büros, Bewertungen, Anzeigen."
     },
     "OFFICE_PROFILE": {
       "DESCRIPTION": "{{name}}: Immobilienbüro auf HudhudNest. Inserate, Öffnungszeiten und Kontakt.",
@@ -3543,7 +3551,7 @@
   "SERVICES_CATALOG": {
     "EYEBROW": "Service-Marktplatz",
     "TITLE": "HudhudNest-Services",
-    "SUBTITLE": "Immobilien-Services von Anbietern, die die Plattform zugelassen hat: Verifizierung, Bewertung, Inspektion, Fotografie und mehr.",
+    "SUBTITLE": "Immobilien-Servicekategorien auf der Plattform: Verifizierung, Bewertung, Inspektion, Fotografie und mehr. Anbieter erscheinen hier, sobald sie beitreten.",
     "HOW_TO_REQUEST": "Um einen Service anzufragen, öffnen Sie die betreffende Immobilie und wählen Sie den Service dort aus; verfolgen Sie die Anfrage dann unter „Serviceanfragen“.",
     "BROWSE_PROPERTIES": "Immobilien ansehen",
     "CATEGORIES": "Service-Kategorien",

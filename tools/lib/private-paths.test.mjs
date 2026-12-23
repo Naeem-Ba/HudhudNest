@@ -13,7 +13,8 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PRIVATE_PATHS, buildHeadersFile, headerPatternsFor } from './private-paths.mjs';
+import { PRIVATE_PATHS, PATHS_WITHOUT_HEADER, buildHeadersFile, headerPatternsFor } from './private-paths.mjs';
+import { buildStaticUrlEntries } from '../../netlify/edge-functions/lib/sitemap.mjs';
 import { buildCspReportOnly, resolveCspApiOrigin } from './csp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -53,6 +54,61 @@ test('the inbox itself, not only a conversation, is private', () => {
 test('a valuation request page is private while the valuation form stays public', () => {
   assert.ok(isCovered('/valuation/abc'));
   assert.equal(isCovered('/valuation'), false);
+});
+
+// The two tests above (and isCovered) model robots.txt prefix matching. Netlify matches `_headers` differently: a rule
+// ending in `/*` also applies to the bare path (measured on Production 2026-12-23: /valuation, /users and /newsletter all
+// answered with X-Robots-Tag). These tests read what the generator WRITES and apply Netlify's rule to it.
+function headerRules(headersFile) {
+  return headersFile
+    .split(/\n\s*\n/)
+    .map(block => block.split('\n').filter(line => line.trim() && !line.startsWith('#')))
+    .filter(lines => lines.length >= 2 && /^\/\S*$/.test(lines[0]) && lines.some(line => /X-Robots-Tag/i.test(line)))
+    .map(lines => lines[0]);
+}
+
+function netlifyRuleApplies(pattern, path) {
+  if (pattern === '/*') return true;
+  if (pattern.endsWith('/*')) {
+    const base = pattern.slice(0, -2);
+    return path === base || path.startsWith(`${base}/`);
+  }
+  return pattern === path;
+}
+
+const productionHeaderRules = headerRules(buildHeadersFile());
+const noindexHeaderAppliesTo = path => productionHeaderRules.some(pattern => netlifyRuleApplies(pattern, path));
+
+test('the header-rule model reproduces what Netlify did on Production', () => {
+  assert.ok(productionHeaderRules.length > 10);
+  for (const path of ['/users', '/users/x', '/newsletter', '/admin', '/checkout', '/messages', '/messages/abc']) {
+    assert.ok(noindexHeaderAppliesTo(path), `${path} is private and must carry the header`);
+  }
+  assert.equal(noindexHeaderAppliesTo('/properties'), false);
+});
+
+test('no page listed in the sitemap carries a noindex header (the /valuation contradiction of 2026-12-23)', () => {
+  const sitemapPaths = buildStaticUrlEntries('https://hudhudnest.com').map(entry => new URL(entry.loc).pathname);
+  assert.ok(sitemapPaths.includes('/valuation'), 'the valuation form is expected in the sitemap');
+  const contradictions = sitemapPaths.filter(noindexHeaderAppliesTo);
+  assert.deepEqual(contradictions, []);
+});
+
+test('the valuation form carries no noindex header, and its personal result pages stay private by robots.txt and AuthGuard', () => {
+  assert.equal(noindexHeaderAppliesTo('/valuation'), false);
+  assert.ok(PATHS_WITHOUT_HEADER.includes('/valuation/'));
+  assert.ok(PRIVATE_PATHS.includes('/valuation/'), 'robots.txt must keep disallowing /valuation/...');
+  assert.ok(isCovered('/valuation/abc'));
+  assert.equal(isCovered('/valuation'), false, '...but not the form itself');
+  assert.ok(guardedRoutePaths().includes('/valuation/:id'), 'the result route must stay behind AuthGuard');
+  assert.ok(!guardedRoutePaths().includes('/valuation'), 'the form must stay open to visitors');
+});
+
+test('every path exempted from the header is documented as such and still disallowed in robots.txt', () => {
+  for (const path of PATHS_WITHOUT_HEADER) {
+    assert.ok(PRIVATE_PATHS.includes(path), `${path} must stay in PRIVATE_PATHS (robots.txt)`);
+    assert.equal(headerRules(buildHeadersFile()).some(rule => rule.startsWith(path)), false);
+  }
 });
 
 test('public pages are not accidentally private', () => {

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { PRIVATE_PATHS, buildHeadersFile, headerPatternsFor } from './private-paths.mjs';
+import { PATHS_WITHOUT_HEADER, PRIVATE_PATHS, buildHeadersFile, headerPatternsFor } from './private-paths.mjs';
 import { buildCspReportOnly, resolveCspApiOrigin } from './csp.mjs';
 import {
   buildCaddyHeadersSnippet,
@@ -23,7 +23,8 @@ test('Production: the snippet carries the production CSP byte for byte and one n
   const snippet = buildCaddyHeadersSnippet(headersFor({ production: true }));
   const csp = buildCspReportOnly({ apiOrigin: resolveCspApiOrigin({ production: true }) });
   assert.ok(snippet.includes(`header Content-Security-Policy-Report-Only ${caddyQuote(csp)}`));
-  const expected = [...new Set(PRIVATE_PATHS.flatMap(headerPatternsFor))];
+  // Paths that are only listed in robots.txt (/valuation/) deliberately get no header rule, see PATHS_WITHOUT_HEADER.
+  const expected = [...new Set(PRIVATE_PATHS.filter((path) => !PATHS_WITHOUT_HEADER.includes(path)).flatMap(headerPatternsFor))];
   const line = snippet.split('\n').find((l) => l.startsWith('@noindex path '));
   assert.deepEqual(line.slice('@noindex path '.length).split(' ').sort(), expected.sort());
   assert.ok(!snippet.includes('header X-Robots-Tag'), 'Production pages are indexable');

@@ -14,7 +14,8 @@ import {
   MAX_SITEMAP_URLS,
   buildSitemapXml,
   buildEmptySitemapXml,
-  fetchAllPublishedProperties
+  fetchCompleteList,
+  SitemapSourceError
 } from './sitemap.mjs';
 
 test('isProductionSiteUrl matches only the real production origin', () => {
@@ -119,49 +120,130 @@ test('buildEmptySitemapXml is a valid, empty urlset', () => {
   assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\s*<\/urlset>/);
 });
 
-test('fetchAllPublishedProperties stops once totalCount is reached, not on a short-page guess', async () => {
+const ids = (from, count) => Array.from({ length: count }, (_, i) => ({ id: `p${from + i}` }));
+
+async function failureOf(promise) {
+  try {
+    await promise;
+  } catch (error) {
+    assert.ok(error instanceof SitemapSourceError, `expected a SitemapSourceError, got ${error}`);
+    return error;
+  }
+  assert.fail('expected the read to fail, but it returned a list');
+}
+
+test('fetchCompleteList stops once totalCount is reached, not on a short-page guess', async () => {
   const calls = [];
-  const properties = await fetchAllPublishedProperties(async (page, pageSize) => {
+  const items = await fetchCompleteList(async (page, pageSize) => {
     calls.push(page);
-    if (page === 1) return { items: Array.from({ length: pageSize }, (_, i) => ({ id: `p${i}` })), totalCount: 150 };
-    if (page === 2) return { items: Array.from({ length: 50 }, (_, i) => ({ id: `p${100 + i}` })), totalCount: 150 };
+    if (page === 1) return { items: ids(0, pageSize), totalCount: 150 };
+    if (page === 2) return { items: ids(100, 50), totalCount: 150 };
     throw new Error('should not fetch a third page');
   }, { pageSize: 100 });
 
   assert.deepEqual(calls, [1, 2]);
-  assert.equal(properties.length, 150);
+  assert.equal(items.length, 150);
 });
 
-test('fetchAllPublishedProperties falls back to the short-page heuristic when totalCount is absent', async () => {
-  const properties = await fetchAllPublishedProperties(async page => {
-    if (page === 1) return { items: [{ id: 'a' }, { id: 'b' }] };
-    throw new Error('should not fetch a second page');
-  }, { pageSize: 2 });
-
-  assert.equal(properties.length, 2);
+test('fetchCompleteList: a valid empty list (totalCount 0) is a success, not a failure', async () => {
+  const items = await fetchCompleteList(async () => ({ items: [], totalCount: 0 }));
+  assert.deepEqual(items, []);
 });
 
-test('fetchAllPublishedProperties keeps already-gathered pages when a later page fails', async () => {
-  const properties = await fetchAllPublishedProperties(async page => {
-    if (page === 1) return { items: [{ id: 'a' }], totalCount: 999 };
-    throw new Error('backend down');
-  }, { pageSize: 1 });
-
-  assert.deepEqual(properties, [{ id: 'a' }]);
+test('fetchCompleteList: a request that fails is a failure of the whole list, with its class', async () => {
+  const http = await failureOf(fetchCompleteList(async () => { throw new SitemapSourceError('http', '503'); }));
+  assert.equal(http.kind, 'http');
+  const network = await failureOf(fetchCompleteList(async () => { throw new TypeError('fetch failed'); }));
+  assert.equal(network.kind, 'network');
+  const timeout = await failureOf(fetchCompleteList(async () => { throw new DOMException('timed out', 'TimeoutError'); }));
+  assert.equal(timeout.kind, 'timeout');
 });
 
-test('fetchAllPublishedProperties never loops past maxPages even if totalCount lies', async () => {
+test('fetchCompleteList: a later page failing does NOT return the pages already read', async () => {
+  const error = await failureOf(fetchCompleteList(async page => {
+    if (page === 1) return { items: ids(0, 1), totalCount: 5 };
+    throw new TypeError('backend down');
+  }, { pageSize: 1 }));
+  assert.equal(error.kind, 'network');
+});
+
+test('fetchCompleteList: 200 bodies that are not { items, totalCount } are invalid-shape (never an empty list)', async () => {
+  for (const body of [null, undefined, {}, { error: 'boom' }, 'oops', [], [{ id: 'a' }], { items: [] }, { items: {}, totalCount: 0 }, { items: [], totalCount: '0' }, { items: [], totalCount: 1.5 }, { items: [], totalCount: -1 }, { items: [{ id: 'a' }], totalCount: null }]) {
+    const error = await failureOf(fetchCompleteList(async () => body));
+    assert.equal(error.kind, 'invalid-shape', JSON.stringify(body));
+  }
+});
+
+test('fetchCompleteList: totalCount larger than what the pages deliver is incomplete', async () => {
+  // Short page before the total is reached.
+  const short = await failureOf(fetchCompleteList(async () => ({ items: ids(0, 3), totalCount: 10 }), { pageSize: 5 }));
+  assert.equal(short.kind, 'incomplete');
+  // Empty page before the total is reached.
+  const empty = await failureOf(fetchCompleteList(async page => (page === 1 ? { items: ids(0, 2), totalCount: 4 } : { items: [], totalCount: 4 }), { pageSize: 2 }));
+  assert.equal(empty.kind, 'incomplete');
+});
+
+test('fetchCompleteList: more items than totalCount, or a page bigger than asked, is not trusted', async () => {
+  const more = await failureOf(fetchCompleteList(async () => ({ items: ids(0, 3), totalCount: 2 }), { pageSize: 5 }));
+  assert.equal(more.kind, 'incomplete');
+  const oversized = await failureOf(fetchCompleteList(async () => ({ items: ids(0, 6), totalCount: 6 }), { pageSize: 5 }));
+  assert.equal(oversized.kind, 'invalid-shape');
+});
+
+test('fetchCompleteList: totalCount changing while the pages are fetched is never returned as a list (grows)', async () => {
+  const calls = [];
+  const error = await failureOf(fetchCompleteList(async (page, pageSize) => {
+    calls.push(page);
+    // A listing was published between page 1 and page 2: the total went from 4 to 5.
+    if (page === 1) return { items: ids(0, pageSize), totalCount: 4 };
+    return { items: ids(2, pageSize), totalCount: 5 };
+  }, { pageSize: 2 }));
+  assert.equal(error.kind, 'incomplete');
+  assert.match(error.message, /totalCount changed from 4 to 5/);
+  assert.deepEqual(calls, [1, 2]);
+});
+
+test('fetchCompleteList: totalCount changing while the pages are fetched is never returned as a list (shrinks)', async () => {
+  // A listing expired between pages: the last page would now "complete" the old total of 4 with fewer items.
+  const error = await failureOf(fetchCompleteList(async (page, pageSize) => {
+    if (page === 1) return { items: ids(0, pageSize), totalCount: 4 };
+    return { items: ids(2, 1), totalCount: 3 };
+  }, { pageSize: 2 }));
+  assert.equal(error.kind, 'incomplete');
+  assert.match(error.message, /totalCount changed from 4 to 3/);
+});
+
+test('fetchCompleteList: an item repeated across pages (the list shifted at the seam) is incomplete', async () => {
+  // Same totalCount on both pages, but the list moved by one: p1 is seen twice and one listing was never seen.
+  const error = await failureOf(fetchCompleteList(async page => (page === 1 ? { items: [{ id: 'p0' }, { id: 'p1' }], totalCount: 4 } : { items: [{ id: 'p1' }, { id: 'p2' }], totalCount: 4 }), { pageSize: 2 }));
+  assert.equal(error.kind, 'incomplete');
+  assert.match(error.message, /appears twice/);
+});
+
+test('fetchCompleteList: totalCount that needs more than maxPages, or is flagged as capped, fails as capped (never a cut list)', async () => {
   let calls = 0;
-  const properties = await fetchAllPublishedProperties(
-    async page => {
-      calls++;
-      return { items: [{ id: `p${page}` }], totalCount: Number.MAX_SAFE_INTEGER };
-    },
-    { pageSize: 1, maxPages: 3 }
-  );
+  const tooMany = await failureOf(fetchCompleteList(async () => { calls++; return { items: ids(0, 1), totalCount: Number.MAX_SAFE_INTEGER }; }, { pageSize: 1, maxPages: 3 }));
+  assert.equal(tooMany.kind, 'capped');
+  assert.equal(calls, 1, 'the cap is computed from totalCount: no page walk to find out');
 
-  assert.equal(calls, 3);
-  assert.equal(properties.length, 3);
+  const capped = await failureOf(fetchCompleteList(async () => ({ items: ids(0, 2), totalCount: 2, isTotalCapped: true })));
+  assert.equal(capped.kind, 'capped');
+});
+
+test('fetchCompleteList: an exhausted overall deadline stops the walk as a timeout', async () => {
+  let t = 1000;
+  const error = await failureOf(fetchCompleteList(async (page, pageSize) => {
+    t += 6000; // each page "takes" 6 s
+    return { items: ids(page * 10, pageSize), totalCount: 100 };
+  }, { pageSize: 10, deadline: 1000 + 10000, now: () => t }));
+  assert.equal(error.kind, 'timeout');
+});
+
+test('list builders drop items without an id and repeated ids, so no /properties/undefined', () => {
+  const entries = buildPropertyUrlEntries('https://hudhudnest.com', [{ id: 'a' }, { id: 'a' }, {}, null, { id: '' }, { id: 'b' }]);
+  assert.deepEqual(entries.map(e => e.loc), ['https://hudhudnest.com/properties/a', 'https://hudhudnest.com/properties/b']);
+  assert.equal(buildInvestmentUrlEntries('https://hudhudnest.com', [{ id: 'i' }, { id: 'i' }, {}]).length, 1);
+  assert.equal(buildShortStayUrlEntries('https://hudhudnest.com', [{ id: 's' }, { id: 's' }]).length, 1);
 });
 
 test('buildOfficeUrlEntries lists each directory office once, by slug, with no lastmod', () => {

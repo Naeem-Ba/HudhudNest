@@ -163,7 +163,7 @@
     <app-listing-title-translation-bar *ngIf="!loading() && listings().length > 0" [items]="listings()" kind="short-stay" />
 
     <div class="ssl__grid" *ngIf="!loading() && listings().length > 0">
-      <article class="ssl__card" *ngFor="let listing of listings(); trackBy: trackById" (click)="goToDetails(listing.id)">
+      <article class="ssl__card" *ngFor="let listing of listings(); trackBy: trackById">
         <div class="ssl__card-media">
           <img
             [src]="listing.mainPhotoUrl || fallbackImage"
@@ -173,8 +173,8 @@
             [alt]="listing.title | listingTitle: 'short-stay' : listing.id"
             class="ssl__card-image"
           />
-          <!-- The same heart and share button the sale/rent cards use, in the same corner. The card itself is a
-               click target, so neither may let the click through (the heart stops it itself). -->
+          <!-- The same heart and share button the sale/rent cards use, in the same corner. They sit above the link that
+               covers the card (see .ssl__card-link), so a tap on either never opens the listing. -->
           <app-favorite-toggle-button
             class="fav-btn-wrapper"
             listingKind="ShortStay"
@@ -186,7 +186,10 @@
         </div>
         <div class="ssl__card-body">
           <p class="ssl__card-type">{{ cardTypeName(listing) }}</p>
-          <h3 class="ssl__card-title">{{ listing.title | listingTitle: 'short-stay' : listing.id }}</h3>
+          <h3 class="ssl__card-title">
+            <!-- A real link, so a search engine and the keyboard reach the listing; it keeps the dates and guests of the search. -->
+            <a class="ssl__card-link" [routerLink]="['/short-stay', listing.id]" [queryParams]="detailsQueryParams()">{{ listing.title | listingTitle: 'short-stay' : listing.id }}</a>
+          </h3>
           <p class="ssl__card-meta">
             {{ locations.city({ city: listing.city, governorateId: listing.governorateId }) || '—' }} · {{ listing.capacity }} {{ 'SHORTSTAY.LIST.GUESTS_SHORT' | translate }}
             · {{ listing.bedrooms }} {{ 'SHORTSTAY.LIST.BEDROOMS_SHORT' | translate }}
