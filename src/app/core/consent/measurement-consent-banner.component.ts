@@ -1,10 +1,25 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, TranslateStore } from '@ngx-translate/core';
+import { filter, map, merge, of, switchMap, take, timer } from 'rxjs';
 
 import { BottomOverlayDirective } from '../ui/bottom-overlay.directive';
 import { GeoCountryService } from '../services/geo-country.service';
+import { MEASUREMENT_BANNER_FALLBACK_TEXTS } from './measurement-consent-fallback-texts';
 import { MeasurementConsentService } from './measurement-consent.service';
+
+/**
+ * How long a banner that is due may wait for the texts of the page language before it falls back to the built-in
+ * Arabic wording. It covers a failed or stalled language file (the loader reports no failure, so the two look the
+ * same from here). A slow file keeps being waited for: showing the banner late costs nothing (nothing is stored
+ * before a choice) while showing it in another language than the page does. The value is above the worst arrival
+ * measured in the B2 lab runs (see the pull request); it is not a tuned number.
+ */
+export const MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS = 10_000;
+
+/** waiting: not drawn yet; texts: drawn with the loaded texts; fallback: drawn with the built-in Arabic wording. */
+export type MeasurementBannerTextsState = 'waiting' | 'texts' | 'fallback';
 
 /**
  * Asks, once and only where the law requires it (EU/EEA, UK, CH, TR or unknown country), whether the first-party
@@ -17,16 +32,24 @@ import { MeasurementConsentService } from './measurement-consent.service';
   imports: [RouterLink, TranslateModule, BottomOverlayDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (consent.showPrompt()) {
-      <section class="m-consent" appBottomOverlay="measurement-consent" role="region" [attr.aria-label]="'MEASUREMENT.TITLE' | translate" data-testid="measurement-consent">
-        <h2 class="m-consent__title">{{ 'MEASUREMENT.TITLE' | translate }}</h2>
+    @if (consent.showPrompt() && textsState() !== 'waiting') {
+      <section
+        class="m-consent"
+        appBottomOverlay="measurement-consent"
+        role="region"
+        [attr.lang]="fallback() ? 'ar' : null"
+        [attr.dir]="fallback() ? 'rtl' : null"
+        [attr.aria-label]="fallback() ? fallbackTexts.TITLE : ('MEASUREMENT.TITLE' | translate)"
+        data-testid="measurement-consent"
+      >
+        <h2 class="m-consent__title">{{ fallback() ? fallbackTexts.TITLE : ('MEASUREMENT.TITLE' | translate) }}</h2>
         <p class="m-consent__text">
-          {{ 'MEASUREMENT.BANNER_TEXT' | translate }}
-          <a routerLink="/privacy-policy">{{ 'MEASUREMENT.LEARN_MORE' | translate }}</a>
+          {{ fallback() ? fallbackTexts.BANNER_TEXT : ('MEASUREMENT.BANNER_TEXT' | translate) }}
+          <a routerLink="/privacy-policy">{{ fallback() ? fallbackTexts.LEARN_MORE : ('MEASUREMENT.LEARN_MORE' | translate) }}</a>
         </p>
         <div class="m-consent__actions">
-          <button type="button" class="m-consent__btn" (click)="consent.deny()">{{ 'MEASUREMENT.DECLINE' | translate }}</button>
-          <button type="button" class="m-consent__btn" (click)="consent.grant()">{{ 'MEASUREMENT.ACCEPT' | translate }}</button>
+          <button type="button" class="m-consent__btn" (click)="consent.deny()">{{ fallback() ? fallbackTexts.DECLINE : ('MEASUREMENT.DECLINE' | translate) }}</button>
+          <button type="button" class="m-consent__btn" (click)="consent.grant()">{{ fallback() ? fallbackTexts.ACCEPT : ('MEASUREMENT.ACCEPT' | translate) }}</button>
         </div>
       </section>
     }
@@ -47,10 +70,50 @@ import { MeasurementConsentService } from './measurement-consent.service';
 export class MeasurementConsentBannerComponent implements OnInit {
   protected readonly consent = inject(MeasurementConsentService);
   private readonly geo = inject(GeoCountryService);
+  private readonly translate = inject(TranslateService);
+  private readonly translations = inject(TranslateStore);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly fallbackTexts = MEASUREMENT_BANNER_FALLBACK_TEXTS;
+  private readonly textsStateSignal = signal<MeasurementBannerTextsState>('waiting');
+  /**
+   * The banner is first drawn only once its texts exist, so it appears once, at its final height, instead of as an
+   * empty card that grows when the language file arrives (that growth moved the whole page: layout shift, B2 audit).
+   * The state is decided exactly once and never goes back: a later language switch re-translates the drawn banner
+   * (the pipe keeps the old wording until the new one is loaded) and a late language file does not swap the built-in
+   * wording for the loaded one, which would be a second shift.
+   */
+  readonly textsState = this.textsStateSignal.asReadonly();
+  protected readonly fallback = computed(() => this.textsStateSignal() === 'fallback');
+  private readonly promptDue$ = toObservable(this.consent.showPrompt);
 
   ngOnInit(): void {
     // The country matters only while nothing was chosen; a stored choice decides on its own.
     if (this.consent.choice() !== 'unset') return;
+    this.decideTextsState();
     void this.geo.fetchCountryCode().then(code => this.consent.setCountry(code));
+  }
+  /** The first of: the texts of the page language are loaded (texts), or the timeout after the banner is due (fallback). */
+  private decideTextsState(): void {
+    // "Loaded" means the file of the language in use, not just any text: while that file is still on the way the
+    // pipe already answers with the Arabic fallback language, and a banner drawn from that would change (and shift
+    // the page) when the real file arrives.
+    const loaded = () => {
+      const lang = this.translate.getCurrentLang();
+      return !!lang && this.translations.hasTranslationFor(lang);
+    };
+    const loaded$ = merge(of(null), this.translate.onTranslationChange, this.translate.onLangChange).pipe(
+      filter(loaded),
+      map((): MeasurementBannerTextsState => 'texts')
+    );
+    const stalled$ = this.promptDue$.pipe(
+      filter(Boolean),
+      switchMap(() => timer(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS)),
+      map((): MeasurementBannerTextsState => 'fallback')
+    );
+    // take(1) unsubscribes the loser, so the state is set once and a late arrival cannot change it.
+    merge(loaded$, stalled$)
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(state => this.textsStateSignal.set(state));
   }
 }
