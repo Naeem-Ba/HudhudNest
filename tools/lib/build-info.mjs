@@ -16,6 +16,10 @@
 export const BUILD_INFO_FILE = 'build-info.json';
 export const BUILD_INFO_SCHEMA = 1;
 export const ENVIRONMENT_NAMES = ['production', 'staging'];
+// A Staging site on the VPS is a production-CONFIGURATION build (so that it uses the same-origin /api proxy like production does)
+// pointed at the Staging API. Its marker therefore says environment "production", branch "staging" and the Staging API URL.
+// `--expect vps-staging` accepts exactly that, and nothing else. It is for check-live only; stamp-build-info never writes this name.
+export const VPS_STAGING = 'vps-staging';
 
 // `staging-api.hudhudnest.com` must not be mistaken for `api.hudhudnest.com`.
 const PRODUCTION_API_HOSTS = /(?:^|\/\/)(?:wohnungen-api\.onrender\.com|api\.hudhudnest\.com)(?![\w.-])/i;
@@ -121,6 +125,9 @@ export function validateBuildInfo(info, { expectedEnvironment, expectedCommit = 
   }
 
   const problems = [];
+  if (expectedEnvironment === VPS_STAGING) {
+    return validateVpsStagingBuildInfo(info, { expectedCommit, expectedApiUrl });
+  }
   if (info.environment !== expectedEnvironment) {
     problems.push(`The live site is a "${info.environment}" build but "${expectedEnvironment}" was expected.`);
   }
@@ -168,5 +175,33 @@ export function validateBuildInfo(info, { expectedEnvironment, expectedCommit = 
     problems.push(`The live ${expectedEnvironment} build was made with API_URL="${redactUrl(apiUrl)}", which is the Production API.`);
   }
 
+  return problems;
+}
+
+function validateVpsStagingBuildInfo(info, { expectedCommit, expectedApiUrl }) {
+  const problems = [];
+  if (info.environment !== 'production') {
+    problems.push(`The Staging site on the VPS must be a production-configuration build, but the marker says "${info.environment}".`);
+  }
+  if (info.branch !== 'staging') {
+    problems.push(`The Staging site on the VPS must be built from the staging context, but the marker says branch "${info.branch ?? '(none)'}".`);
+  }
+  const wanted = normalizeApiUrl(expectedApiUrl);
+  const actual = normalizeApiUrl(info.apiUrl);
+  if (wanted === null) {
+    problems.push('The VPS Staging check needs the exact Staging API URL (--api).');
+  } else if (actual !== wanted) {
+    problems.push(`The Staging build was made with API_URL=${actual ?? '(none)'}, but ${wanted} was expected.`);
+  }
+  if (PRODUCTION_API_HOSTS.test(info.apiUrl ?? '')) {
+    problems.push(`The Staging build was made with API_URL="${redactUrl(info.apiUrl)}", which is the Production API.`);
+  }
+  if (expectedCommit) {
+    const w = String(expectedCommit).trim().toLowerCase();
+    const b = String(info.commit ?? '').trim().toLowerCase();
+    if (!(w.length >= 7 && b.length >= 7 && (b.startsWith(w) || w.startsWith(b)))) {
+      problems.push(`The live build is from commit ${b ? b.slice(0, 7) : '(unknown)'}, but ${w.slice(0, 7)} was expected.`);
+    }
+  }
   return problems;
 }
