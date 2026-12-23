@@ -3450,7 +3450,7 @@
   "SEO": {
     "SHORT_STAY": {
       "TITLE": "Günlük kiralık kısa süreli konaklama ve eşyalı daireler",
-      "DESCRIPTION": "Suriye'de kısa süreli konaklama ayırtın: günlük kiralık eşyalı daireler, evler ve oteller; net gecelik fiyatlar, fotoğraflar ve önceki misafirlerin değerlendirmeleriyle."
+      "DESCRIPTION": "Suriye'de kısa süreli konaklama ayırtın: günlük kiralık eşyalı daireler, evler ve oteller; net gecelik fiyatlar, fotoğraflar ve misafir yorumları."
     },
     "INVESTMENTS": {
       "TITLE": "Gayrimenkul yatırım fırsatları",
@@ -3474,7 +3474,7 @@
     },
     "SERVICES": {
       "TITLE": "Güvenilir gayrimenkul hizmetleri",
-      "DESCRIPTION": "HudhudNest'teki onaylı hizmet sağlayıcılara göz atın: hukuk, mühendislik, nakliyat, fotoğrafçılık ve daha fazlası. Hizmet isteyin ve doğrudan takip edin."
+      "DESCRIPTION": "HudhudNest'teki gayrimenkulle ilgili hizmet kategorilerine göz atın: hukuk, mühendislik, nakliyat, fotoğrafçılık ve daha fazlası."
     },
     "EXPATS": {
       "TITLE": "Yurt dışındakiler için Suriye'de mülk satın alma rehberi",
@@ -3490,7 +3490,7 @@
     },
     "PRICING": {
       "TITLE": "Mülk sahipleri ve ofisler için abonelik planları",
-      "DESCRIPTION": "Kendi mülkünüzü ilan vererek ücretsiz başlayın ya da bir ofis planı seçin: Temel 49 $, Premium 99 $ veya Elit — daha yüksek ilan limitleri, temsilci ve personel hesapları, raporlar ve analizler, arama sonuçlarında öne çıkarma."
+      "DESCRIPTION": "Mülkünüzü ücretsiz ilan edin ya da bir ofis planı seçin: Temel 49 $, Premium 99 $ veya Elit. Temsilci hesapları, raporlar ve öne çıkarma."
     },
     "NEWSLETTER_CONFIRM": {
       "TITLE": "Bülteni onayla | HudhudNest",
@@ -3502,7 +3502,7 @@
     },
     "OFFICES": {
       "TITLE": "Emlak ofisleri rehberi",
-      "DESCRIPTION": "Suriye'de il, ilçe, mahalle ve emlak türüne göre emlak ofisi bulun; doğrulanmış ofisleri, puanlarını ve aktif ilanlarını görün."
+      "DESCRIPTION": "Suriye'de il, ilçe, mahalle ve emlak türüne göre emlak ofisi bulun; doğrulanmış ofisler için rozet, puanlar ve aktif ilanlar."
     },
     "OFFICE_PROFILE": {
       "DESCRIPTION": "{{name}}: HudhudNest üzerinde emlak ofisi. İlanlar, çalışma saatleri ve iletişim bilgileri.",

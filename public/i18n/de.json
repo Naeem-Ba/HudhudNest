@@ -3450,7 +3450,7 @@
   "SEO": {
     "SHORT_STAY": {
       "TITLE": "Kurzaufenthalte und möblierte Wohnungen zur Tagesmiete",
-      "DESCRIPTION": "Buchen Sie einen Kurzaufenthalt in Syrien: möblierte Wohnungen, Häuser und Hotels zur Tagesmiete mit klaren Preisen pro Nacht, Fotos und Bewertungen früherer Gäste."
+      "DESCRIPTION": "Buchen Sie einen Kurzaufenthalt in Syrien: möblierte Wohnungen, Häuser und Hotels zur Tagesmiete mit klaren Preisen pro Nacht, Fotos und Gästebewertungen."
     },
     "INVESTMENTS": {
       "TITLE": "Immobilien-Investitionsmöglichkeiten",
@@ -3474,7 +3474,7 @@
     },
     "SERVICES": {
       "TITLE": "Vertrauenswürdige Immobilien-Dienstleistungen",
-      "DESCRIPTION": "Entdecken Sie geprüfte Dienstleister auf HudhudNest: Recht, Technik, Umzug, Fotografie und mehr. Dienstleistung anfragen und direkt verfolgen."
+      "DESCRIPTION": "Entdecken Sie die Dienstleistungsbereiche rund um Immobilien auf HudhudNest: Recht, Technik, Umzug, Fotografie und mehr."
     },
     "EXPATS": {
       "TITLE": "Ratgeber für Auslandssyrer zum Immobilienkauf",
@@ -3490,7 +3490,7 @@
     },
     "PRICING": {
       "TITLE": "Abo-Pakete für Eigentümer und Immobilienbüros",
-      "DESCRIPTION": "Starten Sie kostenlos mit der Anzeige Ihrer eigenen Immobilie oder wählen Sie ein Büro-Paket: Basic 49 $, Premium 99 $ oder Elite — höhere Anzeigengrenzen, Makler- und Mitarbeiterkonten, Berichte und Analysen sowie hervorgehobene Platzierung in den Suchergebnissen."
+      "DESCRIPTION": "Inserieren Sie kostenlos oder wählen Sie ein Büro-Paket: Basic 49 $, Premium 99 $ oder Elite. Maklerkonten, Berichte, hervorgehobene Platzierung."
     },
     "NEWSLETTER_CONFIRM": {
       "TITLE": "Newsletter bestätigen | HudhudNest",
@@ -3502,7 +3502,7 @@
     },
     "OFFICES": {
       "TITLE": "Verzeichnis der Immobilienbüros",
-      "DESCRIPTION": "Finden Sie ein Immobilienbüro in Syrien nach Gouvernement, Bezirk, Viertel und Immobilienart, mit verifizierten Büros, Bewertungen und aktiven Anzeigen."
+      "DESCRIPTION": "Finden Sie ein Immobilienbüro in Syrien nach Gouvernement, Bezirk, Viertel und Immobilienart, mit Badge für verifizierte Büros, Bewertungen, Anzeigen."
     },
     "OFFICE_PROFILE": {
       "DESCRIPTION": "{{name}}: Immobilienbüro auf HudhudNest. Inserate, Öffnungszeiten und Kontakt.",

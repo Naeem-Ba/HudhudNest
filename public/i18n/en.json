@@ -3474,7 +3474,7 @@
     },
     "SERVICES": {
       "TITLE": "Trusted real estate services",
-      "DESCRIPTION": "Browse approved service providers on HudhudNest: legal, engineering, moving, photography and more. Request a service and follow it directly."
+      "DESCRIPTION": "Explore the property-related service categories on HudhudNest: legal, engineering, moving, photography and more."
     },
     "EXPATS": {
       "TITLE": "Expat guide to buying property in Syria",
@@ -3490,7 +3490,7 @@
     },
     "PRICING": {
       "TITLE": "Subscription plans for owners and agencies",
-      "DESCRIPTION": "Start free by listing your own property, or pick an agency plan: Basic $49, Premium $99, or Elite — higher listing limits, agent and staff accounts, reports and analytics, and featured placement in search results."
+      "DESCRIPTION": "List your own property for free, or pick an agency plan: Basic $49, Premium $99 or Elite. Agent accounts, reports and featured placement in search."
     },
     "NEWSLETTER_CONFIRM": {
       "TITLE": "Confirm newsletter | HudhudNest",
@@ -3502,7 +3502,7 @@
     },
     "OFFICES": {
       "TITLE": "Real estate agency directory",
-      "DESCRIPTION": "Find a real estate agency in Syria by governorate, district, neighborhood and property type, and see verified agencies, their ratings and active listings."
+      "DESCRIPTION": "Find a real estate agency in Syria by governorate, district, neighborhood and property type, with a badge for verified agencies, ratings and listings."
     },
     "OFFICE_PROFILE": {
       "DESCRIPTION": "{{name}}: real estate office on HudhudNest. Listings, opening hours and contact details.",
