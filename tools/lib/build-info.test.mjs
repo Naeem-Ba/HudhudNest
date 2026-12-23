@@ -328,3 +328,29 @@ test('the checker --api flag: match passes, mismatch fails with exit 1, a malfor
     globalThis.fetch = original;
   }
 });
+
+// A Staging site on the VPS is a production-configuration build against the Staging API (deploy/web/README.md).
+test('--expect vps-staging accepts exactly the VPS Staging build and nothing else', () => {
+  const STAGING = 'https://staging-api.hudhudnest.com/api';
+  const good = { schema: 1, environment: 'production', branch: 'staging', netlifyContext: 'branch-deploy', apiUrl: STAGING, commit: 'a'.repeat(40) };
+  const check = (info, extra = {}) => validateBuildInfo(info, { expectedEnvironment: 'vps-staging', expectedApiUrl: STAGING, expectedCommit: 'a'.repeat(40), ...extra });
+  assert.deepEqual(check(good), []);
+  assert.match(check({ ...good, environment: 'staging' }).join(' '), /production-configuration build/);
+  assert.match(check({ ...good, branch: 'release' }).join(' '), /staging context/);
+  assert.match(check({ ...good, apiUrl: 'https://api.hudhudnest.com/api' }).join(' '), /was expected/);
+  assert.match(check({ ...good, apiUrl: 'https://api.hudhudnest.com/api' }).join(' '), /Production API/);
+  assert.match(check({ ...good, apiUrl: null }).join(' '), /was expected/);
+  assert.match(check(good, { expectedCommit: 'b'.repeat(40) }).join(' '), /was expected/);
+  assert.match(check(good, { expectedApiUrl: null }).join(' '), /needs the exact Staging API URL/);
+  assert.match(check(null).join(' '), /did not serve/);
+  // The two existing expectations keep refusing this build, so a VPS Staging build can never pass as production or as a Netlify Staging build.
+  assert.notDeepEqual(validateBuildInfo(good, { expectedEnvironment: 'production' }), []);
+  assert.notDeepEqual(validateBuildInfo(good, { expectedEnvironment: 'staging' }), []);
+});
+
+test('check-live: vps-staging needs --api and is a usage error without it', async () => {
+  const lines = [];
+  const log = { log: (m) => lines.push(m), error: (m) => lines.push(m) };
+  assert.equal(await main(['node', 'check', 'https://staging.example', '--expect', 'vps-staging'], log), 2);
+  assert.match(lines.join('\n'), /needs --api/);
+});

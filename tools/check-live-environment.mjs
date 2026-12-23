@@ -1,6 +1,7 @@
 // Asks a deployed site which build it is, and fails when it is the wrong one.
 //
-//   node tools/check-live-environment.mjs [url] [--expect production|staging] [--commit <sha>] [--api <api-url>]
+//   node tools/check-live-environment.mjs [url] [--expect production|staging|vps-staging] [--commit <sha>] [--api <api-url>]
+//   vps-staging = the Staging site on the VPS (a production-configuration build against the Staging API); it requires --api.
 //
 // --api is optional (existing callers keep working without it). When given, the API URL baked into the live
 // build (build-info.json "apiUrl") must be exactly that URL: same scheme, host, port and path, only a trailing
@@ -14,7 +15,7 @@
 
 import { pathToFileURL } from 'node:url';
 
-import { BUILD_INFO_FILE, ENVIRONMENT_NAMES, normalizeApiUrl, parseBuildInfo, validateBuildInfo } from './lib/build-info.mjs';
+import { BUILD_INFO_FILE, ENVIRONMENT_NAMES, VPS_STAGING, normalizeApiUrl, parseBuildInfo, validateBuildInfo } from './lib/build-info.mjs';
 
 const ATTEMPTS = 3;
 const RETRY_DELAY_MS = 5_000;
@@ -66,8 +67,12 @@ export async function main(argv, log = console) {
         !arg.startsWith('--') && index !== expectValueIndex && index !== commitValueIndex && index !== apiValueIndex
     ) ?? 'https://hudhudnest.com';
 
-  if (!ENVIRONMENT_NAMES.includes(expectedEnvironment)) {
-    log.error(`--expect must be one of: ${ENVIRONMENT_NAMES.join(', ')}`);
+  if (![...ENVIRONMENT_NAMES, VPS_STAGING].includes(expectedEnvironment)) {
+    log.error(`--expect must be one of: ${[...ENVIRONMENT_NAMES, VPS_STAGING].join(', ')}`);
+    return 2;
+  }
+  if (expectedEnvironment === VPS_STAGING && expectedApiUrl === null) {
+    log.error('--expect vps-staging needs --api <the exact Staging API URL>.');
     return 2;
   }
 
