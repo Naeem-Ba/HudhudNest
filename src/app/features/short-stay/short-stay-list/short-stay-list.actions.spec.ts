@@ -1,6 +1,6 @@
 // =====================================================================
 // The short-stay cards carry the same heart and share button as the sale/rent cards, and tapping
-// either must not open the listing (the whole card is a click target). Rendered with the real
+// either must not open the listing (the title link covers the whole card; they sit above it). Rendered with the real
 // shared buttons; only their data services are stubbed.
 // =====================================================================
 import { provideHttpClient } from '@angular/common/http';
@@ -121,15 +121,26 @@ describe('ShortStayListPage cards: heart and share', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('tapping share opens the sheet and does NOT open the listing; tapping the card body does', async () => {
+  it('tapping share opens the sheet and does NOT open the listing; tapping the card title does', async () => {
     const el = await render();
-    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const navigateByUrl = spyOn(router, 'navigateByUrl').and.resolveTo(true);
 
     (el.querySelector('article.ssl__card .share-trigger') as HTMLButtonElement).click();
-    expect(navigate).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
 
-    (el.querySelector('article.ssl__card .ssl__card-title') as HTMLElement).click();
-    expect(navigate).toHaveBeenCalledTimes(1);
-    expect(navigate.calls.mostRecent().args[0]).toEqual(['/short-stay', 's1']);
+    (el.querySelector('article.ssl__card a.ssl__card-link') as HTMLAnchorElement).click();
+    expect(navigateByUrl).toHaveBeenCalledTimes(1);
+    expect(router.serializeUrl(navigateByUrl.calls.mostRecent().args[0] as never)).toBe('/short-stay/s1');
+  });
+
+  it('every card is a real link to its listing, so a crawler and the keyboard can reach it', async () => {
+    const el = await render();
+
+    const cards = el.querySelectorAll('article.ssl__card');
+    const links = el.querySelectorAll('article.ssl__card a.ssl__card-link[href^="/short-stay/"]');
+    expect(cards.length).toBeGreaterThan(0);
+    expect(links.length).toBe(cards.length);
+    expect(links[0].getAttribute('href')).toBe('/short-stay/s1');
+    expect(links[0].textContent?.trim()).toBe('شاليه البحر');
   });
 });

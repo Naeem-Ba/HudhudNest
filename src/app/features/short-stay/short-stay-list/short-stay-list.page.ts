@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, O
 import { LocationNamesService } from '../../../core/api/location-names.service';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, ParamMap, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, ParamMap, Params, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -534,16 +534,25 @@ export class ShortStayListPage implements OnInit {
   nextPage(): void { if (this.hasNext()) this.goToPage(this.currentPage() + 1); }
   prevPage(): void { if (this.hasPrevious()) this.goToPage(this.currentPage() - 1); }
 
-  /** The listing's page, with the dates and guests of the search, so the booking form opens already filled in. */
-  goToDetails(id: string): void {
-    const queryParams: Record<string, string | number> = {};
+  /**
+   * The dates and guests of the search, appended to each card's link so the booking form opens already filled in.
+   * The same object is returned until a value changes: a new one on every call would make the router link re-render
+   * on every change detection pass.
+   */
+  detailsQueryParams(): Params {
+    const queryParams: Params = {};
     if (this.checkIn && this.checkOut) {
       queryParams['checkIn'] = this.checkIn;
       queryParams['checkOut'] = this.checkOut;
     }
     if (this.guests) queryParams['guests'] = this.guests;
-    this.router.navigate(['/short-stay', id], { queryParams });
+
+    const key = JSON.stringify(queryParams);
+    if (key !== this.detailsQueryParamsCache.key) this.detailsQueryParamsCache = { key, value: queryParams };
+    return this.detailsQueryParamsCache.value;
   }
+
+  private detailsQueryParamsCache: { key: string; value: Params } = { key: '{}', value: {} };
 
   trackById(_: number, listing: ShortStayListingSummary): string {
     return listing.id;

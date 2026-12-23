@@ -141,6 +141,7 @@
   }
 
   &__card {
+    position: relative;
     border: 1px solid var(--border, #e5e7eb);
     border-radius: var(--r-md, 12px);
     overflow: hidden;
@@ -152,6 +153,19 @@
       box-shadow: var(--shadow-md, 0 6px 20px rgba(0,0,0,.12));
       transform: translateY(-2px);
     }
+
+    // The title link covers the card (below), so keyboard focus is shown on the card.
+    &:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  }
+
+  &__card-link {
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    // Stretched over the whole card; the heart and share buttons (z-index: 2) stay above it.
+    &::after { content: ''; position: absolute; inset: 0; }
+    &:focus-visible { outline: none; }
   }
 
   &__card-media {
