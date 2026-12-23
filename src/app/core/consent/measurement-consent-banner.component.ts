@@ -1,24 +1,26 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService, TranslateStore } from '@ngx-translate/core';
 import { filter, map, merge, of, switchMap, take, timer } from 'rxjs';
 
 import { BottomOverlayDirective } from '../ui/bottom-overlay.directive';
 import { GeoCountryService } from '../services/geo-country.service';
+import { LanguageService } from '../services/language.service';
 import { MEASUREMENT_BANNER_FALLBACK_TEXTS } from './measurement-consent-fallback-texts';
 import { MeasurementConsentService } from './measurement-consent.service';
 
 /**
  * How long a banner that is due may wait for the texts of the page language before it falls back to the built-in
- * Arabic wording. It covers a failed or stalled language file (the loader reports no failure, so the two look the
- * same from here). A slow file keeps being waited for: showing the banner late costs nothing (nothing is stored
- * before a choice) while showing it in another language than the page does. The value is above the worst arrival
- * measured in the B2 lab runs (see the pull request); it is not a tuned number.
+ * wording of that language. It covers a failed or stalled language file (the loader reports no failure, so the two
+ * look the same from here). A slow file keeps being waited for: showing the banner late costs nothing (nothing is
+ * stored before a choice) while showing it in another language than the page does. Lab runs (PR #421): the file
+ * arrived 0 to 5.9 s after the banner was due between 1.6 Mbps and 200 kbps, so a 3 s value would already fire on a
+ * plain slow 3G profile; 10 s fires only on a failed or very slow load. It is not a tuned number.
  */
 export const MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS = 10_000;
 
-/** waiting: not drawn yet; texts: drawn with the loaded texts; fallback: drawn with the built-in Arabic wording. */
+/** waiting: not drawn yet; texts: drawn with the loaded texts; fallback: drawn with the built-in wording of the interface language. */
 export type MeasurementBannerTextsState = 'waiting' | 'texts' | 'fallback';
 
 /**
@@ -37,19 +39,19 @@ export type MeasurementBannerTextsState = 'waiting' | 'texts' | 'fallback';
         class="m-consent"
         appBottomOverlay="measurement-consent"
         role="region"
-        [attr.lang]="fallback() ? 'ar' : null"
-        [attr.dir]="fallback() ? 'rtl' : null"
-        [attr.aria-label]="fallback() ? fallbackTexts.TITLE : ('MEASUREMENT.TITLE' | translate)"
+        [attr.lang]="fallback() ? interfaceLang() : null"
+        [attr.dir]="fallback() ? (interfaceLang() === 'ar' ? 'rtl' : 'ltr') : null"
+        [attr.aria-label]="fallback() ? fallbackTexts().TITLE : ('MEASUREMENT.TITLE' | translate)"
         data-testid="measurement-consent"
       >
-        <h2 class="m-consent__title">{{ fallback() ? fallbackTexts.TITLE : ('MEASUREMENT.TITLE' | translate) }}</h2>
+        <h2 class="m-consent__title">{{ fallback() ? fallbackTexts().TITLE : ('MEASUREMENT.TITLE' | translate) }}</h2>
         <p class="m-consent__text">
-          {{ fallback() ? fallbackTexts.BANNER_TEXT : ('MEASUREMENT.BANNER_TEXT' | translate) }}
-          <a routerLink="/privacy-policy">{{ fallback() ? fallbackTexts.LEARN_MORE : ('MEASUREMENT.LEARN_MORE' | translate) }}</a>
+          {{ fallback() ? fallbackTexts().BANNER_TEXT : ('MEASUREMENT.BANNER_TEXT' | translate) }}
+          <a routerLink="/privacy-policy">{{ fallback() ? fallbackTexts().LEARN_MORE : ('MEASUREMENT.LEARN_MORE' | translate) }}</a>
         </p>
         <div class="m-consent__actions">
-          <button type="button" class="m-consent__btn" (click)="consent.deny()">{{ fallback() ? fallbackTexts.DECLINE : ('MEASUREMENT.DECLINE' | translate) }}</button>
-          <button type="button" class="m-consent__btn" (click)="consent.grant()">{{ fallback() ? fallbackTexts.ACCEPT : ('MEASUREMENT.ACCEPT' | translate) }}</button>
+          <button type="button" class="m-consent__btn" (click)="consent.deny()">{{ fallback() ? fallbackTexts().DECLINE : ('MEASUREMENT.DECLINE' | translate) }}</button>
+          <button type="button" class="m-consent__btn" (click)="consent.grant()">{{ fallback() ? fallbackTexts().ACCEPT : ('MEASUREMENT.ACCEPT' | translate) }}</button>
         </div>
       </section>
     }
@@ -74,14 +76,18 @@ export class MeasurementConsentBannerComponent implements OnInit {
   private readonly translations = inject(TranslateStore);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly fallbackTexts = MEASUREMENT_BANNER_FALLBACK_TEXTS;
+  private readonly language = inject(LanguageService);
+  /** The language of the interface, as the visitor (or their account) set it; it changes at once, before its file is loaded. */
+  protected readonly interfaceLang = toSignal(this.language.currentLang$, { initialValue: this.language.getCurrent() });
+  protected readonly fallbackTexts = computed(() => MEASUREMENT_BANNER_FALLBACK_TEXTS[this.interfaceLang()] ?? MEASUREMENT_BANNER_FALLBACK_TEXTS.ar);
   private readonly textsStateSignal = signal<MeasurementBannerTextsState>('waiting');
   /**
    * The banner is first drawn only once its texts exist, so it appears once, at its final height, instead of as an
    * empty card that grows when the language file arrives (that growth moved the whole page: layout shift, B2 audit).
    * The state is decided exactly once and never goes back: a later language switch re-translates the drawn banner
-   * (the pipe keeps the old wording until the new one is loaded) and a late language file does not swap the built-in
-   * wording for the loaded one, which would be a second shift.
+   * (the pipe keeps the old wording until the new one is loaded). In fallback mode the built-in wording follows the
+   * interface language (a visitor's own switch changes it at once, from code, no file needed), but a late language
+   * file does not swap it for the loaded one: that would be a second shift nobody asked for.
    */
   readonly textsState = this.textsStateSignal.asReadonly();
   protected readonly fallback = computed(() => this.textsStateSignal() === 'fallback');
@@ -93,7 +99,7 @@ export class MeasurementConsentBannerComponent implements OnInit {
     this.decideTextsState();
     void this.geo.fetchCountryCode().then(code => this.consent.setCountry(code));
   }
-  /** The first of: the texts of the page language are loaded (texts), or the timeout after the banner is due (fallback). */
+  /** The first of: the texts of the page language are loaded (texts), or the timeout after the banner is due (fallback, in the interface language). */
   private decideTextsState(): void {
     // "Loaded" means the file of the language in use, not just any text: while that file is still on the way the
     // pipe already answers with the Arabic fallback language, and a banner drawn from that would change (and shift

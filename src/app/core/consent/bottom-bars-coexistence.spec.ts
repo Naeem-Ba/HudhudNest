@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
-import { Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 
 import ar from '../../../../public/i18n/ar.json';
 import en from '../../../../public/i18n/en.json';
@@ -13,6 +13,7 @@ import { AdsConsentBannerComponent } from '../ads/ads-consent-banner.component';
 import { ConsentApiService } from '../api/consent-api.service';
 import { AuthService } from '../auth/auth.service';
 import { GeoCountryService } from '../services/geo-country.service';
+import { LanguageService } from '../services/language.service';
 import { BottomOverlayInsetService } from '../ui/bottom-overlay-inset.service';
 import { MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS, MeasurementConsentBannerComponent } from './measurement-consent-banner.component';
 import { MEASUREMENT_CONSENT_STORAGE_KEY, MeasurementConsentService } from './measurement-consent.service';
@@ -57,6 +58,7 @@ describe('the three bottom bars sharing one inset service (B2: the measurement b
         provideRouter([]),
         { provide: ADS_ENVIRONMENT, useValue: { ...ADS_DISABLED, enabled: true, webEnabled: true } },
         { provide: ADS_PLATFORM, useValue: 'web' },
+        { provide: LanguageService, useValue: { currentLang$: new BehaviorSubject('en').asObservable(), getCurrent: () => 'en' } },
         { provide: GeoCountryService, useValue: { fetchCountryCode: () => Promise.resolve('DE') } },
         { provide: AuthService, useValue: { currentUser$: of({ id: 'u1' }) } },
         { provide: ConsentApiService, useValue: { getMine: () => of([]), record: () => of(void 0) } }
@@ -101,7 +103,7 @@ describe('the three bottom bars sharing one inset service (B2: the measurement b
     flush();
   }));
 
-  it('the same holds when the measurement banner falls back to the built-in Arabic wording', fakeAsync(() => {
+  it('the same holds when the measurement banner falls back to the built-in wording', fakeAsync(() => {
     fixture.detectChanges();
     tick(2_000);
     fixture.detectChanges();
@@ -111,7 +113,7 @@ describe('the three bottom bars sharing one inset service (B2: the measurement b
     const reconsentHtml = reconsentBefore!.innerHTML;
     tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS);
     fixture.detectChanges();
-    expect(measurement()!.getAttribute('lang')).toBe('ar');
+    expect(measurement()!.getAttribute('lang')).toBe('en');
     // The measurement banner appearing changes nothing in the other two (no file arrived in between).
     expect(ads()).toBe(adsBefore);
     expect(reconsent()).toBe(reconsentBefore);
@@ -123,7 +125,7 @@ describe('the three bottom bars sharing one inset service (B2: the measurement b
     fixture.detectChanges();
     expect(ads()).toBe(adsBefore);
     expect(reconsent()).toBe(reconsentBefore);
-    expect(measurement()!.getAttribute('lang')).toBe('ar');
+    expect(measurement()!.getAttribute('lang')).toBe('en');
     expect(measurement()!.innerHTML).toBe(measurementHtml);
     flush();
   }));

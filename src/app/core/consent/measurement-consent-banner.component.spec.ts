@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService, TranslationObject } from '@ngx-translate/core';
-import { Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 
 import ar from '../../../../public/i18n/ar.json';
 import de from '../../../../public/i18n/de.json';
 import en from '../../../../public/i18n/en.json';
 import tr from '../../../../public/i18n/tr.json';
 import { GeoCountryService } from '../services/geo-country.service';
+import { LangCode, LanguageService } from '../services/language.service';
 import { BottomOverlayInsetService } from '../ui/bottom-overlay-inset.service';
 import { MEASUREMENT_BANNER_FALLBACK_TEXTS } from './measurement-consent-fallback-texts';
 import { MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS, MeasurementConsentBannerComponent } from './measurement-consent-banner.component';
@@ -15,6 +16,7 @@ import { MEASUREMENT_CONSENT_STORAGE_KEY, MeasurementConsentService } from './me
 
 const KEYS = ['TITLE', 'BANNER_TEXT', 'LEARN_MORE', 'ACCEPT', 'DECLINE'] as const;
 const FILES: Record<string, { MEASUREMENT: Record<string, string> }> = { ar, en, de, tr };
+const LANGS: readonly LangCode[] = ['ar', 'en', 'de', 'tr'];
 
 /** A language file that answers when the test says so (or fails when the test says so). */
 class ControlledLoader implements TranslateLoader {
@@ -50,10 +52,19 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     document.documentElement.style.removeProperty(BottomOverlayInsetService.CssVariable);
   });
 
-  function setup(lang = 'en', opts: { arabicFirst?: boolean } = {}): { fixture: ComponentFixture<MeasurementConsentBannerComponent>; translate: TranslateService } {
+  function setup(
+    lang: LangCode = 'en',
+    opts: { arabicFirst?: boolean } = {}
+  ): { fixture: ComponentFixture<MeasurementConsentBannerComponent>; translate: TranslateService; language: BehaviorSubject<LangCode> } {
+    // The interface language, as LanguageService publishes it: it changes at once, before the file of the new language is loaded.
+    const language = new BehaviorSubject<LangCode>(lang);
     TestBed.configureTestingModule({
       imports: [MeasurementConsentBannerComponent, TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: ControlledLoader } })],
-      providers: [provideRouter([]), { provide: GeoCountryService, useValue: { fetchCountryCode: () => country } }]
+      providers: [
+        provideRouter([]),
+        { provide: GeoCountryService, useValue: { fetchCountryCode: () => country } },
+        { provide: LanguageService, useValue: { currentLang$: language.asObservable(), getCurrent: () => language.value } }
+      ]
     });
     const translate = TestBed.inject(TranslateService);
     // Same order as the app: the languages are requested first, the banner is created later.
@@ -63,7 +74,7 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     // visit loads as the fallback language, is often already there while the file of the page language is not.
     if (opts.arabicFirst) ControlledLoader.answer('ar');
     const fixture = TestBed.createComponent(MeasurementConsentBannerComponent);
-    return { fixture, translate };
+    return { fixture, translate, language };
   }
 
   /** Country answered (consent required) and the timeout elapsed with no texts. */
@@ -173,7 +184,7 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     flush();
   }));
 
-  it('failed load of the page language: nothing is drawn from the Arabic fallback file, the complete Arabic wording follows at the timeout', fakeAsync(() => {
+  it('failed load of the page language: nothing is drawn from the Arabic fallback file, the complete wording in the interface language follows at the timeout', fakeAsync(() => {
     const { fixture } = setup('en', { arabicFirst: true });
     fixture.detectChanges();
     tick();
@@ -187,18 +198,18 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     expect(fixture.componentInstance.textsState()).toBe('fallback');
     const el = section(fixture)!;
     expect(sections(fixture).length).toBe(1);
-    expect(el.getAttribute('lang')).toBe('ar');
-    expect(el.getAttribute('dir')).toBe('rtl');
-    expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(ar.MEASUREMENT.TITLE);
-    expect(el.querySelector('.m-consent__text')!.textContent).toContain(ar.MEASUREMENT.BANNER_TEXT);
-    expect(el.querySelector('.m-consent__text a')!.textContent!.trim()).toBe(ar.MEASUREMENT.LEARN_MORE);
+    expect(el.getAttribute('lang')).toBe('en');
+    expect(el.getAttribute('dir')).toBe('ltr');
+    expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(en.MEASUREMENT.TITLE);
+    expect(el.querySelector('.m-consent__text')!.textContent).toContain(en.MEASUREMENT.BANNER_TEXT);
+    expect(el.querySelector('.m-consent__text a')!.textContent!.trim()).toBe(en.MEASUREMENT.LEARN_MORE);
     const buttons = Array.from(el.querySelectorAll('button')).map(b => b.textContent!.trim());
-    expect(buttons).toEqual([ar.MEASUREMENT.DECLINE, ar.MEASUREMENT.ACCEPT]);
+    expect(buttons).toEqual([en.MEASUREMENT.DECLINE, en.MEASUREMENT.ACCEPT]);
     expectComplete(el);
     flush();
   }));
 
-  it('both the page language and the Arabic file fail: the complete built-in Arabic wording at the timeout, never an empty card or raw keys', fakeAsync(() => {
+  it('both the page language and the Arabic file fail: the complete built-in wording of the interface language at the timeout, never an empty card or raw keys', fakeAsync(() => {
     const { fixture } = setup('en');
     fixture.detectChanges();
     tick();
@@ -212,7 +223,7 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     fixture.detectChanges();
     const el = section(fixture)!;
     expect(el.textContent).not.toContain('MEASUREMENT.');
-    expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(ar.MEASUREMENT.TITLE);
+    expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(en.MEASUREMENT.TITLE);
     expectComplete(el);
     flush();
   }));
@@ -367,7 +378,7 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
         }
         fixture.detectChanges();
         const el = section(fixture)!;
-        const title = mode === 'texts' ? en.MEASUREMENT.TITLE : ar.MEASUREMENT.TITLE;
+        const title = en.MEASUREMENT.TITLE;
         expect(el.getAttribute('role')).toBe('region');
         expect(el.getAttribute('aria-label')).toBe(title);
         expect(el.querySelector('h2')!.textContent!.trim()).toBe(title);
@@ -425,12 +436,139 @@ describe('MeasurementConsentBannerComponent (B2: drawn once, with its texts)', (
     }));
   });
 
-  describe('built-in Arabic wording', () => {
-    it('equals the MEASUREMENT entries of ar.json word for word', () => {
-      for (const key of KEYS) expect(MEASUREMENT_BANNER_FALLBACK_TEXTS[key]).withContext(key).toBe(ar.MEASUREMENT[key]);
-    });
-    it('every language file has all five keys the banner reads', () => {
-      for (const lang of Object.keys(FILES)) for (const key of KEYS) expect((FILES[lang].MEASUREMENT[key] ?? '').length).withContext(`${lang}.${key}`).toBeGreaterThan(0);
+  describe('built-in wording in the interface language', () => {
+    for (const lang of LANGS) {
+      const dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      it(`${lang}: a stalled load draws the complete ${lang} wording (lang="${lang}", dir="${dir}") at the timeout, never earlier`, fakeAsync(() => {
+        const { fixture } = setup(lang);
+        stall(fixture); // country answers, then the whole timeout passes with no file at all
+        const el = section(fixture)!;
+        expect(fixture.componentInstance.textsState()).toBe('fallback');
+        expect(sections(fixture).length).toBe(1);
+        expect(el.getAttribute('lang')).toBe(lang);
+        expect(el.getAttribute('dir')).toBe(dir);
+        const m = FILES[lang].MEASUREMENT;
+        expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(m['TITLE']);
+        expect(el.querySelector('.m-consent__text')!.textContent).toContain(m['BANNER_TEXT']);
+        expect(el.querySelector('.m-consent__text a')!.textContent!.trim()).toBe(m['LEARN_MORE']);
+        expect(Array.from(el.querySelectorAll('button')).map(b => b.textContent!.trim())).toEqual([m['DECLINE'], m['ACCEPT']]);
+        expect(el.getAttribute('aria-label')).toBe(m['TITLE']);
+        expectComplete(el);
+        flush();
+      }));
+
+      it(`${lang}: nothing is drawn one millisecond before the timeout`, fakeAsync(() => {
+        const { fixture } = setup(lang);
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS - 1);
+        fixture.detectChanges();
+        expect(section(fixture)).toBeNull();
+        tick(1);
+        fixture.detectChanges();
+        expect(section(fixture)).not.toBeNull();
+        flush();
+      }));
+
+      it(`${lang}: a failed file of the page language gives the ${lang} wording, and the file arriving later changes nothing`, fakeAsync(() => {
+        const { fixture } = setup(lang, { arabicFirst: lang !== 'ar' });
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        ControlledLoader.fail(lang);
+        tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS);
+        fixture.detectChanges();
+        const el = section(fixture)!;
+        expect(el.getAttribute('lang')).toBe(lang);
+        expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(FILES[lang].MEASUREMENT['TITLE']);
+        const html = el.innerHTML;
+
+        // The file turns up late (here: handed to the translate service directly): the card must not change.
+        TestBed.inject(TranslateService).setTranslation(lang, FILES[lang] as unknown as TranslationObject);
+        tick();
+        fixture.detectChanges();
+        expect(section(fixture)).toBe(el);
+        expect(el.innerHTML).toBe(html);
+        expect(sections(fixture).length).toBe(1);
+        flush();
+      }));
+    }
+
+    it('a language file arriving after the fallback was drawn changes neither the text nor the height-relevant markup (per language, real arrival)', fakeAsync(() => {
+      for (const lang of ['en', 'de', 'tr'] as const) {
+        TestBed.resetTestingModule();
+        ControlledLoader.pending = {};
+        const { fixture } = setup(lang);
+        stall(fixture);
+        const el = section(fixture)!;
+        const html = el.innerHTML;
+        const oldHeightRelevant = el.getAttribute('lang') + el.getAttribute('dir');
+        ControlledLoader.answer('ar');
+        ControlledLoader.answer(lang);
+        tick();
+        fixture.detectChanges();
+        expect(section(fixture)).withContext(lang).toBe(el);
+        expect(el.innerHTML).withContext(lang).toBe(html);
+        expect(el.getAttribute('lang') + el.getAttribute('dir')).withContext(lang).toBe(oldHeightRelevant);
+        flush();
+      }
+    }));
+
+    it('the visitor switching the language after the fallback is drawn gets the wording of the new language at once, from code, without waiting for its file', fakeAsync(() => {
+      const { fixture, language } = setup('en');
+      stall(fixture);
+      const el = section(fixture)!;
+      expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(en.MEASUREMENT.TITLE);
+
+      language.next('de'); // LanguageService.use('de'): published at once; the German file is not requested here at all
+      fixture.detectChanges();
+      expect(section(fixture)).toBe(el); // same card, not hidden, not re-created
+      expect(sections(fixture).length).toBe(1);
+      expect(el.getAttribute('lang')).toBe('de');
+      expect(el.getAttribute('dir')).toBe('ltr');
+      expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(de.MEASUREMENT.TITLE);
+      expectComplete(el);
+      expect(fixture.componentInstance.textsState()).toBe('fallback'); // still the built-in wording, not "texts"
+
+      language.next('ar');
+      fixture.detectChanges();
+      expect(section(fixture)).toBe(el);
+      expect(el.getAttribute('lang')).toBe('ar');
+      expect(el.getAttribute('dir')).toBe('rtl');
+      expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(ar.MEASUREMENT.TITLE);
+
+      language.next('tr');
+      fixture.detectChanges();
+      expect(el.getAttribute('lang')).toBe('tr');
+      expect(el.querySelector('.m-consent__title')!.textContent!.trim()).toBe(tr.MEASUREMENT.TITLE);
+      expectComplete(el);
+      flush();
+    }));
+
+    it('a switch before the fallback is needed changes nothing about the state: the state is still decided once', fakeAsync(() => {
+      const { fixture, language } = setup('en');
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+      language.next('de'); // while still waiting: nothing is drawn because of it
+      fixture.detectChanges();
+      expect(section(fixture)).toBeNull();
+      expect(fixture.componentInstance.textsState()).toBe('waiting');
+      tick(MEASUREMENT_BANNER_TEXTS_TIMEOUT_MS);
+      fixture.detectChanges();
+      expect(section(fixture)!.getAttribute('lang')).toBe('de'); // the interface language at that moment
+      flush();
+    }));
+
+    it('each entry equals the MEASUREMENT entries of its language file word for word, and all four have the five keys', () => {
+      for (const lang of LANGS) {
+        for (const key of KEYS) {
+          expect((FILES[lang].MEASUREMENT[key] ?? '').length).withContext(`${lang}.${key} exists`).toBeGreaterThan(0);
+          expect(MEASUREMENT_BANNER_FALLBACK_TEXTS[lang][key]).withContext(`${lang}.${key}`).toBe(FILES[lang].MEASUREMENT[key]);
+        }
+      }
     });
   });
 });
